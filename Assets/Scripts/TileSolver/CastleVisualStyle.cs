@@ -32,6 +32,8 @@ namespace CastleArchitect.TileSolver
             internal const string Recess = "49404B";
             /// <summary>Verdigris: keep cap only.</summary>
             internal const string Verdigris = "5F9488";
+            /// <summary>Kiln Core: exposed damage and breaches (art bible 4.3). Chroma ~31, the one built-world exception.</summary>
+            internal const string KilnCore = "8C2A1C";
             /// <summary>Tabletop ground.</summary>
             internal const string Tabletop = "938F70";
             /// <summary>Tabletop grid grooves.</summary>
@@ -61,6 +63,7 @@ namespace CastleArchitect.TileSolver
         internal static Material RoofEdge => ColorMaterial("Roof edge", Palette.Timber);
         internal static Material Wood => ColorMaterial("Timber", Palette.Timber);
         internal static Material Recess => ColorMaterial("Recess", Palette.Recess);
+        internal static Material Core => ColorMaterial("Kiln Core", Palette.KilnCore);
         internal static Material Verdigris => ColorMaterial("Verdigris", Palette.Verdigris);
 
         private static readonly string[] PlasterColors = Palette.Plaster;

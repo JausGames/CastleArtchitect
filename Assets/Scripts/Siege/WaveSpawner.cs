@@ -14,12 +14,14 @@ namespace CastleArchitect.Siege
         private readonly Transform _parent;
         private readonly GridData _grid;
         private readonly Func<EnemyPath> _currentPath;
+        private readonly Action<int, float> _strike;
         private readonly List<Walker> _alive = new List<Walker>();
         private WaveDefinition _wave;
         private int _spawned;
         private float _timer;
+        private bool _aborted;
 
-        /// <summary>Raised when any walker leaves the field, reached the keep or killed. Story 006 hooks in here.</summary>
+        /// <summary>Raised when any walker leaves the field, killed or despawned.</summary>
         public event Action<Walker, WalkerRemoval> EnemyRemoved;
 
         /// <summary>Walkers currently on the field.</summary>
@@ -29,12 +31,16 @@ namespace CastleArchitect.Siege
         public int Unspawned => _wave == null ? 0 : _wave.EnemyCount - _spawned;
 
         /// <summary>True once a wave has been started, every walker spawned and none are left.</summary>
-        public bool IsWaveOver => _wave != null && Unspawned <= 0 && _alive.Count == 0;
+        public bool IsWaveOver => _wave != null && !_aborted && Unspawned <= 0 && _alive.Count == 0;
 
-        /// <summary>Create a spawner. <paramref name="currentPath"/> is asked for the live path at each spawn.</summary>
+        /// <summary>
+        /// Create a spawner. <paramref name="currentPath"/> is asked for the live path at each spawn;
+        /// <paramref name="strike"/> receives (quad index, damage) each time a walker hits what blocks its way.
+        /// </summary>
         public WaveSpawner(WalkerStats stats, Material material, Transform parent, GridData grid,
-            Func<EnemyPath> currentPath)
+            Func<EnemyPath> currentPath, Action<int, float> strike)
         {
+            _strike = strike;
             _stats = stats;
             _material = material;
             _parent = parent;
@@ -48,6 +54,7 @@ namespace CastleArchitect.Siege
             _wave = wave;
             _spawned = 0;
             _timer = 0f;
+            _aborted = false;
         }
 
         /// <summary>Advance spawning by <paramref name="deltaTime"/> seconds.</summary>
@@ -69,16 +76,26 @@ namespace CastleArchitect.Siege
             foreach (Walker walker in _alive) walker.SetPath(path);
         }
 
-        /// <summary>Stop spawning and remove every walker as killed (used when the keep falls).</summary>
+        /// <summary>
+        /// Stop spawning and despawn every walker (used when the keep falls). Despawned walkers are not kills, and an
+        /// aborted wave is never <see cref="IsWaveOver"/>, so it cannot count as cleared.
+        /// </summary>
         public void Abort()
         {
+            _aborted = true;
             if (_wave != null) _spawned = _wave.EnemyCount;
-            foreach (Walker walker in _alive.ToArray()) walker.Kill();
+            foreach (Walker walker in _alive.ToArray()) walker.Despawn();
         }
 
         private void Spawn()
         {
-            Walker walker = Walker.Create(_stats, _material, _parent, _grid, _currentPath());
+            EnemyPath path = _currentPath();
+            if (path == null || path.Steps.Count == 0)
+            {
+                _spawned++; // nowhere to walk: the enemy is skipped so the wave cannot wait on it forever
+                return;
+            }
+            Walker walker = Walker.Create(_stats, _material, _parent, _grid, path, _strike);
             walker.Removed += OnRemoved;
             _alive.Add(walker);
             _spawned++;

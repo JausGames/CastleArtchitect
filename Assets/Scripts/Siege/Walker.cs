@@ -9,15 +9,15 @@ namespace CastleArchitect.Siege
     /// <summary>Why a walker left the field.</summary>
     public enum WalkerRemoval
     {
-        /// <summary>It reached the keep cell (own call for this story: counts as the walker's end).</summary>
-        ReachedKeep,
-        /// <summary>It was killed through <see cref="Walker.Kill"/>.</summary>
-        Killed
+        /// <summary>It was killed through <see cref="Walker.Kill"/>. Only this counts as a kill.</summary>
+        Killed,
+        /// <summary>It was taken off the field without being killed, for example when the wave was lost.</summary>
+        Despawned
     }
 
     /// <summary>
-    /// The one enemy type. Walks the current <see cref="EnemyPath"/> quad centre by quad centre.
-    /// It does not break anything yet: damage and breaches are Story 006.
+    /// The one enemy type. Walks the current <see cref="EnemyPath"/> quad centre by quad centre. When the next cell
+    /// must be broken, or is the keep, it stops at attack range and strikes it at the data-defined rate (Story 006).
     /// </summary>
     public sealed class Walker : MonoBehaviour
     {
@@ -25,13 +25,16 @@ namespace CastleArchitect.Siege
         private GridData _grid;
         private IReadOnlyList<PathStep> _steps;
         private int _target;
+        private Action<int, float> _strike;
+        private float _cooldown;
         private bool _removed;
 
         /// <summary>Raised once when the walker leaves the field, before it is destroyed.</summary>
         public event Action<Walker, WalkerRemoval> Removed;
 
         /// <summary>Create a walker standing on the first cell of <paramref name="path"/> (a map-edge quad).</summary>
-        public static Walker Create(WalkerStats stats, Material material, Transform parent, GridData grid, EnemyPath path)
+        public static Walker Create(WalkerStats stats, Material material, Transform parent, GridData grid, EnemyPath path,
+            Action<int, float> strike)
         {
             GameObject body = GameObject.CreatePrimitive(PrimitiveType.Capsule);
             body.name = "Walker";
@@ -42,6 +45,7 @@ namespace CastleArchitect.Siege
             var walker = body.AddComponent<Walker>();
             walker._stats = stats;
             walker._grid = grid;
+            walker._strike = strike;
             walker._steps = path.Steps;
             walker.transform.localPosition = walker.CentreOf(path.Steps[0].QuadIndex);
             walker._target = 0;
@@ -63,29 +67,57 @@ namespace CastleArchitect.Siege
             }
         }
 
-        /// <summary>Remove the walker as killed. Story 006 calls this when damage kills it.</summary>
+        /// <summary>Remove the walker as killed. Story 007 calls this when tower damage kills it.</summary>
         public void Kill() => Remove(WalkerRemoval.Killed);
+
+        /// <summary>Remove the walker without a kill (the wave was aborted).</summary>
+        public void Despawn() => Remove(WalkerRemoval.Despawned);
 
         private void Update()
         {
+            if (_removed) return;
             float budget = _stats.Speed * Time.deltaTime;
             while (_target < _steps.Count)
             {
+                PathStep step = _steps[_target];
+                // A block in the way, or the keep itself, is attacked from range instead of walked into.
+                bool attacks = step.MustBreak || step.Kind == PathCellKind.Keep;
+                float stopAt = attacks ? _stats.AttackRange : 0f;
                 Vector3 position = transform.localPosition;
-                Vector3 toGoal = CentreOf(_steps[_target].QuadIndex) - position;
+                Vector3 toGoal = CentreOf(step.QuadIndex) - position;
                 float distance = toGoal.magnitude;
-                if (distance <= budget)
+                float walk = Mathf.Max(0f, distance - stopAt);
+                if (walk <= budget)
                 {
-                    transform.localPosition = position + toGoal;
-                    budget -= distance;
+                    if (walk > 0f) transform.localPosition = position + toGoal / distance * walk;
+                    budget -= walk;
+                    if (attacks)
+                    {
+                        Face(toGoal);
+                        Strike(step);
+                        return;
+                    }
                     _target++;
                     continue;
                 }
                 transform.localPosition = position + toGoal / distance * budget;
-                transform.localRotation = Quaternion.LookRotation(new Vector3(toGoal.x, 0f, toGoal.z));
+                Face(toGoal);
                 return;
             }
-            Remove(WalkerRemoval.ReachedKeep);
+        }
+
+        private void Face(Vector3 direction)
+        {
+            direction.y = 0f;
+            if (direction.sqrMagnitude > 0f) transform.localRotation = Quaternion.LookRotation(direction);
+        }
+
+        private void Strike(PathStep step)
+        {
+            _cooldown -= Time.deltaTime;
+            if (_cooldown > 0f) return;
+            _cooldown = _stats.AttackInterval;
+            _strike(step.QuadIndex, _stats.Damage);
         }
 
         private void Remove(WalkerRemoval reason)

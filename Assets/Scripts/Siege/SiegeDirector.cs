@@ -2,7 +2,9 @@ using System;
 using CastleArchitect.Building;
 using CastleArchitect.Grid;
 using CastleArchitect.Pathfinding;
+using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace CastleArchitect.Siege
 {
@@ -11,8 +13,19 @@ namespace CastleArchitect.Siege
     {
         /// <summary>Every walker was killed or reached the keep.</summary>
         Cleared,
-        /// <summary>The keep was destroyed (reported by Story 006 through <see cref="SiegeDirector.NotifyKeepDestroyed"/>).</summary>
+        /// <summary>The keep was destroyed (reported by the health model through <see cref="SiegeDirector.NotifyKeepDestroyed"/>).</summary>
         KeepDestroyed
+    }
+
+    /// <summary>Which end screen, if any, the player has to deal with before playing on (Brief MVP feature 6).</summary>
+    public enum SiegeEndState
+    {
+        /// <summary>No end screen.</summary>
+        None,
+        /// <summary>The wave was lost: the lose screen is up. Dismissing it returns to Build.</summary>
+        WaveLost,
+        /// <summary>Every wave was survived: the win screen is up. It offers a restart.</summary>
+        RunWon
     }
 
     /// <summary>
@@ -22,6 +35,7 @@ namespace CastleArchitect.Siege
     public sealed class SiegeDirector : MonoBehaviour
     {
         private const string PhaseArgument = "--siege-phase";
+        private const string DemoArgument = "--siege-demo";
 
         [SerializeField] private BlockPlacementController _placement;
         [SerializeField] private GridRenderer _grid;
@@ -33,6 +47,8 @@ namespace CastleArchitect.Siege
         private WaveSet _waves;
         private EnemyPathTracker _tracker;
         private WaveSpawner _spawner;
+        private HealthModel _health;
+        private CastleSnapshot _preWaveSnapshot;
         private int _waveIndex;
         private bool _ready;
 
@@ -44,6 +60,19 @@ namespace CastleArchitect.Siege
 
         /// <summary>The wave spawner; Story 006 reads <see cref="WaveSpawner.Alive"/> and calls <see cref="Walker.Kill"/>.</summary>
         public WaveSpawner Spawner => _spawner;
+
+        /// <summary>Block and keep health. Null until the castle exists.</summary>
+        public HealthModel Health => _health;
+
+        /// <summary>The end screen the player has to deal with, if any.</summary>
+        public SiegeEndState EndState { get; private set; }
+
+        /// <summary>
+        /// Whether the player can put the castle back to how it stood when the last wave started: a wave has been
+        /// started, the wave is not running, and no win screen is up. Never happens by itself.
+        /// </summary>
+        public bool CanRestoreCastle =>
+            _preWaveSnapshot != null && Phases.Current != GamePhase.Test && EndState != SiegeEndState.RunWon;
 
         /// <summary>Zero-based index of the wave the Test button will start next (or the one running).</summary>
         public int WaveIndex => _waveIndex;
@@ -71,20 +100,59 @@ namespace CastleArchitect.Siege
         public bool StartWave()
         {
             if (!_ready || !Phases.TryTransition(GamePhase.Test)) return false;
+            _preWaveSnapshot = _placement.State.Capture();
             _spawner.StartWave(_waves.Waves[_waveIndex]);
             return true;
+        }
+
+        /// <summary>
+        /// The player-chosen full reset: every block and the keep go back to the pre-wave snapshot and all health is
+        /// full. One undoable step. Returns false when there is no snapshot or the wave is running.
+        /// </summary>
+        public bool RestoreCastle()
+        {
+            if (!CanRestoreCastle) return false;
+            _placement.State.Restore(_preWaveSnapshot);
+            _health.ResetAll();
+            return true;
+        }
+
+        /// <summary>Dismiss the lose screen and go back to Build with the castle as the wave left it.</summary>
+        public void AcknowledgeLoss()
+        {
+            if (EndState != SiegeEndState.WaveLost) return;
+            EndState = SiegeEndState.None;
+            RefreshEditingLock();
+            Continue();
+        }
+
+        /// <summary>
+        /// The win screen restart: reload the scene for a fresh run. A scene outside the build list has no build index,
+        /// so it is reloaded by path (the preview build lists its scene in the editor build settings).
+        /// </summary>
+        public void RestartRun()
+        {
+            if (EndState != SiegeEndState.RunWon) return;
+            Scene scene = SceneManager.GetActiveScene();
+            if (scene.buildIndex >= 0) SceneManager.LoadScene(scene.buildIndex);
+            else SceneManager.LoadScene(scene.path);
         }
 
         /// <summary>The Continue button: leave Review for Build, ready for the next wave.</summary>
         public bool Continue() => _ready && Phases.TryTransition(GamePhase.Build);
 
-        /// <summary>Story 006 calls this when the keep is destroyed: the wave ends at once and the same wave is offered again.</summary>
+        /// <summary>The health model calls this when the keep is destroyed: the wave ends at once and the same wave is offered again.</summary>
         public void NotifyKeepDestroyed()
         {
             if (_ready && Phases.Current == GamePhase.Test) EndWave(WaveOutcome.KeepDestroyed);
         }
 
         private void Awake() => Phases.PhaseChanged += OnPhaseChanged;
+
+        private void RefreshEditingLock()
+        {
+            if (_placement != null) _placement.SetEditingAllowed(Phases.BuildingAllowed && EndState == SiegeEndState.None);
+        }
 
         private void Update()
         {
@@ -100,6 +168,7 @@ namespace CastleArchitect.Siege
 
         private void OnDestroy()
         {
+            if (_health != null) _health.Dispose();
             if (_tracker != null)
             {
                 _tracker.PathChanged -= OnPathChanged;
@@ -112,21 +181,66 @@ namespace CastleArchitect.Siege
             _waves = WaveSet.Parse(_waveData.text);
             _tracker = new EnemyPathTracker(_placement.State, _pathSettings);
             _tracker.PathChanged += OnPathChanged;
+            _health = new HealthModel(_placement.State, _waves.Health);
+            _health.KeepDestroyed += NotifyKeepDestroyed;
             _spawner = new WaveSpawner(_waves.Walker, _walkerMaterial, _grid.transform, _grid.Data,
-                () => _tracker.Current);
-            _placement.SetEditingAllowed(Phases.BuildingAllowed);
+                () => _tracker.Current, (quad, damage) => _health.DamageAt(quad, damage));
+            RefreshEditingLock();
             _ready = true;
 
-            // Launch argument for run-and-observe: "--siege-phase test" starts wave 1 immediately.
+            // Launch arguments for run-and-observe: "--siege-phase test" starts wave 1 immediately;
+            // "--siege-demo damage|lose|win" stages the damaged look or an end screen for a screenshot.
             string[] args = Environment.GetCommandLineArgs();
             for (int i = 0; i < args.Length - 1; i++)
+            {
                 if (args[i] == PhaseArgument && args[i + 1] == "test") StartWave();
+                if (args[i] == DemoArgument) StageDemo(args[i + 1]);
+            }
+        }
+
+        private void StageDemo(string demo)
+        {
+            switch (demo)
+            {
+                case "damage": StageDamagedCastle(); break;
+                case "lose": // the real flow: start the wave, then the keep takes all its health at once
+                    StartWave();
+                    _health.Damage(_placement.State.KeepCell, _health.KeepMaxHealth);
+                    break;
+                case "win":
+                    EndState = SiegeEndState.RunWon;
+                    RefreshEditingLock();
+                    break;
+            }
+        }
+
+        // Cycles the ground blocks through a chip, a crack and a breach, after taking the pre-wave snapshot.
+        private void StageDamagedCastle()
+        {
+            CastleState castle = _placement.State;
+            _preWaveSnapshot = castle.Capture();
+            var ground = new List<CellAddress>();
+            foreach (KeyValuePair<CellAddress, BlockRecord> block in castle.Blocks)
+                if (block.Key.HeightStep == 0 && block.Value.TypeId != castle.KeepTypeId) ground.Add(block.Key);
+            for (int i = 0; i < ground.Count; i++)
+            {
+                float chipMid = (_waves.Health.ChipBelowFraction + _waves.Health.CrackBelowFraction) * 0.5f;
+                float crackMid = _waves.Health.CrackBelowFraction * 0.5f;
+                float remaining = i % 3 == 0 ? chipMid : i % 3 == 1 ? crackMid : 0f;
+                _health.Damage(ground[i], (1f - remaining) * _health.MaxHealthOf(ground[i]));
+            }
         }
 
         private void EndWave(WaveOutcome outcome)
         {
             _spawner.Abort();
             bool lastWaveCleared = outcome == WaveOutcome.Cleared && _waveIndex == WaveCount - 1;
+            if (outcome == WaveOutcome.KeepDestroyed)
+            {
+                _health.RestoreKeep(); // the castle stays as the wave left it; only the keep heals
+                EndState = SiegeEndState.WaveLost;
+            }
+            else if (lastWaveCleared) EndState = SiegeEndState.RunWon;
             if (outcome == WaveOutcome.Cleared && _waveIndex < WaveCount - 1) _waveIndex++;
             WaveEnded?.Invoke(outcome);
             if (lastWaveCleared) AllWavesCleared?.Invoke();
@@ -137,7 +251,7 @@ namespace CastleArchitect.Siege
 
         private void OnPhaseChanged(GamePhase previous, GamePhase next)
         {
-            if (_placement != null) _placement.SetEditingAllowed(Phases.BuildingAllowed);
+            RefreshEditingLock();
         }
     }
 }

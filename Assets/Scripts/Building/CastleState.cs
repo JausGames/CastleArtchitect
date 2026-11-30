@@ -96,6 +96,7 @@ namespace CastleArchitect.Building
         private readonly Func<CellAddress, CellOccupant> _occupancy;
         private readonly Stack<Command> _undo = new Stack<Command>();
         private readonly Stack<Command> _redo = new Stack<Command>();
+        private readonly HashSet<CellAddress> _breachedGates = new HashSet<CellAddress>();
         private Dictionary<CellAddress, Change> _strokeChanges;
         private CellAddress _keepCell;
 
@@ -144,12 +145,29 @@ namespace CastleArchitect.Building
         {
             if (_shapeCache.TryGetValue(cell, out CellShape shape)) return shape;
             shape = CellClassifier.Classify(_topology, _occupancy, cell);
+            if (shape == CellShape.Gate && _breachedGates.Contains(cell)) shape = CellShape.Empty;
             _shapeCache.Add(cell, shape);
             return shape;
         }
 
         /// <summary>Whether the cell is an implied gate: an empty ground cell between walls on two opposite sides.</summary>
-        public bool IsGate(CellAddress cell) => CellClassifier.IsGate(_topology, _occupancy, cell);
+        public bool IsGate(CellAddress cell) =>
+            !_breachedGates.Contains(cell) && CellClassifier.IsGate(_topology, _occupancy, cell);
+
+        /// <summary>
+        /// Destroy an implied gate (Story 006). The cell becomes open ground, so the tile solver and the enemy path
+        /// re-resolve through the usual change events. Editing the cell or any side neighbour at ground level
+        /// (rebuilding the walls) clears the breach, and the gate returns if the walls still imply one.
+        /// </summary>
+        public bool TryBreachGate(CellAddress cell)
+        {
+            if (!IsGate(cell)) return false;
+            _breachedGates.Add(cell);
+            _shapeCache.Clear();
+            CellsChanged?.Invoke(new[] { cell });
+            StateChanged?.Invoke();
+            return true;
+        }
 
         /// <summary>Whether something solid stands here: a block, or an implied gate.</summary>
         public bool IsSolid(CellAddress cell) => _blocks.ContainsKey(cell) || IsGate(cell);
@@ -290,7 +308,27 @@ namespace CastleArchitect.Building
         /// <summary>Remove a regular block from a cell; the keep is protected.</summary>
         public bool TryRemove(CellAddress cell)
         {
-            if (!_blocks.TryGetValue(cell, out BlockRecord existing) || existing.TypeId == _keepTypeId) return false;
+            Command command = BuildRemoveCommand(cell);
+            if (command == null) return false;
+            ApplyAndRecord(command);
+            return true;
+        }
+
+        /// <summary>
+        /// Remove a regular block exactly as <see cref="TryRemove"/> does, so the solver and path re-resolve, but leave
+        /// the undo and redo history alone. Used when the siege destroys a block; the keep is protected.
+        /// </summary>
+        public bool TryDemolish(CellAddress cell)
+        {
+            Command command = BuildRemoveCommand(cell);
+            if (command == null) return false;
+            Apply(command, true);
+            return true;
+        }
+
+        private Command BuildRemoveCommand(CellAddress cell)
+        {
+            if (!_blocks.TryGetValue(cell, out BlockRecord existing) || existing.TypeId == _keepTypeId) return null;
             var changes = new List<Change> { new Change(cell, existing, null) };
             // Removing a pier or its upper support removes any span that would otherwise float.
             var candidates = new HashSet<CellAddress>();
@@ -310,7 +348,40 @@ namespace CastleArchitect.Building
                     !_blocks.TryGetValue(candidate, out BlockRecord bridge)) continue;
                 changes.Add(new Change(candidate, bridge, null));
             }
-            ApplyAndRecord(new Command(changes.ToArray()));
+            return new Command(changes.ToArray());
+        }
+
+        /// <summary>Record the blocks and keep position as they are now, to restore later with <see cref="Restore"/>.</summary>
+        public CastleSnapshot Capture() => new CastleSnapshot(_blocks);
+
+        /// <summary>
+        /// Put the castle back to <paramref name="snapshot"/>: every block and the keep position, and every breached gate
+        /// closed. The block changes are one undoable step. Returns false when nothing needed to change.
+        /// </summary>
+        public bool Restore(CastleSnapshot snapshot)
+        {
+            if (snapshot == null) throw new ArgumentNullException(nameof(snapshot));
+            EndStroke();
+            var changes = new List<Change>();
+            foreach (KeyValuePair<CellAddress, BlockRecord> now in _blocks)
+            {
+                BlockRecord? wanted = snapshot.TryGet(now.Key, out BlockRecord record) ? record : (BlockRecord?)null;
+                if (!SameRecord(now.Value, wanted)) changes.Add(new Change(now.Key, now.Value, wanted));
+            }
+            foreach (KeyValuePair<CellAddress, BlockRecord> wanted in snapshot.Blocks)
+                if (!_blocks.ContainsKey(wanted.Key)) changes.Add(new Change(wanted.Key, null, wanted.Value));
+            var reopened = new List<CellAddress>(_breachedGates);
+            _breachedGates.Clear();
+            if (changes.Count == 0 && reopened.Count == 0) return false;
+
+            var command = new Command(changes.ToArray());
+            if (changes.Count == 0) Apply(command, true, reopened);
+            else
+            {
+                Apply(command, true, reopened);
+                _undo.Push(command);
+                _redo.Clear();
+            }
             return true;
         }
 
@@ -386,9 +457,10 @@ namespace CastleArchitect.Building
             }
         }
 
-        private void Apply(Command command, bool forward)
+        private void Apply(Command command, bool forward, List<CellAddress> alsoChanged = null)
         {
             _shapeCache.Clear();
+            var healedGates = HealBreachedGates(command);
             foreach (Change change in command.Changes)
             {
                 if (!_blocks.Remove(change.Cell)) continue;
@@ -402,11 +474,37 @@ namespace CastleArchitect.Building
                 AdjustCorners(change.Cell, 1);
                 if (desired.Value.TypeId == _keepTypeId) _keepCell = change.Cell;
             }
-            var cells = new CellAddress[command.Changes.Length];
-            for (int i = 0; i < cells.Length; i++) cells[i] = command.Changes[i].Cell;
+            if (alsoChanged != null) healedGates.AddRange(alsoChanged);
+            var cells = new CellAddress[command.Changes.Length + healedGates.Count];
+            for (int i = 0; i < command.Changes.Length; i++) cells[i] = command.Changes[i].Cell;
+            for (int i = 0; i < healedGates.Count; i++) cells[command.Changes.Length + i] = healedGates[i];
             RefreshMasks(cells);
             CellsChanged?.Invoke(cells);
             StateChanged?.Invoke();
+        }
+
+        // A ground edit at or beside a breached gate means the walls were rebuilt: the breach is cleared.
+        private List<CellAddress> HealBreachedGates(Command command)
+        {
+            var healed = new List<CellAddress>();
+            if (_breachedGates.Count == 0) return healed;
+            foreach (Change change in command.Changes)
+            {
+                if (change.Cell.HeightStep != 0) continue;
+                TryHeal(change.Cell.QuadIndex, healed);
+                for (int side = 0; side < 4; side++)
+                {
+                    int neighbor = _topology.GetNeighbor(change.Cell.QuadIndex, side);
+                    if (neighbor >= 0) TryHeal(neighbor, healed);
+                }
+            }
+            return healed;
+        }
+
+        private void TryHeal(int quad, List<CellAddress> healed)
+        {
+            var gate = new CellAddress(quad, 0);
+            if (_breachedGates.Remove(gate)) healed.Add(gate);
         }
 
         private void AdjustCorners(CellAddress cell, int delta)

@@ -12,11 +12,23 @@ namespace CastleArchitect.Siege
         /// <summary>Uniform scale of the placeholder walker body.</summary>
         public float BodyScale { get; }
 
+        /// <summary>Damage dealt to the attacked block or keep per strike.</summary>
+        public float Damage { get; }
+
+        /// <summary>Seconds between strikes.</summary>
+        public float AttackInterval { get; }
+
+        /// <summary>Distance, in world units from the target cell centre, at which the walker stops and strikes.</summary>
+        public float AttackRange { get; }
+
         /// <summary>Create walker stats.</summary>
-        public WalkerStats(float speed, float bodyScale)
+        public WalkerStats(float speed, float bodyScale, float damage, float attackInterval, float attackRange)
         {
             Speed = speed;
             BodyScale = bodyScale;
+            Damage = damage;
+            AttackInterval = attackInterval;
+            AttackRange = attackRange;
         }
     }
 
@@ -44,19 +56,28 @@ namespace CastleArchitect.Siege
     public sealed class WaveSet
     {
         // Wire format: field names are the snake_case JSON keys, bound by exact name.
-        [Serializable] private sealed class WalkerDto { public float speed; public float body_scale; }
+        [Serializable] private sealed class WalkerDto { public float speed; public float body_scale; public float damage; public float attack_interval; public float attack_range; }
         [Serializable] private sealed class WaveDto { public int enemy_count; public float spawn_rate; }
-        [Serializable] private sealed class FileDto { public WalkerDto walker; public WaveDto[] waves; }
+        [Serializable] private sealed class HealthDto
+        {
+            public float gate; public float wall; public float tower; public float house; public float keep;
+            public float chip_below_fraction; public float crack_below_fraction;
+        }
+        [Serializable] private sealed class FileDto { public WalkerDto walker; public HealthDto health; public WaveDto[] waves; }
 
         /// <summary>Stats shared by every walker.</summary>
         public WalkerStats Walker { get; }
 
+        /// <summary>Health of every block kind and the keep, and the damage-look thresholds.</summary>
+        public HealthSettings Health { get; }
+
         /// <summary>Waves in play order; later entries escalate.</summary>
         public WaveDefinition[] Waves { get; }
 
-        private WaveSet(WalkerStats walker, WaveDefinition[] waves)
+        private WaveSet(WalkerStats walker, HealthSettings health, WaveDefinition[] waves)
         {
             Walker = walker;
+            Health = health;
             Waves = waves;
         }
 
@@ -67,7 +88,11 @@ namespace CastleArchitect.Siege
             var waves = new WaveDefinition[file.waves.Length];
             for (int i = 0; i < waves.Length; i++)
                 waves[i] = new WaveDefinition(file.waves[i].enemy_count, file.waves[i].spawn_rate);
-            return new WaveSet(new WalkerStats(file.walker.speed, file.walker.body_scale), waves);
+            HealthDto health = file.health;
+            return new WaveSet(new WalkerStats(file.walker.speed, file.walker.body_scale, file.walker.damage,
+                file.walker.attack_interval, file.walker.attack_range),
+                new HealthSettings(health.gate, health.wall, health.tower, health.house, health.keep,
+                    health.chip_below_fraction, health.crack_below_fraction), waves);
         }
     }
 }
