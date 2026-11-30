@@ -31,6 +31,7 @@ namespace CastleArchitect.Building
         private string _strokeFeedback;
         private float _feedbackUntil;
         private bool _renderPlaceholders = true;
+        private bool _editingAllowed = true;
 
         /// <summary>Current castle state, including blocks and eight-corner occupancy for future tile solving.</summary>
         public CastleState State => _state;
@@ -40,6 +41,15 @@ namespace CastleArchitect.Building
 
         /// <summary>Height of one build level, shared with the tile solver view.</summary>
         public float BlockHeight => _settings.BlockHeight;
+
+        /// <summary>Turn all placement, removal, undo and hover off or on (the siege locks building during Test).</summary>
+        public void SetEditingAllowed(bool allowed)
+        {
+            _editingAllowed = allowed;
+            if (allowed) return;
+            EndActiveStroke();
+            _hoverPreview?.Hide();
+        }
 
         /// <summary>Allow a preview overlay to reserve screen space from painting and hover.</summary>
         public void SetAdditionalHudHitTest(Func<Vector2, bool> hitTest) =>
@@ -96,7 +106,7 @@ namespace CastleArchitect.Building
 
         private void Update()
         {
-            if (_state == null) return;
+            if (_state == null || !_editingAllowed) return;
             Keyboard keyboard = Keyboard.current;
             Mouse mouse = Mouse.current;
             if (keyboard != null)
@@ -448,7 +458,7 @@ namespace CastleArchitect.Building
 
         private void OnGUI()
         {
-            if (_palette == null || _state == null) return;
+            if (_palette == null || _state == null || !_editingAllowed) return;
             GUI.Box(new Rect(14f, 14f, 250f, 226f), "Castle Architect — Build");
             var types = new System.Text.StringBuilder();
             for (int i = 0; i < _palette.Definitions.Count && i < 2; i++)
