@@ -21,7 +21,7 @@ The 7 MVP items of the brief, in its build order. Out of scope is whatever the b
 | 003a | Mouse controls rework | Integration | Ready | N/A |
 | 003b | Vertical stacking and multi-height pieces | Integration | Ready | N/A |
 | 003c | Context-driven building shapes | Integration | Complete | N/A |
-| 004 | Enemy pathfinding on the quad graph | Logic | Ready | N/A |
+| 004 | Enemy pathfinding on the quad graph | Logic | Complete | N/A |
 | 005 | Build/Test/Review phases and wave spawner | Integration | Ready | N/A |
 | 006 | Health, breaches, win/lose | Logic | Ready | N/A |
 | 007 | Auto-firing towers | Visual/Feel | Ready | N/A |
