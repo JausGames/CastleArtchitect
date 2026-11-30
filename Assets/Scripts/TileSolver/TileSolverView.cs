@@ -207,7 +207,7 @@ namespace CastleArchitect.TileSolver
                 {
                     float core = width * p.WallThickness;
                     AddCube(root, "Wall Core", new Vector3(0f, levelHeight * 0.5f, 0f),
-                        new Vector3(core, levelHeight, core), CastleVisualStyle.Stone);
+                        new Vector3(core, levelHeight, core), CastleVisualStyle.Stone, true);
                     if (piece.BottomProfile == 0)
                         AddCube(root, "Beveled footing", new Vector3(0f, levelHeight * 0.08f, 0f),
                             new Vector3(core * 1.15f, levelHeight * 0.16f, core * 1.15f), CastleVisualStyle.DarkStone, true);
@@ -234,12 +234,12 @@ namespace CastleArchitect.TileSolver
                 case TilePieceKind.Keep:
                 {
                     AddCube(root, "Keep Base", new Vector3(0f, levelHeight * 0.5f, 0f),
-                        new Vector3(width * p.KeepBase, levelHeight, width * p.KeepBase), piece.Material);
+                        new Vector3(width * p.KeepBase, levelHeight, width * p.KeepBase), CastleVisualStyle.LightStone, true);
                     if (exposedTop)
                     {
                         float crown = levelHeight * p.KeepCrownHeight;
                         AddCube(root, "Keep Crown", new Vector3(0f, levelHeight - crown * 0.5f, 0f),
-                            new Vector3(width, crown, width), piece.Material);
+                            new Vector3(width, crown, width), CastleVisualStyle.Verdigris, true);
                     }
                     break;
                 }
@@ -378,7 +378,7 @@ namespace CastleArchitect.TileSolver
                     float px = leaf * (doorWidth * 0.5f) + (plank - 1.5f) * plankWidth;
                     AddCube(root, "Wooden door plank", new Vector3(px, (spring + inner) * 0.44f, depth * 0.38f),
                         new Vector3(plankWidth * 0.94f, (spring + inner) * 0.88f, depth * 0.11f),
-                        plank % 3 == 0 ? CastleVisualStyle.DarkWood : CastleVisualStyle.Wood, true);
+                        CastleVisualStyle.Wood, true);
                 }
                 AddCube(root, "Iron cross strap", new Vector3(leaf * doorWidth * 0.5f,
                     height * 0.19f, depth * 0.45f), new Vector3(doorWidth * 0.91f, height * 0.025f,
@@ -456,11 +456,11 @@ namespace CastleArchitect.TileSolver
             if (crownVariant == 1)
                 AddCylinder(root, "Raised tower crown", new Vector3(0f, height * 1.15f, 0f),
                     new Vector3(diameter * 0.78f, height * 0.10f, diameter * 0.78f),
-                    CastleVisualStyle.LightStone);
+                    CastleVisualStyle.Roof);
             else if (crownVariant == 2)
                 AddCylinder(root, "Open tower lantern", new Vector3(0f, height * 1.19f, 0f),
                     new Vector3(diameter * 0.35f, height * 0.18f, diameter * 0.35f),
-                    CastleVisualStyle.DarkStone);
+                    CastleVisualStyle.Roof);
             for (int i = 0; i < 8; i++)
             {
                 float angle = (i + 0.5f) * Mathf.PI * 0.25f;
@@ -609,7 +609,7 @@ namespace CastleArchitect.TileSolver
                             var window = AddCube(root, "Gable window", windowCentre +
                                 outward * shortest * 0.021f,
                                 new Vector3(size, size, shortest * 0.025f),
-                                CastleVisualStyle.DarkWood, true);
+                                CastleVisualStyle.Wood, true);
                             window.transform.localRotation = facing;
                         }
                     }
@@ -699,7 +699,7 @@ namespace CastleArchitect.TileSolver
                 var insert = AddCube(root, door ? "Wooden entrance" : "Window inset", centre3 +
                     outward * shortest * 0.014f,
                     new Vector3(featureWidth, featureHeight, shortest * 0.026f),
-                    door ? CastleVisualStyle.Wood : CastleVisualStyle.DarkWood, true);
+                    CastleVisualStyle.Wood, true);
                 insert.transform.localRotation = facing;
                 if (!door)
                 {
@@ -787,7 +787,7 @@ namespace CastleArchitect.TileSolver
                                 levelHeight - levelHeight * 0.01f;
                             float top = levelHeight * 1.01f;
                             AddTaperedCornerTimber(root, join, join,
-                                shortest * 0.04f, shortest * 0.018f,
+                                Mathf.Max(shortest * 0.04f, CastleVisualStyle.MinFeature), shortest * 0.018f,
                                 bottom, top, levelHeight, true, true,
                                 "Stepped roof timber join", CastleVisualStyle.RoofEdge);
                         }
@@ -826,13 +826,13 @@ namespace CastleArchitect.TileSolver
                 if (endsAtRoof || entersFromRoof)
                     AddTaperedCornerTimber(root, point,
                         corners[corner] - outward.normalized * (shortest * 0.018f),
-                        shortest * 0.046f, shortest * 0.026f,
+                        Mathf.Max(shortest * 0.046f, CastleVisualStyle.MinFeature), shortest * 0.026f,
                         postBottom, postTop, levelHeight, entersFromRoof, endsAtRoof);
                 else
                     AddCube(root, "Shared corner timber",
                         new Vector3(point.x, postTop * 0.5f, point.y),
                         new Vector3(shortest * 0.046f, postTop,
-                            shortest * 0.046f), CastleVisualStyle.Wood);
+                            shortest * 0.046f), CastleVisualStyle.Wood, true);
             }
         }
 
@@ -1682,7 +1682,8 @@ namespace CastleArchitect.TileSolver
         {
             Vector2 span = b - a;
             if (span.sqrMagnitude < 0.000001f) return;
-            Vector2 offset = new Vector2(-span.y, span.x).normalized * shortest * 0.018f;
+            Vector2 offset = new Vector2(-span.y, span.x).normalized *
+                Mathf.Max(shortest * 0.018f, CastleVisualStyle.MinFeature * 0.5f);
             float lift = shortest * 0.009f;
             ridges.AddQuad(V(a - offset, aHeight + lift), V(b - offset, bHeight + lift),
                 V(b + offset, bHeight + lift), V(a + offset, aHeight + lift), Vector3.up);

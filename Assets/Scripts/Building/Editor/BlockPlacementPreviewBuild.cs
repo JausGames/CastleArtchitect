@@ -246,8 +246,8 @@ namespace CastleArchitect.Building.Editor
             if (ground == null || lines == null)
                 throw new InvalidOperationException("Story 001 grid materials are required for the placement preview.");
 
-            Shader blockShader = Shader.Find("Standard");
-            if (blockShader == null) throw new InvalidOperationException("Unity Standard shader is unavailable.");
+            Shader blockShader = Shader.Find("Universal Render Pipeline/Lit");
+            if (blockShader == null) throw new InvalidOperationException("URP Lit shader is unavailable.");
             BlockPalette palette = EnsurePalette(blockShader);
             AssetDatabase.SaveAssets();
 

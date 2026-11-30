@@ -1,0 +1,310 @@
+using System.Collections.Generic;
+using CastleArchitect.Grid;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+namespace CastleArchitect.Building
+{
+    /// <summary>A non-interactive, translucent silhouette of the result under the pointer.</summary>
+    internal sealed class PlacementHoverPreview
+    {
+        private readonly CastleState _state;
+        private readonly GridData _grid;
+        private readonly Transform _root;
+        private readonly Material _valid;
+        private readonly Material _invalid;
+        private readonly Material _changed;
+        private readonly List<GameObject> _objects = new List<GameObject>();
+        private CellAddress? _lastCell;
+        private string _lastType;
+        private int _lastColor;
+        private bool _lastRepaint;
+        private int _revision;
+        private int _drawnRevision = -1;
+
+        internal string Description { get; private set; }
+
+        internal PlacementHoverPreview(Transform parent, GridData grid, CastleState state)
+        {
+            _grid = grid;
+            _state = state;
+            _root = new GameObject("Placement Preview").transform;
+            _root.SetParent(parent, false);
+            _valid = MakeMaterial("Valid placement", new Color(0.30f, 0.87f, 0.73f, 0.43f));
+            _invalid = MakeMaterial("Invalid placement", new Color(0.97f, 0.37f, 0.34f, 0.44f));
+            _changed = MakeMaterial("Affected neighbors", new Color(1f, 0.73f, 0.35f, 0.32f));
+            _state.StateChanged += Invalidate;
+        }
+
+        private static Material MakeMaterial(string name, Color color)
+        {
+            Shader shader = Shader.Find("Universal Render Pipeline/Unlit");
+            if (shader == null)
+                throw new System.InvalidOperationException("URP Unlit shader is missing from this build.");
+            var material = new Material(shader) { name = name, color = color };
+            material.SetFloat("_Surface", 1f);
+            material.SetOverrideTag("RenderType", "Transparent");
+            material.SetInt("_SrcBlend", (int)BlendMode.SrcAlpha);
+            material.SetInt("_DstBlend", (int)BlendMode.OneMinusSrcAlpha);
+            material.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            material.SetInt("_ZWrite", 0);
+            material.renderQueue = (int)RenderQueue.Transparent;
+            return material;
+        }
+
+        private void Invalidate() => _revision++;
+
+        internal void Hide()
+        {
+            if (!_lastCell.HasValue) return;
+            ClearObjects();
+            _lastCell = null;
+            Description = null;
+        }
+
+        internal void Show(CellAddress cell, string typeId, int colorIndex, float levelHeight,
+            float footprintFraction, bool repaint = false)
+        {
+            if (_lastCell.HasValue && _lastCell.Value.Equals(cell) && _lastType == typeId &&
+                _lastColor == colorIndex && _lastRepaint == repaint &&
+                _drawnRevision == _revision) return;
+
+            ClearObjects();
+            _lastCell = cell;
+            _lastType = typeId;
+            _lastColor = colorIndex;
+            _lastRepaint = repaint;
+            _drawnRevision = _revision;
+            bool valid = repaint ?
+                _state.TryGetBlock(cell, out BlockRecord existing) &&
+                existing.TypeId != _state.KeepTypeId :
+                _state.CanPlace(cell, typeId, colorIndex);
+            CellShape shape = !valid ? CellShape.Empty : repaint ?
+                _state.Classify(cell) : _state.PreviewClassify(cell, cell, typeId, colorIndex);
+            bool bridge = valid && (repaint ? _state.IsBridge(cell) :
+                _state.PreviewIsBridge(cell, typeId));
+            bool terrace = valid && (repaint ? _state.IsTerrace(cell) :
+                _state.PreviewIsTerrace(cell, cell, typeId, colorIndex));
+            int[] quad = _grid.Quads[cell.QuadIndex];
+            Vector2 centre = Vector2.zero;
+            float shortest = float.PositiveInfinity;
+            for (int i = 0; i < 4; i++)
+            {
+                centre += _grid.Vertices[quad[i]];
+                shortest = Mathf.Min(shortest,
+                    Vector2.Distance(_grid.Vertices[quad[i]], _grid.Vertices[quad[(i + 1) % 4]]));
+            }
+            centre *= 0.25f;
+            float width = shortest * footprintFraction;
+            _root.localPosition = new Vector3(centre.x, cell.HeightStep * levelHeight, centre.y);
+            Material material = valid ? _valid : _invalid;
+            DrawSilhouette(shape, cell, centre, width, levelHeight, material, bridge, terrace);
+
+            int changed = valid && !repaint ? HighlightChangedNeighbors(cell, typeId, colorIndex, levelHeight,
+                footprintFraction) : 0;
+            Description = valid ? (repaint ? "Repaint " : "Place ") +
+                (bridge ? "Bridge arch" : terrace ? "Terrace" : shape.ToString()) +
+                (repaint ? "  •  color " + (colorIndex + 1) : "") +
+                (changed > 0 ? "  •  " + changed +
+                " nearby " + (changed == 1 ? "piece changes" : "pieces change") : "") :
+                (repaint ? "No block to repaint" : "Cannot place: support or height required");
+        }
+
+        private int HighlightChangedNeighbors(CellAddress cell, string typeId, int colorIndex, float height,
+            float footprintFraction)
+        {
+            var candidates = new HashSet<CellAddress>();
+            foreach (int vertex in _state.Topology.GetCorners(cell.QuadIndex))
+                foreach (int quad in _state.Topology.GetVertexQuads(vertex))
+                {
+                    candidates.Add(new CellAddress(quad, cell.HeightStep));
+                    for (int layer = 0; layer < cell.HeightStep; layer++)
+                        candidates.Add(new CellAddress(quad, layer));
+                }
+            if (cell.HeightStep + 1 < _state.MaximumHeightSteps)
+                candidates.Add(new CellAddress(cell.QuadIndex, cell.HeightStep + 1));
+            bool movingKeep = typeId == _state.KeepTypeId;
+            if (movingKeep)
+            {
+                candidates.Add(_state.KeepCell);
+                foreach (int vertex in _state.Topology.GetCorners(_state.KeepCell.QuadIndex))
+                    foreach (int quad in _state.Topology.GetVertexQuads(vertex))
+                        candidates.Add(new CellAddress(quad, _state.KeepCell.HeightStep));
+            }
+
+            int changed = 0;
+            foreach (CellAddress nearby in candidates)
+            {
+                if (nearby.Equals(cell)) continue;
+                bool shapeChanges = _state.Classify(nearby) !=
+                    _state.PreviewClassify(nearby, cell, typeId, colorIndex);
+                bool joinChanges = !_state.IsSolid(cell) &&
+                    SharesSideAtSameLevel(cell, nearby) && _state.IsSolid(nearby);
+                bool finishChanges = !_state.IsSolid(cell) &&
+                    nearby.QuadIndex == cell.QuadIndex &&
+                    Mathf.Abs(nearby.HeightStep - cell.HeightStep) == 1 &&
+                    _state.IsSolid(nearby);
+                if (!shapeChanges && !joinChanges && !finishChanges) continue;
+                changed++;
+                int[] vertices = _grid.Quads[nearby.QuadIndex];
+                Vector2 centre = Vector2.zero;
+                float shortest = float.PositiveInfinity;
+                for (int i = 0; i < 4; i++)
+                {
+                    centre += _grid.Vertices[vertices[i]];
+                    shortest = Mathf.Min(shortest,
+                        Vector2.Distance(_grid.Vertices[vertices[i]],
+                            _grid.Vertices[vertices[(i + 1) % 4]]));
+                }
+                centre *= 0.25f;
+                Vector3 offset = new Vector3(centre.x - _root.localPosition.x,
+                    height * (nearby.HeightStep - cell.HeightStep + 1.08f),
+                    centre.y - _root.localPosition.z);
+                AddPrimitive("Neighbor changes", PrimitiveType.Cube, offset,
+                    new Vector3(shortest * footprintFraction * 0.80f, height * 0.09f,
+                        shortest * footprintFraction * 0.80f), _changed);
+            }
+            return changed;
+        }
+
+        private bool SharesSideAtSameLevel(CellAddress a, CellAddress b)
+        {
+            if (a.HeightStep != b.HeightStep) return false;
+            for (int side = 0; side < 4; side++)
+                if (_state.Topology.GetNeighbor(a.QuadIndex, side) == b.QuadIndex) return true;
+            return false;
+        }
+
+        private void DrawSilhouette(CellShape shape, CellAddress cell, Vector2 centre,
+            float width, float height, Material material, bool bridge, bool terrace)
+        {
+            if (bridge)
+            {
+                _state.TryGetBridgeAxis(cell, out int side);
+                Vector2 edge = (_grid.Vertices[_grid.Quads[cell.QuadIndex][side]] +
+                    _grid.Vertices[_grid.Quads[cell.QuadIndex][(side + 1) % 4]]) * 0.5f;
+                Vector3 direction = new Vector3(edge.x - centre.x, 0f, edge.y - centre.y);
+                Quaternion rotation = Quaternion.LookRotation(direction);
+                GameObject deck = AddPrimitive("Bridge deck preview", PrimitiveType.Cube,
+                    new Vector3(0f, height * 0.16f, 0f),
+                    new Vector3(width * 0.75f, height * 0.25f, width), material);
+                deck.transform.localRotation = rotation;
+                for (int rail = -1; rail <= 1; rail += 2)
+                {
+                    GameObject parapet = AddPrimitive("Bridge parapet preview", PrimitiveType.Cube,
+                        new Vector3(rail * width * 0.33f, height * 0.37f, 0f),
+                        new Vector3(width * 0.10f, height * 0.28f, width), material);
+                    parapet.transform.localRotation = rotation;
+                }
+                return;
+            }
+            switch (shape)
+            {
+                case CellShape.Tower:
+                    AddPrimitive("Tower preview", PrimitiveType.Cylinder,
+                        new Vector3(0f, height * 0.5f, 0f),
+                        new Vector3(width * 0.64f, height * 0.5f, width * 0.64f), material);
+                    AddPrimitive("Platform preview", PrimitiveType.Cylinder,
+                        new Vector3(0f, height * 1.04f, 0f),
+                        new Vector3(width * 0.76f, height * 0.06f, width * 0.76f), material);
+                    break;
+                case CellShape.Wall:
+                    AddPrimitive("Wall preview", PrimitiveType.Cube,
+                        new Vector3(0f, height * 0.5f, 0f),
+                        new Vector3(width * 0.36f, height, width * 0.36f), material);
+                    int[] corners = _grid.Quads[cell.QuadIndex];
+                    for (int side = 0; side < 4; side++)
+                    {
+                        int neighbor = _state.Topology.GetNeighbor(cell.QuadIndex, side);
+                        if (neighbor < 0 || !_state.IsSolid(new CellAddress(neighbor, cell.HeightStep)))
+                            continue;
+                        Vector2 edge = (_grid.Vertices[corners[side]] +
+                            _grid.Vertices[corners[(side + 1) % 4]]) * 0.5f;
+                        Vector3 span = new Vector3(edge.x - centre.x, 0f, edge.y - centre.y);
+                        GameObject arm = AddPrimitive("Wall join preview", PrimitiveType.Cube,
+                            span * 0.5f + Vector3.up * height * 0.5f,
+                            new Vector3(width * 0.29f, height, span.magnitude + width * 0.10f),
+                            material);
+                        arm.transform.localRotation = Quaternion.LookRotation(span);
+                    }
+                    break;
+                case CellShape.House:
+                    AddPrimitive("House preview", PrimitiveType.Cube,
+                        new Vector3(0f, height * 0.5f, 0f),
+                        new Vector3(width * 0.94f, height, width * 0.94f), material);
+                    if (terrace)
+                        AddPrimitive("Terrace preview", PrimitiveType.Cube,
+                            new Vector3(0f, height * 1.03f, 0f),
+                            new Vector3(width, height * 0.09f, width), material);
+                    else
+                    {
+                        AddRoofPlane(-1f, width, height, material);
+                        AddRoofPlane(1f, width, height, material);
+                    }
+                    break;
+                case CellShape.Gate:
+                    for (int side = -1; side <= 1; side += 2)
+                        AddPrimitive("Gate pier preview", PrimitiveType.Cube,
+                            new Vector3(side * width * 0.36f, height * 0.5f, 0f),
+                            new Vector3(width * 0.22f, height, width * 0.36f), material);
+                    AddPrimitive("Gate arch preview", PrimitiveType.Cube,
+                        new Vector3(0f, height * 0.88f, 0f),
+                        new Vector3(width * 0.8f, height * 0.24f, width * 0.36f), material);
+                    break;
+                case CellShape.Keep:
+                    AddPrimitive("Keep preview", PrimitiveType.Cube,
+                        new Vector3(0f, height * 0.5f, 0f),
+                        new Vector3(width * 0.85f, height, width * 0.85f), material);
+                    break;
+                default:
+                    AddPrimitive("Cell preview", PrimitiveType.Cube,
+                        new Vector3(0f, height * 0.5f, 0f),
+                        new Vector3(width * 0.8f, height, width * 0.8f), material);
+                    break;
+            }
+        }
+
+        private void AddRoofPlane(float side, float width, float height, Material material)
+        {
+            GameObject plane = AddPrimitive("Roof preview", PrimitiveType.Cube,
+                new Vector3(side * width * 0.24f, height * 1.17f, 0f),
+                new Vector3(width * 0.62f, height * 0.055f, width * 1.05f), material);
+            plane.transform.localRotation = Quaternion.Euler(0f, 0f, -side * 31f);
+        }
+
+        private GameObject AddPrimitive(string name, PrimitiveType primitive, Vector3 position,
+            Vector3 scale, Material material)
+        {
+            GameObject obj = GameObject.CreatePrimitive(primitive);
+            obj.name = name;
+            obj.transform.SetParent(_root, false);
+            obj.transform.localPosition = position;
+            obj.transform.localScale = scale;
+            obj.GetComponent<MeshRenderer>().sharedMaterial = material;
+            UnityEngine.Object.Destroy(obj.GetComponent<Collider>());
+            _objects.Add(obj);
+            return obj;
+        }
+
+        private void ClearObjects()
+        {
+            foreach (GameObject obj in _objects)
+                if (obj != null)
+                {
+                    obj.SetActive(false);
+                    UnityEngine.Object.Destroy(obj);
+                }
+            _objects.Clear();
+        }
+
+        internal void Dispose()
+        {
+            _state.StateChanged -= Invalidate;
+            ClearObjects();
+            if (_root != null) UnityEngine.Object.Destroy(_root.gameObject);
+            UnityEngine.Object.Destroy(_valid);
+            UnityEngine.Object.Destroy(_invalid);
+            UnityEngine.Object.Destroy(_changed);
+        }
+    }
+}

@@ -788,12 +788,12 @@ namespace CastleArchitect.TileSolver.Editor
         public static void CreatePreviewScene()
         {
             var scene = EditorSceneManager.OpenScene("Assets/Scripts/Building/BlockPlacementPreview.unity", OpenSceneMode.Single);
-            Shader shader = Shader.Find("Standard");
-            if (shader == null) throw new InvalidOperationException("Unity Standard shader unavailable.");
+            Shader shader = Shader.Find("Universal Render Pipeline/Lit");
+            if (shader == null) throw new InvalidOperationException("URP Lit shader unavailable.");
             Material ground = AssetDatabase.LoadAssetAtPath<Material>("Assets/Scripts/Grid/GridGround.mat");
             if (ground == null) throw new InvalidOperationException("Saved ground material unavailable.");
             ground.shader = shader;
-            ground.SetFloat("_Glossiness", 0.04f);
+            ground.SetFloat("_Smoothness", 0.04f);
             ground.SetFloat("_Metallic", 0f);
             EditorUtility.SetDirty(ground);
 
