@@ -1,0 +1,10 @@
+scene,state,quality,resolution,avg_ms,max_ms,frames
+SiegePreview,build,full,1280x720,0.725,3.029,6897
+SiegePreview,test,full,1280x720,0.727,2.045,6875
+SiegePreview,review,full,1280x720,0.728,1.963,6866
+SiegePreview,menu,full,1280x720,0.736,8.849,6795
+scene,state,quality,resolution,avg_ms,max_ms,frames
+SiegePreview,build,constrained,1280x720,0.652,7.187,7670
+SiegePreview,test,constrained,1280x720,0.654,7.542,7641
+SiegePreview,review,constrained,1280x720,0.654,4.617,7651
+SiegePreview,menu,constrained,1280x720,0.650,7.162,7695

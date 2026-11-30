@@ -1,0 +1,15 @@
+Reviewed-Content-Hash: Assets/Data/Lighting/LightingProfiles.json 0a7f54fe6cf5d6c50954c5a05f1ab4a700d5c90b
+Reviewed-Content-Hash: Assets/Data/Lighting/LightingProfiles.md 3e8f31c5faa0db8a3041abe61aa4376b48f8c08a
+Reviewed-Content-Hash: Assets/Scripts/View/LightingProfile.cs 0fab775f16be197c37511386cd5686e0eff97d28
+Reviewed-Content-Hash: Assets/Scripts/View/StateLightingController.cs 24ee1a44ac0f3c0e508cb33a941ed0da2cc9a36c
+Reviewed-Content-Hash: Assets/Scripts/View/LightingLaunchOptions.cs 1b5d75e00ff8fcd3e01e26746d51d1a39839e51b
+Reviewed-Content-Hash: Assets/Scripts/View/LightingHudHider.cs 81260bbb775c05bbb90cd080dec331c389f2db82
+Reviewed-Content-Hash: Assets/Scripts/View/LightingCameraOverride.cs c0525e488368bc576517d43716e7a17fc10fa8a2
+Reviewed-Content-Hash: Assets/Scripts/View/LightingFrameTimeRecorder.cs 9bb919209ad84af3e2cff9dc6ec35170648e0b7e
+Reviewed-Content-Hash: Assets/Scripts/View/LightingDemoCastle.cs 55f2f26c60031f845f242056710b7eb8fda9d4df
+Reviewed-Content-Hash: Assets/Scripts/View/Editor/StateLightingBuild.cs 0711af3e75ff4a6d7d01c15e8ec1b4f0def15b65
+Reviewed-Content-Hash: Assets/Scripts/Siege/SiegePhaseLighting.cs 29b00674919d516030996ea747535708e9ff0fd5
+Reviewed-Content-Hash: Assets/Scripts/Siege/Editor/SiegePreviewBuild.cs 6640ac3d80483f27073bf94d156a8dbc87cf03ae
+Reviewed-Content-Hash: Assets/Scripts/TileSolver/Editor/TileSolverPreviewBuild.cs 8dfab0e2a3df86e7ec94aa761b3750c70c54c917
+Reviewed-Content-Hash: Assets/Settings/URP-Renderer.asset 21f88127c06e7204b82b2d35b4df7e4b8bd515ca
+Reviewed-Content-Hash: Assets/Settings/URP-Pipeline.asset 9a651298f4345ef1520801c417a1dbe5623a5115

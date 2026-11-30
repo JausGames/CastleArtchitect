@@ -37,7 +37,7 @@ RenderSettings:
   m_ReflectionBounces: 1
   m_ReflectionIntensity: 1
   m_CustomReflection: {fileID: 0}
-  m_Sun: {fileID: 1470346045}
+  m_Sun: {fileID: 1507150462}
   m_UseRadianceAmbientProbe: 0
 --- !u!157 &3
 LightmapSettings:
@@ -119,7 +119,7 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
---- !u!1 &76417191
+--- !u!1 &133898526
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -127,13 +127,13 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 76417198}
-  - component: {fileID: 76417197}
-  - component: {fileID: 76417196}
-  - component: {fileID: 76417195}
-  - component: {fileID: 76417194}
-  - component: {fileID: 76417193}
-  - component: {fileID: 76417192}
+  - component: {fileID: 133898533}
+  - component: {fileID: 133898532}
+  - component: {fileID: 133898531}
+  - component: {fileID: 133898530}
+  - component: {fileID: 133898529}
+  - component: {fileID: 133898528}
+  - component: {fileID: 133898527}
   m_Layer: 0
   m_Name: Siege
   m_TagString: Untagged
@@ -141,119 +141,90 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &76417192
+--- !u!114 &133898527
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 76417191}
+  m_GameObject: {fileID: 133898526}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 891ab9ba1bfdc6c4f9e5fbf5657263f1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CastleArchitect.Siege.TowerFireController
-  _director: {fileID: 76417197}
-  _grid: {fileID: 320381938}
+  _director: {fileID: 133898532}
+  _grid: {fileID: 1790446224}
   _towerData: {fileID: 4900000, guid: ed63f7010d9dc0546971b91f0c926a50, type: 3}
   _shotMaterial: {fileID: 2100000, guid: e28c245a22d6b84419bc9e5b208ca0a7, type: 2}
---- !u!114 &76417193
+--- !u!114 &133898528
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 76417191}
+  m_GameObject: {fileID: 133898526}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 529bde7fc87b8e94a987f2bbb849c374, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CastleArchitect.UI.EndScreens
-  _director: {fileID: 76417197}
---- !u!114 &76417194
+  _director: {fileID: 133898532}
+--- !u!114 &133898529
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 76417191}
+  m_GameObject: {fileID: 133898526}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 459c240839bd5234ba9685a5cca266e0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CastleArchitect.Siege.HealthDamageView
-  _director: {fileID: 76417197}
-  _grid: {fileID: 320381938}
---- !u!114 &76417195
+  _director: {fileID: 133898532}
+  _grid: {fileID: 1790446224}
+--- !u!114 &133898530
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 76417191}
+  m_GameObject: {fileID: 133898526}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1dfa96e78c558f24e840aea3c6f31af3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CastleArchitect.UI.PhaseHud
-  _director: {fileID: 76417197}
---- !u!114 &76417196
+  _director: {fileID: 133898532}
+--- !u!114 &133898531
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 76417191}
+  m_GameObject: {fileID: 133898526}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 92f24efe06912fa4f864bb95ae38cbe0, type: 3}
+  m_Script: {fileID: 11500000, guid: 67c49027ad451f748948e4d3f4c7b7db, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CastleArchitect.Siege.PhaseAtmosphere
-  _director: {fileID: 76417197}
-  _sun: {fileID: 1470346045}
-  _camera: {fileID: 634170698}
-  _blendRate: 4
-  _build:
-    LightColor: {r: 1, g: 0.91, b: 0.82, a: 1}
-    LightIntensity: 1.15
-    LightAngles: {x: 50, y: -30, z: 0}
-    ShadowStrength: 0.55
-    AmbientSky: {r: 0.65, g: 0.68, b: 0.75, a: 1}
-    AmbientEquator: {r: 0.48, g: 0.48, b: 0.53, a: 1}
-    AmbientGround: {r: 0.3, g: 0.29, b: 0.32, a: 1}
-    Background: {r: 0.61, g: 0.69, b: 0.72, a: 1}
-  _test:
-    LightColor: {r: 1, g: 0.7, b: 0.42, a: 1}
-    LightIntensity: 1.35
-    LightAngles: {x: 20, y: -30, z: 0}
-    ShadowStrength: 0.95
-    AmbientSky: {r: 0.3, g: 0.38, b: 0.6, a: 1}
-    AmbientEquator: {r: 0.2, g: 0.25, b: 0.4, a: 1}
-    AmbientGround: {r: 0.08, g: 0.09, b: 0.16, a: 1}
-    Background: {r: 0.16, g: 0.2, b: 0.3, a: 1}
-  _review:
-    LightColor: {r: 0.9, g: 0.93, b: 1, a: 1}
-    LightIntensity: 0.95
-    LightAngles: {x: 80, y: -30, z: 0}
-    ShadowStrength: 0.2
-    AmbientSky: {r: 0.72, g: 0.75, b: 0.8, a: 1}
-    AmbientEquator: {r: 0.6, g: 0.62, b: 0.66, a: 1}
-    AmbientGround: {r: 0.42, g: 0.42, b: 0.46, a: 1}
-    Background: {r: 0.66, g: 0.69, b: 0.71, a: 1}
---- !u!114 &76417197
+  m_EditorClassIdentifier: Assembly-CSharp::CastleArchitect.Siege.SiegePhaseLighting
+  _director: {fileID: 133898532}
+  _lighting: {fileID: 1126942780}
+--- !u!114 &133898532
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 76417191}
+  m_GameObject: {fileID: 133898526}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: b476a57fa7c02194aa7706bb38673083, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CastleArchitect.Siege.SiegeDirector
-  _placement: {fileID: 459852392}
-  _grid: {fileID: 320381938}
+  _placement: {fileID: 1492863964}
+  _grid: {fileID: 1790446224}
   _waveData: {fileID: 4900000, guid: 0cc35cb3ae0f89c48a272fbac12c1bed, type: 3}
   _walkerMaterial: {fileID: 2100000, guid: 3c53da962567912499f44a1350d7dde9, type: 2}
   _pathSettings:
@@ -262,13 +233,13 @@ MonoBehaviour:
     _wallBreakCost: 50
     _towerBreakCost: 60
     _houseBreakCost: 80
---- !u!4 &76417198
+--- !u!4 &133898533
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 76417191}
+  m_GameObject: {fileID: 133898526}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -277,7 +248,7 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &320381937
+--- !u!1 &310438937
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -285,47 +256,42 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 320381939}
-  - component: {fileID: 320381941}
-  - component: {fileID: 320381940}
-  - component: {fileID: 320381938}
+  - component: {fileID: 310438939}
+  - component: {fileID: 310438938}
   m_Layer: 0
-  m_Name: Castle Ground
+  m_Name: Incremental Tile Solver
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &320381938
+--- !u!114 &310438938
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 320381937}
+  m_GameObject: {fileID: 310438937}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 64350cd8e34f9ca49b8b9555626f7a5f, type: 3}
+  m_Script: {fileID: 11500000, guid: 5ce384169d4dd2646adc4653de5cd9ed, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CastleArchitect.Grid.GridRenderer
+  m_EditorClassIdentifier: Assembly-CSharp::CastleArchitect.TileSolver.TileSolverView
+  _gridRenderer: {fileID: 1790446224}
+  _placement: {fileID: 1492863964}
+  _catalog: {fileID: 11400000, guid: 8a85a3c8aec0cf54697a07f716dac63c, type: 2}
   _settings:
-    _radius: 5
-    _hexSpacing: 1
-    _irregularity: 0.12
-    _relaxationStrength: 0.35
-    _relaxationIterations: 5
+    _millisecondsPerFrame: 1.5
+    _costJitter: 0.12
     _seed: 173
-  _regionPosition: {x: 0, y: 0}
-  _groundMaterialAsset: {fileID: 2100000, guid: fa6abf814b12c2f4187cc77191efcad3, type: 2}
-  _lineMaterialAsset: {fileID: 2100000, guid: 9f85ddd9f924c6845a6f49b9097c1732, type: 2}
-  _gridVisible: 1
---- !u!4 &320381939
+  _seedPreviewCorner: 1
+--- !u!4 &310438939
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 320381937}
+  m_GameObject: {fileID: 310438937}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -334,67 +300,7 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!23 &320381940
-MeshRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 320381937}
-  m_Enabled: 1
-  m_CastShadows: 1
-  m_ReceiveShadows: 1
-  m_DynamicOccludee: 1
-  m_StaticShadowCaster: 0
-  m_MotionVectors: 1
-  m_LightProbeUsage: 1
-  m_ReflectionProbeUsage: 1
-  m_RayTracingMode: 2
-  m_RayTraceProcedural: 0
-  m_RayTracingAccelStructBuildFlagsOverride: 0
-  m_RayTracingAccelStructBuildFlags: 1
-  m_SmallMeshCulling: 1
-  m_ForceMeshLod: -1
-  m_MeshLodSelectionBias: 0
-  m_RenderingLayerMask: 1
-  m_RendererPriority: 0
-  m_Materials:
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  m_StaticBatchInfo:
-    firstSubMesh: 0
-    subMeshCount: 0
-  m_StaticBatchRoot: {fileID: 0}
-  m_ProbeAnchor: {fileID: 0}
-  m_LightProbeVolumeOverride: {fileID: 0}
-  m_ScaleInLightmap: 1
-  m_ReceiveGI: 1
-  m_PreserveUVs: 0
-  m_IgnoreNormalsForChartDetection: 0
-  m_ImportantGI: 0
-  m_StitchLightmapSeams: 1
-  m_SelectedEditorRenderState: 3
-  m_MinimumChartSize: 4
-  m_AutoUVMaxDistance: 0.5
-  m_AutoUVMaxAngle: 89
-  m_LightmapParameters: {fileID: 0}
-  m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
-  m_SortingOrder: 0
-  m_MaskInteraction: 0
-  m_AdditionalVertexStreams: {fileID: 0}
---- !u!33 &320381941
-MeshFilter:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 320381937}
-  m_Mesh: {fileID: 0}
---- !u!1 &459852391
+--- !u!1 &1059940194
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -402,61 +308,9 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 459852393}
-  - component: {fileID: 459852392}
-  m_Layer: 0
-  m_Name: Block Placement
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &459852392
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 459852391}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 9cd490c942bf30949a0b43fc54e5c1ee, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CastleArchitect.Building.BlockPlacementController
-  _gridRenderer: {fileID: 320381938}
-  _palette: {fileID: 11400000, guid: 2af3ce56ac22a5749aeb7277d414895a, type: 2}
-  _viewCamera: {fileID: 634170698}
-  _settings:
-    _heightStepCount: 4
-    _blockHeight: 0.36
-    _footprintFraction: 0.72
-  _seedPreviewBlocks: 1
---- !u!4 &459852393
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 459852391}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &634170697
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 634170700}
-  - component: {fileID: 634170698}
-  - component: {fileID: 634170699}
+  - component: {fileID: 1059940197}
+  - component: {fileID: 1059940195}
+  - component: {fileID: 1059940196}
   m_Layer: 0
   m_Name: Orbit Camera
   m_TagString: MainCamera
@@ -464,13 +318,13 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!20 &634170698
+--- !u!20 &1059940195
 Camera:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 634170697}
+  m_GameObject: {fileID: 1059940194}
   m_Enabled: 1
   serializedVersion: 2
   m_ClearFlags: 2
@@ -515,19 +369,19 @@ Camera:
   m_OcclusionCulling: 1
   m_StereoConvergence: 10
   m_StereoSeparation: 0.022
---- !u!114 &634170699
+--- !u!114 &1059940196
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 634170697}
+  m_GameObject: {fileID: 1059940194}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: ddd8b9b7a2d323641889b56f3d3acb65, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CastleArchitect.View.OrbitCamera
-  _target: {fileID: 320381939}
+  _target: {fileID: 1790446225}
   _targetOffset: {x: 0, y: 0, z: 0}
   _yaw: 28
   _pitch: 55
@@ -536,13 +390,13 @@ MonoBehaviour:
   _zoomSensitivity: 0.05
   _minimumDistance: 8
   _maximumDistance: 50
---- !u!4 &634170700
+--- !u!4 &1059940197
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 634170697}
+  m_GameObject: {fileID: 1059940194}
   serializedVersion: 2
   m_LocalRotation: {x: 0.4480327, y: 0.21458733, z: -0.1117071, w: 0.8606628}
   m_LocalPosition: {x: -3.096695, y: 9.420249, z: -5.824036}
@@ -551,7 +405,7 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1316911111
+--- !u!1 &1126942779
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -559,42 +413,40 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 1316911113}
-  - component: {fileID: 1316911112}
+  - component: {fileID: 1126942781}
+  - component: {fileID: 1126942780}
   m_Layer: 0
-  m_Name: Incremental Tile Solver
+  m_Name: State Lighting
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &1316911112
+--- !u!114 &1126942780
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1316911111}
+  m_GameObject: {fileID: 1126942779}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5ce384169d4dd2646adc4653de5cd9ed, type: 3}
+  m_Script: {fileID: 11500000, guid: 5f43319fc9f672442a18154937e2d502, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CastleArchitect.TileSolver.TileSolverView
-  _gridRenderer: {fileID: 320381938}
-  _placement: {fileID: 459852392}
-  _catalog: {fileID: 11400000, guid: 8a85a3c8aec0cf54697a07f716dac63c, type: 2}
-  _settings:
-    _millisecondsPerFrame: 1.5
-    _costJitter: 0.12
-    _seed: 173
-  _seedPreviewCorner: 1
---- !u!4 &1316911113
+  m_EditorClassIdentifier: Assembly-CSharp::CastleArchitect.View.StateLightingController
+  _profileData: {fileID: 4900000, guid: 26d6010bb3d07f3438eb4d9d6899a168, type: 3}
+  _sun: {fileID: 1507150462}
+  _camera: {fileID: 1059940195}
+  _grid: {fileID: 1790446224}
+  _rendererData: {fileID: 11400000, guid: 361531de8e2076245a25736e30e52508, type: 2}
+  _initialState: build
+--- !u!4 &1126942781
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1316911111}
+  m_GameObject: {fileID: 1126942779}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -603,7 +455,7 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1470346044
+--- !u!1 &1492863963
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -611,8 +463,60 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 1470346046}
-  - component: {fileID: 1470346045}
+  - component: {fileID: 1492863965}
+  - component: {fileID: 1492863964}
+  m_Layer: 0
+  m_Name: Block Placement
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1492863964
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1492863963}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9cd490c942bf30949a0b43fc54e5c1ee, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CastleArchitect.Building.BlockPlacementController
+  _gridRenderer: {fileID: 1790446224}
+  _palette: {fileID: 11400000, guid: 2af3ce56ac22a5749aeb7277d414895a, type: 2}
+  _viewCamera: {fileID: 1059940195}
+  _settings:
+    _heightStepCount: 4
+    _blockHeight: 0.36
+    _footprintFraction: 0.72
+  _seedPreviewBlocks: 1
+--- !u!4 &1492863965
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1492863963}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1507150461
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1507150463}
+  - component: {fileID: 1507150462}
   m_Layer: 0
   m_Name: Sun
   m_TagString: Untagged
@@ -620,13 +524,13 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!108 &1470346045
+--- !u!108 &1507150462
 Light:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1470346044}
+  m_GameObject: {fileID: 1507150461}
   m_Enabled: 1
   serializedVersion: 12
   m_Type: 1
@@ -685,13 +589,13 @@ Light:
   m_LightUnit: 1
   m_LuxAtDistance: 1
   m_EnableSpotReflector: 1
---- !u!4 &1470346046
+--- !u!4 &1507150463
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1470346044}
+  m_GameObject: {fileID: 1507150461}
   serializedVersion: 2
   m_LocalRotation: {x: 0.41383383, y: -0.24878623, z: 0.118664935, w: 0.86762065}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -700,13 +604,131 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1790446223
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1790446225}
+  - component: {fileID: 1790446227}
+  - component: {fileID: 1790446226}
+  - component: {fileID: 1790446224}
+  m_Layer: 0
+  m_Name: Castle Ground
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1790446224
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1790446223}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 64350cd8e34f9ca49b8b9555626f7a5f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CastleArchitect.Grid.GridRenderer
+  _settings:
+    _radius: 5
+    _hexSpacing: 1
+    _irregularity: 0.12
+    _relaxationStrength: 0.35
+    _relaxationIterations: 5
+    _seed: 173
+  _regionPosition: {x: 0, y: 0}
+  _groundMaterialAsset: {fileID: 2100000, guid: fa6abf814b12c2f4187cc77191efcad3, type: 2}
+  _lineMaterialAsset: {fileID: 2100000, guid: 9f85ddd9f924c6845a6f49b9097c1732, type: 2}
+  _gridVisible: 1
+--- !u!4 &1790446225
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1790446223}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!23 &1790446226
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1790446223}
+  m_Enabled: 1
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
+--- !u!33 &1790446227
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1790446223}
+  m_Mesh: {fileID: 0}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
-  - {fileID: 320381939}
-  - {fileID: 634170700}
-  - {fileID: 1470346046}
-  - {fileID: 459852393}
-  - {fileID: 1316911113}
-  - {fileID: 76417198}
+  - {fileID: 1790446225}
+  - {fileID: 1059940197}
+  - {fileID: 1507150463}
+  - {fileID: 1492863965}
+  - {fileID: 310438939}
+  - {fileID: 1126942781}
+  - {fileID: 133898533}

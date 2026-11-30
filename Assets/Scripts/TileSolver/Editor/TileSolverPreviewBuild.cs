@@ -826,6 +826,7 @@ namespace CastleArchitect.TileSolver.Editor
             var solverObject = new GameObject("Incremental Tile Solver");
             var view = solverObject.AddComponent<TileSolverView>();
             view.Configure(grid, placement, catalog, true);
+            CastleArchitect.View.Editor.StateLightingBuild.AddController("build"); // story 009
             if (!EditorSceneManager.SaveScene(scene, ScenePath))
                 throw new InvalidOperationException("Could not save tile solver preview scene.");
             Debug.Log("Tile solver preview scene saved: " + ScenePath);
@@ -874,6 +875,7 @@ namespace CastleArchitect.TileSolver.Editor
             var galleryObject = new GameObject("Building Gallery");
             var gallery = galleryObject.AddComponent<BuildingGalleryPreview>();
             gallery.Configure(grid, placement, orbit, BuildGalleryFixtures(grid.Data));
+            CastleArchitect.View.Editor.StateLightingBuild.AddController("menu"); // story 009: gallery is the Menu state
             if (!EditorSceneManager.SaveScene(scene, GalleryScenePath))
                 throw new InvalidOperationException("Could not save building gallery scene.");
             Debug.Log("Building gallery saved: " + GalleryScenePath);

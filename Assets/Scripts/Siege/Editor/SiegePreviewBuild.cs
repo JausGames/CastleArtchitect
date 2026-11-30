@@ -42,7 +42,9 @@ namespace CastleArchitect.Siege.Editor
             var siege = new GameObject("Siege");
             var director = siege.AddComponent<SiegeDirector>();
             director.Configure(placement, grid, waveData, EnsureWalkerMaterial());
-            siege.AddComponent<PhaseAtmosphere>().Configure(director, sun, view);
+            // One lighting authority: the data-driven controller, fed by the phase (story 009; replaces PhaseAtmosphere).
+            var lighting = CastleArchitect.View.Editor.StateLightingBuild.AddController("build");
+            siege.AddComponent<SiegePhaseLighting>().Configure(director, lighting);
             siege.AddComponent<PhaseHud>().Configure(director);
             siege.AddComponent<HealthDamageView>().Configure(director, grid);
             siege.AddComponent<EndScreens>().Configure(director);

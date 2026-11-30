@@ -26,7 +26,7 @@ The 7 MVP items of the brief, in its build order. Out of scope is whatever the b
 | 006 | Health, breaches, win/lose | Logic | Complete | N/A |
 | 007 | Auto-firing towers | Visual/Feel | Complete | N/A |
 | 008 | Art pass — built-world palette and materials | Visual/Feel | Complete | N/A |
-| 009 | Art pass — per-state lighting and grading (Build, Test, Review, Menu) | Visual/Feel | Ready | N/A |
+| 009 | Art pass — per-state lighting and grading (Build, Test, Review, Menu) | Visual/Feel | Complete | N/A |
 | 009a | Art pass — Win and Lose lighting and grading | Visual/Feel | Ready | N/A |
 | 010 | Art pass — siege visuals | Visual/Feel | Ready | N/A |
 | 011 | Art pass — clay-tile UI/HUD | UI | Ready | N/A |
