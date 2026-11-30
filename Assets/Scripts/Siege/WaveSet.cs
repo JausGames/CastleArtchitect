@@ -12,6 +12,9 @@ namespace CastleArchitect.Siege
         /// <summary>Uniform scale of the placeholder walker body.</summary>
         public float BodyScale { get; }
 
+        /// <summary>Health points of one walker.</summary>
+        public float Health { get; }
+
         /// <summary>Damage dealt to the attacked block or keep per strike.</summary>
         public float Damage { get; }
 
@@ -22,10 +25,11 @@ namespace CastleArchitect.Siege
         public float AttackRange { get; }
 
         /// <summary>Create walker stats.</summary>
-        public WalkerStats(float speed, float bodyScale, float damage, float attackInterval, float attackRange)
+        public WalkerStats(float speed, float bodyScale, float health, float damage, float attackInterval, float attackRange)
         {
             Speed = speed;
             BodyScale = bodyScale;
+            Health = health;
             Damage = damage;
             AttackInterval = attackInterval;
             AttackRange = attackRange;
@@ -56,7 +60,7 @@ namespace CastleArchitect.Siege
     public sealed class WaveSet
     {
         // Wire format: field names are the snake_case JSON keys, bound by exact name.
-        [Serializable] private sealed class WalkerDto { public float speed; public float body_scale; public float damage; public float attack_interval; public float attack_range; }
+        [Serializable] private sealed class WalkerDto { public float speed; public float body_scale; public float health; public float damage; public float attack_interval; public float attack_range; }
         [Serializable] private sealed class WaveDto { public int enemy_count; public float spawn_rate; }
         [Serializable] private sealed class HealthDto
         {
@@ -89,7 +93,7 @@ namespace CastleArchitect.Siege
             for (int i = 0; i < waves.Length; i++)
                 waves[i] = new WaveDefinition(file.waves[i].enemy_count, file.waves[i].spawn_rate);
             HealthDto health = file.health;
-            return new WaveSet(new WalkerStats(file.walker.speed, file.walker.body_scale, file.walker.damage,
+            return new WaveSet(new WalkerStats(file.walker.speed, file.walker.body_scale, file.walker.health, file.walker.damage,
                 file.walker.attack_interval, file.walker.attack_range),
                 new HealthSettings(health.gate, health.wall, health.tower, health.house, health.keep,
                     health.chip_below_fraction, health.crack_below_fraction), waves);

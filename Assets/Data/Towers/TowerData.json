@@ -1,0 +1,8 @@
+{
+  "base_range": 1.5,
+  "range_per_height_step": 0.5,
+  "fire_rate": 2.0,
+  "damage": 8,
+  "projectile_speed": 6.0,
+  "projectile_size": 0.09
+}

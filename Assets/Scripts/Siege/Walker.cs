@@ -27,6 +27,7 @@ namespace CastleArchitect.Siege
         private int _target;
         private Action<int, float> _strike;
         private float _cooldown;
+        private float _health;
         private bool _removed;
 
         /// <summary>Raised once when the walker leaves the field, before it is destroyed.</summary>
@@ -44,6 +45,7 @@ namespace CastleArchitect.Siege
             if (material != null) body.GetComponent<MeshRenderer>().sharedMaterial = material;
             var walker = body.AddComponent<Walker>();
             walker._stats = stats;
+            walker._health = stats.Health;
             walker._grid = grid;
             walker._strike = strike;
             walker._steps = path.Steps;
@@ -67,8 +69,16 @@ namespace CastleArchitect.Siege
             }
         }
 
-        /// <summary>Remove the walker as killed. Story 007 calls this when tower damage kills it.</summary>
+        /// <summary>Remove the walker as killed. <see cref="TakeDamage"/> calls this when health reaches zero.</summary>
         public void Kill() => Remove(WalkerRemoval.Killed);
+
+        /// <summary>Take tower damage (Story 007); the walker is killed when its health reaches zero. Ignored once removed.</summary>
+        public void TakeDamage(float amount)
+        {
+            if (_removed) return;
+            _health -= amount;
+            if (_health <= 0f) Kill();
+        }
 
         /// <summary>Remove the walker without a kill (the wave was aborted).</summary>
         public void Despawn() => Remove(WalkerRemoval.Despawned);

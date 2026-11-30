@@ -13,6 +13,7 @@ Read at runtime by `CastleArchitect.Siege.WaveSet.Parse` (Story 005, Brief MVP f
 | `health.keep` | health points | Full health of the keep. At zero the wave is lost. Values below 1 are raised to 1. |
 | `health.chip_below_fraction` | fraction 0 to 1 | A block shows chips once its remaining health is below this fraction of full. |
 | `health.crack_below_fraction` | fraction 0 to 1 | A block shows cracks below this fraction. Keep it below the chip fraction. |
+| `walker.health` | health points | Health of one walker (Story 007). At zero it dies as killed. Compare with `damage` in `TowerData.json`. |
 | `walker.damage` | health points | Damage dealt to the attacked block, gate or keep per strike. |
 | `walker.attack_interval` | seconds | Time between strikes; the first strike lands on arrival. |
 | `walker.attack_range` | world units | The walker stops this far from the centre of the block or keep it attacks. |

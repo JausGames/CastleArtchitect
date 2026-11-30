@@ -2,6 +2,7 @@ using System;
 using CastleArchitect.Building;
 using CastleArchitect.Grid;
 using CastleArchitect.Pathfinding;
+using CastleArchitect.View;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -211,8 +212,64 @@ namespace CastleArchitect.Siege
                     EndState = SiegeEndState.RunWon;
                     RefreshEditingLock();
                     break;
+                case "fire": // a tower three blocks tall beside the enemy path, then the wave: towers firing
+                    StageFiringTower();
+                    StartWave();
+                    break;
             }
         }
+
+        // Stacks blocks on an isolated ground quad next to the middle of the current path (isolated, so it is a tower).
+        private void StageFiringTower()
+        {
+            CastleState castle = _placement.State;
+            string typeId = null;
+            foreach (BlockDefinition definition in _placement.Palette.Definitions)
+                if (definition.Id != castle.KeepTypeId) { typeId = definition.Id; break; }
+
+            IReadOnlyList<PathStep> steps = _tracker.Current.Steps;
+            var onPath = new HashSet<int>();
+            foreach (PathStep step in steps) onPath.Add(step.QuadIndex);
+            for (int i = 0; i < steps.Count; i++)
+            {
+                int along = (steps.Count / 2 + i) % steps.Count;
+                for (int side = 0; side < 4; side++)
+                {
+                    int quad = castle.Topology.GetNeighbor(steps[along].QuadIndex, side);
+                    if (quad < 0 || onPath.Contains(quad) || !IsFreeGround(castle, quad)) continue;
+                    bool isolated = true;
+                    for (int around = 0; around < 4; around++)
+                    {
+                        int next = castle.Topology.GetNeighbor(quad, around);
+                        if (next >= 0 && !IsFreeGround(castle, next)) isolated = false;
+                    }
+                    if (!isolated) continue;
+                    for (int level = 0; level < castle.MaximumHeightSteps - 1; level++)
+                        castle.TryPlace(new CellAddress(quad, level), typeId);
+                    FrameDemoTower(quad);
+                    return;
+                }
+            }
+        }
+
+        // Screenshot framing for the fire demo: orbit the camera close around the staged tower so its shots are in view.
+        private void FrameDemoTower(int quadIndex)
+        {
+            var orbit = FindFirstObjectByType<OrbitCamera>();
+            if (orbit == null) return;
+            int[] quad = _grid.Data.Quads[quadIndex];
+            Vector2 centre = Vector2.zero;
+            for (int i = 0; i < 4; i++) centre += _grid.Data.Vertices[quad[i]];
+            centre *= 0.25f;
+            var focus = new GameObject("Demo Tower Focus").transform;
+            focus.position = _grid.transform.TransformPoint(new Vector3(centre.x, 0f, centre.y));
+            orbit.SetTarget(focus);
+            orbit.SetMinimumDistance(4f);
+            orbit.SetView(30f, 50f, 7f);
+        }
+
+        private static bool IsFreeGround(CastleState castle, int quad) =>
+            !castle.TryGetBlock(new CellAddress(quad, 0), out _);
 
         // Cycles the ground blocks through a chip, a crack and a breach, after taking the pre-wave snapshot.
         private void StageDamagedCastle()

@@ -16,6 +16,8 @@ namespace CastleArchitect.Siege.Editor
     {
         private const string ScenePath = "Assets/Scripts/Siege/SiegePreview.unity";
         private const string WaveDataPath = "Assets/Data/Waves/WaveData.json";
+        private const string TowerDataPath = "Assets/Data/Towers/TowerData.json";
+        private const string ShotMaterialPath = "Assets/Scripts/Siege/TowerShotPreview.mat";
         private const string WalkerMaterialPath = "Assets/Scripts/Siege/WalkerPreview.mat";
         private const string PlayerPath = "Builds/SiegePreview/SiegePreview.exe";
 
@@ -44,6 +46,10 @@ namespace CastleArchitect.Siege.Editor
             siege.AddComponent<PhaseHud>().Configure(director);
             siege.AddComponent<HealthDamageView>().Configure(director, grid);
             siege.AddComponent<EndScreens>().Configure(director);
+            AssetDatabase.ImportAsset(TowerDataPath);
+            var towerData = AssetDatabase.LoadAssetAtPath<TextAsset>(TowerDataPath);
+            if (towerData == null) throw new InvalidOperationException("Missing tower data: " + TowerDataPath);
+            siege.AddComponent<TowerFireController>().Configure(director, grid, towerData, EnsureShotMaterial());
 
             if (!EditorSceneManager.SaveScene(EditorSceneManager.GetActiveScene(), ScenePath))
                 throw new InvalidOperationException("Could not save siege preview scene: " + ScenePath);
@@ -74,6 +80,27 @@ namespace CastleArchitect.Siege.Editor
                 AssetDatabase.CreateAsset(material, WalkerMaterialPath);
             }
             material.color = new Color(0.25f, 0.27f, 0.62f); // Siege Indigo stand-in (art bible 2.2)
+            EditorUtility.SetDirty(material);
+            AssetDatabase.SaveAssets();
+            return material;
+        }
+
+        // Bright Kiln Core orange with a strong emission so the shot reads against the ground and the indigo walkers.
+        private static Material EnsureShotMaterial()
+        {
+            var material = AssetDatabase.LoadAssetAtPath<Material>(ShotMaterialPath);
+            if (material == null)
+            {
+                Shader shader = Shader.Find("Universal Render Pipeline/Lit");
+                if (shader == null) throw new InvalidOperationException("URP Lit shader is unavailable.");
+                material = new Material(shader);
+                AssetDatabase.CreateAsset(material, ShotMaterialPath);
+            }
+            var glow = new Color(1f, 0.55f, 0.1f);
+            material.color = glow;
+            material.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;
+            material.EnableKeyword("_EMISSION");
+            material.SetColor("_EmissionColor", glow * 4f);
             EditorUtility.SetDirty(material);
             AssetDatabase.SaveAssets();
             return material;

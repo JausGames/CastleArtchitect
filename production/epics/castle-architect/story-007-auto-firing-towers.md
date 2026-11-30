@@ -1,12 +1,12 @@
 # Story 007: Auto-firing towers
 
 > **Epic**: castle-architect
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Feature
 > **Type**: Visual/Feel
 > **Estimate**: M
 > **Manifest Version**: N/A (minimal — no control manifest)
-> **Last Updated**: [set by /dev-story when implementation begins]
+> **Last Updated**: 2026-11-30
 
 ## Context
 
@@ -51,10 +51,18 @@
 
 ## Files
 
-- Assets/Scripts/Siege/TowerFire*.cs
-- Assets/Data/Towers/*
-
----
+- Assets/Scripts/Siege/TowerFireController.cs
+- Assets/Scripts/Siege/TowerFireSettings.cs
+- Assets/Scripts/Siege/Walker.cs
+- Assets/Scripts/Siege/WaveSet.cs
+- Assets/Scripts/Siege/SiegeDirector.cs
+- Assets/Scripts/Siege/Editor/SiegePreviewBuild.cs
+- Assets/Scripts/Siege/TowerShotPreview.mat
+- Assets/Scripts/Siege/SiegePreview.unity
+- Assets/Data/Towers/TowerData.json
+- Assets/Data/Towers/TowerData.md
+- Assets/Data/Waves/WaveData.json
+- Assets/Data/Waves/WaveData.md
 
 ## QA Test Cases
 
@@ -77,3 +85,17 @@
 
 - Depends on: `production/epics/castle-architect/story-003-tile-solver.md`, `production/epics/castle-architect/story-005-phases-wave-spawner.md`
 - Unlocks: None
+
+## Completion Notes
+**Completed**: 2026-11-30
+**Criteria**: 6/6 passing (feel of shot size and fire rate deferred to a playtest)
+**Deviations**: None. Advisory from the engine check, not fixed: no shot pooling, no data-file validation, a second shot can be spent on a walker already killed that frame.
+**Test Evidence**: waived at qa.level minimal; screenshots in `production/qa/evidence/story-007-auto-firing-towers/`, sign-off in `production/qa/evidence/story-007-auto-firing-towers-evidence.md`
+**Reviewed by**: self, no independent review
+
+## Calls beyond the design
+- Tower range 1.5 plus 0.5 per height step, 2 shots/s, damage 8, shot speed 6, shot size 0.09 (`Assets/Data/Towers/TowerData.json`) · kept 2026-11-30
+- Walker health 30, so 4 shots per walker (`Assets/Data/Waves/WaveData.json`) · kept 2026-11-30
+- Tower height is the top block level + 1; shots leave from the top of the column (`TowerFireController.RefreshTowers`, `MuzzleOf`) · kept 2026-11-30
+- Shot colour is orange (1, 0.55, 0.1) with emission x4, hardcoded (`SiegePreviewBuild.EnsureShotMaterial`); no walker hit flash · kept 2026-11-30
+- `--siege-demo fire` tower placement and camera framing (`SiegeDirector.StageFiringTower`, `FrameDemoTower`) · kept 2026-11-30
