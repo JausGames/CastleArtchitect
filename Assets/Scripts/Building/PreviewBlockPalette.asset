@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7661a57b0978b214785c9bdb2ed9dd79, type: 3}
+  m_Name: PreviewBlockPalette
+  m_EditorClassIdentifier: Assembly-CSharp::CastleArchitect.Building.BlockPalette
+  _definitions:
+  - _id: building
+    _displayName: Building
+    _isKeep: 0
+    _material: {fileID: 2100000, guid: 4d8f09029f89d7643bfcbff1d5656023, type: 2}
+  - _id: keep
+    _displayName: Keep
+    _isKeep: 1
+    _material: {fileID: 2100000, guid: 986a14f71a906194a97525b77b5d4428, type: 2}

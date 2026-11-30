@@ -1,0 +1,173 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace CastleArchitect.TileSolver
+{
+    /// <summary>The simple shape used to draw a resolved cell. New kinds are appended so saved values keep their meaning.</summary>
+    public enum TilePieceKind { Fallback, Wall, Corner, Tower, Gate, Keep, House }
+
+    /// <summary>Designer-tunable placeholder proportions, as fractions of the cell width or the level height.</summary>
+    [Serializable]
+    public sealed class PieceProportions
+    {
+        [Range(0.2f, 1f)] [SerializeField] private float _footprintFraction = 0.7f;
+        [Range(0.05f, 1f)] [SerializeField] private float _wallThickness = 0.35f;
+        [Range(0.05f, 1f)] [SerializeField] private float _armThickness = 0.28f;
+        [Range(0.05f, 1f)] [SerializeField] private float _walkwayWidth = 0.5f;
+        [Range(0.01f, 0.5f)] [SerializeField] private float _walkwayHeight = 0.12f;
+        [Range(0.1f, 1f)] [SerializeField] private float _towerDiameter = 0.42f;
+        [Range(1f, 2f)] [SerializeField] private float _towerCapSpread = 1.35f;
+        [Range(0.1f, 2f)] [SerializeField] private float _towerCapRise = 0.7f;
+        [Range(0f, 0.3f)] [SerializeField] private float _houseInset = 0.05f;
+        [Range(0.1f, 2f)] [SerializeField] private float _roofRise = 0.55f;
+        [Range(0.05f, 1f)] [SerializeField] private float _gatePostWidth = 0.22f;
+        [Range(0.05f, 1f)] [SerializeField] private float _gateDoorHeight = 0.78f;
+        [Range(0.02f, 0.5f)] [SerializeField] private float _gateDoorThickness = 0.14f;
+        [Range(0.05f, 0.5f)] [SerializeField] private float _gateLintelHeight = 0.22f;
+        [Range(0.2f, 1f)] [SerializeField] private float _keepBase = 0.86f;
+        [Range(0.01f, 0.5f)] [SerializeField] private float _keepCrownHeight = 0.12f;
+        [Range(4, 32)] [SerializeField] private int _capSegments = 10;
+
+        /// <summary>Fraction of the shortest cell edge used as the nominal piece width.</summary>
+        public float FootprintFraction => _footprintFraction;
+        /// <summary>Wall core width, as a fraction of piece width.</summary>
+        public float WallThickness => _wallThickness;
+        /// <summary>Wall arm width toward a joined side, as a fraction of piece width.</summary>
+        public float ArmThickness => _armThickness;
+        /// <summary>Walkway slab width on an exposed wall top, as a fraction of piece width.</summary>
+        public float WalkwayWidth => _walkwayWidth;
+        /// <summary>Walkway slab thickness, as a fraction of level height.</summary>
+        public float WalkwayHeight => _walkwayHeight;
+        /// <summary>Tower diameter, as a fraction of piece width.</summary>
+        public float TowerDiameter => _towerDiameter;
+        /// <summary>Tower cap base radius relative to the tower radius.</summary>
+        public float TowerCapSpread => _towerCapSpread;
+        /// <summary>Tower cap cone height, as a fraction of level height.</summary>
+        public float TowerCapRise => _towerCapRise;
+        /// <summary>House inset from an exposed cell edge, as a fraction of the shortest cell edge. Joined edges get none.</summary>
+        public float HouseInset => _houseInset;
+        /// <summary>Roof rise over half an average cell edge, as a fraction of level height.</summary>
+        public float RoofRise => _roofRise;
+        /// <summary>Gate post width, as a fraction of piece width.</summary>
+        public float GatePostWidth => _gatePostWidth;
+        /// <summary>Closed door height, as a fraction of level height.</summary>
+        public float GateDoorHeight => _gateDoorHeight;
+        /// <summary>Closed door thickness, as a fraction of piece width.</summary>
+        public float GateDoorThickness => _gateDoorThickness;
+        /// <summary>Gate lintel thickness, as a fraction of level height.</summary>
+        public float GateLintelHeight => _gateLintelHeight;
+        /// <summary>Keep body width, as a fraction of piece width.</summary>
+        public float KeepBase => _keepBase;
+        /// <summary>Keep crown thickness, as a fraction of level height.</summary>
+        public float KeepCrownHeight => _keepCrownHeight;
+        /// <summary>Segments around a tower cap cone.</summary>
+        public int CapSegments => _capSegments;
+    }
+
+    /// <summary>An authored piece variant with four horizontal and two vertical join profiles.</summary>
+    [Serializable]
+    public sealed class TilePieceDefinition
+    {
+        [SerializeField] private string _id;
+        [SerializeField] private string _blockTypeId;
+        [SerializeField] private TilePieceKind _kind;
+        [SerializeField] private byte _requiredOn;
+        [SerializeField] private byte _requiredOff;
+        [SerializeField] private byte _sideProfiles;
+        [SerializeField] private byte _bottomProfile;
+        [SerializeField] private byte _topProfile;
+        [Min(0f)] [SerializeField] private float _cost;
+        [SerializeField] private Material _material;
+
+        /// <summary>Stable ID used to break exact cost ties.</summary>
+        public string Id => _id;
+        /// <summary>Shape key this variant draws (tower, house, wall, gate, keep), or * for a universal fallback.</summary>
+        public string BlockTypeId => _blockTypeId;
+        /// <summary>Placeholder shape family.</summary>
+        public TilePieceKind Kind => _kind;
+        /// <summary>Base selection cost before deterministic jitter.</summary>
+        public float Cost => _cost;
+        /// <summary>Saved material referenced by the preview scene and player.</summary>
+        public Material Material => _material;
+        /// <summary>Four one-bit side profile IDs, packed in canonical edge order.</summary>
+        public byte SideProfiles => _sideProfiles;
+        /// <summary>Profile ID at the bottom face: 0 is exposed, 1 joins a block below.</summary>
+        public int BottomProfile => _bottomProfile;
+        /// <summary>Profile ID at the top face: 0 is exposed, 1 joins a block above.</summary>
+        public int TopProfile => _topProfile;
+
+        /// <summary>Create an authored piece variant.</summary>
+        public TilePieceDefinition(string id, string blockTypeId, TilePieceKind kind, byte requiredOn,
+            byte requiredOff, byte sideProfiles, byte bottomProfile, byte topProfile, float cost, Material material)
+        {
+            _id = id;
+            _blockTypeId = blockTypeId;
+            _kind = kind;
+            _requiredOn = requiredOn;
+            _requiredOff = requiredOff;
+            _sideProfiles = (byte)(sideProfiles & 15);
+            _bottomProfile = (byte)(bottomProfile & 1);
+            _topProfile = (byte)(topProfile & 1);
+            _cost = cost;
+            _material = material;
+        }
+
+        /// <summary>Whether the eight-corner pattern permits this variant.</summary>
+        public bool Accepts(byte mask) => (mask & _requiredOn) == _requiredOn && (mask & _requiredOff) == 0;
+
+        /// <summary>Get side profile ID 0 (capped) or 1 (joined) for canonical edge 0–3.</summary>
+        public int Profile(int side) => (_sideProfiles >> side) & 1;
+    }
+
+    /// <summary>Inspector-editable variants with a cached lookup for all 256 corner masks.</summary>
+    [CreateAssetMenu(menuName = "Castle Architect/Tile Piece Catalog")]
+    public sealed class TilePieceCatalog : ScriptableObject
+    {
+        [SerializeField] private List<TilePieceDefinition> _definitions = new List<TilePieceDefinition>();
+        [SerializeField] private PieceProportions _proportions = new PieceProportions();
+        private List<TilePieceDefinition>[] _byMask;
+
+        /// <summary>Authored variants, including guaranteed fallback profiles.</summary>
+        public IReadOnlyList<TilePieceDefinition> Definitions => _definitions;
+
+        /// <summary>Placeholder proportions shared by every piece in this catalog.</summary>
+        public PieceProportions Proportions => _proportions ?? (_proportions = new PieceProportions());
+
+        /// <summary>Return variants whose eight-corner requirements accept this exact mask.</summary>
+        public IReadOnlyList<TilePieceDefinition> Candidates(byte mask)
+        {
+            if (_byMask == null) BuildLookup();
+            return _byMask[mask];
+        }
+
+        /// <summary>Replace the catalog with designer-authored variants and rebuild the mask lookup.</summary>
+        public void SetDefinitions(IEnumerable<TilePieceDefinition> definitions)
+        {
+            _definitions = new List<TilePieceDefinition>(definitions);
+            BuildLookup();
+        }
+
+        private void OnEnable() => BuildLookup();
+        private void OnValidate() => BuildLookup();
+
+        private void BuildLookup()
+        {
+            var ids = new HashSet<string>(StringComparer.Ordinal);
+            foreach (TilePieceDefinition definition in _definitions)
+                if (definition == null || string.IsNullOrWhiteSpace(definition.Id) || !ids.Add(definition.Id) ||
+                    string.IsNullOrWhiteSpace(definition.BlockTypeId) || definition.Cost < 0f ||
+                    definition.BottomProfile > 1 || definition.TopProfile > 1)
+                    throw new InvalidOperationException("Tile piece IDs must be unique and costs nonnegative.");
+
+            _byMask = new List<TilePieceDefinition>[256];
+            for (int mask = 0; mask < 256; mask++)
+            {
+                var candidates = new List<TilePieceDefinition>();
+                foreach (TilePieceDefinition definition in _definitions)
+                    if (definition.Accepts((byte)mask)) candidates.Add(definition);
+                _byMask[mask] = candidates;
+            }
+        }
+    }
+}

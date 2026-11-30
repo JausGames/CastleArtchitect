@@ -1,0 +1,484 @@
+using System;
+using System.Collections.Generic;
+using CastleArchitect.Grid;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace CastleArchitect.Building
+{
+    /// <summary>Mouse placement, keyboard selection, and plain cube views for the castle state.</summary>
+    public sealed class BlockPlacementController : MonoBehaviour
+    {
+        [SerializeField] private GridRenderer _gridRenderer;
+        [SerializeField] private BlockPalette _palette;
+        [SerializeField] private UnityEngine.Camera _viewCamera;
+        [SerializeField] private BuildSettings _settings = new BuildSettings();
+        [SerializeField] private bool _seedPreviewBlocks;
+
+        private CastleState _state;
+        private Transform _blockRoot;
+        private PlacementHoverPreview _hoverPreview;
+        private int _selectedTypeIndex;
+        private enum StrokeMode { None, Build, Erase }
+        private StrokeMode _strokeMode;
+        private int _strokeLevel;
+        private string _strokeTypeId;
+        private Vector2 _previousStrokePosition;
+        private readonly HashSet<CellAddress> _strokeVisited = new HashSet<CellAddress>();
+        private Func<Vector2, bool> _additionalHudHitTest;
+        private int _selectedColorIndex;
+        private int _manualLevel = -1;
+        private string _strokeFeedback;
+        private float _feedbackUntil;
+        private bool _renderPlaceholders = true;
+
+        /// <summary>Current castle state, including blocks and eight-corner occupancy for future tile solving.</summary>
+        public CastleState State => _state;
+
+        /// <summary>The block palette in use: one Building type plus the Keep.</summary>
+        public BlockPalette Palette => _palette;
+
+        /// <summary>Height of one build level, shared with the tile solver view.</summary>
+        public float BlockHeight => _settings.BlockHeight;
+
+        /// <summary>Allow a preview overlay to reserve screen space from painting and hover.</summary>
+        public void SetAdditionalHudHitTest(Func<Vector2, bool> hitTest) =>
+            _additionalHudHitTest = hitTest;
+
+        /// <summary>Disable redundant cube rebuilding when the resolved tile view is active.</summary>
+        public void SetPlaceholderRendering(bool enabled)
+        {
+            _renderPlaceholders = enabled;
+            if (_blockRoot != null) RebuildBlockViews();
+        }
+
+        /// <summary>Bind scene references when authoring a preview through Unity Editor APIs.</summary>
+        public void Configure(GridRenderer gridRenderer, BlockPalette palette, UnityEngine.Camera viewCamera,
+            bool seedPreviewBlocks)
+        {
+            _gridRenderer = gridRenderer;
+            _palette = palette;
+            _viewCamera = viewCamera;
+            _seedPreviewBlocks = seedPreviewBlocks;
+        }
+
+        private void Start()
+        {
+            if (_gridRenderer == null || _gridRenderer.Data == null || _palette == null)
+                throw new InvalidOperationException("Block placement needs a generated grid and a block palette.");
+            if (_viewCamera == null) _viewCamera = UnityEngine.Camera.main;
+            if (_viewCamera == null) throw new InvalidOperationException("Block placement needs a camera.");
+
+            _selectedTypeIndex = 0;
+            int keepQuad = FindClosestQuad(Vector2.zero);
+            _state = new CastleState(_gridRenderer.Data, _palette.Keep.Id, keepQuad, _settings);
+            _blockRoot = new GameObject("Placeholder Blocks").transform;
+            _blockRoot.SetParent(_gridRenderer.transform, false);
+            _hoverPreview = new PlacementHoverPreview(_gridRenderer.transform, _gridRenderer.Data, _state);
+            if (_seedPreviewBlocks) SeedPreviewBlocks();
+            _state.StateChanged += RebuildBlockViews;
+            RebuildBlockViews();
+        }
+
+        private void OnDestroy()
+        {
+            EndActiveStroke();
+            _hoverPreview?.Dispose();
+            if (_state != null) _state.StateChanged -= RebuildBlockViews;
+        }
+
+        private void OnDisable() => EndActiveStroke();
+
+        private void OnApplicationFocus(bool focused)
+        {
+            if (!focused) EndActiveStroke();
+        }
+
+        private void Update()
+        {
+            if (_state == null) return;
+            Keyboard keyboard = Keyboard.current;
+            Mouse mouse = Mouse.current;
+            if (keyboard != null)
+            {
+                bool control = keyboard.leftCtrlKey.isPressed || keyboard.rightCtrlKey.isPressed;
+                if (control && keyboard.zKey.wasPressedThisFrame)
+                {
+                    EndActiveStroke();
+                    _state.Undo();
+                    return;
+                }
+                if (control && keyboard.yKey.wasPressedThisFrame)
+                {
+                    EndActiveStroke();
+                    _state.Redo();
+                    return;
+                }
+
+                if (keyboard.digit1Key.wasPressedThisFrame) SelectType(0);
+                if (keyboard.digit2Key.wasPressedThisFrame) SelectType(1);
+                if (keyboard.cKey.wasPressedThisFrame)
+                    _selectedColorIndex = (_selectedColorIndex + 1) % 4;
+                if (keyboard.qKey.wasPressedThisFrame)
+                    _manualLevel = Mathf.Clamp(_manualLevel < 0 ? 0 : _manualLevel - 1,
+                        0, _state.MaximumHeightSteps - 1);
+                if (keyboard.eKey.wasPressedThisFrame)
+                    _manualLevel = Mathf.Clamp(_manualLevel + 1, 0, _state.MaximumHeightSteps - 1);
+                if (keyboard.digit0Key.wasPressedThisFrame) _manualLevel = -1;
+                if (keyboard.gKey.wasPressedThisFrame)
+                    _gridRenderer.SetGridVisible(!_gridRenderer.GridVisible);
+            }
+
+            if (mouse == null) { EndActiveStroke(); _hoverPreview.Hide(); return; }
+
+            Vector2 screenPosition = mouse.position.ReadValue();
+            bool overHud = (screenPosition.x < 270f && screenPosition.y > Screen.height - 245f) ||
+                (_additionalHudHitTest != null && _additionalHudHitTest(screenPosition));
+            bool startedStroke = false;
+            if (_strokeMode == StrokeMode.None && !overHud && !mouse.middleButton.isPressed)
+            {
+                if (mouse.leftButton.wasPressedThisFrame && !mouse.rightButton.isPressed)
+                    startedStroke = StartStroke(screenPosition, true);
+                else if (mouse.rightButton.wasPressedThisFrame && !mouse.leftButton.isPressed)
+                    startedStroke = StartStroke(screenPosition, false);
+            }
+            if (_strokeMode != StrokeMode.None)
+            {
+                bool held = _strokeMode == StrokeMode.Build ? mouse.leftButton.isPressed : mouse.rightButton.isPressed;
+                if (!held || mouse.middleButton.isPressed) EndActiveStroke();
+                else
+                {
+                    if (!overHud && !startedStroke)
+                        PaintStrokeSegment(_previousStrokePosition, screenPosition);
+                    _previousStrokePosition = screenPosition;
+                }
+            }
+
+            if (mouse.middleButton.isPressed || mouse.leftButton.isPressed ||
+                mouse.rightButton.isPressed || overHud)
+                _hoverPreview.Hide();
+            else if (TryPickCell(screenPosition,
+                keyboard == null || (!keyboard.leftShiftKey.isPressed && !keyboard.rightShiftKey.isPressed),
+                out CellAddress hovered))
+                _hoverPreview.Show(hovered, _palette.Definitions[_selectedTypeIndex].Id,
+                    _selectedColorIndex, BlockHeight, _settings.FootprintFraction,
+                    keyboard != null && (keyboard.leftShiftKey.isPressed || keyboard.rightShiftKey.isPressed));
+            else _hoverPreview.Hide();
+        }
+
+        private bool StartStroke(Vector2 screenPosition, bool build)
+        {
+            Keyboard keyboard = Keyboard.current;
+            if (build && keyboard != null &&
+                (keyboard.leftShiftKey.isPressed || keyboard.rightShiftKey.isPressed))
+            {
+                if (TryPickCell(screenPosition, false, out CellAddress painted) &&
+                    _state.TryGetBlock(painted, out BlockRecord original) &&
+                    original.TypeId != _state.KeepTypeId)
+                    _state.TryPlace(painted, original.TypeId, _selectedColorIndex);
+                return false;
+            }
+            if (!TryPickCell(screenPosition, build, out CellAddress cell)) return false;
+            string typeId = _palette.Definitions[_selectedTypeIndex].Id;
+            if (build && typeId == _state.KeepTypeId)
+            {
+                _state.TryPlace(cell, typeId); // The singular keep remains a one-click action.
+                return false;
+            }
+            _strokeMode = build ? StrokeMode.Build : StrokeMode.Erase;
+            _strokeLevel = cell.HeightStep;
+            _strokeTypeId = typeId;
+            _previousStrokePosition = screenPosition;
+            _strokeVisited.Clear();
+            _state.BeginStroke();
+            ApplyStrokeCell(cell);
+            return true;
+        }
+
+        private void PaintStrokeSegment(Vector2 from, Vector2 to)
+        {
+            int steps = Mathf.Clamp(Mathf.CeilToInt(Vector2.Distance(from, to) / 10f), 1, 256);
+            for (int step = 1; step <= steps; step++)
+                if (TryPickCellAtStrokeLevel(Vector2.Lerp(from, to, step / (float)steps),
+                    out CellAddress cell)) ApplyStrokeCell(cell);
+        }
+
+        private void ApplyStrokeCell(CellAddress cell)
+        {
+            if (_strokeVisited.Contains(cell)) return;
+            bool changed = _strokeMode == StrokeMode.Build
+                ? _state.TryPlace(cell, _strokeTypeId, _selectedColorIndex)
+                : _state.TryRemove(cell);
+            if (changed) _strokeVisited.Add(cell);
+            else
+            {
+                _strokeFeedback = _strokeMode == StrokeMode.Build ?
+                    "Stroke paused: this cell needs support or is already painted" :
+                    "Stroke paused: no removable block here";
+                _feedbackUntil = Time.unscaledTime + 1.5f;
+            }
+        }
+
+        private bool TryPickCellAtStrokeLevel(Vector2 screenPosition, out CellAddress cell)
+        {
+            cell = default;
+            if (screenPosition.x < 0f || screenPosition.y < 0f ||
+                screenPosition.x >= Screen.width || screenPosition.y >= Screen.height) return false;
+            Transform gridTransform = _gridRenderer.transform;
+            Ray viewRay = _viewCamera.ScreenPointToRay(screenPosition);
+            var ray = new Ray(gridTransform.InverseTransformPoint(viewRay.origin),
+                gridTransform.InverseTransformDirection(viewRay.direction));
+            float planeHeight = (_strokeLevel + (_strokeMode == StrokeMode.Erase ? 1 : 0)) * BlockHeight;
+            if (!new Plane(Vector3.up, new Vector3(0f, planeHeight, 0f)).Raycast(ray,
+                out float distance)) return false;
+            Vector3 point = ray.GetPoint(distance);
+            var flat = new Vector2(point.x, point.z);
+            GridData grid = _gridRenderer.Data;
+            for (int quad = 0; quad < grid.Quads.Count; quad++)
+            {
+                if (!ContainsPoint(grid, quad, flat)) continue;
+                cell = new CellAddress(quad, _strokeLevel);
+                return true;
+            }
+            return false;
+        }
+
+        private void EndActiveStroke()
+        {
+            if (_strokeMode == StrokeMode.None) return;
+            _state?.EndStroke();
+            _strokeMode = StrokeMode.None;
+            _strokeTypeId = null;
+            _strokeVisited.Clear();
+        }
+
+        private void SelectType(int index)
+        {
+            if (index < _palette.Definitions.Count) _selectedTypeIndex = index;
+        }
+
+        private bool TryPickCell(Vector2 screenPosition, bool placing, out CellAddress cell)
+        {
+            cell = default;
+            if (screenPosition.x < 0f || screenPosition.y < 0f ||
+                screenPosition.x >= Screen.width || screenPosition.y >= Screen.height) return false;
+            Transform gridTransform = _gridRenderer.transform;
+            Ray viewRay = _viewCamera.ScreenPointToRay(screenPosition);
+            var ray = new Ray(gridTransform.InverseTransformPoint(viewRay.origin),
+                gridTransform.InverseTransformDirection(viewRay.direction));
+            GridData grid = _gridRenderer.Data;
+
+            if (_manualLevel >= 0)
+            {
+                float y = (_manualLevel + (placing ? 0 : 1)) * BlockHeight;
+                if (!new Plane(Vector3.up, new Vector3(0f, y, 0f)).Raycast(ray,
+                    out float manualDistance)) return false;
+                Vector3 manualPoint = ray.GetPoint(manualDistance);
+                Vector2 flatPoint = new Vector2(manualPoint.x, manualPoint.z);
+                for (int q = 0; q < grid.Quads.Count; q++)
+                    if (ContainsPoint(grid, q, flatPoint))
+                    {
+                        cell = new CellAddress(q, _manualLevel);
+                        return true;
+                    }
+                return false;
+            }
+
+            float nearest = float.PositiveInfinity;
+            CellAddress hitCell = default;
+            Vector3 hitPoint = default;
+            foreach (KeyValuePair<CellAddress, BlockRecord> block in _state.Blocks)
+            {
+                int[] quad = grid.Quads[block.Key.QuadIndex];
+                Vector2 centre = QuadCentre(grid, block.Key.QuadIndex);
+                float width = BlockWidth(grid, quad);
+                var bounds = new Bounds(new Vector3(centre.x,
+                    (block.Key.HeightStep + 0.5f) * BlockHeight, centre.y),
+                    new Vector3(width, BlockHeight, width));
+                if (!bounds.IntersectRay(ray, out float distance) || distance < 0f || distance >= nearest) continue;
+                nearest = distance;
+                hitCell = block.Key;
+                hitPoint = ray.GetPoint(distance);
+            }
+
+            var ground = new Plane(Vector3.up, Vector3.zero);
+            bool groundHit = ground.Raycast(ray, out float groundDistance);
+            if (nearest < groundDistance || (!groundHit && nearest < float.PositiveInfinity))
+            {
+                if (!placing) { cell = hitCell; return true; }
+                float top = (hitCell.HeightStep + 1) * BlockHeight;
+                if (Mathf.Abs(hitPoint.y - top) < BlockHeight * 0.05f)
+                {
+                    cell = new CellAddress(hitCell.QuadIndex, hitCell.HeightStep + 1);
+                    return true;
+                }
+
+                Vector2 centre = QuadCentre(grid, hitCell.QuadIndex);
+                Vector2 offset = new Vector2(hitPoint.x - centre.x, hitPoint.z - centre.y);
+                Vector2 outward = Mathf.Abs(offset.x) > Mathf.Abs(offset.y)
+                    ? new Vector2(Mathf.Sign(offset.x), 0f)
+                    : new Vector2(0f, Mathf.Sign(offset.y));
+                if (!TryAdjacentQuad(grid, hitCell.QuadIndex, outward, out int adjacent)) return false;
+                cell = new CellAddress(adjacent, hitCell.HeightStep);
+                return true;
+            }
+
+            if (!groundHit) return false;
+            Vector3 local = ray.GetPoint(groundDistance);
+            Vector2 point = new Vector2(local.x, local.z);
+            for (int q = 0; q < grid.Quads.Count; q++)
+            {
+                if (!ContainsPoint(grid, q, point)) continue;
+                cell = new CellAddress(q, 0);
+                return true;
+            }
+            return false;
+        }
+
+        private bool TryAdjacentQuad(GridData grid, int quadIndex, Vector2 outward, out int adjacent)
+        {
+            adjacent = -1;
+            int[] quad = grid.Quads[quadIndex];
+            Vector2 centre = QuadCentre(grid, quadIndex);
+            int bestSide = 0;
+            float bestScore = float.NegativeInfinity;
+            for (int side = 0; side < 4; side++)
+            {
+                Vector2 midpoint = (grid.Vertices[quad[side]] + grid.Vertices[quad[(side + 1) % 4]]) * 0.5f;
+                float score = Vector2.Dot(midpoint - centre, outward);
+                if (score <= bestScore) continue;
+                bestScore = score;
+                bestSide = side;
+            }
+
+            int first = quad[bestSide], second = quad[(bestSide + 1) % 4];
+            for (int candidate = 0; candidate < grid.Quads.Count; candidate++)
+            {
+                if (candidate == quadIndex) continue;
+                int[] other = grid.Quads[candidate];
+                if (Array.IndexOf(other, first) < 0 || Array.IndexOf(other, second) < 0) continue;
+                adjacent = candidate;
+                return true;
+            }
+            return false;
+        }
+
+        private float BlockWidth(GridData grid, int[] quad)
+        {
+            float shortest = float.PositiveInfinity;
+            for (int i = 0; i < 4; i++)
+                shortest = Mathf.Min(shortest, Vector2.Distance(grid.Vertices[quad[i]], grid.Vertices[quad[(i + 1) % 4]]));
+            return shortest * _settings.FootprintFraction;
+        }
+
+        private static bool ContainsPoint(GridData grid, int quadIndex, Vector2 point)
+        {
+            int[] quad = grid.Quads[quadIndex];
+            for (int i = 0; i < 4; i++)
+            {
+                Vector2 a = grid.Vertices[quad[i]], b = grid.Vertices[quad[(i + 1) % 4]];
+                Vector2 edge = b - a, relative = point - a;
+                if (edge.x * relative.y - edge.y * relative.x < -0.0001f) return false;
+            }
+            return true;
+        }
+
+        private int FindClosestQuad(Vector2 point)
+        {
+            GridData grid = _gridRenderer.Data;
+            int best = 0;
+            float bestDistance = float.PositiveInfinity;
+            for (int q = 0; q < grid.Quads.Count; q++)
+            {
+                Vector2 centre = QuadCentre(grid, q);
+                float distance = (centre - point).sqrMagnitude;
+                if (distance >= bestDistance) continue;
+                best = q;
+                bestDistance = distance;
+            }
+            return best;
+        }
+
+        private static Vector2 QuadCentre(GridData grid, int quadIndex)
+        {
+            int[] quad = grid.Quads[quadIndex];
+            Vector2 centre = Vector2.zero;
+            for (int i = 0; i < 4; i++) centre += grid.Vertices[quad[i]];
+            return centre * 0.25f;
+        }
+
+        private void SeedPreviewBlocks()
+        {
+            // One building type now (story 003c); shapes come from context. A lone block reads as a tower.
+            BlockDefinition building = FirstBuildingType();
+            if (building == null) return;
+            var cell = new CellAddress(FindClosestQuad(new Vector2(2.1f, -0.8f)), 0);
+            if (!_state.TryGetBlock(cell, out _)) _state.TryPlace(cell, building.Id);
+        }
+
+        private BlockDefinition FirstBuildingType()
+        {
+            foreach (BlockDefinition definition in _palette.Definitions)
+                if (!definition.IsKeep) return definition;
+            return null;
+        }
+
+        private void RebuildBlockViews()
+        {
+            foreach (Transform child in _blockRoot) Destroy(child.gameObject);
+            if (!_renderPlaceholders) return;
+            GridData grid = _gridRenderer.Data;
+            foreach (KeyValuePair<CellAddress, BlockRecord> item in _state.Blocks)
+            {
+                BlockDefinition definition = _palette.Find(item.Value.TypeId);
+                if (definition == null) continue;
+                int[] quad = grid.Quads[item.Key.QuadIndex];
+                float width = BlockWidth(grid, quad);
+                Vector2 centre = QuadCentre(grid, item.Key.QuadIndex);
+                var cube = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                cube.name = definition.DisplayName + " " + item.Key.QuadIndex + ":" + item.Key.HeightStep;
+                cube.transform.SetParent(_blockRoot, false);
+                cube.transform.localPosition = new Vector3(centre.x,
+                    (item.Key.HeightStep + 0.5f) * _settings.BlockHeight, centre.y);
+                cube.transform.localScale = new Vector3(width, _settings.BlockHeight, width);
+                cube.GetComponent<MeshRenderer>().sharedMaterial = definition.Material;
+                Destroy(cube.GetComponent<BoxCollider>());
+            }
+        }
+
+        private void OnGUI()
+        {
+            if (_palette == null || _state == null) return;
+            GUI.Box(new Rect(14f, 14f, 250f, 226f), "Castle Architect — Build");
+            var types = new System.Text.StringBuilder();
+            for (int i = 0; i < _palette.Definitions.Count && i < 2; i++)
+            {
+                if (i > 0) types.Append("   ");
+                bool chosen = i == _selectedTypeIndex;
+                types.Append(chosen ? "[" : "").Append(i + 1).Append(' ')
+                    .Append(_palette.Definitions[i].DisplayName).Append(chosen ? "]" : "");
+            }
+            GUI.Label(new Rect(28f, 42f, 220f, 24f), types.ToString());
+            GUI.Label(new Rect(28f, 65f, 230f, 24f), "Drag L/R: build / erase");
+            GUI.Label(new Rect(28f, 88f, 230f, 24f), "Top: stack  •  Side: adjacent");
+            GUI.Label(new Rect(28f, 111f, 230f, 24f), "Middle drag: orbit  •  Scroll: zoom");
+            GUI.Label(new Rect(28f, 137f, 260f, 24f), "Ctrl+Z / Ctrl+Y: undo / redo");
+            GUI.Label(new Rect(28f, 160f, 230f, 24f),
+                "C: color " + (_selectedColorIndex + 1) + "/4   Q/E: level " +
+                (_manualLevel < 0 ? "auto" : (_manualLevel + 1).ToString()));
+            GUI.Label(new Rect(28f, 182f, 230f, 20f),
+                "0: auto height   G: grid " + (_gridRenderer.GridVisible ? "on" : "off"));
+            GUI.Label(new Rect(28f, 204f, 230f, 20f), "Shift+click: repaint block");
+            if (Time.unscaledTime < _feedbackUntil)
+                GUI.Box(new Rect(14f, 248f, 370f, 29f), _strokeFeedback);
+            if (_hoverPreview != null && !string.IsNullOrEmpty(_hoverPreview.Description) &&
+                Mouse.current != null)
+            {
+                Vector2 mouse = Mouse.current.position.ReadValue();
+                float x = Mathf.Min(mouse.x + 16f, Screen.width - 250f);
+                float y = Mathf.Min(Screen.height - mouse.y + 16f, Screen.height - 32f);
+                GUI.Box(new Rect(x, y, 240f, 27f), _hoverPreview.Description);
+            }
+        }
+    }
+}
