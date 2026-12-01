@@ -1,11 +1,15 @@
 using System.Collections.Generic;
 using CastleArchitect.Grid;
+using CastleArchitect.UI;
 using UnityEngine;
 using UnityEngine.Rendering;
 
 namespace CastleArchitect.Building
 {
-    /// <summary>A non-interactive, translucent silhouette of the result under the pointer.</summary>
+    /// <summary>
+    /// A non-interactive, translucent silhouette of the result under the pointer. Its ghost fill breathes gently
+    /// (the one idle loop the UI allows, art bible 7.1; rate and depth in <see cref="ClayUi.Tuning"/>).
+    /// </summary>
     internal sealed class PlacementHoverPreview
     {
         private readonly CastleState _state;
@@ -22,7 +26,14 @@ namespace CastleArchitect.Building
         private int _revision;
         private int _drawnRevision = -1;
 
+        private static readonly Color ValidColor = new Color(0.30f, 0.87f, 0.73f, 0.43f);
+        private static readonly Color InvalidColor = new Color(0.97f, 0.37f, 0.34f, 0.44f);
+        private static readonly Color ChangedColor = new Color(1f, 0.73f, 0.35f, 0.32f);
+
         internal string Description { get; private set; }
+
+        /// <summary>True when <see cref="Description"/> says the placement cannot happen.</summary>
+        internal bool DescribesInvalid { get; private set; }
 
         internal PlacementHoverPreview(Transform parent, GridData grid, CastleState state)
         {
@@ -30,9 +41,9 @@ namespace CastleArchitect.Building
             _state = state;
             _root = new GameObject("Placement Preview").transform;
             _root.SetParent(parent, false);
-            _valid = MakeMaterial("Valid placement", new Color(0.30f, 0.87f, 0.73f, 0.43f));
-            _invalid = MakeMaterial("Invalid placement", new Color(0.97f, 0.37f, 0.34f, 0.44f));
-            _changed = MakeMaterial("Affected neighbors", new Color(1f, 0.73f, 0.35f, 0.32f));
+            _valid = MakeMaterial("Valid placement", ValidColor);
+            _invalid = MakeMaterial("Invalid placement", InvalidColor);
+            _changed = MakeMaterial("Affected neighbors", ChangedColor);
             _state.StateChanged += Invalidate;
         }
 
@@ -54,17 +65,36 @@ namespace CastleArchitect.Building
 
         private void Invalidate() => _revision++;
 
+        // Scale the ghost alpha with a slow sine (about 1 Hz, well under the 3 Hz flash limit).
+        private void Pulse()
+        {
+            if (ClayUi.ReduceMotion) return;
+            float k = 1f + ClayUi.Tuning.HoverPulseDepth *
+                Mathf.Sin(Time.unscaledTime * 2f * Mathf.PI * ClayUi.Tuning.HoverPulseHz);
+            _valid.color = WithAlpha(ValidColor, k);
+            _invalid.color = WithAlpha(InvalidColor, k);
+            _changed.color = WithAlpha(ChangedColor, k);
+        }
+
+        private static Color WithAlpha(Color color, float scale)
+        {
+            color.a = Mathf.Clamp01(color.a * scale);
+            return color;
+        }
+
         internal void Hide()
         {
             if (!_lastCell.HasValue) return;
             ClearObjects();
             _lastCell = null;
             Description = null;
+            DescribesInvalid = false;
         }
 
         internal void Show(CellAddress cell, string typeId, int colorIndex, float levelHeight,
             float footprintFraction, bool repaint = false)
         {
+            Pulse();
             if (_lastCell.HasValue && _lastCell.Value.Equals(cell) && _lastType == typeId &&
                 _lastColor == colorIndex && _lastRepaint == repaint &&
                 _drawnRevision == _revision) return;
@@ -102,6 +132,7 @@ namespace CastleArchitect.Building
 
             int changed = valid && !repaint ? HighlightChangedNeighbors(cell, typeId, colorIndex, levelHeight,
                 footprintFraction) : 0;
+            DescribesInvalid = !valid;
             Description = valid ? (repaint ? "Repaint " : "Place ") +
                 (bridge ? "Bridge arch" : terrace ? "Terrace" : shape.ToString()) +
                 (repaint ? "  •  color " + (colorIndex + 1) : "") +

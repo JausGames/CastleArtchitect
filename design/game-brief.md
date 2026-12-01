@@ -1,9 +1,9 @@
 # Game Brief: Castle Architect
 
-**One-sentence pitch:** Paint a castle onto an organic, irregular grid, watch it assemble itself into walls, towers and gates, then press *Test* and see whether it survives the siege.
+**One-sentence pitch:** Paint one kind of building onto an organic, irregular grid and watch it assemble itself into walls, houses, towers and gates from the shape you paint, then press *Test* and see whether it survives the siege.
 
 ## Core loop
-- **Build:** paint and raise blocks; the tile solver turns them into the right wall, corner, tower or gate piece
+- **Build:** paint and stack blocks of a single building type (plus the one keep); the tile solver decides from the shape what each cell becomes
 - **Test:** a wave spawns at the map edge, paths toward the keep, attacks whatever blocks the way; towers fire automatically
 - **Review:** damaged blocks show where it broke; reshape and run the next wave
 
@@ -14,28 +14,42 @@
 
 ## MVP — what must exist to be the game
 1. Deterministic irregular quad grid (hex → triangles → quads → subdivide → relax) with ground mesh
-2. Click to add/remove blocks (wall, tower, gate, keep) with height, undo/redo, orbit camera
-3. Tile solver: corner-occupancy lookup → side matching → cheapest valid placeholder piece, incremental
-4. Enemy pathfinding on the quad graph; walls block and gates are breakable weak points
+2. Click to add/remove one building block (plus the single keep) on the ground or on top of other blocks, with undo/redo and an orbit camera
+3. Tile solver that picks each cell's piece from context at its level:
+   - **Tower:** no neighbour at that level.
+   - **Wall:** a thin line with no fully surrounded vertex.
+   - **House:** a cell touching a fully surrounded vertex.
+   - **Gate:** an empty ground-level cell between walls on two opposite sides (a closed door; cells above may be built over it).
+   - **Roof/cap/walkway:** the top of a house gets a roof, a tower gets a cap, a wall top is a walkway.
+   - Mechanics: corner-occupancy lookup, side matching, cheapest valid piece, incremental.
+4. Enemy pathfinding on the quad graph; walls, houses and towers block, gates are breakable weak points
 5. Build → Test → Review phases with a wave spawner (one walker enemy type)
 6. Block and keep health, breaches, and win/lose
-7. Towers shoot automatically, with range that grows with height
+7. Towers (isolated at their level) shoot automatically, with range that grows with height
+8. Art pass — built-world palette and materials per `design/art/art-bible.md` §3, §4, §6 (Kiln Stone, Terracotta, Timber, Tabletop ground, keep accent, chunky bevels)
+9. Art pass — per-state lighting and grading for Build, Test, Review, Win, Lose and Menu (art bible §2, §8)
+10. Art pass — siege visuals: walker silhouettes and motion, tower fire, damage tiers and rubble (art bible §3.3, §4.3, §5)
+11. [x] Art pass — clay-tile UI/HUD: UI palette, typography, stamp icons, diegetic keep health (art bible §3.5, §4.5, §7)
 
 ## Out of scope — not building this
-- Climber and ram enemies; gates that open for the player
+- Separate tower, wall or gate block types: the shape is always inferred
+- Corner-driven partial cells like Townscaper; a roof/walkway toggle
+- Walkable thick ramparts (a wall two cells wide becomes a house); furnished interiors; multiple house styles
+- Climber and ram enemy types; gates that open for the player
 - Resources, repair costs, economy (building is free in the MVP)
 - Player control during a siege (watch only)
 - More than one map, a campaign, save/load
-- Final art and audio, decor pass, the "sticky" anti-flicker module selection
-- Any decompiled Townscaper code or assets (we build our own implementations of the general techniques)
+- Final audio, decor pass, the "sticky" anti-flicker module selection
+- Any decompiled Townscaper code or assets
 
 ## Build order
-1. Grid generation and relaxation, which settles the look first (this is where a `/prototype` fits)
-2. Block placement and the graph (corners / quads / cells)
-3. The tile solver and placeholder piece set. This is the riskiest step: does painting actually produce a castle?
+1. Grid generation and relaxation (done)
+2. Block placement and stacking (done)
+3. The context-driven tile solver, the riskiest step: does painting produce a castle?
 4. Pathfinding with walls as obstacles
 5. Phases, wave spawner, health and breaches
 6. Towers
+7. Art pass (MVP items 8–11): palette and materials first; lighting, siege visuals and UI after their systems exist
 
 ---
 **Who it's for / what they feel:** Townscaper and Tiny Glade players who want stakes. It should feel calm and toylike while building and tense while watching the siege.

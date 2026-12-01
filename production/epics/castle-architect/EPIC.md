@@ -29,4 +29,4 @@ The 7 MVP items of the brief, in its build order. Out of scope is whatever the b
 | 009 | Art pass — per-state lighting and grading (Build, Test, Review, Menu) | Visual/Feel | Complete | N/A |
 | 009a | Art pass — Win and Lose lighting and grading | Visual/Feel | Complete | N/A |
 | 010 | Art pass — siege visuals | Visual/Feel | Complete | N/A |
-| 011 | Art pass — clay-tile UI/HUD | UI | Ready | N/A |
+| 011 | Art pass — clay-tile UI/HUD | UI | Complete | N/A |

@@ -17,6 +17,12 @@ namespace CastleArchitect.Siege
     public sealed class HealthDamageView : MonoBehaviour
     {
         private const string RimsName = "Rims";
+        // Pennant sizes: fractions of the keep's shortest edge (width) or of one block height (height), centre heights above the keep top.
+        private const float PennantPoleWidth = 0.05f;
+        private const float PennantFlagLength = 0.32f;
+        private const float PennantFlagHeight = 0.28f;
+        private const float PennantHighest = 0.84f;
+        private const float PennantLowest = 0.16f;
 
         [SerializeField] private SiegeDirector _director;
         [SerializeField] private GridRenderer _grid;
@@ -25,6 +31,7 @@ namespace CastleArchitect.Siege
         private SiegeLookSettings.DamageLook _look;
         private Transform _root;
         private bool _rimsOn;
+        private GameObject _pennant;
         private readonly Dictionary<CellAddress, GameObject> _marks = new Dictionary<CellAddress, GameObject>();
 
         /// <summary>Bind scene references when authoring a preview through Unity Editor APIs.</summary>
@@ -67,8 +74,36 @@ namespace CastleArchitect.Siege
             }
         }
 
+        // The diegetic keep health (art bible 7.3): a pennant on a pole above the keep that lowers as its health falls.
+        private void UpdatePennant(CellAddress keep)
+        {
+            if (_pennant != null) Destroy(_pennant);
+            GridData grid = _grid.Data;
+            int[] quad = grid.Quads[keep.QuadIndex];
+            Vector2 centre = Vector2.zero;
+            float shortest = float.PositiveInfinity;
+            for (int i = 0; i < 4; i++)
+            {
+                centre += grid.Vertices[quad[i]];
+                shortest = Mathf.Min(shortest, Vector2.Distance(grid.Vertices[quad[i]], grid.Vertices[quad[(i + 1) % 4]]));
+            }
+            centre *= 0.25f;
+            float height = _director.Placement.BlockHeight;
+            float fraction = _health.FractionAt(keep);
+            _pennant = new GameObject("Keep Pennant");
+            _pennant.transform.SetParent(_root, false);
+            _pennant.transform.localPosition = new Vector3(centre.x, (keep.HeightStep + 1) * height, centre.y);
+            CastleVisualStyle.Box(_pennant.transform, "Pennant pole", Vector3.up * (height * 0.5f),
+                new Vector3(shortest * PennantPoleWidth, height, shortest * PennantPoleWidth), CastleVisualStyle.Wood);
+            CastleVisualStyle.Box(_pennant.transform, "Pennant flag",
+                new Vector3(shortest * PennantFlagLength * 0.5f, height * Mathf.Lerp(PennantLowest, PennantHighest, fraction), 0f),
+                new Vector3(shortest * PennantFlagLength, height * PennantFlagHeight, shortest * PennantPoleWidth * 0.6f),
+                CastleVisualStyle.Verdigris);
+        }
+
         private void Refresh(CellAddress cell)
         {
+            if (cell.Equals(_director.Placement.State.KeepCell)) UpdatePennant(cell);
             if (_marks.TryGetValue(cell, out GameObject old))
             {
                 Destroy(old);

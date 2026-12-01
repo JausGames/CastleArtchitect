@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using CastleArchitect.Grid;
+using CastleArchitect.UI;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -32,6 +33,7 @@ namespace CastleArchitect.Building
         private float _feedbackUntil;
         private bool _renderPlaceholders = true;
         private bool _editingAllowed = true;
+        private ClayUi _ui;
 
         /// <summary>Current castle state, including blocks and eight-corner occupancy for future tile solving.</summary>
         public CastleState State => _state;
@@ -94,6 +96,7 @@ namespace CastleArchitect.Building
         {
             EndActiveStroke();
             _hoverPreview?.Dispose();
+            _ui?.Dispose();
             if (_state != null) _state.StateChanged -= RebuildBlockViews;
         }
 
@@ -142,7 +145,7 @@ namespace CastleArchitect.Building
             if (mouse == null) { EndActiveStroke(); _hoverPreview.Hide(); return; }
 
             Vector2 screenPosition = mouse.position.ReadValue();
-            bool overHud = (screenPosition.x < 270f && screenPosition.y > Screen.height - 245f) ||
+            bool overHud = HelpPanel.Contains(new Vector2(screenPosition.x, Screen.height - screenPosition.y)) ||
                 (_additionalHudHitTest != null && _additionalHudHitTest(screenPosition));
             bool startedStroke = false;
             if (_strokeMode == StrokeMode.None && !overHud && !mouse.middleButton.isPressed)
@@ -456,39 +459,107 @@ namespace CastleArchitect.Building
             }
         }
 
+        // The Build help panel in the top-left corner, in IMGUI coordinates (y counts from the top). In 1080p pixels:
+        // padding, a heading line, the type chips, then one small line per hint.
+        private const int HelpLines = 7;
+        private const float HelpWidth = 340f;
+
+        private static Rect HelpPanel
+        {
+            get
+            {
+                float height = ClayUi.Tuning.Pad * 2f + ClayUi.Tuning.BodyLine + ClayUi.Tuning.Gap +
+                    ClayUi.Tuning.ChipHeight + ClayUi.Tuning.Gap + HelpLines * ClayUi.Tuning.SmallLine;
+                float margin = ClayUi.S(ClayUi.Tuning.Margin);
+                return new Rect(margin, margin, ClayUi.S(HelpWidth), ClayUi.S(height));
+            }
+        }
+
         private void OnGUI()
         {
             if (_palette == null || _state == null || !_editingAllowed) return;
-            GUI.Box(new Rect(14f, 14f, 250f, 226f), "Castle Architect — Build");
-            var types = new System.Text.StringBuilder();
-            for (int i = 0; i < _palette.Definitions.Count && i < 2; i++)
+            if (_ui == null) _ui = new ClayUi();
+            Rect home = HelpPanel;
+            Rect panel = _ui.SlideIn("help", "build", home, new Vector2(-(home.xMax + 8f), 0f));
+            _ui.Tile(panel, ClayUi.Tuning.GlazeCream);
+
+            float pad = ClayUi.S(ClayUi.Tuning.Pad);
+            float gap = ClayUi.S(ClayUi.Tuning.Gap);
+            float x = panel.x + pad;
+            float width = panel.width - pad * 2f;
+            float y = panel.y + pad;
+            float bodyLine = ClayUi.S(ClayUi.Tuning.BodyLine);
+            _ui.Label(new Rect(x, y, width, bodyLine), "Castle Architect — Build", ClayText.Strong,
+                ClayUi.Tuning.KilnInk);
+            y += bodyLine + gap;
+
+            // One chip per block type; the chosen one is the arch-framed, terracotta primary context.
+            int types = Mathf.Min(_palette.Definitions.Count, 2);
+            float chipWidth = (width - gap * (types - 1)) / Mathf.Max(types, 1);
+            float chipHeight = ClayUi.S(ClayUi.Tuning.ChipHeight);
+            float icon = ClayUi.S(ClayUi.Tuning.IconSize);
+            for (int i = 0; i < types; i++)
             {
-                if (i > 0) types.Append("   ");
+                var chip = new Rect(x + i * (chipWidth + gap), y, chipWidth, chipHeight);
                 bool chosen = i == _selectedTypeIndex;
-                types.Append(chosen ? "[" : "").Append(i + 1).Append(' ')
-                    .Append(_palette.Definitions[i].DisplayName).Append(chosen ? "]" : "");
+                string name = (i + 1) + " " + _palette.Definitions[i].DisplayName;
+                if (!chosen)
+                {
+                    _ui.Chip(chip, ClayIcon.Action, ClayUi.Tuning.GlazeCream, name);
+                    continue;
+                }
+                _ui.Tile(chip, ClayUi.Tuning.FiredTerracotta);
+                _ui.Icon(new Rect(chip.x + gap, chip.y + (chip.height - icon) * 0.5f, icon, icon), ClayIcon.Selected,
+                    ClayUi.Tuning.GlazeCream);
+                float textX = chip.x + gap * 2f + icon;
+                _ui.Label(new Rect(textX, chip.y, chip.xMax - textX - gap, chip.height), name, ClayText.Strong,
+                    ClayUi.Tuning.GlazeCream);
             }
-            GUI.Label(new Rect(28f, 42f, 220f, 24f), types.ToString());
-            GUI.Label(new Rect(28f, 65f, 230f, 24f), "Drag L/R: build / erase");
-            GUI.Label(new Rect(28f, 88f, 230f, 24f), "Top: stack  •  Side: adjacent");
-            GUI.Label(new Rect(28f, 111f, 230f, 24f), "Middle drag: orbit  •  Scroll: zoom");
-            GUI.Label(new Rect(28f, 137f, 260f, 24f), "Ctrl+Z / Ctrl+Y: undo / redo");
-            GUI.Label(new Rect(28f, 160f, 230f, 24f),
+            y += chipHeight + gap;
+
+            string[] hints =
+            {
+                "Drag L/R: build / erase",
+                "Top: stack  •  Side: adjacent",
+                "Middle drag: orbit  •  Scroll: zoom",
+                "Ctrl+Z / Ctrl+Y: undo / redo",
                 "C: color " + (_selectedColorIndex + 1) + "/4   Q/E: level " +
-                (_manualLevel < 0 ? "auto" : (_manualLevel + 1).ToString()));
-            GUI.Label(new Rect(28f, 182f, 230f, 20f),
-                "0: auto height   G: grid " + (_gridRenderer.GridVisible ? "on" : "off"));
-            GUI.Label(new Rect(28f, 204f, 230f, 20f), "Shift+click: repaint block");
+                    (_manualLevel < 0 ? "auto" : (_manualLevel + 1).ToString()),
+                "0: auto height   G: grid " + (_gridRenderer.GridVisible ? "on" : "off"),
+                "Shift+click: repaint block"
+            };
+            float smallLine = ClayUi.S(ClayUi.Tuning.SmallLine);
+            foreach (string hint in hints)
+            {
+                _ui.Label(new Rect(x, y, width, smallLine), hint, ClayText.Small, ClayUi.Tuning.KilnInk);
+                y += smallLine;
+            }
+
             if (Time.unscaledTime < _feedbackUntil)
-                GUI.Box(new Rect(14f, 248f, 370f, 29f), _strokeFeedback);
-            if (_hoverPreview != null && !string.IsNullOrEmpty(_hoverPreview.Description) &&
-                Mouse.current != null)
+                DrawNote(new Vector2(panel.x, panel.yMax + gap), _strokeFeedback, ClayIcon.Info, ClayUi.Tuning.InnerLine);
+            if (_hoverPreview != null && !string.IsNullOrEmpty(_hoverPreview.Description) && Mouse.current != null)
             {
                 Vector2 mouse = Mouse.current.position.ReadValue();
-                float x = Mathf.Min(mouse.x + 16f, Screen.width - 250f);
-                float y = Mathf.Min(Screen.height - mouse.y + 16f, Screen.height - 32f);
-                GUI.Box(new Rect(x, y, 240f, 27f), _hoverPreview.Description);
+                bool invalid = _hoverPreview.DescribesInvalid;
+                DrawNote(new Vector2(mouse.x + 16f, Screen.height - mouse.y + 16f), _hoverPreview.Description,
+                    invalid ? ClayIcon.Info : ClayIcon.Action,
+                    invalid ? ClayUi.Tuning.InvalidGrey : ClayUi.Tuning.FiredTerracotta);
             }
+        }
+
+        // A one-line clay tile with an icon at `corner`, kept on screen: the hover prediction and the stroke feedback.
+        private void DrawNote(Vector2 corner, string text, ClayIcon icon, Color iconColor)
+        {
+            float gap = ClayUi.S(ClayUi.Tuning.Gap);
+            float size = ClayUi.S(ClayUi.Tuning.IconSize);
+            float width = _ui.Measure(text, ClayText.Body) + size + gap * 4f;
+            float height = ClayUi.S(ClayUi.Tuning.ChipHeight);
+            var rect = new Rect(Mathf.Min(corner.x, Screen.width - width - gap),
+                Mathf.Min(corner.y, Screen.height - height - gap), width, height);
+            _ui.Tile(rect, ClayUi.Tuning.GlazeCream);
+            _ui.Icon(new Rect(rect.x + gap, rect.y + (height - size) * 0.5f, size, size), icon, iconColor);
+            _ui.Label(new Rect(rect.x + gap * 2f + size, rect.y, rect.width - size - gap * 3f, height), text,
+                ClayText.Body, ClayUi.Tuning.KilnInk);
         }
     }
 }

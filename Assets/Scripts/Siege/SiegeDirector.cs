@@ -54,6 +54,8 @@ namespace CastleArchitect.Siege
         private SiegeLookSettings _look;
         private readonly Dictionary<int, Vector2> _attackFrom = new Dictionary<int, Vector2>();
         private CastleSnapshot _preWaveSnapshot;
+        private readonly List<CellShape> _breachShapes = new List<CellShape>();
+        private int _piecesLost;
         private int _waveIndex;
         private bool _ready;
 
@@ -83,6 +85,12 @@ namespace CastleArchitect.Siege
             direction = sum.normalized;
             return true;
         }
+
+        /// <summary>Blocks the walkers destroyed during the current or last wave (read by the Review report; reset when a wave starts).</summary>
+        public int PiecesLost => _piecesLost;
+
+        /// <summary>What each block or gate destroyed by walkers in the current or last wave was, in order (one entry per breach).</summary>
+        public IReadOnlyList<CellShape> BreachShapes => _breachShapes;
 
         /// <summary>The end screen the player has to deal with, if any.</summary>
         public SiegeEndState EndState
@@ -136,6 +144,8 @@ namespace CastleArchitect.Siege
         {
             if (!_ready || !Phases.TryTransition(GamePhase.Test)) return false;
             _preWaveSnapshot = _placement.State.Capture();
+            _piecesLost = 0;
+            _breachShapes.Clear();
             _attackFrom.Clear(); // aprons and damaged faces show where this wave attacked from
             _spawner.StartWave(_waves.Waves[_waveIndex]);
             return true;
@@ -413,7 +423,25 @@ namespace CastleArchitect.Siege
         {
             _attackFrom.TryGetValue(quadIndex, out Vector2 sum);
             _attackFrom[quadIndex] = sum + fromDirection;
-            _health.DamageAt(quadIndex, damage);
+            if (quadIndex == _placement.State.KeepCell.QuadIndex)
+            {
+                _health.DamageAt(quadIndex, damage);
+                return;
+            }
+            // A destroyed block takes the blocks stacked on it down too; the report counts all of them.
+            var ground = new CellAddress(quadIndex, 0);
+            CellShape shape = _placement.State.Classify(ground);
+            int before = CountBlocks();
+            if (!_health.DamageAt(quadIndex, damage)) return;
+            _piecesLost += Mathf.Max(1, before - CountBlocks());
+            _breachShapes.Add(shape);
+        }
+
+        private int CountBlocks()
+        {
+            int count = 0;
+            foreach (var _ in _placement.State.Blocks) count++;
+            return count;
         }
 
         private void EndWave(WaveOutcome outcome)

@@ -5,39 +5,24 @@ using UnityEngine.InputSystem;
 namespace CastleArchitect.UI
 {
     /// <summary>
-    /// The lose and win screens (Brief MVP feature 6). Lose: the keep fell; dismiss it to go back to Build with the
-    /// castle as the wave left it, or choose to restore the pre-wave castle. Win: every wave survived; restart.
-    /// Display and requests only: all state lives in the <see cref="SiegeDirector"/>. Placeholder until the clay-tile UI
-    /// pass (story 011).
+    /// The lose and win screens (Brief MVP feature 6, clay-tile pass story 011). Lose: the keep fell; dismiss it to go back
+    /// to Build with the castle as the wave left it, or choose to restore the pre-wave castle. Win: every wave survived;
+    /// restart. A centred clay-tile modal (the one panel allowed over the diorama); the world's Win and Lose lighting
+    /// (story 009) supplies the mood. Display and requests only: all state lives in the <see cref="SiegeDirector"/>.
     /// </summary>
     public sealed class EndScreens : MonoBehaviour
     {
-        private const float PanelWidth = 460f;
-        private const float PanelHeight = 250f;
-        private const float ButtonHeight = 36f;
-
         [SerializeField] private SiegeDirector _director;
 
         private SiegeEndState _seenState;
-        private Texture2D _white;
-        private GUIStyle _title;
-        private GUIStyle _detail;
-        private GUIStyle _button;
+        private ClayUi _ui;
 
         /// <summary>Bind scene references when authoring a preview through Unity Editor APIs.</summary>
         public void Configure(SiegeDirector director) => _director = director;
 
-        private void Start()
-        {
-            _white = new Texture2D(1, 1) { hideFlags = HideFlags.HideAndDontSave };
-            _white.SetPixel(0, 0, Color.white);
-            _white.Apply();
-        }
+        private void Start() => _ui = new ClayUi();
 
-        private void OnDestroy()
-        {
-            if (_white != null) Destroy(_white);
-        }
+        private void OnDestroy() => _ui?.Dispose();
 
         // LateUpdate, so the phase HUD (which reads Enter in Update) has already seen the end screen and stayed out.
         private void LateUpdate()
@@ -65,53 +50,59 @@ namespace CastleArchitect.UI
 
         private void OnGUI()
         {
-            if (_white == null || _director.EndState == SiegeEndState.None) return;
-            EnsureStyles();
+            if (_ui == null || _director.EndState == SiegeEndState.None) return;
             bool won = _director.EndState == SiegeEndState.RunWon;
+            bool canRestore = !won && _director.CanRestoreCastle;
 
-            // Win is warm and lit, lose is cool and dim (art bible 2 and 4.4).
-            Fill(new Rect(0f, 0f, Screen.width, Screen.height),
-                won ? new Color(0.95f, 0.78f, 0.45f, 0.30f) : new Color(0.06f, 0.09f, 0.18f, 0.55f));
-            Color panel = won ? new Color(0.96f, 0.91f, 0.80f, 0.97f) : new Color(0.20f, 0.23f, 0.30f, 0.97f);
-            Color ink = won ? new Color(0.30f, 0.24f, 0.17f) : new Color(0.92f, 0.93f, 0.96f);
-            var box = new Rect((Screen.width - PanelWidth) * 0.5f, (Screen.height - PanelHeight) * 0.5f,
-                PanelWidth, PanelHeight);
-            Fill(box, panel);
-            _title.normal.textColor = ink;
-            _detail.normal.textColor = ink;
+            // In 1080p pixels: padding, title row, two lines of text, the Lose report row, then the buttons.
+            float height = ClayUi.Tuning.Pad * 2f + ClayUi.Tuning.TitleRowHeight + ClayUi.Tuning.Gap +
+                ClayUi.Tuning.BodyLine * 2f + ClayUi.Tuning.Gap + ClayUi.Tuning.ButtonHeight;
+            if (!won) height += ClayUi.Tuning.BodyLine * 2f + ClayUi.Tuning.Gap;
+            if (canRestore) height += ClayUi.Tuning.ButtonHeight + ClayUi.Tuning.Gap;
+            float width = ClayUi.S(ClayUi.Tuning.ModalWidth);
+            height = ClayUi.S(height);
+            var home = new Rect((Screen.width - width) * 0.5f, (Screen.height - height) * 0.5f, width, height);
+            Rect box = _ui.SlideIn("modal", _director.EndState.ToString(), home, new Vector2(0f, -home.yMax));
+            _ui.Tile(box, ClayUi.Tuning.GlazeCream);
 
-            GUI.Label(new Rect(box.x, box.y + 18f, box.width, 44f), won ? "VICTORY" : "KEEP LOST", _title);
-            GUI.Label(new Rect(box.x + 20f, box.y + 70f, box.width - 40f, 50f),
-                won ? "The keep survived every wave." : "The keep fell. The castle is as the wave left it.", _detail);
+            float pad = ClayUi.S(ClayUi.Tuning.Pad);
+            float gap = ClayUi.S(ClayUi.Tuning.Gap);
+            float icon = ClayUi.S(ClayUi.Tuning.IconSize);
+            float x = box.x + pad;
+            float inner = box.width - pad * 2f;
+            float y = box.y + pad;
 
-            float buttonY = box.yMax - ButtonHeight - 18f;
-            var wide = new Rect(box.x + 40f, buttonY, box.width - 80f, ButtonHeight);
-            if (won)
+            float titleRow = ClayUi.S(ClayUi.Tuning.TitleRowHeight);
+            _ui.Icon(new Rect(x, y + (titleRow - icon) * 0.5f, icon, icon), ClayIcon.Selected,
+                won ? ClayUi.Tuning.FiredTerracotta : ClayUi.Tuning.KilnCore);
+            _ui.Label(new Rect(x + icon + gap, y, inner - icon - gap, titleRow), won ? "Victory" : "Keep lost",
+                ClayText.Heading, ClayUi.Tuning.KilnInk);
+            y += titleRow + gap;
+
+            float textHeight = ClayUi.S(ClayUi.Tuning.BodyLine * 2f);
+            _ui.Label(new Rect(x, y, inner, textHeight),
+                won ? "The keep survived every wave." : "The keep fell. The castle is as the wave left it.",
+                ClayText.Body, ClayUi.Tuning.KilnInk, TextAnchor.UpperLeft, true);
+            y += textHeight + gap;
+
+            if (!won)
             {
-                if (GUI.Button(wide, "Restart (Enter)", _button)) Accept();
-                return;
+                _ui.Icon(new Rect(x, y + (ClayUi.S(ClayUi.Tuning.BodyLine) - icon) * 0.5f, icon, icon), ClayIcon.Info,
+                    ClayUi.ReportColor(_director));
+                _ui.Label(new Rect(x + icon + gap, y, inner - icon - gap, textHeight), _ui.ReviewReport(_director),
+                    ClayText.Body, ClayUi.Tuning.KilnInk, TextAnchor.UpperLeft, true);
+                y += textHeight + gap;
             }
-            if (GUI.Button(wide, "Back to Build (Enter)", _button)) Accept();
-            if (_director.CanRestoreCastle &&
-                GUI.Button(new Rect(wide.x, buttonY - ButtonHeight - 8f, wide.width, ButtonHeight),
-                    "Restore pre-wave castle (R)", _button))
-                RestoreAndAccept();
-        }
 
-        private void Fill(Rect rect, Color color)
-        {
-            Color previous = GUI.color;
-            GUI.color = color;
-            GUI.DrawTexture(rect, _white);
-            GUI.color = previous;
-        }
-
-        private void EnsureStyles()
-        {
-            if (_title != null) return;
-            _title = new GUIStyle(GUI.skin.label) { fontSize = 34, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };
-            _detail = new GUIStyle(GUI.skin.label) { fontSize = 16, alignment = TextAnchor.MiddleCenter, wordWrap = true };
-            _button = new GUIStyle(GUI.skin.button) { fontSize = 18, fontStyle = FontStyle.Bold };
+            float buttonHeight = ClayUi.S(ClayUi.Tuning.ButtonHeight);
+            if (canRestore)
+            {
+                if (_ui.Button(new Rect(x, y, inner, buttonHeight), "restore", "Restore pre-wave castle", "R", false))
+                    RestoreAndAccept();
+                y += buttonHeight + gap;
+            }
+            if (_ui.Button(new Rect(x, y, inner, buttonHeight), "accept", won ? "Restart" : "Back to Build", "Enter", true))
+                Accept();
         }
     }
 }
