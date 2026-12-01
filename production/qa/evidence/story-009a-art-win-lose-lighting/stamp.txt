@@ -1,0 +1,12 @@
+Reviewed-Content-Hash: Assets/Data/Lighting/LightingProfiles.json ec8fbcb515d647d7d9a7d9431c17895aadf2eea8
+Reviewed-Content-Hash: Assets/Data/Lighting/LightingProfiles.md 6916275433e815454a26d20bf7b97b6df2a3ec3e
+Reviewed-Content-Hash: Assets/Scripts/View/GradeExempt.cs 674a9cbd12335c0ae54614efde90c6d3cd39e61b
+Reviewed-Content-Hash: Assets/Scripts/View/LightingProfile.cs 59f9eb2c5c1f31f3ec1d7fb2e628b3f6ca980d71
+Reviewed-Content-Hash: Assets/Scripts/View/StateLightingController.cs 1239c30ae97a32c930062a6b142eaf56d0290ea3
+Reviewed-Content-Hash: Assets/Scripts/View/Editor/StateLightingBuild.cs a472520eab24a427181de2b00668d7ce1f0bdd18
+Reviewed-Content-Hash: Assets/Scripts/View/LightingLaunchOptions.cs f7a90543c087694f645b0a85bc73f20a050e0b8b
+Reviewed-Content-Hash: Assets/Scripts/Siege/SiegePhaseLighting.cs b6708e8c0338a551aa764e4de422acdf0998851f
+Reviewed-Content-Hash: Assets/Scripts/Siege/SiegeDirector.cs 30c0b629aba416ede22d4019c65c604b07e14fe9
+Reviewed-Content-Hash: Assets/Scripts/Siege/Walker.cs 97f026aa0c2dd6b22a5798d098d29e6f9afb49b9
+Reviewed-Content-Hash: Assets/Scripts/Siege/HealthDamageView.cs 4115c87ce3408a62087e4e086db849abe511ea52
+Reviewed-Content-Hash: Assets/Settings/URP-Renderer.asset 59b491694602e6e768d8b19b0652dc8c6ca85739

@@ -1,0 +1,5 @@
+scene,state,quality,resolution,avg_ms,max_ms,frames
+SiegePreview,win,full,1280x720,0.689,5.521,5805
+SiegePreview,lose,full,1280x720,0.705,3.272,5674
+SiegePreview,win,constrained,1280x720,0.548,2.866,7303
+SiegePreview,lose,constrained,1280x720,0.550,2.708,7273

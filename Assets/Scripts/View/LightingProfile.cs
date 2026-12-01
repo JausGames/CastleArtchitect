@@ -101,16 +101,23 @@ namespace CastleArchitect.View
         /// <summary>Whether the ground grid grooves are shown in this state.</summary>
         public bool GridLines { get; }
 
+        /// <summary>
+        /// True when objects on <see cref="GradeExempt.Layer"/> (walkers, damage and Kiln Core marks) are redrawn after
+        /// the post-process grade, so the whole-frame saturation and contrast do not touch them (art bible 2.5, 4.4).
+        /// </summary>
+        public bool GradeExemptObjects { get; }
+
         private readonly LightingLook _fullLook;
 
         internal LightingProfile(string id, bool constrainedFallback, bool emissivesOn, AmbientOcclusionMode aoMode,
-            bool gridLines, LightingLook fullLook)
+            bool gridLines, bool gradeExemptObjects, LightingLook fullLook)
         {
             Id = id;
             ConstrainedFallback = constrainedFallback;
             EmissivesOn = emissivesOn;
             AoMode = aoMode;
             GridLines = gridLines;
+            GradeExemptObjects = gradeExemptObjects;
             _fullLook = fullLook;
         }
 
@@ -151,6 +158,7 @@ namespace CastleArchitect.View
             public float vignette_intensity, vignette_smoothness; public string vignette_color;
             public float bloom_intensity, bloom_threshold;
             public bool emissives_on; public string ao_mode; public bool grid_lines;
+            public bool grade_exempt;
         }
 
         [Serializable]
@@ -269,7 +277,7 @@ namespace CastleArchitect.View
                 VignetteColor = Hex(id, "vignette_color", d.vignette_color),
                 BloomIntensity = d.bloom_intensity, BloomThreshold = d.bloom_threshold
             };
-            return new LightingProfile(id, d.constrained_fallback, d.emissives_on, ao, d.grid_lines, look);
+            return new LightingProfile(id, d.constrained_fallback, d.emissives_on, ao, d.grid_lines, d.grade_exempt, look);
         }
 
         private static void RequireRange(string id, string key, float value, float min, float max)

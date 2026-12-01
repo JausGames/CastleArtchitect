@@ -6,7 +6,7 @@ namespace CastleArchitect.View
 {
     /// <summary>
     /// Launch arguments for run-and-observe and frame-time capture of the per-state lighting:
-    /// <c>--lighting-state build|test|review|menu</c> locks a state, <c>--hide-hud</c> hides every IMGUI panel,
+    /// <c>--lighting-state build|test|review|menu|win|lose</c> locks a state, <c>--hide-hud</c> hides every IMGUI panel,
     /// <c>--lighting-quality per_state|full|constrained</c> overrides the data file's quality,
     /// <c>--lighting-castle</c> stages a demo castle, and <c>--lighting-bench SECONDS --lighting-bench-out PATH</c>
     /// records the average frame time of each state.

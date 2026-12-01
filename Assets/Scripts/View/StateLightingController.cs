@@ -10,8 +10,10 @@ namespace CastleArchitect.View
     /// Data-driven per-state lighting and grading (Brief MVP feature 9; art bible 2.1-2.7, 4.4, 8.3). Holds one
     /// <see cref="LightingProfile"/> per state from <c>LightingProfiles.json</c>, blends the sun, a fill and a rim light,
     /// the ambient colours, the camera background and a URP Volume grade towards the current state with an exponential
-    /// ease, and switches the SSAO renderer feature. It changes light and grade only, never a material. A new state
-    /// (Win, Lose) is a new entry in the data file; whoever owns the signal calls <see cref="SetState"/> with its id.
+    /// ease, and switches the SSAO renderer feature. For a state with <c>grade_exempt</c> it also switches on a
+    /// RenderObjects renderer feature that redraws <see cref="GradeExempt.Layer"/> after post-processing. It changes
+    /// light and grade only, never a material. A new state is a new entry in the data file; whoever owns the signal
+    /// calls <see cref="SetState"/> with its id.
     /// </summary>
     [DefaultExecutionOrder(-50)]
     public sealed class StateLightingController : MonoBehaviour
@@ -38,6 +40,8 @@ namespace CastleArchitect.View
         private Vignette _vignette;
         private ScreenSpaceAmbientOcclusion _ssao;
         private bool _ssaoWasActive;
+        private RenderObjects _exemptPass;
+        private bool _exemptWasActive;
         private bool _emissivesEnabled = true;
 
         /// <summary>Id of the state the lighting is moving towards.</summary>
@@ -141,6 +145,7 @@ namespace CastleArchitect.View
         private void OnDestroy()
         {
             if (_ssao != null) _ssao.SetActive(_ssaoWasActive);
+            if (_exemptPass != null) _exemptPass.SetActive(_exemptWasActive);
             if (_volume != null && _volume.profile != null) Destroy(_volume.profile);
         }
 
@@ -189,7 +194,11 @@ namespace CastleArchitect.View
                 {
                     _ssao = ssao;
                     _ssaoWasActive = ssao.isActive;
-                    return;
+                }
+                else if (feature is RenderObjects objects && objects.name == GradeExempt.FeatureName)
+                {
+                    _exemptPass = objects;
+                    _exemptWasActive = objects.isActive;
                 }
             }
         }
@@ -230,6 +239,7 @@ namespace CastleArchitect.View
             _vignette.color.value = look.VignetteColor;
 
             if (_ssao != null) _ssao.SetActive(look.AoWeight > 0.5f);
+            if (_exemptPass != null && _profile != null) _exemptPass.SetActive(_profile.GradeExemptObjects);
         }
 
         private static void PushFill(Light light, float kelvin, float intensity, float elevation, float azimuth)

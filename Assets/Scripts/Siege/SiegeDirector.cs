@@ -66,7 +66,21 @@ namespace CastleArchitect.Siege
         public HealthModel Health => _health;
 
         /// <summary>The end screen the player has to deal with, if any.</summary>
-        public SiegeEndState EndState { get; private set; }
+        public SiegeEndState EndState
+        {
+            get => _endState;
+            private set
+            {
+                if (_endState == value) return;
+                _endState = value;
+                EndStateChanged?.Invoke(value);
+            }
+        }
+
+        private SiegeEndState _endState;
+
+        /// <summary>Raised when <see cref="EndState"/> changes (the lighting follows it: story 009a).</summary>
+        public event Action<SiegeEndState> EndStateChanged;
 
         /// <summary>
         /// Whether the player can put the castle back to how it stood when the last wave started: a wave has been
@@ -212,11 +226,29 @@ namespace CastleArchitect.Siege
                     EndState = SiegeEndState.RunWon;
                     RefreshEditingLock();
                     break;
+                case "late-damage": // screenshot aid: damage the castle once --lighting-castle has finished building it
+                    StartCoroutine(DamageWhenCastleSettles());
+                    break;
                 case "fire": // a tower three blocks tall beside the enemy path, then the wave: towers firing
                     StageFiringTower();
                     StartWave();
                     break;
             }
+        }
+
+        // Waits until the block count has not changed for 30 frames (and is above the keep alone), then damages it.
+        private System.Collections.IEnumerator DamageWhenCastleSettles()
+        {
+            int last = -1, stable = 0;
+            while (stable < 30)
+            {
+                int count = 0;
+                foreach (var _ in _placement.State.Blocks) count++;
+                stable = count == last && count > 1 ? stable + 1 : 0;
+                last = count;
+                yield return null;
+            }
+            StageDamagedCastle();
         }
 
         // Stacks blocks on an isolated ground quad next to the middle of the current path (isolated, so it is a tower).

@@ -40,6 +40,7 @@ namespace CastleArchitect.Siege
             GameObject body = GameObject.CreatePrimitive(PrimitiveType.Capsule);
             body.name = "Walker";
             Destroy(body.GetComponent<Collider>());
+            body.layer = CastleArchitect.View.GradeExempt.Layer; // keeps its colour in Lose (art bible 2.5)
             body.transform.SetParent(parent, false);
             body.transform.localScale = Vector3.one * stats.BodyScale;
             if (material != null) body.GetComponent<MeshRenderer>().sharedMaterial = material;

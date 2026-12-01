@@ -16,7 +16,7 @@ Read at runtime by `CastleArchitect.View.LightingProfileSet.Parse` and applied b
 
 | Key | Unit | Meaning |
 |---|---|---|
-| `id` | lower-case text | State id. The siege binding uses the lower-case phase name (`build`, `test`, `review`). |
+| `id` | lower-case text | State id. The siege binding uses the lower-case phase name (`build`, `test`, `review`), and `win` / `lose` from `SiegeDirector.EndState` (`RunWon` / `WaveLost`). |
 | `constrained_fallback` | bool | Drop this state to the constrained stack under `per_state`: no SSAO, no vignette; sun, temperature, grade and bloom stay. |
 | `key_kelvin` | Kelvin | Colour temperature of the key (sun) light, converted with `Mathf.CorrelatedColorTemperatureToRGB`. |
 | `key_intensity` | Light.intensity | Key light intensity. |
@@ -37,6 +37,24 @@ Read at runtime by `CastleArchitect.View.LightingProfileSet.Parse` and applied b
 | `emissives_on` | bool | Exposed as `StateLightingController.EmissivesEnabled`. Nothing in the built world is emissive yet; story 010's effects read it. No material is edited. |
 | `ao_mode` | `ssao` / `baked` / `none` | `ssao` switches the URP SSAO renderer feature on for the state. `baked` and `none` leave it off. No baked or vertex AO exists in the built world yet. |
 | `grid_lines` | bool | Whether the ground grid grooves show in this state (Menu: false). |
+| `grade_exempt` | bool, default false | When true, objects on render layer 8 (`GradeExempt.Layer`: walkers, damage and Kiln Core marks) are redrawn after post-processing, so this state's whole-frame saturation, contrast and vignette do not touch them. Lose only (art bible 2.5, 4.4). The editor build adds the off-by-default `GradeExemptObjects` RenderObjects renderer feature; the controller switches it with this flag. |
+
+## Win and Lose (story 009a)
+
+Win: the 3500K key, 35 degree sun and +10 saturation are art bible 2.4 and 2.7. Lose: the 7500K key, 5 degree sun, -40 saturation, vignette and the exemption are 2.5 and 2.7. Both are `constrained_fallback: false` because the measured cost (evidence file) is far under 16.6 ms; flipping the flag drops Lose's vignette and SSAO. Values the bible does not give, one per line:
+
+- Win `key_intensity` 1.3, `shadow_strength` 0.7, `shadow_softness` 0.6: mid contrast between Build (soft) and Test (hard).
+- Win fill 5000K at 0.3: a warm fill so shadows stay golden, not cool. `rim_intensity` 0: the bible's sweeping rim is an animation, not a static light.
+- Win ambient `#D9BF99` / `#A68F73` / `#5E5047` and background `#C9A877`: golden counterparts of Build's ambient.
+- Win `contrast` 14 and `post_exposure` 0.15: mid contrast, a little lift for "radiant".
+- Win `bloom_threshold` 0.75 and `bloom_intensity` 0.9: lowered from 1.0 so the lit keep cap (the brightest warm surface) glows. The grade is whole-frame post, so every surface above the threshold glows, not the keep alone.
+- Lose `key_intensity` 1.5: compensates the grazing 5 degree angle. `shadow_strength` 0.8, `shadow_softness` 0.3: long, fairly crisp dusk shadows.
+- Lose fill 9000K at 0.25: cool fill. `rim_intensity` 0.
+- Lose ambient `#6F7FA6` / `#4A566E` / `#232836` and background `#3B4560`: dim cool dusk.
+- Lose `contrast` 14, `post_exposure` -0.1: mid contrast, slightly dimmer.
+- Lose `vignette_intensity` 0.3, `vignette_smoothness` 0.5, `vignette_color` `#0B0E1A`: "mild", a dark blue-black edge.
+- Lose `bloom_intensity` 0.1 at threshold 1.0: effectively off.
+- Both `emissives_on` true, `ao_mode` ssao, `grid_lines` true: Kiln Core cracks and the board stay as in Test.
 
 ## Launch arguments (player)
 

@@ -95,6 +95,7 @@ namespace CastleArchitect.Siege
             else
                 for (int face = 0; face < 4; face++)
                     DrawPatch(mark.transform, face, shortest, height, CrackPatchHeight, CrackPatchLift);
+            CastleArchitect.View.GradeExempt.Assign(mark); // damage keeps its colour in Lose (art bible 2.5)
         }
 
         private static void DrawPatch(Transform parent, int face, float shortest, float height,

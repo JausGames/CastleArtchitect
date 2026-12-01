@@ -68,11 +68,46 @@ namespace CastleArchitect.View.Editor
             ssaoObject.FindProperty("m_Settings.DirectLightingStrength").floatValue = profiles.SsaoDirectLightingStrength;
             ssaoObject.ApplyModifiedPropertiesWithoutUndo();
             ssao.SetActive(true);
+            EnsureExemptFeature(rendererData);
             EditorUtility.SetDirty(rendererData);
             EditorUtility.SetDirty(ssao);
             EditorUtility.SetDirty(pipeline);
             AssetDatabase.SaveAssets();
             Debug.Log("Lighting renderer configured: soft shadows on, SSAO feature present.");
+        }
+
+        // The RenderObjects feature that redraws the grade-exempt layer after post-processing (story 009a). Created
+        // off; the controller switches it on for states with grade_exempt.
+        private static void EnsureExemptFeature(UniversalRendererData rendererData)
+        {
+            RenderObjects pass = null;
+            foreach (ScriptableRendererFeature feature in rendererData.rendererFeatures)
+                if (feature is RenderObjects existing && existing.name == GradeExempt.FeatureName) pass = existing;
+            bool created = pass == null;
+            if (created)
+            {
+                pass = ScriptableObject.CreateInstance<RenderObjects>();
+                pass.name = GradeExempt.FeatureName;
+                AssetDatabase.AddObjectToAsset(pass, rendererData);
+            }
+            pass.settings.Event = RenderPassEvent.AfterRenderingPostProcessing;
+            pass.settings.filterSettings.RenderQueueType = RenderQueueType.Opaque;
+            pass.settings.filterSettings.LayerMask = GradeExempt.Mask;
+            if (created)
+            {
+                var rendererObject = new SerializedObject(rendererData);
+                SerializedProperty features = rendererObject.FindProperty("m_RendererFeatures");
+                SerializedProperty map = rendererObject.FindProperty("m_RendererFeatureMap");
+                if (!AssetDatabase.TryGetGUIDAndLocalFileIdentifier(pass, out string _, out long localId))
+                    throw new InvalidOperationException("Could not get the exempt feature file id.");
+                features.arraySize++;
+                features.GetArrayElementAtIndex(features.arraySize - 1).objectReferenceValue = pass;
+                map.arraySize++;
+                map.GetArrayElementAtIndex(map.arraySize - 1).longValue = localId;
+                rendererObject.ApplyModifiedPropertiesWithoutUndo();
+                pass.SetActive(false);
+            }
+            EditorUtility.SetDirty(pass);
         }
 
         /// <summary>
