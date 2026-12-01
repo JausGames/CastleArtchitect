@@ -16,6 +16,12 @@ namespace CastleArchitect.Siege.Editor
     {
         private const string ScenePath = "Assets/Scripts/Siege/SiegePreview.unity";
         private const string WaveDataPath = "Assets/Data/Waves/WaveData.json";
+        private const string LookDataPath = "Assets/Data/Siege/SiegeLookData.json";
+        // Art bible 4.1 hexes (CastleVisualStyle.Palette is internal to the game assembly).
+        private const string SiegeIndigoHex = "#2E3A8F";
+        private const string EmberGoldHex = "#FFB43C";
+        private const float ShotEmissionIntensity = 1f; // above ~1.5 bloom and tonemapping clip the gold to white
+        private const float MatteSmoothness = 0.08f;
         private const string TowerDataPath = "Assets/Data/Towers/TowerData.json";
         private const string ShotMaterialPath = "Assets/Scripts/Siege/TowerShotPreview.mat";
         private const string WalkerMaterialPath = "Assets/Scripts/Siege/WalkerPreview.mat";
@@ -41,7 +47,10 @@ namespace CastleArchitect.Siege.Editor
 
             var siege = new GameObject("Siege");
             var director = siege.AddComponent<SiegeDirector>();
-            director.Configure(placement, grid, waveData, EnsureWalkerMaterial());
+            AssetDatabase.ImportAsset(LookDataPath);
+            var lookData = AssetDatabase.LoadAssetAtPath<TextAsset>(LookDataPath);
+            if (lookData == null) throw new InvalidOperationException("Missing siege look data: " + LookDataPath);
+            director.Configure(placement, grid, waveData, EnsureWalkerMaterial(), lookData);
             // One lighting authority: the data-driven controller, fed by the phase (story 009; replaces PhaseAtmosphere).
             var lighting = CastleArchitect.View.Editor.StateLightingBuild.AddController("build");
             siege.AddComponent<SiegePhaseLighting>().Configure(director, lighting);
@@ -81,13 +90,16 @@ namespace CastleArchitect.Siege.Editor
                 material = new Material(shader);
                 AssetDatabase.CreateAsset(material, WalkerMaterialPath);
             }
-            material.color = new Color(0.25f, 0.27f, 0.62f); // Siege Indigo stand-in (art bible 2.2)
+            ColorUtility.TryParseHtmlString(SiegeIndigoHex, out Color indigo);
+            material.color = indigo;
+            material.SetFloat("_Smoothness", MatteSmoothness); // flat Indigo, matte (art bible 5)
+            material.SetFloat("_Metallic", 0f);
             EditorUtility.SetDirty(material);
             AssetDatabase.SaveAssets();
             return material;
         }
 
-        // Bright Kiln Core orange with a strong emission so the shot reads against the ground and the indigo walkers.
+        // Ember Gold with emission (kept near 1 so the hue survives) so the shot reads against the ground and the indigo walkers (art bible 4.3).
         private static Material EnsureShotMaterial()
         {
             var material = AssetDatabase.LoadAssetAtPath<Material>(ShotMaterialPath);
@@ -98,11 +110,11 @@ namespace CastleArchitect.Siege.Editor
                 material = new Material(shader);
                 AssetDatabase.CreateAsset(material, ShotMaterialPath);
             }
-            var glow = new Color(1f, 0.55f, 0.1f);
+            ColorUtility.TryParseHtmlString(EmberGoldHex, out Color glow);
             material.color = glow;
             material.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;
             material.EnableKeyword("_EMISSION");
-            material.SetColor("_EmissionColor", glow * 4f);
+            material.SetColor("_EmissionColor", glow * ShotEmissionIntensity);
             EditorUtility.SetDirty(material);
             AssetDatabase.SaveAssets();
             return material;

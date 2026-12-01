@@ -7,30 +7,24 @@ using UnityEngine;
 namespace CastleArchitect.Siege
 {
     /// <summary>
-    /// Draws damage on top of whatever renders the castle (Brief MVP feature 6), so a player can trace a breach to a part
-    /// of the castle in Review. Kiln Core patches on a damaged block (art bible 4.3): a few short ones for a chip, a ring
-    /// of tall ones for a crack; destroyed ground cells get a Kiln Core scar and a rubble apron. Shown in every phase,
-    /// because the damage is real state until the player rebuilds. A stand-in for the siege art pass (story 010).
+    /// Draws damage on top of whatever renders the castle (Brief MVP feature 6, art pass story 010), so a player can trace a
+    /// breach to a part of the castle in Review. Three tiers (art bible 4.3), each changing the outline as well as exposing
+    /// Kiln Core: a chip is two patches and a few chunks spilled at the foot of the attacked face; a crack is a ring of tall
+    /// patches, shards that break the top outline and more spilled chunks, with a Test-only emissive rim; a breach is a scar
+    /// and a rubble apron that falls on the side the attack came from (art bible 6). Shown in every phase, because the
+    /// damage is real state until the player rebuilds. All sizes come from <see cref="SiegeLookSettings.DamageLook"/>.
     /// </summary>
     public sealed class HealthDamageView : MonoBehaviour
     {
-        // Visual proportions, as fractions of the cell's shortest edge or of one block height.
-        private const float PatchCentre = 0.21f;
-        private const float PatchDepth = 0.22f;
-        private const float PatchWidth = 0.16f;
-        private const float ChipPatchHeight = 0.30f;
-        private const float ChipPatchLift = 0.70f;
-        private const float CrackPatchHeight = 0.60f;
-        private const float CrackPatchLift = 0.50f;
-        private const float ScarSize = 0.80f;
-        private const float ScarThickness = 0.05f;
-        private const int RubbleChunks = 6;
+        private const string RimsName = "Rims";
 
         [SerializeField] private SiegeDirector _director;
         [SerializeField] private GridRenderer _grid;
 
         private HealthModel _health;
+        private SiegeLookSettings.DamageLook _look;
         private Transform _root;
+        private bool _rimsOn;
         private readonly Dictionary<CellAddress, GameObject> _marks = new Dictionary<CellAddress, GameObject>();
 
         /// <summary>Bind scene references when authoring a preview through Unity Editor APIs.</summary>
@@ -44,9 +38,12 @@ namespace CastleArchitect.Siege
         {
             if (_health != null || _director.Health == null) return;
             _health = _director.Health;
+            _look = _director.Look.Damage;
+            _rimsOn = _director.Phases.Current == GamePhase.Test;
             _root = new GameObject("Damage Marks").transform;
             _root.SetParent(_grid.transform, false);
             _health.HealthChanged += Refresh;
+            _director.Phases.PhaseChanged += OnPhaseChanged;
             // Damage dealt before this view bound (a staged demo, for one) still has to be drawn.
             foreach (CellAddress cell in new List<CellAddress>(_health.AffectedCells)) Refresh(cell);
             enabled = false; // bound: events drive the view from here on
@@ -54,7 +51,20 @@ namespace CastleArchitect.Siege
 
         private void OnDestroy()
         {
-            if (_health != null) _health.HealthChanged -= Refresh;
+            if (_health == null) return;
+            _health.HealthChanged -= Refresh;
+            if (_director != null) _director.Phases.PhaseChanged -= OnPhaseChanged;
+        }
+
+        // The crack rim shows during Test only (art bible 4.3, 4.4): off in Build and Review.
+        private void OnPhaseChanged(GamePhase previous, GamePhase next)
+        {
+            _rimsOn = next == GamePhase.Test;
+            foreach (GameObject mark in _marks.Values)
+            {
+                Transform rims = mark.transform.Find(RimsName);
+                if (rims != null) rims.gameObject.SetActive(_rimsOn);
+            }
         }
 
         private void Refresh(CellAddress cell)
@@ -84,49 +94,135 @@ namespace CastleArchitect.Siege
             mark.transform.localPosition = new Vector3(centre.x, cell.HeightStep * height, centre.y);
             _marks.Add(cell, mark);
 
-            if (tier == DamageTier.Breach) DrawRubble(mark.transform, cell, shortest, height);
+            // The side the attack came from; a cell nothing struck (staged damage) gets a stable pseudo-random side.
+            Vector2 from;
+            if (!_director.TryGetAttackDirection(cell.QuadIndex, out from))
+            {
+                float guess = CastleVisualStyle.EdgeVariant(cell.QuadIndex, 99, cell.HeightStep, 360) * Mathf.Deg2Rad;
+                from = new Vector2(Mathf.Cos(guess), Mathf.Sin(guess));
+            }
+            float angle = Mathf.Atan2(from.y, from.x) * Mathf.Rad2Deg;
+            int face = FaceOf(from);
+
+            if (tier == DamageTier.Breach) DrawBreach(mark.transform, cell, shortest, height, angle);
             else if (tier == DamageTier.Chip)
             {
-                // Two patches on opposite faces, chosen from the cell so redraws are stable.
-                int face = CastleVisualStyle.EdgeVariant(cell.QuadIndex, cell.QuadIndex + 1, cell.HeightStep, 4);
-                DrawPatch(mark.transform, face, shortest, height, ChipPatchHeight, ChipPatchLift);
-                DrawPatch(mark.transform, (face + 2) % 4, shortest, height, ChipPatchHeight, ChipPatchLift);
+                // Two patches on opposite faces, the attacked one first.
+                DrawPatch(mark.transform, null, face, shortest, height, _look.chip_patch_height, _look.chip_patch_lift);
+                DrawPatch(mark.transform, null, (face + 2) % 4, shortest, height, _look.chip_patch_height, _look.chip_patch_lift);
+                DrawChunks(mark.transform, cell, angle, _look.chip_chunk_count, shortest, 0);
             }
             else
-                for (int face = 0; face < 4; face++)
-                    DrawPatch(mark.transform, face, shortest, height, CrackPatchHeight, CrackPatchLift);
+            {
+                var rims = new GameObject(RimsName);
+                rims.transform.SetParent(mark.transform, false);
+                rims.SetActive(_rimsOn);
+                for (int f = 0; f < 4; f++)
+                    DrawPatch(mark.transform, rims.transform, f, shortest, height, _look.crack_patch_height, _look.crack_patch_lift);
+                DrawShards(mark.transform, face, shortest, height);
+                DrawChunks(mark.transform, cell, angle, _look.crack_chunk_count, shortest, 0);
+            }
             CastleArchitect.View.GradeExempt.Assign(mark); // damage keeps its colour in Lose (art bible 2.5)
         }
 
-        private static void DrawPatch(Transform parent, int face, float shortest, float height,
-            float patchHeight, float lift)
+        // Faces 0..3 are +x, +z, -x, -z.
+        private static int FaceOf(Vector2 from)
         {
-            // Faces 0..3 are +x, +z, -x, -z. The patch straddles the surface so it reads as exposed core.
-            Vector3 direction = face == 0 ? Vector3.right : face == 1 ? Vector3.forward :
-                face == 2 ? Vector3.left : Vector3.back;
-            bool alongX = face % 2 == 0;
-            Vector3 scale = alongX
-                ? new Vector3(shortest * PatchDepth, height * patchHeight, shortest * PatchWidth)
-                : new Vector3(shortest * PatchWidth, height * patchHeight, shortest * PatchDepth);
-            CastleVisualStyle.Box(parent, "Kiln Core patch",
-                direction * (shortest * PatchCentre) + Vector3.up * (height * lift), scale,
-                CastleVisualStyle.Core, true);
+            if (Mathf.Abs(from.x) >= Mathf.Abs(from.y)) return from.x >= 0f ? 0 : 2;
+            return from.y >= 0f ? 1 : 3;
         }
 
-        private static void DrawRubble(Transform parent, CellAddress cell, float shortest, float height)
+        private static Vector3 Direction(int face) =>
+            face == 0 ? Vector3.right : face == 1 ? Vector3.forward : face == 2 ? Vector3.left : Vector3.back;
+
+        // The patch straddles the surface so it reads as exposed core. With a rims parent it also gets a slightly larger,
+        // shallower rim box behind it, so the rim shows as a border around the patch.
+        private void DrawPatch(Transform parent, Transform rims, int face, float shortest, float height,
+            float patchHeight, float lift)
         {
-            CastleVisualStyle.Box(parent, "Kiln Core scar", Vector3.up * (height * ScarThickness * 0.5f),
-                new Vector3(shortest * ScarSize, height * ScarThickness, shortest * ScarSize),
+            bool alongX = face % 2 == 0;
+            float depth = shortest * _look.patch_depth;
+            float width = shortest * _look.patch_width;
+            float tall = height * patchHeight;
+            Vector3 position = Direction(face) * (shortest * _look.patch_centre) + Vector3.up * (height * lift);
+            CastleVisualStyle.Box(parent, "Kiln Core patch", position,
+                alongX ? new Vector3(depth, tall, width) : new Vector3(width, tall, depth), CastleVisualStyle.Core, true);
+            if (rims == null) return;
+            float border = shortest * _look.rim_border * 2f;
+            float rimDepth = depth * _look.rim_depth_fraction;
+            CastleVisualStyle.Box(rims, "Crack rim", position,
+                alongX ? new Vector3(rimDepth, tall + border, width + border) : new Vector3(width + border, tall + border, rimDepth),
+                CastleVisualStyle.CrackRim(_look.rim_emission_intensity), true);
+        }
+
+        // Tilted Kiln Core shards standing out of the top of the attacked face: the broken crenel of a crack.
+        private void DrawShards(Transform parent, int face, float shortest, float height)
+        {
+            Vector3 outward = Direction(face);
+            Vector3 tangent = face % 2 == 0 ? Vector3.forward : Vector3.right;
+            Quaternion tilt = Quaternion.AngleAxis(_look.shard_tilt_degrees, Vector3.Cross(Vector3.up, outward));
+            float width = shortest * _look.shard_width;
+            float thickness = shortest * _look.patch_depth * 0.5f;
+            float tall = height * _look.shard_height;
+            for (int i = 0; i < _look.crack_shard_count; i++)
+            {
+                float offset = (i - (_look.crack_shard_count - 1) * 0.5f) * shortest * (_look.shard_width + _look.shard_spacing);
+                GameObject shard = CastleVisualStyle.Box(parent, "Kiln Core shard",
+                    outward * (shortest * _look.patch_centre) + tangent * offset + Vector3.up * (height + tall * 0.2f),
+                    face % 2 == 0 ? new Vector3(thickness, tall, width) : new Vector3(width, tall, thickness),
+                    CastleVisualStyle.Core, true);
+                shard.transform.localRotation = tilt;
+            }
+        }
+
+        // Kiln Core chunks spilled at the foot of the face the attack came from; `salt` keeps different sets apart.
+        private void DrawChunks(Transform parent, CellAddress cell, float angleDegrees, int count, float shortest, int salt)
+        {
+            Vector3 outward = new Vector3(Mathf.Cos(angleDegrees * Mathf.Deg2Rad), 0f, Mathf.Sin(angleDegrees * Mathf.Deg2Rad));
+            Vector3 tangent = new Vector3(-outward.z, 0f, outward.x);
+            for (int i = 0; i < count; i++)
+            {
+                float along = CastleVisualStyle.EdgeVariant(cell.QuadIndex, salt + i + 48, cell.HeightStep, 100) / 100f;
+                float across = CastleVisualStyle.EdgeVariant(cell.QuadIndex, salt + i + 80, cell.HeightStep, 100) / 100f;
+                float size = shortest * _look.chunk_size * (0.7f + 0.6f * across);
+                GameObject chunk = CastleVisualStyle.Box(parent, "Kiln Core chunk",
+                    outward * (shortest * (0.5f + _look.chunk_reach * along)) + tangent * ((across - 0.5f) * shortest * 0.5f) +
+                    Vector3.up * (size * 0.5f),
+                    new Vector3(size, size, size), CastleVisualStyle.Core, true);
+                chunk.transform.localRotation = Quaternion.Euler(0f, across * 360f, 0f);
+            }
+        }
+
+        private void DrawBreach(Transform parent, CellAddress cell, float shortest, float height, float angleDegrees)
+        {
+            float scarThickness = height * _look.scar_thickness;
+            CastleVisualStyle.Box(parent, "Kiln Core scar", Vector3.up * (scarThickness * 0.5f),
+                new Vector3(shortest * _look.scar_size, scarThickness, shortest * _look.scar_size),
                 CastleVisualStyle.Core, true);
-            for (int i = 0; i < RubbleChunks; i++)
+            for (int i = 0; i < _look.inner_rubble_chunks; i++)
             {
                 float angle = CastleVisualStyle.EdgeVariant(cell.QuadIndex, i, cell.HeightStep, 360) * Mathf.Deg2Rad;
                 float radius = shortest * (0.10f + 0.05f * CastleVisualStyle.EdgeVariant(cell.QuadIndex, i + 16, cell.HeightStep, 4));
                 float size = shortest * (0.08f + 0.03f * CastleVisualStyle.EdgeVariant(cell.QuadIndex, i + 32, cell.HeightStep, 3));
                 GameObject chunk = CastleVisualStyle.Box(parent, "Rubble",
-                    new Vector3(Mathf.Cos(angle) * radius, size * 0.5f + height * ScarThickness, Mathf.Sin(angle) * radius),
+                    new Vector3(Mathf.Cos(angle) * radius, size * 0.5f + scarThickness, Mathf.Sin(angle) * radius),
                     new Vector3(size, size, size), i % 2 == 0 ? CastleVisualStyle.DarkStone : CastleVisualStyle.Core, true);
                 chunk.transform.localRotation = Quaternion.Euler(0f, angle * Mathf.Rad2Deg, 0f);
+            }
+
+            // The apron: a fan of rubble from the cell's edge outward on the side the attack came from, big pieces near
+            // the wall and small ones at the far end.
+            for (int i = 0; i < _look.apron_chunks; i++)
+            {
+                float reach = CastleVisualStyle.EdgeVariant(cell.QuadIndex, i + 64, cell.HeightStep, 100) / 100f;
+                float spread = CastleVisualStyle.EdgeVariant(cell.QuadIndex, i + 96, cell.HeightStep, 100) / 100f;
+                float fan = (angleDegrees + (spread * 2f - 1f) * _look.apron_spread_degrees) * Mathf.Deg2Rad;
+                float distance = shortest * (0.4f + _look.apron_length * reach);
+                float size = shortest * (0.14f - 0.07f * reach);
+                GameObject chunk = CastleVisualStyle.Box(parent, "Rubble apron",
+                    new Vector3(Mathf.Cos(fan) * distance, size * 0.5f + scarThickness, Mathf.Sin(fan) * distance),
+                    new Vector3(size, size, size), i % 2 == 0 ? CastleVisualStyle.DarkStone : CastleVisualStyle.Core, true);
+                chunk.transform.localRotation = Quaternion.Euler(0f, spread * 360f, 0f);
             }
         }
     }

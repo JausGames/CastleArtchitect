@@ -37,11 +37,13 @@ namespace CastleArchitect.Siege
     {
         private const string PhaseArgument = "--siege-phase";
         private const string DemoArgument = "--siege-demo";
+        private const float FarCameraDistance = 6f; // the far camera of art bible 3.3
 
         [SerializeField] private BlockPlacementController _placement;
         [SerializeField] private GridRenderer _grid;
         [SerializeField] private TextAsset _waveData;
         [SerializeField] private Material _walkerMaterial;
+        [SerializeField] private TextAsset _lookData;
         [SerializeField] private PathfindingSettings _pathSettings = new PathfindingSettings();
 
         private PhaseMachine _phases;
@@ -49,6 +51,8 @@ namespace CastleArchitect.Siege
         private EnemyPathTracker _tracker;
         private WaveSpawner _spawner;
         private HealthModel _health;
+        private SiegeLookSettings _look;
+        private readonly Dictionary<int, Vector2> _attackFrom = new Dictionary<int, Vector2>();
         private CastleSnapshot _preWaveSnapshot;
         private int _waveIndex;
         private bool _ready;
@@ -64,6 +68,21 @@ namespace CastleArchitect.Siege
 
         /// <summary>Block and keep health. Null until the castle exists.</summary>
         public HealthModel Health => _health;
+
+        /// <summary>The siege art tuning (story 010). Null until the castle exists.</summary>
+        public SiegeLookSettings Look => _look;
+
+        /// <summary>
+        /// The side the walkers struck the cell in grid quad <paramref name="quadIndex"/> from this wave: a unit vector in
+        /// grid XZ pointing from the cell toward the attackers. False when nothing struck it (the rubble apron then has no side).
+        /// </summary>
+        public bool TryGetAttackDirection(int quadIndex, out Vector2 direction)
+        {
+            direction = Vector2.zero;
+            if (!_attackFrom.TryGetValue(quadIndex, out Vector2 sum) || sum.sqrMagnitude < 1e-6f) return false;
+            direction = sum.normalized;
+            return true;
+        }
 
         /// <summary>The end screen the player has to deal with, if any.</summary>
         public SiegeEndState EndState
@@ -103,8 +122,9 @@ namespace CastleArchitect.Siege
 
         /// <summary>Bind scene references when authoring a preview through Unity Editor APIs.</summary>
         public void Configure(BlockPlacementController placement, GridRenderer grid, TextAsset waveData,
-            Material walkerMaterial)
+            Material walkerMaterial, TextAsset lookData)
         {
+            _lookData = lookData;
             _placement = placement;
             _grid = grid;
             _waveData = waveData;
@@ -116,6 +136,7 @@ namespace CastleArchitect.Siege
         {
             if (!_ready || !Phases.TryTransition(GamePhase.Test)) return false;
             _preWaveSnapshot = _placement.State.Capture();
+            _attackFrom.Clear(); // aprons and damaged faces show where this wave attacked from
             _spawner.StartWave(_waves.Waves[_waveIndex]);
             return true;
         }
@@ -194,17 +215,18 @@ namespace CastleArchitect.Siege
         private void Initialise()
         {
             _waves = WaveSet.Parse(_waveData.text);
+            _look = SiegeLookSettings.Parse(_lookData.text);
             _tracker = new EnemyPathTracker(_placement.State, _pathSettings);
             _tracker.PathChanged += OnPathChanged;
             _health = new HealthModel(_placement.State, _waves.Health);
             _health.KeepDestroyed += NotifyKeepDestroyed;
-            _spawner = new WaveSpawner(_waves.Walker, _walkerMaterial, _grid.transform, _grid.Data,
-                () => _tracker.Current, (quad, damage) => _health.DamageAt(quad, damage));
+            _spawner = new WaveSpawner(_waves.Walker, _look.Walker, _walkerMaterial, _grid.transform, _grid.Data,
+                () => _tracker.Current, OnStrike);
             RefreshEditingLock();
             _ready = true;
 
             // Launch arguments for run-and-observe: "--siege-phase test" starts wave 1 immediately;
-            // "--siege-demo damage|lose|win" stages the damaged look or an end screen for a screenshot.
+            // "--siege-demo damage|lose|win|fire|far|late-damage[-test|-review]|damage-review|breach-review" stages a look for a screenshot.
             string[] args = Environment.GetCommandLineArgs();
             for (int i = 0; i < args.Length - 1; i++)
             {
@@ -227,17 +249,72 @@ namespace CastleArchitect.Siege
                     RefreshEditingLock();
                     break;
                 case "late-damage": // screenshot aid: damage the castle once --lighting-castle has finished building it
-                    StartCoroutine(DamageWhenCastleSettles());
+                    StartCoroutine(DamageWhenCastleSettles(GamePhase.Build));
+                    break;
+                case "late-damage-test": // the same, then the wave starts: crack rims on
+                    StartCoroutine(DamageWhenCastleSettles(GamePhase.Test));
+                    break;
+                case "late-damage-review": // the same, then the wave is over: Review, rims off
+                    StartCoroutine(DamageWhenCastleSettles(GamePhase.Review));
+                    break;
+                case "damage-review": // damage on the bare board, then Review
+                    StageDamagedCastle();
+                    StartWave();
+                    EndWave(WaveOutcome.Cleared);
+                    break;
+                case "far": // the wave, with the camera at the far distance (~6 units) on the middle of the path
+                    StartWave();
+                    FrameDemo(_tracker.Current.Steps[_tracker.Current.Steps.Count / 2].QuadIndex, FarCameraDistance, 50f);
                     break;
                 case "fire": // a tower three blocks tall beside the enemy path, then the wave: towers firing
                     StageFiringTower();
                     StartWave();
                     break;
+                case "breach-review": // one breach where the path breaks in, then Review from overhead (brief goal)
+                    StartCoroutine(BreachWhenCastleSettles());
+                    break;
             }
         }
 
+        // Waits for --lighting-castle, breaches the first wall or gate on the enemy path from the side the path arrives
+        // from, ends the wave and frames the breach from overhead: the Review view the player reads it in.
+        private System.Collections.IEnumerator BreachWhenCastleSettles()
+        {
+            int last = -1, stable = 0;
+            while (stable < 30)
+            {
+                int count = 0;
+                foreach (var _ in _placement.State.Blocks) count++;
+                stable = count == last && count > 1 ? stable + 1 : 0;
+                last = count;
+                yield return null;
+            }
+            StartWave();
+            IReadOnlyList<PathStep> steps = _tracker.Current.Steps;
+            CastleState castle = _placement.State;
+            for (int i = 1; i < steps.Count; i++)
+            {
+                // The wall or gate the path breaks through; on a path through an open gap, the first block beside it.
+                int quad = -1, from = steps[i - 1].QuadIndex;
+                if (steps[i].Kind == PathCellKind.Wall || steps[i].Kind == PathCellKind.Gate) quad = steps[i].QuadIndex;
+                else
+                    for (int side = 0; side < 4 && quad < 0; side++)
+                    {
+                        int next = castle.Topology.GetNeighbor(steps[i].QuadIndex, side);
+                        if (next >= 0 && next != castle.KeepCell.QuadIndex && !IsFreeGround(castle, next)) quad = next;
+                    }
+                if (quad < 0) continue;
+                if (quad != steps[i].QuadIndex) from = steps[i].QuadIndex;
+                Vector2 fromAttackers = QuadCentre(from) - QuadCentre(quad);
+                OnStrike(quad, _health.MaxHealthOf(new CellAddress(quad, 0)), fromAttackers.normalized);
+                FrameDemo(quad, 9f, 30f, 85f);
+                break;
+            }
+            EndWave(WaveOutcome.Cleared);
+        }
+
         // Waits until the block count has not changed for 30 frames (and is above the keep alone), then damages it.
-        private System.Collections.IEnumerator DamageWhenCastleSettles()
+        private System.Collections.IEnumerator DamageWhenCastleSettles(GamePhase finalPhase)
         {
             int last = -1, stable = 0;
             while (stable < 30)
@@ -249,6 +326,9 @@ namespace CastleArchitect.Siege
                 yield return null;
             }
             StageDamagedCastle();
+            if (finalPhase == GamePhase.Build) yield break;
+            StartWave();
+            if (finalPhase == GamePhase.Review) EndWave(WaveOutcome.Cleared);
         }
 
         // Stacks blocks on an isolated ground quad next to the middle of the current path (isolated, so it is a tower).
@@ -278,26 +358,31 @@ namespace CastleArchitect.Siege
                     if (!isolated) continue;
                     for (int level = 0; level < castle.MaximumHeightSteps - 1; level++)
                         castle.TryPlace(new CellAddress(quad, level), typeId);
-                    FrameDemoTower(quad);
+                    FrameDemo(quad, 7f, 30f);
                     return;
                 }
             }
         }
 
-        // Screenshot framing for the fire demo: orbit the camera close around the staged tower so its shots are in view.
-        private void FrameDemoTower(int quadIndex)
+        private Vector2 QuadCentre(int quadIndex)
         {
-            var orbit = FindFirstObjectByType<OrbitCamera>();
-            if (orbit == null) return;
             int[] quad = _grid.Data.Quads[quadIndex];
             Vector2 centre = Vector2.zero;
             for (int i = 0; i < 4; i++) centre += _grid.Data.Vertices[quad[i]];
-            centre *= 0.25f;
+            return centre * 0.25f;
+        }
+
+        // Screenshot framing for the demos: orbit the camera around a quad at the given distance.
+        private void FrameDemo(int quadIndex, float distance, float yaw, float pitch = 50f)
+        {
+            var orbit = FindFirstObjectByType<OrbitCamera>();
+            if (orbit == null) return;
+            Vector2 centre = QuadCentre(quadIndex);
             var focus = new GameObject("Demo Tower Focus").transform;
             focus.position = _grid.transform.TransformPoint(new Vector3(centre.x, 0f, centre.y));
             orbit.SetTarget(focus);
             orbit.SetMinimumDistance(4f);
-            orbit.SetView(30f, 50f, 7f);
+            orbit.SetView(yaw, pitch, distance);
         }
 
         private static bool IsFreeGround(CastleState castle, int quad) =>
@@ -311,13 +396,24 @@ namespace CastleArchitect.Siege
             var ground = new List<CellAddress>();
             foreach (KeyValuePair<CellAddress, BlockRecord> block in castle.Blocks)
                 if (block.Key.HeightStep == 0 && block.Value.TypeId != castle.KeepTypeId) ground.Add(block.Key);
+            Vector2 keep = QuadCentre(castle.KeepCell.QuadIndex);
             for (int i = 0; i < ground.Count; i++)
             {
+                // No walker struck these, so the staged attack comes from outside, away from the keep.
+                _attackFrom[ground[i].QuadIndex] = (QuadCentre(ground[i].QuadIndex) - keep).normalized;
                 float chipMid = (_waves.Health.ChipBelowFraction + _waves.Health.CrackBelowFraction) * 0.5f;
                 float crackMid = _waves.Health.CrackBelowFraction * 0.5f;
                 float remaining = i % 3 == 0 ? chipMid : i % 3 == 1 ? crackMid : 0f;
                 _health.Damage(ground[i], (1f - remaining) * _health.MaxHealthOf(ground[i]));
             }
+        }
+
+        // Records the side of the strike before the damage, because a breach redraws its view as it happens.
+        private void OnStrike(int quadIndex, float damage, Vector2 fromDirection)
+        {
+            _attackFrom.TryGetValue(quadIndex, out Vector2 sum);
+            _attackFrom[quadIndex] = sum + fromDirection;
+            _health.DamageAt(quadIndex, damage);
         }
 
         private void EndWave(WaveOutcome outcome)
@@ -341,6 +437,7 @@ namespace CastleArchitect.Siege
         private void OnPhaseChanged(GamePhase previous, GamePhase next)
         {
             RefreshEditingLock();
+            if (next == GamePhase.Review && _spawner != null) _spawner.ClearFallen(); // defeated walkers stay down until Review
         }
     }
 }

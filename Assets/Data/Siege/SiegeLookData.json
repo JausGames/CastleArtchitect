@@ -1,0 +1,50 @@
+{
+  "walker": {
+    "lean_degrees": 12,
+    "spike_height_fraction": 0.4,
+    "body_width_ratio": 0.6,
+    "spike_base_ratio": 0.7,
+    "waddle_roll_degrees": 8,
+    "waddle_steps_per_second": 3.0,
+    "hit_duration": 0.18,
+    "hit_squash": 0.3,
+    "hit_recoil": 0.03,
+    "fall_duration": 0.4,
+    "fallen_clear_delay": 0.0
+  },
+  "shot": {
+    "trail_time": 0.2,
+    "trail_width_ratio": 1.0
+  },
+  "damage": {
+    "patch_centre": 0.21,
+    "patch_depth": 0.22,
+    "patch_width": 0.16,
+    "chip_patch_height": 0.30,
+    "chip_patch_lift": 0.70,
+    "crack_patch_height": 0.60,
+    "crack_patch_lift": 0.50,
+    "scar_size": 0.80,
+    "scar_thickness": 0.05,
+    "rim_border": 0.06,
+    "rim_depth_fraction": 0.8,
+    "rim_emission_intensity": 0.5,
+    "chip_chunk_count": 2,
+    "crack_chunk_count": 4,
+    "chunk_size": 0.14,
+    "chunk_reach": 0.35,
+    "crack_shard_count": 2,
+    "shard_tilt_degrees": 25,
+    "shard_height": 0.35,
+    "shard_width": 0.10,
+    "shard_spacing": 0.20,
+    "inner_rubble_chunks": 6,
+    "apron_chunks": 14,
+    "apron_length": 1.0,
+    "apron_spread_degrees": 60,
+    "scorch_radius": 0.9,
+    "scorch_offset": 0.25,
+    "scorch_thickness": 0.05,
+    "scorch_width_ratio": 0.6
+  }
+}

@@ -1,7 +1,7 @@
 {
   "walker": {
     "speed": 1.2,
-    "body_scale": 0.3,
+    "body_scale": 0.09,
     "health": 30,
     "damage": 5,
     "attack_interval": 1.0,

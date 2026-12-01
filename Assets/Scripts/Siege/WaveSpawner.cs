@@ -14,8 +14,10 @@ namespace CastleArchitect.Siege
         private readonly Transform _parent;
         private readonly GridData _grid;
         private readonly Func<EnemyPath> _currentPath;
-        private readonly Action<int, float> _strike;
+        private readonly Action<int, float, Vector2> _strike;
+        private readonly SiegeLookSettings.WalkerLook _look;
         private readonly List<Walker> _alive = new List<Walker>();
+        private readonly List<Walker> _fallen = new List<Walker>();
         private WaveDefinition _wave;
         private int _spawned;
         private float _timer;
@@ -35,12 +37,14 @@ namespace CastleArchitect.Siege
 
         /// <summary>
         /// Create a spawner. <paramref name="currentPath"/> is asked for the live path at each spawn;
-        /// <paramref name="strike"/> receives (quad index, damage) each time a walker hits what blocks its way.
+        /// <paramref name="strike"/> receives (quad index, damage, direction from the cell toward the walker) each time a
+        /// walker hits what blocks its way.
         /// </summary>
-        public WaveSpawner(WalkerStats stats, Material material, Transform parent, GridData grid,
-            Func<EnemyPath> currentPath, Action<int, float> strike)
+        public WaveSpawner(WalkerStats stats, SiegeLookSettings.WalkerLook look, Material material, Transform parent,
+            GridData grid, Func<EnemyPath> currentPath, Action<int, float, Vector2> strike)
         {
             _strike = strike;
+            _look = look;
             _stats = stats;
             _material = material;
             _parent = parent;
@@ -55,6 +59,15 @@ namespace CastleArchitect.Siege
             _spawned = 0;
             _timer = 0f;
             _aborted = false;
+            ClearFallen();
+        }
+
+        /// <summary>Take every walker that was killed off the board (they stay down until Review, art bible 5).</summary>
+        public void ClearFallen()
+        {
+            foreach (Walker walker in _fallen)
+                if (walker != null) walker.Dismiss();
+            _fallen.Clear();
         }
 
         /// <summary>Advance spawning by <paramref name="deltaTime"/> seconds.</summary>
@@ -95,7 +108,7 @@ namespace CastleArchitect.Siege
                 _spawned++; // nowhere to walk: the enemy is skipped so the wave cannot wait on it forever
                 return;
             }
-            Walker walker = Walker.Create(_stats, _material, _parent, _grid, path, _strike);
+            Walker walker = Walker.Create(_stats, _look, _material, _parent, _grid, path, _strike);
             walker.Removed += OnRemoved;
             _alive.Add(walker);
             _spawned++;
@@ -104,6 +117,7 @@ namespace CastleArchitect.Siege
         private void OnRemoved(Walker walker, WalkerRemoval reason)
         {
             _alive.Remove(walker);
+            if (reason == WalkerRemoval.Killed) _fallen.Add(walker);
             EnemyRemoved?.Invoke(walker, reason);
         }
     }

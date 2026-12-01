@@ -5,7 +5,7 @@ Read at runtime by `CastleArchitect.Siege.WaveSet.Parse` (Story 005, Brief MVP f
 | Key | Unit | Meaning |
 |---|---|---|
 | `walker.speed` | world units / second | Walking speed of the walker enemy. One grid quad is about 0.5 units across. |
-| `walker.body_scale` | multiplier | Uniform scale of the placeholder capsule body. |
+| `walker.body_scale` | half-height, world units | Half the walker's total height (story 010); 0.09 is 0.5 of a one-block wall (0.36), the top of art bible 3.3 range, for the ~24 px far-camera read. The look is in `SiegeLookData.json`. |
 | `health.gate` | health points | Full health of a gate (an implied door). Gates are the weak points; keep this lowest. |
 | `health.wall` | health points | Full health of a wall block. |
 | `health.tower` | health points | Full health of a tower block. |

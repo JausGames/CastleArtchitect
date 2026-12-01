@@ -18,6 +18,8 @@ namespace CastleArchitect.Siege
     /// <summary>
     /// The one enemy type. Walks the current <see cref="EnemyPath"/> quad centre by quad centre. When the next cell
     /// must be broken, or is the keep, it stops at attack range and strikes it at the data-defined rate (Story 006).
+    /// Its look is a <see cref="WalkerVisual"/> (story 010). A killed walker leaves the count at once but tips over and
+    /// stays down until <see cref="Dismiss"/>; a despawned one is destroyed.
     /// </summary>
     public sealed class Walker : MonoBehaviour
     {
@@ -25,33 +27,40 @@ namespace CastleArchitect.Siege
         private GridData _grid;
         private IReadOnlyList<PathStep> _steps;
         private int _target;
-        private Action<int, float> _strike;
+        private Action<int, float, Vector2> _strike;
+        private WalkerVisual _visual;
         private float _cooldown;
         private float _health;
+        private float _clearDelay;
         private bool _removed;
 
-        /// <summary>Raised once when the walker leaves the field, before it is destroyed.</summary>
+        /// <summary>Raised once when the walker leaves the field, before it is destroyed or tips over.</summary>
         public event Action<Walker, WalkerRemoval> Removed;
 
-        /// <summary>Create a walker standing on the first cell of <paramref name="path"/> (a map-edge quad).</summary>
-        public static Walker Create(WalkerStats stats, Material material, Transform parent, GridData grid, EnemyPath path,
-            Action<int, float> strike)
+        /// <summary>False once the walker was killed or despawned; a fallen walker is not alive.</summary>
+        public bool IsAlive => !_removed;
+
+        /// <summary>
+        /// Create a walker standing on the first cell of <paramref name="path"/> (a map-edge quad).
+        /// <paramref name="strike"/> receives (quad index, damage, direction from the struck cell toward the walker, in grid XZ).
+        /// </summary>
+        public static Walker Create(WalkerStats stats, SiegeLookSettings.WalkerLook look, Material material, Transform parent,
+            GridData grid, EnemyPath path, Action<int, float, Vector2> strike)
         {
-            GameObject body = GameObject.CreatePrimitive(PrimitiveType.Capsule);
-            body.name = "Walker";
-            Destroy(body.GetComponent<Collider>());
-            body.layer = CastleArchitect.View.GradeExempt.Layer; // keeps its colour in Lose (art bible 2.5)
-            body.transform.SetParent(parent, false);
-            body.transform.localScale = Vector3.one * stats.BodyScale;
-            if (material != null) body.GetComponent<MeshRenderer>().sharedMaterial = material;
-            var walker = body.AddComponent<Walker>();
+            var root = new GameObject("Walker");
+            root.transform.SetParent(parent, false);
+            var walker = root.AddComponent<Walker>();
             walker._stats = stats;
             walker._health = stats.Health;
             walker._grid = grid;
             walker._strike = strike;
             walker._steps = path.Steps;
+            walker._clearDelay = look.fallen_clear_delay;
             walker.transform.localPosition = walker.CentreOf(path.Steps[0].QuadIndex);
             walker._target = 0;
+            // The body is two body-scales tall; the walker's position is its centre.
+            walker._visual = WalkerVisual.Build(root.transform, stats.BodyScale * 2f, look, material);
+            CastleArchitect.View.GradeExempt.Assign(root); // keeps its colour in Lose (art bible 2.5)
             return walker;
         }
 
@@ -79,10 +88,14 @@ namespace CastleArchitect.Siege
             if (_removed) return;
             _health -= amount;
             if (_health <= 0f) Kill();
+            else _visual.Hit();
         }
 
         /// <summary>Remove the walker without a kill (the wave was aborted).</summary>
         public void Despawn() => Remove(WalkerRemoval.Despawned);
+
+        /// <summary>Take a fallen walker off the board, after the data-defined delay.</summary>
+        public void Dismiss() => Destroy(gameObject, _clearDelay);
 
         private void Update()
         {
@@ -105,7 +118,7 @@ namespace CastleArchitect.Siege
                     if (attacks)
                     {
                         Face(toGoal);
-                        Strike(step);
+                        Strike(step, toGoal);
                         return;
                     }
                     _target++;
@@ -123,12 +136,12 @@ namespace CastleArchitect.Siege
             if (direction.sqrMagnitude > 0f) transform.localRotation = Quaternion.LookRotation(direction);
         }
 
-        private void Strike(PathStep step)
+        private void Strike(PathStep step, Vector3 toGoal)
         {
             _cooldown -= Time.deltaTime;
             if (_cooldown > 0f) return;
             _cooldown = _stats.AttackInterval;
-            _strike(step.QuadIndex, _stats.Damage);
+            _strike(step.QuadIndex, _stats.Damage, new Vector2(-toGoal.x, -toGoal.z).normalized);
         }
 
         private void Remove(WalkerRemoval reason)
@@ -136,7 +149,8 @@ namespace CastleArchitect.Siege
             if (_removed) return;
             _removed = true;
             Removed?.Invoke(this, reason);
-            Destroy(gameObject);
+            if (reason == WalkerRemoval.Killed) _visual.Fall(); // stays down until Dismiss
+            else Destroy(gameObject);
         }
 
         private Vector3 CentreOf(int quadIndex)
@@ -145,9 +159,8 @@ namespace CastleArchitect.Siege
             Vector2 centre = Vector2.zero;
             for (int i = 0; i < 4; i++) centre += _grid.Vertices[quad[i]];
             centre *= 0.25f;
-            // The capsule is two body-scales tall, so lifting by one scale stands it on the ground.
+            // The body is two body-scales tall, so lifting by one scale stands it on the ground.
             return new Vector3(centre.x, _stats.BodyScale, centre.y);
         }
-
     }
 }
