@@ -39,7 +39,7 @@ The MVP items of the brief, in its build order (stories 001–013), then the bri
 | 018 | Flanking towers cover the wall | Logic | In Review | N/A |
 | 019 | Battered bases: tall walls need a wider footing | Logic | Ready | N/A |
 | 020 | Wall-walk access: stairs and tower doors | Integration | Ready | N/A |
-| 021 | Wall-top defences: arrow slits, hoardings, machicolations | Visual/Feel | Ready | N/A |
+| 021 | Wall-top defences: arrow slits, hoardings, machicolations | Visual/Feel | In Review | N/A |
 | 022 | House and roof variety | Visual/Feel | Ready | N/A |
 | 023 | A keep that grows with the castle | Integration | Ready | N/A |
 | 024 | Painting tools: line, box, fill, mirror, eyedropper, copy/paste | Integration | Ready | N/A |

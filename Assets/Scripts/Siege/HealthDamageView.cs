@@ -26,6 +26,8 @@ namespace CastleArchitect.Siege
 
         [SerializeField] private SiegeDirector _director;
         [SerializeField] private GridRenderer _grid;
+        [Tooltip("Draws the castle pieces; found in the scene when left empty. Story 021 burns its hoardings.")]
+        [SerializeField] private TileSolverView _solverView;
 
         private HealthModel _health;
         private SiegeLookSettings.DamageLook _look;
@@ -47,6 +49,7 @@ namespace CastleArchitect.Siege
             _health = _director.Health;
             _look = _director.Look.Damage;
             _rimsOn = _director.Phases.Current == GamePhase.Test;
+            if (_solverView == null) _solverView = FindFirstObjectByType<TileSolverView>();
             _root = new GameObject("Damage Marks").transform;
             _root.SetParent(_grid.transform, false);
             _health.HealthChanged += Refresh;
@@ -104,6 +107,7 @@ namespace CastleArchitect.Siege
         private void Refresh(CellAddress cell)
         {
             if (cell.Equals(_director.Placement.State.KeepCell)) UpdatePennant(cell);
+            else UpdateHoarding(cell.QuadIndex);
             if (_marks.TryGetValue(cell, out GameObject old))
             {
                 Destroy(old);
@@ -158,6 +162,33 @@ namespace CastleArchitect.Siege
                 DrawChunks(mark.transform, cell, angle, _look.crack_chunk_count, shortest, 0);
             }
             CastleArchitect.View.GradeExempt.Assign(mark); // damage keeps its colour in Lose (art bible 2.5)
+        }
+
+        // Story 021: a wall's timber hoarding takes the damage tiers one step ahead of the stone, so it burns away first:
+        // a chipped wall has a scorched hoarding, a cracked wall only charred joists, and a breach leaves nothing.
+        // The worst tier anywhere in the column counts, since walkers strike the ground cell under the hoarding.
+        private void UpdateHoarding(int quadIndex)
+        {
+            if (_solverView == null) return;
+            DamageTier worst = DamageTier.None;
+            int levels = _director.Placement.State.MaximumHeightSteps;
+            for (int height = 0; height < levels; height++)
+            {
+                DamageTier tier = _health.TierAt(new CellAddress(quadIndex, height));
+                if (tier > worst) worst = tier;
+            }
+            _solverView.SetHoardingWear(quadIndex, HoardingWearFor(worst));
+        }
+
+        private static HoardingWear HoardingWearFor(DamageTier tier)
+        {
+            switch (tier)
+            {
+                case DamageTier.Chip: return HoardingWear.Scorched;
+                case DamageTier.Crack: return HoardingWear.Burnt;
+                case DamageTier.Breach: return HoardingWear.Gone;
+                default: return HoardingWear.Intact;
+            }
         }
 
         // Faces 0..3 are +x, +z, -x, -z.

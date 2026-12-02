@@ -6,6 +6,22 @@ using UnityEngine;
 namespace CastleArchitect.TileSolver
 {
     /// <summary>
+    /// How much of a wall's timber hoarding is left (story 021). It follows the wall's damage tier one step ahead of the
+    /// stone, so the timber burns away first.
+    /// </summary>
+    public enum HoardingWear
+    {
+        /// <summary>Whole gallery, roof and openings.</summary>
+        Intact,
+        /// <summary>Roof gone, gallery burnt down to a charred, lower edge.</summary>
+        Scorched,
+        /// <summary>Gallery burnt away: only charred joist stubs stick out of the wall.</summary>
+        Burnt,
+        /// <summary>Nothing left.</summary>
+        Gone
+    }
+
+    /// <summary>
     /// Draws resolved placeholder pieces while the model drains its per-frame dirty queue.
     /// Story 003c: houses merge with neighbouring houses, and the exposed top level gets a roof, cap or walkway.
     /// </summary>
@@ -28,12 +44,34 @@ namespace CastleArchitect.TileSolver
             new Dictionary<CellAddress, KeyValuePair<int, int>>();
         private Transform _columnRoot;
         private int _drawnColumnsVersion = -1;
+        // Story 021: steps to the nearest map edge per quad, hoarding wear per quad, and a reused face list.
+        private int[] _borderDistance;
+        private readonly Dictionary<int, HoardingWear> _hoardingWear = new Dictionary<int, HoardingWear>();
+        private readonly List<Vector3> _outerDirections = new List<Vector3>();
 
         /// <summary>The live solver, including its pending work and chosen pieces.</summary>
         public TileSolverModel Solver => _solver;
 
         /// <summary>Most recent batched mesh redraw, for local stroke profiling.</summary>
         public double LastRedrawMilliseconds { get; private set; }
+
+        /// <summary>
+        /// Set how much of the timber hoarding on the wall in grid quad <paramref name="quadIndex"/> is left (story 021).
+        /// The damage view calls this from the wall's damage tier; the wall top redraws on the next frame.
+        /// </summary>
+        public void SetHoardingWear(int quadIndex, HoardingWear wear)
+        {
+            HoardingWear current = _hoardingWear.TryGetValue(quadIndex, out HoardingWear stored) ? stored : HoardingWear.Intact;
+            if (current == wear) return;
+            if (wear == HoardingWear.Intact) _hoardingWear.Remove(quadIndex);
+            else _hoardingWear[quadIndex] = wear;
+            if (_solver == null) return;
+            for (int height = 0; height < _placement.State.MaximumHeightSteps; height++)
+            {
+                var cell = new CellAddress(quadIndex, height);
+                if (_solver.TryGetTile(cell, out ResolvedTile tile) && tile.Shape == CellShape.Wall) _dirty.Add(cell);
+            }
+        }
 
         /// <summary>Assign preview or scene references before entering play mode.</summary>
         public void Configure(GridRenderer grid, BlockPlacementController placement, TilePieceCatalog catalog,
@@ -94,6 +132,7 @@ namespace CastleArchitect.TileSolver
             _views.Clear();
             _roofPlans.Clear();
             _entrances.Clear();
+            _hoardingWear.Clear();
         }
 
         private void OnTileChanged(CellAddress cell, ResolvedTile tile) => _changed.Add(cell);
@@ -129,7 +168,8 @@ namespace CastleArchitect.TileSolver
                             var nearby = new CellAddress(quad, layer);
                             if (_solver.TryGetTile(nearby, out ResolvedTile near) &&
                                 (near.Shape == CellShape.House ||
-                                 (layer == cell.HeightStep + 1 &&
+                                 // Story 021: a same-level neighbour can cover or uncover an arrow-slit face.
+                                 (layer >= cell.HeightStep &&
                                   (near.Shape == CellShape.Wall || near.Shape == CellShape.Tower))))
                                 _dirty.Add(nearby);
                             if (nearby.HeightStep <= cell.HeightStep &&
@@ -231,11 +271,14 @@ namespace CastleArchitect.TileSolver
                         AddWallCrenels(root, width, levelHeight + slab, p, piece);
                     }
                     AddWallMasonry(root, cell, core, levelHeight);
+                    AddWallDefences(root, cell, quad, centre, width, levelHeight, p, piece, exposedTop);
                     break;
                 }
                 case TilePieceKind.Tower:
                 {
-                    DrawTower(root, cell, width, levelHeight, p, exposedTop, piece, !air);
+                    CollectOuterDirections(cell, quad, centre, piece, _outerDirections);
+                    bool machicolated = exposedTop && cell.HeightStep + 1 >= p.MachicolationHeight;
+                    DrawTower(root, cell, width, levelHeight, p, exposedTop, piece, !air, _outerDirections, machicolated);
                     break;
                 }
                 case TilePieceKind.Gate:
@@ -604,7 +647,8 @@ namespace CastleArchitect.TileSolver
         }
 
         private static void DrawTower(Transform root, CellAddress cell, float width, float height,
-            PieceProportions p, bool exposedTop, TilePieceDefinition piece, bool footing)
+            PieceProportions p, bool exposedTop, TilePieceDefinition piece, bool footing,
+            List<Vector3> outerDirections, bool machicolated)
         {
             float diameter = width * Mathf.Max(0.61f, p.TowerDiameter);
             AddCylinder(root, "Faceted stone tower", new Vector3(0f, height * 0.5f, 0f),
@@ -614,16 +658,23 @@ namespace CastleArchitect.TileSolver
                     new Vector3(diameter * 1.17f, height * 0.16f, diameter * 1.17f), CastleVisualStyle.DarkStone);
             AddCylinder(root, "Stone band", new Vector3(0f, height * 0.76f, 0f),
                 new Vector3(diameter * 1.055f, height * 0.055f, diameter * 1.055f), CastleVisualStyle.LightStone);
-            for (int i = 0; i < 4; i++)
+            // Story 021: slits only on the faces that look toward the nearest spawn edge, slits_per_level on each.
+            int slits = p.SlitsPerLevel;
+            foreach (Vector3 direction in outerDirections)
             {
-                float angle = i * Mathf.PI * 0.5f;
-                Vector3 outward = new Vector3(Mathf.Sin(angle), 0f, Mathf.Cos(angle));
-                var slit = AddCube(root, "Recessed arrow slit", outward * diameter * 0.48f +
-                    Vector3.up * height * 0.53f,
-                    new Vector3(diameter * 0.075f, height * 0.26f, diameter * 0.018f), CastleVisualStyle.Recess);
-                slit.transform.localRotation = Quaternion.Euler(0f, angle * Mathf.Rad2Deg, 0f);
+                float facing = Mathf.Atan2(direction.x, direction.z);
+                for (int k = 0; k < slits; k++)
+                {
+                    float angle = facing + (k - (slits - 1) * 0.5f) * TowerSlitSpacingRadians;
+                    Vector3 outward = new Vector3(Mathf.Sin(angle), 0f, Mathf.Cos(angle));
+                    var slit = AddCube(root, "Recessed arrow slit", outward * diameter * 0.48f +
+                        Vector3.up * height * 0.53f,
+                        new Vector3(diameter * 0.075f, height * 0.26f, diameter * 0.018f), CastleVisualStyle.Recess, true);
+                    slit.transform.localRotation = Quaternion.Euler(0f, angle * Mathf.Rad2Deg, 0f);
+                }
             }
             if (!exposedTop) return;
+            if (machicolated) AddMachicolations(root, diameter, height, p);
             AddCylinder(root, "Defensive platform", new Vector3(0f, height * 1.03f, 0f),
                 new Vector3(diameter * 1.24f, height * 0.11f, diameter * 1.24f), CastleVisualStyle.LightStone);
             AddCylinder(root, "Visible stone floor", new Vector3(0f, height * 1.10f, 0f),
@@ -676,6 +727,247 @@ namespace CastleArchitect.TileSolver
             AddCube(root, "Sparse lavender masonry", new Vector3(core * 0.22f,
                 height * 0.34f, -core * 0.49f),
                 new Vector3(core * 0.24f, height * 0.13f, core * 0.045f), CastleVisualStyle.DarkStone, true);
+        }
+
+        // ---- Story 021: wall-top defences (art bible 6). Chosen by rule from shape and height, never by the player. ----
+
+        // Angle between neighbouring slits on one tower face, and the roof tilt of a hoarding gallery.
+        private const float TowerSlitSpacingRadians = 0.36f;
+        private const float HoardingRoofTiltDegrees = 18f;
+
+        /// <summary>
+        /// Steps from each quad to the nearest map-edge quad, where walkers spawn. Built once: the grid never changes.
+        /// </summary>
+        private int BorderDistance(int quadIndex)
+        {
+            if (_borderDistance == null) _borderDistance = BuildBorderDistance(_placement.State.Topology);
+            return _borderDistance[quadIndex];
+        }
+
+        private static int[] BuildBorderDistance(QuadTopology topology)
+        {
+            var distance = new int[topology.QuadCount];
+            var queue = new Queue<int>();
+            for (int q = 0; q < distance.Length; q++)
+            {
+                distance[q] = int.MaxValue;
+                for (int side = 0; side < 4; side++)
+                {
+                    if (topology.GetNeighbor(q, side) >= 0) continue;
+                    distance[q] = 0;
+                    queue.Enqueue(q);
+                    break;
+                }
+            }
+            while (queue.Count > 0)
+            {
+                int q = queue.Dequeue();
+                for (int side = 0; side < 4; side++)
+                {
+                    int next = topology.GetNeighbor(q, side);
+                    if (next < 0 || distance[next] != int.MaxValue) continue;
+                    distance[next] = distance[q] + 1;
+                    queue.Enqueue(next);
+                }
+            }
+            return distance;
+        }
+
+        /// <summary>
+        /// Whether an exposed face looks toward the nearest spawn edge: it is on the map border, or the quad across it is
+        /// nearer the border, and nothing stands against it at this level. Faces toward the courtyard are inner faces.
+        /// </summary>
+        private bool FacesSpawnEdge(CellAddress cell, int side)
+        {
+            int neighbor = _placement.State.Topology.GetNeighbor(cell.QuadIndex, side);
+            if (neighbor < 0) return true;
+            if (BorderDistance(neighbor) >= BorderDistance(cell.QuadIndex)) return false;
+            return !_placement.State.IsSolid(new CellAddress(neighbor, cell.HeightStep));
+        }
+
+        private Vector3 SideDirection(int[] quad, Vector2 centre, int side)
+        {
+            GridData grid = _gridRenderer.Data;
+            Vector2 edge = (grid.Vertices[quad[side]] + grid.Vertices[quad[(side + 1) % 4]]) * 0.5f;
+            return new Vector3(edge.x - centre.x, 0f, edge.y - centre.y);
+        }
+
+        /// <summary>Local directions (cell centre to edge midpoint) of the exposed sides that face the nearest spawn edge.</summary>
+        private void CollectOuterDirections(CellAddress cell, int[] quad, Vector2 centre, TilePieceDefinition piece,
+            List<Vector3> directions)
+        {
+            directions.Clear();
+            for (int side = 0; side < 4; side++)
+                if (piece.Profile(side) == 0 && FacesSpawnEdge(cell, side))
+                    directions.Add(SideDirection(quad, centre, side));
+        }
+
+        // The wall core is an axis-aligned box: faces 0..3 are +x, +z, -x, -z. A side snaps to the core face it looks at.
+        private static int AxisFace(Vector3 direction)
+        {
+            if (Mathf.Abs(direction.x) >= Mathf.Abs(direction.z)) return direction.x >= 0f ? 0 : 2;
+            return direction.z >= 0f ? 1 : 3;
+        }
+
+        private static Vector3 FaceNormal(int face) =>
+            face == 0 ? Vector3.right : face == 1 ? Vector3.forward : face == 2 ? Vector3.left : Vector3.back;
+
+        // A box size given along a face normal, its tangent and up; normal and tangent are world axes here.
+        private static Vector3 FaceBox(Vector3 normal, Vector3 tangent, float alongNormal, float alongTangent, float up) =>
+            new Vector3(Mathf.Abs(normal.x), 0f, Mathf.Abs(normal.z)) * alongNormal + tangent * alongTangent +
+            Vector3.up * up;
+
+        /// <summary>
+        /// Arrow slits on every outer face of this wall level, and a timber hoarding along the outer faces of a wall top at
+        /// <see cref="PieceProportions.HoardingHeight"/> levels or more. Inner faces stay plain.
+        /// </summary>
+        private void AddWallDefences(Transform root, CellAddress cell, int[] quad, Vector2 centre, float width,
+            float levelHeight, PieceProportions p, TilePieceDefinition piece, bool exposedTop)
+        {
+            float core = width * p.WallThickness;
+            int outerFaces = 0, joinedFaces = 0;
+            for (int side = 0; side < 4; side++)
+            {
+                int face = AxisFace(SideDirection(quad, centre, side));
+                if (piece.Profile(side) != 0) joinedFaces |= 1 << face;
+                else if (FacesSpawnEdge(cell, side)) outerFaces |= 1 << face;
+            }
+            outerFaces &= ~joinedFaces; // an arm already covers that face
+            if (outerFaces == 0) return;
+
+            bool hoarded = exposedTop && cell.HeightStep + 1 >= p.HoardingHeight;
+            HoardingWear wear = _hoardingWear.TryGetValue(cell.QuadIndex, out HoardingWear stored) ? stored : HoardingWear.Intact;
+            float depth = width * p.HoardingDepth;
+            for (int face = 0; face < 4; face++)
+            {
+                if ((outerFaces & (1 << face)) == 0) continue;
+                Vector3 normal = FaceNormal(face);
+                Vector3 tangent = new Vector3(Mathf.Abs(normal.z), 0f, Mathf.Abs(normal.x));
+                AddWallSlits(root, normal, tangent, core, levelHeight, p.SlitsPerLevel);
+                if (!hoarded || wear == HoardingWear.Gone) continue;
+
+                // The gallery runs to each joined edge so neighbouring hoardings meet, and wraps the core at a free end.
+                float plus = core * 0.5f + depth, minus = core * 0.5f + depth;
+                for (int side = 0; side < 4; side++)
+                {
+                    if (piece.Profile(side) == 0) continue;
+                    Vector3 toEdge = SideDirection(quad, centre, side);
+                    if (AxisFace(toEdge) % 2 == face % 2) continue; // runs along the normal, not the gallery
+                    float along = Vector3.Dot(toEdge, tangent);
+                    if (along > 0f) plus = Mathf.Max(plus, along);
+                    else minus = Mathf.Max(minus, -along);
+                }
+                AddHoarding(root, normal, tangent, minus, plus, core, width, levelHeight, p, wear);
+            }
+        }
+
+        private static void AddWallSlits(Transform root, Vector3 normal, Vector3 tangent, float core, float levelHeight,
+            int count)
+        {
+            float spacing = count > 0 ? core * 0.8f / count : 0f;
+            for (int k = 0; k < count; k++)
+            {
+                float offset = (k - (count - 1) * 0.5f) * spacing;
+                AddCube(root, "Arrow slit", normal * (core * 0.5f) + tangent * offset + Vector3.up * (levelHeight * 0.5f),
+                    FaceBox(normal, tangent, core * 0.12f, Mathf.Max(CastleVisualStyle.MinFeature, core * 0.16f),
+                        levelHeight * 0.42f),
+                    CastleVisualStyle.Recess, true);
+            }
+        }
+
+        /// <summary>
+        /// A covered timber gallery overhanging one outer wall face, carried on joists through the wall. Wear follows the
+        /// wall's damage tier: scorched loses its roof and part of its height, burnt leaves only charred joist stubs.
+        /// </summary>
+        private static void AddHoarding(Transform root, Vector3 normal, Vector3 tangent, float minus, float plus,
+            float core, float width, float levelHeight, PieceProportions p, HoardingWear wear)
+        {
+            float depth = width * p.HoardingDepth;
+            float rise = levelHeight * p.HoardingRise;
+            float face = core * 0.5f;
+            float length = minus + plus;
+            float middle = (plus - minus) * 0.5f;
+            float floorY = levelHeight - rise * 0.2f;
+            bool burnt = wear == HoardingWear.Burnt;
+
+            // Joists: chunky beams through the wall face carrying the gallery floor.
+            float joistHeight = rise * 0.16f;
+            float joistInner = face - core * 0.15f;
+            float joistOuter = face + (burnt ? depth * 0.45f : depth);
+            for (int j = 0; j < 3; j++)
+            {
+                float t = -minus + length * (j + 0.5f) / 3f;
+                AddCube(root, burnt ? "Charred hoarding joist" : "Hoarding joist",
+                    normal * ((joistInner + joistOuter) * 0.5f) + tangent * t + Vector3.up * (floorY - joistHeight * 0.5f),
+                    FaceBox(normal, tangent, joistOuter - joistInner, width * 0.07f, joistHeight),
+                    burnt ? CastleVisualStyle.Recess : CastleVisualStyle.Wood, true);
+            }
+            if (burnt) return;
+
+            bool scorched = wear == HoardingWear.Scorched;
+            float galleryHeight = scorched ? rise * 0.6f : rise;
+            Vector3 galleryCentre = normal * (face + depth * 0.5f) + tangent * middle;
+            AddCube(root, "Hoarding gallery", galleryCentre + Vector3.up * (floorY + galleryHeight * 0.5f),
+                FaceBox(normal, tangent, depth, length, galleryHeight), CastleVisualStyle.Wood, true);
+            if (scorched)
+            {
+                // A charred, broken top edge: the outline changes, not only the colour (art bible 3.2).
+                float band = rise * 0.14f;
+                AddCube(root, "Charred hoarding edge", galleryCentre + Vector3.up * (floorY + galleryHeight - band * 0.3f),
+                    FaceBox(normal, tangent, depth * 1.04f, length * 0.7f, band), CastleVisualStyle.Recess, true);
+                return;
+            }
+
+            // Shooting openings in the gallery front, then a pent roof sloping down and out.
+            for (int k = -1; k <= 1; k += 2)
+                AddCube(root, "Hoarding opening",
+                    normal * (face + depth) + tangent * (middle + k * length * 0.22f) + Vector3.up * (floorY + rise * 0.5f),
+                    FaceBox(normal, tangent, depth * 0.1f, Mathf.Max(CastleVisualStyle.MinFeature, width * 0.09f), rise * 0.3f),
+                    CastleVisualStyle.Recess, true);
+            float roofThickness = rise * 0.14f;
+            GameObject roof = AddCube(root, "Hoarding roof",
+                normal * (face + depth * 0.5f) + tangent * middle + Vector3.up * (floorY + rise + roofThickness * 0.5f),
+                FaceBox(normal, tangent, depth * 1.3f, length * 1.04f, roofThickness), CastleVisualStyle.RoofEdge, true);
+            roof.transform.localRotation = Quaternion.AngleAxis(HoardingRoofTiltDegrees, Vector3.Cross(Vector3.up, normal));
+        }
+
+        /// <summary>
+        /// Stone machicolations under a tall tower's cap: a wider parapet ring carried on stepped Kiln Stone corbels, with
+        /// dark drop openings between them.
+        /// </summary>
+        private static void AddMachicolations(Transform root, float diameter, float height, PieceProportions p)
+        {
+            float radius = diameter * 0.5f;
+            float rim = radius * p.MachicolationSpread;
+            float top = height * 0.975f; // underside of the defensive platform
+            float corbel = height * 0.2f;
+            int count = p.MachicolationCorbels;
+            AddCylinder(root, "Machicolation parapet", new Vector3(0f, height * 1.03f, 0f),
+                new Vector3(rim * 2f, height * 0.11f, rim * 2f), CastleVisualStyle.LightStone);
+            float inner = radius * 0.95f;
+            float lowerOuter = radius + (rim - radius) * 0.5f;
+            for (int i = 0; i < count; i++)
+            {
+                // Corbels sit under the merlons (centred at (i + 0.5) steps), openings between them.
+                float angle = (i + 0.5f) * Mathf.PI * 2f / count;
+                Quaternion turn = Quaternion.Euler(0f, -angle * Mathf.Rad2Deg, 0f);
+                Vector3 radial = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle));
+                GameObject upper = AddCube(root, "Machicolation corbel",
+                    radial * ((inner + rim) * 0.5f) + Vector3.up * (top - corbel * 0.25f),
+                    new Vector3(rim - inner, corbel * 0.5f, diameter * 0.13f), CastleVisualStyle.Stone, true);
+                upper.transform.localRotation = turn;
+                GameObject lower = AddCube(root, "Machicolation corbel step",
+                    radial * ((inner + lowerOuter) * 0.5f) + Vector3.up * (top - corbel * 0.75f),
+                    new Vector3(lowerOuter - inner, corbel * 0.5f, diameter * 0.11f), CastleVisualStyle.Stone, true);
+                lower.transform.localRotation = turn;
+
+                float gap = i * Mathf.PI * 2f / count;
+                Vector3 gapRadial = new Vector3(Mathf.Cos(gap), 0f, Mathf.Sin(gap));
+                GameObject opening = AddCube(root, "Machicolation opening",
+                    gapRadial * radius + Vector3.up * (top - corbel * 0.45f),
+                    new Vector3(diameter * 0.04f, corbel * 0.8f, diameter * 0.14f), CastleVisualStyle.Recess, true);
+                opening.transform.localRotation = Quaternion.Euler(0f, -gap * Mathf.Rad2Deg, 0f);
+            }
         }
 
         /// <summary>
