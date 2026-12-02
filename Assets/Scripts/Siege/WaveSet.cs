@@ -64,7 +64,7 @@ namespace CastleArchitect.Siege
         [Serializable] private sealed class WaveDto { public int enemy_count; public float spawn_rate; }
         [Serializable] private sealed class HealthDto
         {
-            public float gate; public float wall; public float tower; public float house; public float keep;
+            public float gate; public float wall; public float tower; public float house; public float keep; public float column;
             public float chip_below_fraction; public float crack_below_fraction;
         }
         [Serializable] private sealed class FileDto { public WalkerDto walker; public HealthDto health; public WaveDto[] waves; }
@@ -95,7 +95,7 @@ namespace CastleArchitect.Siege
             HealthDto health = file.health;
             return new WaveSet(new WalkerStats(file.walker.speed, file.walker.body_scale, file.walker.health, file.walker.damage,
                 file.walker.attack_interval, file.walker.attack_range),
-                new HealthSettings(health.gate, health.wall, health.tower, health.house, health.keep,
+                new HealthSettings(health.gate, health.wall, health.tower, health.house, health.keep, health.column,
                     health.chip_below_fraction, health.crack_below_fraction), waves);
         }
     }

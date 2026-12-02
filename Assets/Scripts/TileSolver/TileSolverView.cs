@@ -26,6 +26,8 @@ namespace CastleArchitect.TileSolver
         private readonly Dictionary<CellAddress, HouseRoofPlan> _roofPlans = new Dictionary<CellAddress, HouseRoofPlan>();
         private readonly Dictionary<CellAddress, KeyValuePair<int, int>> _entrances =
             new Dictionary<CellAddress, KeyValuePair<int, int>>();
+        private Transform _columnRoot;
+        private int _drawnColumnsVersion = -1;
 
         /// <summary>The live solver, including its pending work and chosen pieces.</summary>
         public TileSolverModel Solver => _solver;
@@ -56,13 +58,21 @@ namespace CastleArchitect.TileSolver
             _pieceRoot.SetParent(_gridRenderer.transform, false);
             _solver = new TileSolverModel(_gridRenderer.Data, _placement.State, _catalog, _settings);
             _solver.TileChanged += OnTileChanged;
+            // Story 013: column and support changes reshape arches whose own tile did not change.
+            _placement.State.CellsChanged += OnCastleCellsChanged;
             if (_seedPreviewCorner) SeedCornerForPreview();
+        }
+
+        private void OnCastleCellsChanged(IReadOnlyList<CellAddress> cells)
+        {
+            foreach (CellAddress cell in cells) _changed.Add(cell);
         }
 
         private void Update()
         {
             if (_solver == null) return;
             _solver.ProcessFrame();
+            if (_placement.State.ColumnsVersion != _drawnColumnsVersion) RedrawColumns();
             if (_changed.Count > 0) ExpandChangedRegions();
             if (_dirty.Count == 0) { LastRedrawMilliseconds = 0; return; }
             var redrawWatch = System.Diagnostics.Stopwatch.StartNew();
@@ -77,7 +87,9 @@ namespace CastleArchitect.TileSolver
             {
                 _solver.TileChanged -= OnTileChanged;
                 _solver.Dispose();
+                if (_placement != null && _placement.State != null) _placement.State.CellsChanged -= OnCastleCellsChanged;
             }
+            if (_columnRoot != null) DestroyView(_columnRoot.gameObject);
             foreach (GameObject view in _views.Values) DestroyView(view);
             _views.Clear();
             _roofPlans.Clear();
@@ -97,6 +109,7 @@ namespace CastleArchitect.TileSolver
             foreach (CellAddress cell in _changed)
             {
                 _dirty.Add(cell);
+                DirtySpansNear(cell);
                 foreach (int vertex in topology.GetCorners(cell.QuadIndex))
                     foreach (int quad in topology.GetVertexQuads(vertex))
                     {
@@ -191,11 +204,10 @@ namespace CastleArchitect.TileSolver
                 root.localRotation = Quaternion.LookRotation(Vector3.Cross(wallAxis, Vector3.up), Vector3.up);
             }
 
-            if (_placement.State.IsBridge(cell))
-            {
-                DrawBridge(root, cell, quad, centre, shortest, levelHeight);
-                return;
-            }
+            // Story 013: a block in the air keeps its own piece and gets a closed underside: an arch along its span, a
+            // corbel under a wall reaching out from one support, a floor slab under a house or tower.
+            bool air = _placement.State.IsAir(cell);
+            if (air) DrawUnderside(root, cell, quad, centre, width, levelHeight, p, piece.Kind);
 
             switch (piece.Kind)
             {
@@ -208,7 +220,7 @@ namespace CastleArchitect.TileSolver
                     float core = width * p.WallThickness;
                     AddCube(root, "Wall Core", new Vector3(0f, levelHeight * 0.5f, 0f),
                         new Vector3(core, levelHeight, core), CastleVisualStyle.Stone, true);
-                    if (piece.BottomProfile == 0)
+                    if (piece.BottomProfile == 0 && !air)
                         AddCube(root, "Beveled footing", new Vector3(0f, levelHeight * 0.08f, 0f),
                             new Vector3(core * 1.15f, levelHeight * 0.16f, core * 1.15f), CastleVisualStyle.DarkStone, true);
                     if (exposedTop)
@@ -223,7 +235,7 @@ namespace CastleArchitect.TileSolver
                 }
                 case TilePieceKind.Tower:
                 {
-                    DrawTower(root, cell, width, levelHeight, p, exposedTop, piece);
+                    DrawTower(root, cell, width, levelHeight, p, exposedTop, piece, !air);
                     break;
                 }
                 case TilePieceKind.Gate:
@@ -290,55 +302,220 @@ namespace CastleArchitect.TileSolver
             }
         }
 
-        private void DrawBridge(Transform root, CellAddress cell, int[] quad,
-            Vector2 centre, float shortest, float height)
+        // Arch shape under a span (story 013). The crown leaves this depth of masonry under the deck; the spring sits at
+        // this fraction of the clear height below, and the rise is at most this fraction of half the span.
+        private const float ArchCrownDepth = 0.15f;
+        private const float ArchSpringFraction = 0.94f;
+        private const float ArchMaxRiseOfHalfSpan = 0.90f;
+        private const int ArchSlicesPerSegment = 4;
+
+        private void DrawUnderside(Transform root, CellAddress cell, int[] quad, Vector2 centre, float width,
+            float levelHeight, PieceProportions p, TilePieceKind kind)
         {
-            _placement.State.TryGetBridgeAxis(cell, out int side);
-            GridData grid = _gridRenderer.Data;
-            Vector2 edge = (grid.Vertices[quad[side]] + grid.Vertices[quad[(side + 1) % 4]]) * 0.5f;
-            Vector3 axis = new Vector3(edge.x - centre.x, 0f, edge.y - centre.y);
-            root.localRotation = Quaternion.LookRotation(axis);
-            float width = shortest * 0.70f;
-            float length = shortest * 1.12f;
-            AddCube(root, "Supported bridge deck", new Vector3(0f, height * 0.10f, 0f),
-                new Vector3(width, height * 0.19f, length), CastleVisualStyle.LightStone, true);
-            // Joined voussoirs trace one continuous opening beneath the deck.
-            const int segments = 9;
-            for (int i = 0; i < segments; i++)
+            CastleState state = _placement.State;
+            bool wall = kind == TilePieceKind.Wall || kind == TilePieceKind.Corner;
+            var run = new List<CellAddress>();
+            if (wall && state.TryGetSpan(cell, run, out int index, out _, out CellAddress pierA, out CellAddress pierB))
             {
-                float t0 = (float)i / segments * 2f - 1f;
-                float t1 = (float)(i + 1) / segments * 2f - 1f;
-                float z0 = t0 * length * 0.5f, z1 = t1 * length * 0.5f;
-                float y0 = -height * (0.83f - 0.43f * Mathf.Sqrt(1f - t0 * t0));
-                float y1 = -height * (0.83f - 0.43f * Mathf.Sqrt(1f - t1 * t1));
-                float x0 = -width * 0.31f, x1 = width * 0.31f;
-                var arch = new HouseMeshBuilder();
-                arch.AddQuad(new Vector3(x0, 0f, z0), new Vector3(x0, 0f, z1),
-                    new Vector3(x0, y1, z1), new Vector3(x0, y0, z0), Vector3.left);
-                arch.AddQuad(new Vector3(x1, 0f, z0), new Vector3(x1, y0, z0),
-                    new Vector3(x1, y1, z1), new Vector3(x1, 0f, z1), Vector3.right);
-                arch.AddQuad(new Vector3(x0, y0, z0), new Vector3(x0, y1, z1),
-                    new Vector3(x1, y1, z1), new Vector3(x1, y0, z0), Vector3.down);
-                arch.AddQuad(new Vector3(x0, 0f, z0), new Vector3(x1, 0f, z0),
-                    new Vector3(x1, 0f, z1), new Vector3(x0, 0f, z1), Vector3.up);
-                if (i == 0 || i == segments - 1)
-                {
-                    float z = i == 0 ? z0 : z1, y = i == 0 ? y0 : y1;
-                    arch.AddQuad(new Vector3(x0, 0f, z), new Vector3(x0, y, z),
-                        new Vector3(x1, y, z), new Vector3(x1, 0f, z),
-                        i == 0 ? Vector3.back : Vector3.forward);
-                }
-                var stone = new GameObject("Bridge arch stone");
-                stone.transform.SetParent(root, false);
-                stone.AddComponent<MeshFilter>().sharedMesh = arch.Build(GeneratedMeshName);
-                stone.AddComponent<MeshRenderer>().sharedMaterial = i % 3 == 0 ?
-                    CastleVisualStyle.Stone : CastleVisualStyle.LightStone;
+                DrawSpanArch(root, run, index, pierA, pierB, centre, width * p.ArmThickness, levelHeight);
+                return;
             }
-            for (int edgeSide = -1; edgeSide <= 1; edgeSide += 2)
-                AddCube(root, "Bridge parapet", new Vector3(edgeSide * width * 0.47f,
-                        height * 0.34f, 0f),
-                    new Vector3(width * 0.13f, height * 0.39f, length),
-                    CastleVisualStyle.Stone, true);
+            float core = width * p.WallThickness;
+            if (wall)
+            {
+                // Corbelled underside: three courses stepping in under the wall core.
+                AddCube(root, "Corbel course", new Vector3(0f, -levelHeight * 0.10f, 0f),
+                    new Vector3(core * 1.05f, levelHeight * 0.20f, core * 1.05f), CastleVisualStyle.LightStone, true);
+                AddCube(root, "Corbel course", new Vector3(0f, -levelHeight * 0.28f, 0f),
+                    new Vector3(core * 0.72f, levelHeight * 0.16f, core * 0.72f), CastleVisualStyle.Stone, true);
+                AddCube(root, "Corbel course", new Vector3(0f, -levelHeight * 0.42f, 0f),
+                    new Vector3(core * 0.40f, levelHeight * 0.12f, core * 0.40f), CastleVisualStyle.DarkStone, true);
+                return;
+            }
+
+            // A house or tower in the air stands on a closed stone floor slab across its whole cell, with a corbel under it.
+            GridData grid = _gridRenderer.Data;
+            float slab = levelHeight * 0.10f;
+            var mesh = new HouseMeshBuilder();
+            var corners = new Vector2[4];
+            for (int i = 0; i < 4; i++) corners[i] = grid.Vertices[quad[i]] - centre;
+            mesh.AddQuad(V(corners[0], -slab), V(corners[1], -slab), V(corners[2], -slab), V(corners[3], -slab),
+                Vector3.down);
+            mesh.AddQuad(V(corners[0], 0f), V(corners[1], 0f), V(corners[2], 0f), V(corners[3], 0f), Vector3.up);
+            for (int side = 0; side < 4; side++)
+            {
+                Vector2 a = corners[side], b = corners[(side + 1) % 4];
+                Vector2 mid = (a + b) * 0.5f;
+                mesh.AddQuad(V(a, -slab), V(b, -slab), V(b, 0f), V(a, 0f), new Vector3(mid.x, 0f, mid.y));
+            }
+            AddGeneratedMesh(root, "Air floor slab", mesh, CastleVisualStyle.DarkStone);
+            AddCube(root, "Floor corbel", new Vector3(0f, -slab - levelHeight * 0.09f, 0f),
+                new Vector3(core * 0.9f, levelHeight * 0.18f, core * 0.9f), CastleVisualStyle.Stone, true);
+        }
+
+        // One cell's share of the arch under a span. The arch runs from the centre of one pier to the centre of the other
+        // along the run's cell centres and shared edge midpoints; every cell computes the same samples, so the slices meet.
+        private void DrawSpanArch(Transform root, List<CellAddress> run, int index, CellAddress pierA,
+            CellAddress pierB, Vector2 centre, float thickness, float levelHeight)
+        {
+            CastleState state = _placement.State;
+            var path = new List<Vector2> { QuadCentre(pierA.QuadIndex) };
+            CellAddress previous = pierA;
+            foreach (CellAddress cell in run)
+            {
+                path.Add(SharedEdgeMid(previous.QuadIndex, cell.QuadIndex));
+                path.Add(QuadCentre(cell.QuadIndex));
+                previous = cell;
+            }
+            path.Add(SharedEdgeMid(previous.QuadIndex, pierB.QuadIndex));
+            path.Add(QuadCentre(pierB.QuadIndex));
+
+            var along = new float[path.Count];
+            for (int i = 1; i < path.Count; i++) along[i] = along[i - 1] + Vector2.Distance(path[i - 1], path[i]);
+            float span = along[path.Count - 1];
+            int clearance = int.MaxValue;
+            foreach (CellAddress cell in run) clearance = Mathf.Min(clearance, state.ClearanceBelow(cell));
+            float crown = levelHeight * ArchCrownDepth;
+            float rise = Mathf.Max(0f, Mathf.Min(clearance * levelHeight * ArchSpringFraction - crown,
+                ArchMaxRiseOfHalfSpan * span * 0.5f));
+            float spring = crown + rise;
+            float Depth(float s)
+            {
+                float t = s / span * 2f - 1f;
+                return spring - rise * Mathf.Sqrt(Mathf.Max(0f, 1f - t * t));
+            }
+
+            int first = index == 0 ? 0 : 1 + 2 * index;
+            int last = index == run.Count - 1 ? path.Count - 1 : 3 + 2 * index;
+            var stone = new HouseMeshBuilder();
+            var light = new HouseMeshBuilder();
+            float half = thickness * 0.5f;
+            for (int i = first; i < last; i++)
+            {
+                Vector2 a = path[i], b = path[i + 1];
+                Vector2 normalA = SideNormal(path, i), normalB = SideNormal(path, i + 1);
+                for (int k = 0; k < ArchSlicesPerSegment; k++)
+                {
+                    float t0 = (float)k / ArchSlicesPerSegment, t1 = (float)(k + 1) / ArchSlicesPerSegment;
+                    Vector2 p0 = Vector2.Lerp(a, b, t0) - centre, p1 = Vector2.Lerp(a, b, t1) - centre;
+                    Vector2 n0 = Vector2.Lerp(normalA, normalB, t0).normalized * half;
+                    Vector2 n1 = Vector2.Lerp(normalA, normalB, t1).normalized * half;
+                    float s0 = Mathf.Lerp(along[i], along[i + 1], t0), s1 = Mathf.Lerp(along[i], along[i + 1], t1);
+                    float y0 = -Depth(s0), y1 = -Depth(s1);
+                    Vector3 l0 = V(p0 - n0, 0f), r0 = V(p0 + n0, 0f), l1 = V(p1 - n1, 0f), r1 = V(p1 + n1, 0f);
+                    Vector3 down0 = Vector3.up * y0, down1 = Vector3.up * y1;
+                    Vector3 sideOut = V(n0, 0f);
+                    // Alternate voussoir bands by their place along the whole span, so neighbouring cells agree.
+                    HouseMeshBuilder mesh = (i * ArchSlicesPerSegment + k) % 3 == 0 ? stone : light;
+                    mesh.AddQuad(l0, l1, l1 + down1, l0 + down0, -sideOut);
+                    mesh.AddQuad(r0, r0 + down0, r1 + down1, r1, sideOut);
+                    mesh.AddQuad(l0 + down0, l1 + down1, r1 + down1, r0 + down0, Vector3.down);
+                    mesh.AddQuad(l0, r0, r1, l1, Vector3.up);
+                    Vector3 forward = V(p1 - p0, 0f);
+                    if (i == 0 && k == 0) mesh.AddQuad(l0, r0, r0 + down0, l0 + down0, -forward);
+                    if (i + 1 == path.Count - 1 && k == ArchSlicesPerSegment - 1)
+                        mesh.AddQuad(l1, l1 + down1, r1 + down1, r1, forward);
+                }
+            }
+            AddGeneratedMesh(root, "Span arch stone", stone, CastleVisualStyle.Stone);
+            AddGeneratedMesh(root, "Span arch light stone", light, CastleVisualStyle.LightStone);
+        }
+
+        // The horizontal normal of the arch path at a point: the average of the segments meeting there.
+        private static Vector2 SideNormal(List<Vector2> path, int i)
+        {
+            Vector2 direction = Vector2.zero;
+            if (i > 0) direction += (path[i] - path[i - 1]).normalized;
+            if (i < path.Count - 1) direction += (path[i + 1] - path[i]).normalized;
+            return new Vector2(-direction.y, direction.x).normalized;
+        }
+
+        private Vector2 QuadCentre(int quadIndex)
+        {
+            GridData grid = _gridRenderer.Data;
+            int[] quad = grid.Quads[quadIndex];
+            Vector2 sum = Vector2.zero;
+            for (int i = 0; i < 4; i++) sum += grid.Vertices[quad[i]];
+            return sum * 0.25f;
+        }
+
+        private Vector2 SharedEdgeMid(int quadIndex, int neighbor)
+        {
+            GridData grid = _gridRenderer.Data;
+            int[] quad = grid.Quads[quadIndex];
+            QuadTopology topology = _placement.State.Topology;
+            for (int side = 0; side < 4; side++)
+                if (topology.GetNeighbor(quadIndex, side) == neighbor)
+                    return (grid.Vertices[quad[side]] + grid.Vertices[quad[(side + 1) % 4]]) * 0.5f;
+            return (QuadCentre(quadIndex) + QuadCentre(neighbor)) * 0.5f;
+        }
+
+        // Support columns (story 013): a stone pier per column segment, as wide as a wall core, in the wall material, with
+        // a footing where it stands and a capital band under what it holds up. Columns are derived state, redrawn as a set.
+        private void RedrawColumns()
+        {
+            CastleState state = _placement.State;
+            _drawnColumnsVersion = state.ColumnsVersion;
+            if (_columnRoot != null) DestroyView(_columnRoot.gameObject);
+            _columnRoot = new GameObject("Support Columns").transform;
+            _columnRoot.SetParent(_pieceRoot, false);
+            PieceProportions p = _catalog.Proportions;
+            float levelHeight = _placement.BlockHeight;
+            foreach (CellAddress column in state.Columns)
+            {
+                GridData grid = _gridRenderer.Data;
+                int[] quad = grid.Quads[column.QuadIndex];
+                float shortest = float.PositiveInfinity;
+                for (int i = 0; i < 4; i++)
+                    shortest = Mathf.Min(shortest, Vector2.Distance(grid.Vertices[quad[i]], grid.Vertices[quad[(i + 1) % 4]]));
+                float core = shortest * p.FootprintFraction * p.WallThickness;
+                Vector2 at = QuadCentre(column.QuadIndex);
+                var root = new GameObject("Column " + column.QuadIndex + ":" + column.HeightStep).transform;
+                root.SetParent(_columnRoot, false);
+                root.localPosition = new Vector3(at.x, column.HeightStep * levelHeight, at.y);
+                AddCube(root, "Column pier", new Vector3(0f, levelHeight * 0.5f, 0f),
+                    new Vector3(core, levelHeight, core), CastleVisualStyle.Stone, true);
+                if (!state.IsColumn(new CellAddress(column.QuadIndex, column.HeightStep - 1)))
+                    AddCube(root, "Column footing", new Vector3(0f, levelHeight * 0.08f, 0f),
+                        new Vector3(core * 1.18f, levelHeight * 0.16f, core * 1.18f), CastleVisualStyle.DarkStone, true);
+                if (!state.IsColumn(new CellAddress(column.QuadIndex, column.HeightStep + 1)))
+                    AddCube(root, "Column capital", new Vector3(0f, levelHeight * 0.93f, 0f),
+                        new Vector3(core * 1.14f, levelHeight * 0.14f, core * 1.14f), CastleVisualStyle.LightStone, true);
+                else if ((column.QuadIndex + column.HeightStep) % 2 == 0)
+                    AddCube(root, "Column course", new Vector3(0f, levelHeight * 0.5f, 0f),
+                        new Vector3(core * 1.04f, levelHeight * 0.05f, core * 1.04f), CastleVisualStyle.DarkStone, true);
+            }
+        }
+
+        // Spans reach up to 2N cells: an edit can change the arch of air blocks well beyond its vertex ring.
+        private void DirtySpansNear(CellAddress cell)
+        {
+            CastleState state = _placement.State;
+            QuadTopology topology = state.Topology;
+            int reach = state.MaxOverhang * 2 + 2;
+            for (int level = Mathf.Max(1, cell.HeightStep); level <= cell.HeightStep + 1 &&
+                 level < state.MaximumHeightSteps; level++)
+            {
+                var seen = new HashSet<int> { cell.QuadIndex };
+                var frontier = new List<int> { cell.QuadIndex };
+                if (state.TryGetBlock(new CellAddress(cell.QuadIndex, level), out _))
+                    _dirty.Add(new CellAddress(cell.QuadIndex, level));
+                for (int step = 0; step < reach && frontier.Count > 0; step++)
+                {
+                    var next = new List<int>();
+                    foreach (int quad in frontier)
+                        for (int side = 0; side < 4; side++)
+                        {
+                            int neighbor = topology.GetNeighbor(quad, side);
+                            if (neighbor < 0 || !seen.Add(neighbor)) continue;
+                            var near = new CellAddress(neighbor, level);
+                            if (!state.TryGetBlock(near, out _)) continue;
+                            _dirty.Add(near);
+                            next.Add(neighbor);
+                        }
+                    frontier = next;
+                }
+            }
         }
 
         private static void DrawGate(Transform root, CellAddress cell, float width, float height,
@@ -427,12 +604,12 @@ namespace CastleArchitect.TileSolver
         }
 
         private static void DrawTower(Transform root, CellAddress cell, float width, float height,
-            PieceProportions p, bool exposedTop, TilePieceDefinition piece)
+            PieceProportions p, bool exposedTop, TilePieceDefinition piece, bool footing)
         {
             float diameter = width * Mathf.Max(0.61f, p.TowerDiameter);
             AddCylinder(root, "Faceted stone tower", new Vector3(0f, height * 0.5f, 0f),
                 new Vector3(diameter, height, diameter), CastleVisualStyle.Stone);
-            if (piece.BottomProfile == 0)
+            if (piece.BottomProfile == 0 && footing)
                 AddCylinder(root, "Wider beveled base", new Vector3(0f, height * 0.08f, 0f),
                     new Vector3(diameter * 1.17f, height * 0.16f, diameter * 1.17f), CastleVisualStyle.DarkStone);
             AddCylinder(root, "Stone band", new Vector3(0f, height * 0.76f, 0f),

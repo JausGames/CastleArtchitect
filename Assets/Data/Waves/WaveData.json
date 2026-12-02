@@ -13,6 +13,7 @@
     "tower": 80,
     "house": 100,
     "keep": 150,
+    "column": 70,
     "chip_below_fraction": 0.8,
     "crack_below_fraction": 0.4
   },

@@ -31,6 +31,7 @@ namespace CastleArchitect.Siege
         private readonly float _tower;
         private readonly float _house;
         private readonly float _keep;
+        private readonly float _column;
         private readonly float _chipBelow;
         private readonly float _crackBelow;
 
@@ -41,9 +42,10 @@ namespace CastleArchitect.Siege
         public float CrackBelowFraction => _crackBelow;
 
         /// <summary>Create settings. Health is raised to at least <see cref="MinimumHealth"/>; fractions are clamped to [0, 1].</summary>
-        public HealthSettings(float gate, float wall, float tower, float house, float keep,
+        public HealthSettings(float gate, float wall, float tower, float house, float keep, float column,
             float chipBelowFraction, float crackBelowFraction)
         {
+            _column = Mathf.Max(MinimumHealth, column);
             _gate = Mathf.Max(MinimumHealth, gate);
             _wall = Mathf.Max(MinimumHealth, wall);
             _tower = Mathf.Max(MinimumHealth, tower);
@@ -66,6 +68,9 @@ namespace CastleArchitect.Siege
                 default: return 0f;
             }
         }
+
+        /// <summary>Full health of a support column (story 013), attacked where it stands on the ground.</summary>
+        public float ColumnHealth => _column;
 
         /// <summary>The damage look for a remaining-health fraction in [0, 1]. Zero or less is a breach.</summary>
         public DamageTier TierOf(float fraction)

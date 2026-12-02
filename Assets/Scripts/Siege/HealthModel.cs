@@ -62,8 +62,13 @@ namespace CastleArchitect.Siege
         /// <summary>Stop following the castle.</summary>
         public void Dispose() => _castle.CellsChanged -= OnCellsChanged;
 
-        /// <summary>Full health of whatever the cell holds now (shape-dependent); zero for empty ground.</summary>
-        public float MaxHealthOf(CellAddress cell) => _settings.HealthFor(_castle.Classify(cell));
+        /// <summary>Full health of whatever the cell holds now (shape-dependent, or a support column); zero for empty ground.</summary>
+        public float MaxHealthOf(CellAddress cell)
+        {
+            CellShape shape = _castle.Classify(cell);
+            if (shape == CellShape.Empty && _castle.IsColumn(cell)) return _settings.ColumnHealth;
+            return _settings.HealthFor(shape);
+        }
 
         /// <summary>Remaining health fraction of a cell, 1 when undamaged.</summary>
         public float FractionAt(CellAddress cell)
@@ -91,9 +96,10 @@ namespace CastleArchitect.Siege
         {
             if (cell.Equals(_castle.KeepCell)) return DamageKeep(amount);
             CellShape shape = _castle.Classify(cell);
-            if (shape == CellShape.Empty) return false;
+            float maxHealth = MaxHealthOf(cell);
+            if (maxHealth <= 0f) return false;
 
-            float fraction = FractionAt(cell) - amount / _settings.HealthFor(shape);
+            float fraction = FractionAt(cell) - amount / maxHealth;
             if (fraction > 0f)
             {
                 _remaining[cell] = fraction;
@@ -129,7 +135,8 @@ namespace CastleArchitect.Siege
         private void Destroy(CellAddress cell, CellShape shape)
         {
             _remaining.Remove(cell);
-            if (shape != CellShape.Gate) RemoveColumn(cell);
+            if (shape == CellShape.Empty) _castle.TryBreakColumn(cell); // a support column: what it held may fall
+            else if (shape != CellShape.Gate) RemoveColumn(cell);
             // A wall removed from a line of walls leaves ground that the classifier reads as an implied gate at full
             // health; open it, so a destroyed block is a real breach.
             if (cell.HeightStep == 0 && _castle.IsGate(cell)) _castle.TryBreachGate(cell);
@@ -139,10 +146,17 @@ namespace CastleArchitect.Siege
             CellDestroyed?.Invoke(cell);
         }
 
-        // A block cannot hold up what stands on it: take the whole column down, top first, without touching the
+        // A block cannot hold up what stands on it. During the Test phase (columns frozen) the block goes and the reach
+        // rule decides what falls with it (story 013). Otherwise the whole stack comes down, top first. Neither touches the
         // player's undo history. The keep is protected by CastleState.TryDemolish and stays where it is.
         private void RemoveColumn(CellAddress cell)
         {
+            if (_castle.ColumnsFrozen)
+            {
+                _castle.TryDemolish(cell);
+                _castle.CollapseUnsupported();
+                return;
+            }
             int top = cell.HeightStep;
             while (top + 1 < _castle.MaximumHeightSteps &&
                    _castle.TryGetBlock(new CellAddress(cell.QuadIndex, top + 1), out _)) top++;

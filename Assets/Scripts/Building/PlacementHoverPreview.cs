@@ -111,8 +111,9 @@ namespace CastleArchitect.Building
                 _state.CanPlace(cell, typeId, colorIndex);
             CellShape shape = !valid ? CellShape.Empty : repaint ?
                 _state.Classify(cell) : _state.PreviewClassify(cell, cell, typeId, colorIndex);
-            bool bridge = valid && (repaint ? _state.IsBridge(cell) :
-                _state.PreviewIsBridge(cell, typeId));
+            int bridgeSide = -1;
+            bool bridge = valid && (repaint ? _state.TryGetBridgeAxis(cell, out bridgeSide) :
+                _state.PreviewIsBridge(cell, typeId, out bridgeSide));
             bool terrace = valid && (repaint ? _state.IsTerrace(cell) :
                 _state.PreviewIsTerrace(cell, cell, typeId, colorIndex));
             int[] quad = _grid.Quads[cell.QuadIndex];
@@ -128,7 +129,8 @@ namespace CastleArchitect.Building
             float width = shortest * footprintFraction;
             _root.localPosition = new Vector3(centre.x, cell.HeightStep * levelHeight, centre.y);
             Material material = valid ? _valid : _invalid;
-            DrawSilhouette(shape, cell, centre, width, levelHeight, material, bridge, terrace);
+            DrawSilhouette(shape, cell, centre, width, levelHeight, material, bridge, bridgeSide, terrace);
+            int columns = valid && !repaint ? DrawColumns(cell, typeId, colorIndex, centre, width, levelHeight) : 0;
 
             int changed = valid && !repaint ? HighlightChangedNeighbors(cell, typeId, colorIndex, levelHeight,
                 footprintFraction) : 0;
@@ -136,9 +138,29 @@ namespace CastleArchitect.Building
             Description = valid ? (repaint ? "Repaint " : "Place ") +
                 (bridge ? "Bridge arch" : terrace ? "Terrace" : shape.ToString()) +
                 (repaint ? "  •  color " + (colorIndex + 1) : "") +
+                (columns > 0 ? "  •  adds a column" : "") +
                 (changed > 0 ? "  •  " + changed +
                 " nearby " + (changed == 1 ? "piece changes" : "pieces change") : "") :
-                (repaint ? "No block to repaint" : "Cannot place: support or height required");
+                (repaint ? "No block to repaint" : "Cannot place: needs a block under or beside it");
+        }
+
+        // Ghost stone piers for the column segments the placement would add (story 013). Returns how many columns.
+        private int DrawColumns(CellAddress cell, string typeId, int colorIndex, Vector2 centre, float width,
+            float height)
+        {
+            var quads = new HashSet<int>();
+            foreach (CellAddress column in _state.PreviewColumns(cell, typeId, colorIndex))
+            {
+                quads.Add(column.QuadIndex);
+                int[] quad = _grid.Quads[column.QuadIndex];
+                Vector2 at = Vector2.zero;
+                for (int i = 0; i < 4; i++) at += _grid.Vertices[quad[i]];
+                at = at * 0.25f - centre;
+                AddPrimitive("Column preview", PrimitiveType.Cube,
+                    new Vector3(at.x, (column.HeightStep - cell.HeightStep + 0.5f) * height, at.y),
+                    new Vector3(width * 0.36f, height, width * 0.36f), _valid);
+            }
+            return quads.Count;
         }
 
         private int HighlightChangedNeighbors(CellAddress cell, string typeId, int colorIndex, float height,
@@ -207,13 +229,12 @@ namespace CastleArchitect.Building
         }
 
         private void DrawSilhouette(CellShape shape, CellAddress cell, Vector2 centre,
-            float width, float height, Material material, bool bridge, bool terrace)
+            float width, float height, Material material, bool bridge, int bridgeSide, bool terrace)
         {
             if (bridge)
             {
-                _state.TryGetBridgeAxis(cell, out int side);
-                Vector2 edge = (_grid.Vertices[_grid.Quads[cell.QuadIndex][side]] +
-                    _grid.Vertices[_grid.Quads[cell.QuadIndex][(side + 1) % 4]]) * 0.5f;
+                Vector2 edge = (_grid.Vertices[_grid.Quads[cell.QuadIndex][bridgeSide]] +
+                    _grid.Vertices[_grid.Quads[cell.QuadIndex][(bridgeSide + 1) % 4]]) * 0.5f;
                 Vector3 direction = new Vector3(edge.x - centre.x, 0f, edge.y - centre.y);
                 Quaternion rotation = Quaternion.LookRotation(direction);
                 GameObject deck = AddPrimitive("Bridge deck preview", PrimitiveType.Cube,

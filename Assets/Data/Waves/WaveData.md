@@ -11,6 +11,7 @@ Read at runtime by `CastleArchitect.Siege.WaveSet.Parse` (Story 005, Brief MVP f
 | `health.tower` | health points | Full health of a tower block. |
 | `health.house` | health points | Full health of a house block. |
 | `health.keep` | health points | Full health of the keep. At zero the wave is lost. Values below 1 are raised to 1. |
+| `health.column` | health points | Full health of a support column (story 013), struck where it stands on the ground. When it breaks, every block it held beyond reach falls. Between wall and tower. |
 | `health.chip_below_fraction` | fraction 0 to 1 | A block shows chips once its remaining health is below this fraction of full. |
 | `health.crack_below_fraction` | fraction 0 to 1 | A block shows cracks below this fraction. Keep it below the chip fraction. |
 | `walker.health` | health points | Health of one walker (Story 007). At zero it dies as killed. Compare with `damage` in `TowerData.json`. |

@@ -226,7 +226,7 @@ namespace CastleArchitect.Building
             else
             {
                 _strokeFeedback = _strokeMode == StrokeMode.Build ?
-                    "Stroke paused: this cell needs support or is already painted" :
+                    "Stroke paused: this cell needs a block under or beside it, or is already painted" :
                     "Stroke paused: no removable block here";
                 _feedbackUntil = Time.unscaledTime + 1.5f;
             }

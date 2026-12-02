@@ -84,9 +84,22 @@ namespace CastleArchitect.Building.Editor
                 throw new InvalidOperationException("Removing a middle block collapsed the stack or prevented repair.");
             if (!mouseState.TryRemove(cell) || mouseState.TryPlace(cell, building) == false)
                 throw new InvalidOperationException("Ground support restore failed.");
-            var unsupported = new CellAddress(grid.Quads.Count - 2, 1);
+            // Story 013: an upper block needs something under it or a block beside it on its own level.
+            int far = grid.Quads.Count - 2;
+            while (far > 0 && (CastleLayouts.SharesVertex(mouseState.Topology, far, cell.QuadIndex) ||
+                   far == mouseState.KeepCell.QuadIndex)) far--;
+            var unsupported = new CellAddress(far, 1);
             if (mouseState.TryPlace(unsupported, building))
                 throw new InvalidOperationException("Floating block placement was accepted.");
+            int beside = -1;
+            for (int side = 0; side < 4 && beside < 0; side++)
+            {
+                int candidate = mouseState.Topology.GetNeighbor(cell.QuadIndex, side);
+                if (candidate >= 0 && candidate != mouseState.KeepCell.QuadIndex) beside = candidate;
+            }
+            if (beside >= 0 &&
+                (!mouseState.TryPlace(new CellAddress(beside, 1), building) || mouseState.Columns.Count != 0))
+                throw new InvalidOperationException("A side placement in the air within reach was refused or added a column.");
 
             ValidateGateSupport(grid);
 

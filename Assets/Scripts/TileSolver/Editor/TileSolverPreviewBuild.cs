@@ -5,6 +5,7 @@ using System.Text;
 using CastleArchitect.Building;
 using CastleArchitect.Building.Editor;
 using CastleArchitect.Grid;
+using CastleArchitect.Pathfinding;
 using CastleArchitect.View;
 using UnityEditor;
 using UnityEditor.Build.Reporting;
@@ -56,7 +57,8 @@ namespace CastleArchitect.TileSolver.Editor
                 ValidateProfiles(grid, catalog);
                 string layouts = ValidateLayouts(grid, catalog);
                 ValidateBuildingContext(grid, catalog);
-                ProfileLongStroke(grid, catalog);
+                string groundStroke = ProfileLongStroke(grid, catalog);
+                ValidateOverhangs(grid, catalog, groundStroke);
                 Debug.Log("Tile solver validation passed: all 256 masks, 64 fallback profiles each, horizontal and vertical matching, stepped wall sides, block stacks, no collapse, deterministic cost, incremental budget, and layouts: " + layouts);
             }
             finally
@@ -383,9 +385,12 @@ namespace CastleArchitect.TileSolver.Editor
                         throw new InvalidOperationException("Supported bridge did not form.");
                     Drain(solver);
                     CheckSolverAgrees(grid, state, solver, "placed bridge");
+                    // Story 013: the bridge is a span of the reach rule. Without its pier it is an overhang within
+                    // reach of the other pier, so it stays, no longer an arch, and needs no column.
                     if (!state.TryRemove(new CellAddress(line[1], 0)) ||
-                        state.TryGetBlock(bridgeCenter, out _))
-                        throw new InvalidOperationException("Bridge remained after its pier was removed.");
+                        !state.TryGetBlock(bridgeCenter, out _) || state.IsBridge(bridgeCenter) ||
+                        state.Columns.Count != 0)
+                        throw new InvalidOperationException("Removing a bridge pier did not leave a column-free overhang.");
                     Drain(solver);
                     CheckSolverAgrees(grid, state, solver, "removed bridge pier");
                     if (!state.Undo() || !state.IsBridge(bridgeCenter))
@@ -518,8 +523,316 @@ namespace CastleArchitect.TileSolver.Editor
             }
         }
 
+        private const string OverhangLogPath =
+            "production/qa/evidence/story-013-overhangs-auto-columns/validation.log";
+        // Story 013 budgets: story 003c's measured 8.9 ms place and 4.4 ms solve, plus 50%.
+        private const double StrokePlaceBudgetMs = 14.0;
+        private const double StrokeSolveBudgetMs = 7.0;
+
+        /// <summary>
+        /// Story 013: the reach rule and its columns. An overhang at N and N + 1, a 2N and a 2N + 1 bridge, a house in the
+        /// air, a 3-tier aqueduct, a column broken in the siege causing a cascade fall, undo/redo of each, and a
+        /// 100-cell stroke in the air with its columns, timed. Writes the results to the story's validation.log.
+        /// </summary>
+        private static void ValidateOverhangs(GridData grid, TilePieceCatalog catalog, string groundStroke)
+        {
+            var topology = new QuadTopology(grid);
+            var log = new List<string> { "Story 013 overhangs and auto-columns: ValidateSolver() " + DateTime.Now.ToString("yyyy-MM-dd HH:mm") };
+            int n = new BuildSettings().MaxOverhang;
+            log.Add("MaxOverhang N = " + n + ", levels = " + new BuildSettings().HeightStepCount);
+
+            // Overhang at N, then N + 1: no column, then exactly one under the (N + 1)th cell.
+            List<int> line = CastleLayouts.FindLine(grid, topology, 2 * n + 3, 0);
+            WithCastle(grid, catalog, (state, solver) =>
+            {
+                Place(state, line[0], 0);
+                for (int i = 0; i <= n; i++) Place(state, line[i], 1);
+                ExpectColumns(state, "", "overhang at N");
+                string atN = Snapshot(state);
+                Place(state, line[n + 1], 1);
+                ExpectColumns(state, line[n + 1] + ":0", "overhang at N+1");
+                string atN1 = Snapshot(state);
+                ExpectUndoRedo(state, atN, atN1, "overhang at N+1");
+                Drain(solver);
+                CheckSolverAgrees(grid, state, solver, "overhang");
+                log.Add("PASS overhang at N: no column; at N+1: one column under cell N+1; undo/redo restores both");
+            });
+
+            // A 2N bridge needs no column; a 2N + 1 bridge gets one, in the middle. Both are arched spans.
+            foreach (int run in new[] { 2 * n, 2 * n + 1 })
+            {
+                List<int> bridge = CastleLayouts.FindLine(grid, topology, run + 2, 0);
+                WithCastle(grid, catalog, (state, solver) =>
+                {
+                    Place(state, bridge[0], 0);
+                    Place(state, bridge[run + 1], 0);
+                    Place(state, bridge[0], 1);
+                    Place(state, bridge[run + 1], 1);
+                    string before = Snapshot(state);
+                    for (int i = 1; i <= run; i++) Place(state, bridge[i], 1);
+                    string middle = run == 2 * n ? "" : bridge[n + 1] + ":0";
+                    ExpectColumns(state, middle, run + "-cell bridge");
+                    var span = new List<CellAddress>();
+                    if (!state.TryGetSpan(new CellAddress(bridge[1], 1), span, out _, out _, out _, out _) ||
+                        span.Count != (run == 2 * n ? run : n))
+                        throw new InvalidOperationException(run + "-cell bridge: wrong span length " + span.Count);
+                    string after = Snapshot(state);
+                    for (int i = 0; i < run; i++) state.Undo();
+                    if (Snapshot(state) != before) throw new InvalidOperationException(run + "-cell bridge: undo failed");
+                    for (int i = 0; i < run; i++) state.Redo();
+                    if (Snapshot(state) != after) throw new InvalidOperationException(run + "-cell bridge: redo failed");
+                    Drain(solver);
+                    CheckSolverAgrees(grid, state, solver, run + "-cell bridge");
+                    log.Add("PASS " + run + "-cell bridge (" + (run == 2 * n ? "2N" : "2N+1") + "): columns [" +
+                        middle + "], span length " + span.Count + ", undo/redo exact");
+                });
+            }
+
+            // A house in the air: a 2x2 floor on level 1 beside one held block, classified as a house.
+            List<int> block = CastleLayouts.FindBlock(grid, topology, 0);
+            WithCastle(grid, catalog, (state, solver) =>
+            {
+                Place(state, block[0], 0);
+                foreach (int quad in block) Place(state, quad, 1);
+                int air = 0;
+                foreach (int quad in block)
+                {
+                    var cell = new CellAddress(quad, 1);
+                    if (state.Classify(cell) != CellShape.House)
+                        throw new InvalidOperationException("Air house cell " + quad + " is " + state.Classify(cell));
+                    if (state.IsAir(cell)) air++;
+                }
+                if (air != 3) throw new InvalidOperationException("Air house: expected 3 cells in the air, got " + air);
+                string after = Snapshot(state);
+                ExpectUndoRedo(state, null, after, "air house");
+                Drain(solver);
+                CheckSolverAgrees(grid, state, solver, "air house");
+                log.Add("PASS house in the air: 2x2 on level 1, 3 cells in the air, all House, columns [" +
+                    ColumnList(state) + "], undo/redo exact");
+            });
+
+            // Tiers: decks on levels 1, 3 and 5 between two towers. Each tier's piers stand on the deck below.
+            List<int> aqueduct = CastleLayouts.FindLine(grid, topology, 7, 0);
+            WithCastle(grid, catalog, (state, solver) =>
+            {
+                int top = state.MaximumHeightSteps - 1;
+                for (int level = 0; level <= top; level++)
+                {
+                    Place(state, aqueduct[0], level);
+                    Place(state, aqueduct[6], level);
+                }
+                for (int deck = 1; deck <= top; deck += 2)
+                    for (int i = 1; i <= 5; i++) Place(state, aqueduct[i], deck);
+                foreach (CellAddress column in state.Columns)
+                {
+                    int deckAbove = column.HeightStep + 1;
+                    while (state.IsColumn(new CellAddress(column.QuadIndex, deckAbove))) deckAbove++;
+                    if (deckAbove % 2 != 1) throw new InvalidOperationException("Aqueduct column under a non-deck level.");
+                    var below = new CellAddress(column.QuadIndex, column.HeightStep - 1);
+                    if (column.HeightStep > 0 && !state.IsColumn(below) && !state.TryGetBlock(below, out _))
+                        throw new InvalidOperationException("Aqueduct column floats.");
+                    if (deckAbove > 1 && column.HeightStep != deckAbove - 1)
+                        throw new InvalidOperationException("Aqueduct upper pier did not stop on the deck below.");
+                }
+                foreach (KeyValuePair<CellAddress, BlockRecord> placed in state.Blocks)
+                    if (state.IsAir(placed.Key) && !state.IsBridge(placed.Key))
+                        throw new InvalidOperationException("Aqueduct has an air block that is not part of a span: " +
+                            placed.Key.QuadIndex + ":" + placed.Key.HeightStep);
+                EnemyPathCheck(state, aqueduct, log);
+                Drain(solver);
+                CheckSolverAgrees(grid, state, solver, "aqueduct");
+                log.Add("PASS 3-tier aqueduct (decks 1, 3, " + top + "): columns [" + ColumnList(state) +
+                    "]; upper piers stop on the deck below; every air block is in an arched span");
+            });
+
+            // Siege: freeze, break the last column of a long overhang, and everything beyond reach falls, repeatedly.
+            List<int> reach = CastleLayouts.FindLine(grid, topology, 3 * n + 3, 0);
+            WithCastle(grid, catalog, (state, solver) =>
+            {
+                Place(state, reach[0], 0);
+                for (int i = 0; i < reach.Count; i++) Place(state, reach[i], 1);
+                int last = reach.Count - 1;
+                Place(state, reach[last], 2);
+                CastleSnapshot snapshot = state.Capture();
+                string built = Snapshot(state);
+                string columns = ColumnList(state);
+                var lastColumn = new CellAddress(reach[2 * n + 2], 0);
+                if (!state.IsColumn(lastColumn))
+                    throw new InvalidOperationException("Siege: no column at cell 2N+2; columns [" + columns + "]");
+                state.FreezeColumns();
+                if (!state.TryBreakColumn(lastColumn)) throw new InvalidOperationException("Siege: column did not break.");
+                for (int i = 2 * n + 2; i <= last; i++)
+                    if (state.TryGetBlock(new CellAddress(reach[i], 1), out _))
+                        throw new InvalidOperationException("Siege: block " + i + " beyond reach did not fall.");
+                if (state.TryGetBlock(new CellAddress(reach[last], 2), out _))
+                    throw new InvalidOperationException("Siege: the stacked block did not fall in the cascade.");
+                for (int i = 0; i < 2 * n + 2; i++)
+                    if (!state.TryGetBlock(new CellAddress(reach[i], 1), out _))
+                        throw new InvalidOperationException("Siege: block " + i + " within reach fell.");
+                foreach (CellAddress column in state.Columns)
+                    if (column.QuadIndex == reach[2 * n + 2])
+                        throw new InvalidOperationException("Siege: a column was regenerated during the Test phase.");
+                string fallenColumns = ColumnList(state);
+                if (!state.Restore(snapshot) || Snapshot(state) != built)
+                    throw new InvalidOperationException("Siege: restoring the snapshot did not bring back the castle and columns.");
+                if (!state.Undo() || Snapshot(state) == built || !state.Redo() || Snapshot(state) != built)
+                    throw new InvalidOperationException("Siege: restore was not one undoable step.");
+                Drain(solver);
+                CheckSolverAgrees(grid, state, solver, "siege restore");
+                log.Add("PASS siege cascade: columns before [" + columns + "], after break [" + fallenColumns +
+                    "]; cells 2N+2..end and the block stacked on the end fell; no column regenerated while frozen; " +
+                    "Restore brought back castle and columns as one undoable step");
+            });
+
+            // The same through the siege's own path: HealthModel damage breaks the column (the demo layout).
+            List<int> demo = CastleLayouts.FindLine(grid, topology, 3 * n + 5, 0);
+            WithCastle(grid, catalog, (state, solver) =>
+            {
+                Place(state, demo[0], 0);
+                for (int i = 0; i < demo.Count; i++) Place(state, demo[i], 1);
+                int last = demo.Count - 1;
+                Place(state, demo[last], 2);
+                Place(state, demo[last - 1], 2);
+                var column = new CellAddress(demo[3 * n + 3], 0);
+                if (!state.IsColumn(column))
+                    throw new InvalidOperationException("Health siege: no column at 3N+3; columns [" + ColumnList(state) + "]");
+                var health = new CastleArchitect.Siege.HealthModel(state,
+                    new CastleArchitect.Siege.HealthSettings(25f, 60f, 80f, 100f, 150f, 70f, 0.8f, 0.4f));
+                state.FreezeColumns();
+                if (!health.Damage(column, health.MaxHealthOf(column)))
+                    throw new InvalidOperationException("Health siege: full damage did not destroy the column.");
+                var left = new List<string>();
+                for (int i = 3 * n + 3; i <= last; i++)
+                    for (int level = 1; level <= 2; level++)
+                        if (state.TryGetBlock(new CellAddress(demo[i], level), out _)) left.Add(i + ":" + level);
+                health.Dispose();
+                if (left.Count > 0)
+                    throw new InvalidOperationException("Health siege: blocks beyond reach still stand: " +
+                        string.Join(",", left) + "; columns [" + ColumnList(state) + "]");
+                log.Add("PASS siege through HealthModel: destroying the column at 3N+3 dropped every block beyond reach, " +
+                    "including the two stacked on the end");
+            });
+
+            // A 100-cell connected stroke on level 1, from one held block: the columns come with it.
+            var interior = new HashSet<int>(CastleLayouts.InteriorQuads(grid, topology));
+            int start = -1;
+            foreach (int quad in interior) { start = quad; break; }
+            var chosen = new HashSet<int> { start };
+            var frontier = new Queue<int>();
+            frontier.Enqueue(start);
+            var stroke = new List<int>();
+            while (frontier.Count > 0 && stroke.Count < 100)
+            {
+                int quad = frontier.Dequeue();
+                stroke.Add(quad);
+                for (int side = 0; side < 4; side++)
+                {
+                    int neighbor = topology.GetNeighbor(quad, side);
+                    if (interior.Contains(neighbor) && chosen.Add(neighbor)) frontier.Enqueue(neighbor);
+                }
+            }
+            WithCastle(grid, catalog, (state, solver) =>
+            {
+                Place(state, stroke[0], 0);
+                Drain(solver);
+                // Warm up first so the timing measures the work, not first-call compilation.
+                state.BeginStroke();
+                Place(state, stroke[0], 1);
+                Place(state, stroke[1], 1);
+                state.EndStroke();
+                state.Undo();
+                Drain(solver);
+                var watch = System.Diagnostics.Stopwatch.StartNew();
+                state.BeginStroke();
+                foreach (int quad in stroke) Place(state, quad, 1);
+                state.EndStroke();
+                double placeMs = watch.Elapsed.TotalMilliseconds;
+                watch.Restart();
+                Drain(solver);
+                double solveMs = watch.Elapsed.TotalMilliseconds;
+                int columnCells = state.Columns.Count;
+                CheckSolverAgrees(grid, state, solver, "air stroke");
+                if (!state.Undo() || state.Columns.Count != 0)
+                    throw new InvalidOperationException("Air stroke: one undo did not remove the stroke and its columns.");
+                log.Add((placeMs <= StrokePlaceBudgetMs && solveMs <= StrokeSolveBudgetMs ? "PASS" : "OVER BUDGET") +
+                    " 100-cell connected stroke on level 1, " + columnCells + " column cells: place " +
+                    placeMs.ToString("F1") + " ms (budget " + StrokePlaceBudgetMs + "), solve " + solveMs.ToString("F1") +
+                    " ms (budget " + StrokeSolveBudgetMs + "); one undo removed stroke and columns");
+            });
+
+            log.Add("     same run, ground-level baseline (no air, no columns): " + groundStroke);
+            log.Add("     code optimization: " + UnityEditor.Compilation.CompilationPipeline.codeOptimization);
+            string path = System.IO.Path.Combine(System.IO.Directory.GetCurrentDirectory(), OverhangLogPath);
+            System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(path));
+            System.IO.File.WriteAllLines(path, log);
+            Debug.Log(string.Join("\n", log));
+        }
+
+        // Enemies walk under the lowest tier: the ground under the arches is open, a ground column is a wall to the path.
+        private static void EnemyPathCheck(CastleState state, List<int> line, List<string> log)
+        {
+            int open = 0, walls = 0;
+            for (int i = 1; i < line.Count - 1; i++)
+            {
+                var ground = new CellAddress(line[i], 0);
+                if (state.IsColumn(ground)) walls++;
+                else if (state.Classify(ground) == CellShape.Empty) open++;
+            }
+            EnemyPath path = EnemyPathfinder.FindPath(state, new PathfindingSettings());
+            foreach (PathStep step in path.Steps)
+                if (state.IsColumn(new CellAddress(step.QuadIndex, 0)) && step.Kind != PathCellKind.Wall)
+                    throw new InvalidOperationException("A ground column is not a wall to the enemy path.");
+            if (open == 0) throw new InvalidOperationException("Aqueduct: no open ground under the lowest arches.");
+            log.Add("     aqueduct ground under the lowest tier: " + open + " open cells (walkable), " + walls +
+                " column cells (walls to the pathfinder)");
+        }
+
+        private static void WithCastle(GridData grid, TilePieceCatalog catalog, Action<CastleState, TileSolverModel> check)
+        {
+            var state = new CastleState(grid, CastleLayouts.Keep, 0);
+            using (var solver = new TileSolverModel(grid, state, catalog, new TileSolverSettings())) check(state, solver);
+        }
+
+        private static void Place(CastleState state, int quad, int level)
+        {
+            if (!state.TryPlace(new CellAddress(quad, level), Building))
+                throw new InvalidOperationException("Could not place " + quad + ":" + level);
+        }
+
+        private static string ColumnList(CastleState state)
+        {
+            var cells = new List<string>();
+            foreach (CellAddress column in state.Columns) cells.Add(column.QuadIndex + ":" + column.HeightStep);
+            cells.Sort(StringComparer.Ordinal);
+            return string.Join(",", cells);
+        }
+
+        private static void ExpectColumns(CastleState state, string expected, string name)
+        {
+            if (ColumnList(state) != expected)
+                throw new InvalidOperationException(name + ": columns [" + ColumnList(state) + "], expected [" + expected + "]");
+        }
+
+        private static string Snapshot(CastleState state)
+        {
+            var cells = new List<string>();
+            foreach (KeyValuePair<CellAddress, BlockRecord> block in state.Blocks)
+                cells.Add(block.Key.QuadIndex + ":" + block.Key.HeightStep);
+            cells.Sort(StringComparer.Ordinal);
+            return string.Join(",", cells) + " | " + ColumnList(state);
+        }
+
+        // One undo returns to `before` (when given), one redo to `after`; columns are part of both snapshots.
+        private static void ExpectUndoRedo(CastleState state, string before, string after, string name)
+        {
+            if (!state.Undo() || (before != null && Snapshot(state) != before))
+                throw new InvalidOperationException(name + ": undo did not restore blocks and columns");
+            if (!state.Redo() || Snapshot(state) != after)
+                throw new InvalidOperationException(name + ": redo did not restore blocks and columns");
+        }
+
         /// <summary>Measure a connected paint stroke and verify its final solved state and undo.</summary>
-        private static void ProfileLongStroke(GridData grid, TilePieceCatalog catalog)
+        private static string ProfileLongStroke(GridData grid, TilePieceCatalog catalog)
         {
             var topology = new QuadTopology(grid);
             var interior = new HashSet<int>(CastleLayouts.InteriorQuads(grid, topology));
@@ -561,9 +874,11 @@ namespace CastleArchitect.TileSolver.Editor
                 if (!state.Undo()) throw new InvalidOperationException("Long stroke could not undo.");
                 Drain(solver);
                 CheckSolverAgrees(grid, state, solver, "long stroke undo");
-                Debug.Log("100-cell connected stroke: paint " + paintMs.ToString("F1") +
+                string result = "100-cell connected stroke: paint " + paintMs.ToString("F1") +
                     " ms, solve " + solveMs.ToString("F1") + " ms, queued " + pending +
-                    " cells; one undo restored the original state.");
+                    " cells; one undo restored the original state.";
+                Debug.Log(result);
+                return result;
             }
         }
 

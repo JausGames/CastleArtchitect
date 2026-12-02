@@ -30,3 +30,5 @@ The 7 MVP items of the brief, in its build order. Out of scope is whatever the b
 | 009a | Art pass — Win and Lose lighting and grading | Visual/Feel | Complete | N/A |
 | 010 | Art pass — siege visuals | Visual/Feel | Complete | N/A |
 | 011 | Art pass — clay-tile UI/HUD | UI | Complete | N/A |
+| 012 | Tower marks — kill notches and crown soot | Visual/Feel | Complete | N/A |
+| 013 | Overhangs and automatic support columns | Integration | Complete | N/A |

@@ -97,6 +97,12 @@ namespace CastleArchitect.Building
         private readonly Stack<Command> _undo = new Stack<Command>();
         private readonly Stack<Command> _redo = new Stack<Command>();
         private readonly HashSet<CellAddress> _breachedGates = new HashSet<CellAddress>();
+        private readonly int _maxOverhang;
+        private HashSet<CellAddress> _columns = new HashSet<CellAddress>();
+        private readonly Func<CellAddress, bool> _hasBlock;
+        private readonly Func<CellAddress, bool> _isGate;
+        private readonly Func<CellAddress, bool> _isHeld;
+        private bool _columnsFrozen;
         private Dictionary<CellAddress, Change> _strokeChanges;
         private CellAddress _keepCell;
 
@@ -118,11 +124,34 @@ namespace CastleArchitect.Building
         /// <summary>Maximum number of buildable levels from the configured build data.</summary>
         public int MaximumHeightSteps => _maximumHeightSteps;
 
+        /// <summary>N of the reach rule: how many cells a block may reach sideways from a supported cell.</summary>
+        public int MaxOverhang => _maxOverhang;
+
+        /// <summary>
+        /// Support columns (story 013), derived from occupancy after every edit and never stored or undone. Each entry is
+        /// one column segment: an empty cell holding up the block or column segment above it.
+        /// </summary>
+        public IReadOnlyCollection<CellAddress> Columns => _columns;
+
+        /// <summary>Incremented whenever the set of columns changes, so views can redraw them.</summary>
+        public int ColumnsVersion { get; private set; }
+
+        /// <summary>Whether columns are frozen for the Test phase: none is generated, and broken ones stay broken.</summary>
+        public bool ColumnsFrozen => _columnsFrozen;
+
+        /// <summary>Whether a column segment stands in this cell.</summary>
+        public bool IsColumn(CellAddress cell) => _columns.Contains(cell);
+
+        /// <summary>Whether the cell is above level 0 with nothing solid under it, held up only by the reach rule.</summary>
+        public bool IsAir(CellAddress cell) => cell.HeightStep > 0 && !IsHeld(cell);
+
         /// <summary>Create a castle on a quad grid and seed its mandatory keep at height zero.</summary>
         public CastleState(GridData grid, string keepTypeId, int initialKeepQuad, BuildSettings settings = null)
         {
             _grid = grid ?? throw new ArgumentNullException(nameof(grid));
-            _maximumHeightSteps = (settings ?? new BuildSettings()).HeightStepCount;
+            settings = settings ?? new BuildSettings();
+            _maximumHeightSteps = settings.HeightStepCount;
+            _maxOverhang = settings.MaxOverhang;
             _keepTypeId = string.IsNullOrWhiteSpace(keepTypeId)
                 ? throw new ArgumentException("A keep type identifier is required.", nameof(keepTypeId)) : keepTypeId;
             if (initialKeepQuad < 0 || initialKeepQuad >= grid.Quads.Count)
@@ -130,6 +159,9 @@ namespace CastleArchitect.Building
 
             _topology = new QuadTopology(grid);
             _occupancy = OccupantAt;
+            _hasBlock = _blocks.ContainsKey;
+            _isGate = IsGate;
+            _isHeld = IsHeld;
 
             _keepCell = new CellAddress(initialKeepQuad, 0);
             _blocks.Add(_keepCell, new BlockRecord(_keepTypeId));
@@ -172,18 +204,63 @@ namespace CastleArchitect.Building
         /// <summary>Whether something solid stands here: a block, or an implied gate.</summary>
         public bool IsSolid(CellAddress cell) => _blocks.ContainsKey(cell) || IsGate(cell);
 
-        /// <summary>A one-cell upper span held by two opposite, grounded upper blocks.</summary>
+        /// <summary>
+        /// Whether a block belongs to a span: a straight run of air blocks between two held blocks, at most 2N long. The
+        /// old one-cell bridge is a span of length one. Spans get an arch on their underside.
+        /// </summary>
         public bool IsBridge(CellAddress cell) =>
-            _blocks.ContainsKey(cell) && TryBridgeAxis(cell, null, out _);
+            cell.HeightStep > 0 && _blocks.ContainsKey(cell) && !IsHeld(cell) &&
+            TryGetSpan(cell, null, out _, out _, out _, out _);
 
-        /// <summary>Whether a candidate would become a supported bridge after placement.</summary>
+        /// <summary>Whether a candidate would become part of a span after placement.</summary>
         public bool PreviewIsBridge(CellAddress cell, string selectedTypeId) =>
-            selectedTypeId != _keepTypeId && CanPlace(cell, selectedTypeId) &&
-            TryBridgeAxis(cell, null, out _);
+            PreviewIsBridge(cell, selectedTypeId, out _);
 
-        /// <summary>Read the supporting axis, in canonical side order, of an existing or candidate bridge.</summary>
+        /// <summary>Whether a candidate would become part of a span after placement, and the side facing along it.</summary>
+        public bool PreviewIsBridge(CellAddress cell, string selectedTypeId, out int axisSide)
+        {
+            axisSide = -1;
+            if (selectedTypeId == _keepTypeId || !CanPlace(cell, selectedTypeId)) return false;
+            return SupportSolver.TryFindSpan(_topology, c => c.Equals(cell) || _blocks.ContainsKey(c), IsHeld,
+                _maxOverhang, cell, new List<CellAddress>(), out _, out axisSide, out _, out _);
+        }
+
+        /// <summary>Read the side of a span block that faces along its span.</summary>
         public bool TryGetBridgeAxis(CellAddress cell, out int side) =>
-            TryBridgeAxis(cell, null, out side);
+            TryGetSpan(cell, null, out _, out side, out _, out _);
+
+        /// <summary>
+        /// Read the span a block belongs to: its air blocks in order from <paramref name="pierA"/> to
+        /// <paramref name="pierB"/>, and the position of <paramref name="cell"/> in it.
+        /// </summary>
+        public bool TryGetSpan(CellAddress cell, List<CellAddress> run, out int index, out int axisSide,
+            out CellAddress pierA, out CellAddress pierB) =>
+            SupportSolver.TryFindSpan(_topology, _hasBlock, _isHeld, _maxOverhang, cell,
+                run ?? new List<CellAddress>(), out index, out axisSide, out pierA, out pierB);
+
+        /// <summary>
+        /// The number of empty levels under a cell, down to the first solid thing or the ground: the clear height an
+        /// arch under it can use.
+        /// </summary>
+        public int ClearanceBelow(CellAddress cell)
+        {
+            int clear = 0;
+            for (int level = cell.HeightStep - 1; level >= 0; level--)
+            {
+                var below = new CellAddress(cell.QuadIndex, level);
+                if (_blocks.ContainsKey(below) || _columns.Contains(below) || IsGate(below)) break;
+                clear++;
+            }
+            return clear;
+        }
+
+        // Something solid directly under it: a block, a gate or a column. Ground-level cells always stand.
+        private bool IsHeld(CellAddress cell)
+        {
+            if (cell.HeightStep <= 0) return true;
+            var below = new CellAddress(cell.QuadIndex, cell.HeightStep - 1);
+            return _blocks.ContainsKey(below) || _columns.Contains(below) || IsGate(below);
+        }
 
         /// <summary>Whether this exposed house block belongs to an enclosed courtyard terrace.</summary>
         public bool IsTerrace(CellAddress cell) =>
@@ -194,33 +271,6 @@ namespace CastleArchitect.Building
         /// <summary>Whether an empty cell is the center of a completed courtyard.</summary>
         public bool IsCourtyardHole(CellAddress cell) =>
             CellClassifier.IsCourtyardHole(_topology, _occupancy, cell);
-
-        private bool TryBridgeAxis(CellAddress cell, CellAddress? ignored, out int side)
-        {
-            side = -1;
-            if (cell.HeightStep <= 0 || cell.HeightStep >= _maximumHeightSteps ||
-                HasBlock(new CellAddress(cell.QuadIndex, cell.HeightStep - 1), ignored)) return false;
-            for (int candidate = 0; candidate < 2; candidate++)
-            {
-                int a = _topology.GetNeighbor(cell.QuadIndex, candidate);
-                int b = _topology.GetNeighbor(cell.QuadIndex, candidate + 2);
-                if (a < 0 || b < 0) continue;
-                if (!HasBlock(new CellAddress(a, cell.HeightStep), ignored) ||
-                    !HasBlock(new CellAddress(b, cell.HeightStep), ignored) ||
-                    !HasBlock(new CellAddress(a, cell.HeightStep - 1), ignored) ||
-                    !HasBlock(new CellAddress(b, cell.HeightStep - 1), ignored)) continue;
-                int openA = _topology.GetNeighbor(cell.QuadIndex, (candidate + 1) % 4);
-                int openB = _topology.GetNeighbor(cell.QuadIndex, (candidate + 3) % 4);
-                if ((openA >= 0 && HasBlock(new CellAddress(openA, cell.HeightStep), ignored)) ||
-                    (openB >= 0 && HasBlock(new CellAddress(openB, cell.HeightStep), ignored))) continue;
-                side = candidate;
-                return true;
-            }
-            return false;
-        }
-
-        private bool HasBlock(CellAddress cell, CellAddress? ignored) =>
-            (!ignored.HasValue || !cell.Equals(ignored.Value)) && _blocks.ContainsKey(cell);
 
         private CellOccupant OccupantAt(CellAddress cell)
         {
@@ -243,10 +293,14 @@ namespace CastleArchitect.Building
 
             if (cell.HeightStep > 0)
             {
+                // The keep needs a block or gate under it. Any other block may also go in the air beside a block on its
+                // own level: the reach rule then holds it, adding columns where it reaches too far.
                 var below = new CellAddress(cell.QuadIndex, cell.HeightStep - 1);
-                if (!(_blocks.ContainsKey(below) || IsGate(below) ||
-                    (selectedTypeId != _keepTypeId && TryBridgeAxis(cell, null, out _))) ||
-                    (selectedTypeId == _keepTypeId && below.Equals(_keepCell))) return false;
+                if (selectedTypeId == _keepTypeId)
+                {
+                    if (!(_blocks.ContainsKey(below) || IsGate(below)) || below.Equals(_keepCell)) return false;
+                }
+                else if (!IsHeld(cell) && !HasSideNeighbor(cell)) return false;
             }
 
             if (selectedTypeId == _keepTypeId) return !cell.Equals(_keepCell);
@@ -326,29 +380,138 @@ namespace CastleArchitect.Building
             return true;
         }
 
+        // Removing a block re-runs the support rule in Apply, so nothing else is removed with it.
         private Command BuildRemoveCommand(CellAddress cell)
         {
             if (!_blocks.TryGetValue(cell, out BlockRecord existing) || existing.TypeId == _keepTypeId) return null;
-            var changes = new List<Change> { new Change(cell, existing, null) };
-            // Removing a pier or its upper support removes any span that would otherwise float.
-            var candidates = new HashSet<CellAddress>();
-            for (int level = cell.HeightStep; level <= cell.HeightStep + 1; level++)
+            return new Command(new Change(cell, existing, null));
+        }
+
+        private bool HasSideNeighbor(CellAddress cell)
+        {
+            for (int side = 0; side < 4; side++)
             {
-                candidates.Add(new CellAddress(cell.QuadIndex, level));
-                for (int side = 0; side < 4; side++)
+                int neighbor = _topology.GetNeighbor(cell.QuadIndex, side);
+                if (neighbor >= 0 && _blocks.ContainsKey(new CellAddress(neighbor, cell.HeightStep))) return true;
+            }
+            return false;
+        }
+
+        /// <summary>
+        /// The column segments a placement would add, for the hover preview. Empty when the placement is invalid or needs
+        /// no new column.
+        /// </summary>
+        public List<CellAddress> PreviewColumns(CellAddress target, string selectedTypeId, int colorIndex = 0)
+        {
+            var added = new List<CellAddress>();
+            if (!CanPlace(target, selectedTypeId, colorIndex)) return added;
+            var blocks = new HashSet<CellAddress>(_blocks.Keys);
+            if (selectedTypeId == _keepTypeId) blocks.Remove(_keepCell);
+            blocks.Add(target);
+            var next = new HashSet<CellAddress>();
+            SupportSolver.Solve(_topology, blocks, blocks.Contains, _isGate, _maxOverhang, _maximumHeightSteps,
+                null, next, null);
+            foreach (CellAddress column in next)
+                if (!_columns.Contains(column)) added.Add(column);
+            return added;
+        }
+
+        /// <summary>
+        /// Freeze the columns for the Test phase: from now on no column is generated, and a broken one stays broken until
+        /// <see cref="ThawColumns"/>.
+        /// </summary>
+        public void FreezeColumns() => _columnsFrozen = true;
+
+        /// <summary>End the Test phase freeze and derive the columns from occupancy again.</summary>
+        public void ThawColumns()
+        {
+            if (!_columnsFrozen) return;
+            _columnsFrozen = false;
+            var changed = new List<CellAddress>();
+            UpdateColumns(changed);
+            if (changed.Count == 0) return;
+            CellsChanged?.Invoke(changed);
+            StateChanged?.Invoke();
+        }
+
+        /// <summary>
+        /// The siege destroyed the column in this cell: the whole column it belongs to is gone for the rest of the Test
+        /// phase, and every block that no longer meets the reach rule falls (<see cref="CollapseUnsupported"/>). Only
+        /// while columns are frozen; returns false otherwise or when no column stands here.
+        /// </summary>
+        public bool TryBreakColumn(CellAddress cell)
+        {
+            if (!_columnsFrozen || !_columns.Contains(cell)) return false;
+            var removed = new List<CellAddress>();
+            for (int level = cell.HeightStep; _columns.Remove(new CellAddress(cell.QuadIndex, level)); level++)
+                removed.Add(new CellAddress(cell.QuadIndex, level));
+            for (int level = cell.HeightStep - 1; _columns.Remove(new CellAddress(cell.QuadIndex, level)); level--)
+                removed.Add(new CellAddress(cell.QuadIndex, level));
+            ColumnsVersion++;
+            CellsChanged?.Invoke(removed);
+            StateChanged?.Invoke();
+            CollapseUnsupported();
+            return true;
+        }
+
+        /// <summary>
+        /// Demolish, with no undo history (like <see cref="TryDemolish"/>), every block that fails the reach rule with the
+        /// columns that stand now, and repeat until nothing else is unsupported. The keep never falls. Returns the blocks
+        /// that fell. Only acts while columns are frozen: otherwise generated columns hold everything up.
+        /// </summary>
+        public List<CellAddress> CollapseUnsupported()
+        {
+            var fallen = new List<CellAddress>();
+            if (!_columnsFrozen) return fallen;
+            var unsupported = new List<CellAddress>();
+            while (true)
+            {
+                unsupported.Clear();
+                SupportSolver.Solve(_topology, _blocks.Keys, _hasBlock, _isGate, _maxOverhang,
+                    _maximumHeightSteps, _columns, null, unsupported);
+                var changes = new List<Change>();
+                foreach (CellAddress cell in unsupported)
+                    if (_blocks.TryGetValue(cell, out BlockRecord block) && block.TypeId != _keepTypeId)
+                        changes.Add(new Change(cell, block, null));
+                if (changes.Count == 0) return fallen;
+                foreach (Change change in changes) fallen.Add(change.Cell);
+                Apply(new Command(changes.ToArray()), true);
+            }
+        }
+
+        // Derive the columns from occupancy; while frozen, only drop the segments left holding nothing up. Adds every
+        // column cell that appeared or vanished to `changed`.
+        private void UpdateColumns(List<CellAddress> changed)
+        {
+            HashSet<CellAddress> next;
+            if (_columnsFrozen)
+            {
+                next = new HashSet<CellAddress>(_columns);
+                bool pruned = true;
+                while (pruned)
                 {
-                    int neighbor = _topology.GetNeighbor(cell.QuadIndex, side);
-                    if (neighbor >= 0) candidates.Add(new CellAddress(neighbor, level));
+                    pruned = false;
+                    foreach (CellAddress column in _columns)
+                    {
+                        if (!next.Contains(column)) continue;
+                        var above = new CellAddress(column.QuadIndex, column.HeightStep + 1);
+                        if (!_blocks.ContainsKey(column) && (_blocks.ContainsKey(above) || next.Contains(above))) continue;
+                        next.Remove(column);
+                        pruned = true;
+                    }
                 }
             }
-            foreach (CellAddress candidate in candidates)
+            else
             {
-                if (candidate.Equals(cell) || !IsBridge(candidate) ||
-                    TryBridgeAxis(candidate, cell, out _) ||
-                    !_blocks.TryGetValue(candidate, out BlockRecord bridge)) continue;
-                changes.Add(new Change(candidate, bridge, null));
+                next = new HashSet<CellAddress>();
+                SupportSolver.Solve(_topology, _blocks.Keys, _hasBlock, _isGate, _maxOverhang,
+                    _maximumHeightSteps, null, next, null);
             }
-            return new Command(changes.ToArray());
+            int before = changed.Count;
+            foreach (CellAddress column in _columns) if (!next.Contains(column)) changed.Add(column);
+            foreach (CellAddress column in next) if (!_columns.Contains(column)) changed.Add(column);
+            _columns = next;
+            if (changed.Count != before) ColumnsVersion++;
         }
 
         /// <summary>Record the blocks and keep position as they are now, to restore later with <see cref="Restore"/>.</summary>
@@ -362,6 +525,7 @@ namespace CastleArchitect.Building
         {
             if (snapshot == null) throw new ArgumentNullException(nameof(snapshot));
             EndStroke();
+            ThawColumns();
             var changes = new List<Change>();
             foreach (KeyValuePair<CellAddress, BlockRecord> now in _blocks)
             {
@@ -475,10 +639,11 @@ namespace CastleArchitect.Building
                 if (desired.Value.TypeId == _keepTypeId) _keepCell = change.Cell;
             }
             if (alsoChanged != null) healedGates.AddRange(alsoChanged);
-            var cells = new CellAddress[command.Changes.Length + healedGates.Count];
-            for (int i = 0; i < command.Changes.Length; i++) cells[i] = command.Changes[i].Cell;
-            for (int i = 0; i < healedGates.Count; i++) cells[command.Changes.Length + i] = healedGates[i];
+            var cells = new List<CellAddress>(command.Changes.Length + healedGates.Count);
+            foreach (Change change in command.Changes) cells.Add(change.Cell);
+            cells.AddRange(healedGates);
             RefreshMasks(cells);
+            UpdateColumns(cells);
             CellsChanged?.Invoke(cells);
             StateChanged?.Invoke();
         }

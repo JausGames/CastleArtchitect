@@ -1,7 +1,7 @@
 ## Technical Debt Register
 
-Last updated: 2026-12-01
-Total items: 8 | Estimated total effort: S x7 + M
+Last updated: 2026-12-02
+Total items: 9 | Estimated total effort: S x7 + M x2
 
 | ID | Category | Description | Files | Effort | Impact | Priority | Status | Added | Sprint |
 |----|----------|-------------|-------|--------|--------|----------|--------|-------|--------|
@@ -13,3 +13,4 @@ Total items: 8 | Estimated total effort: S x7 + M
 | TD-006 | Code Quality | Help panel title reads 'Castle Architect — Build' during Review — from production/epics/castle-architect/story-011-art-clay-tile-ui.md | Assets/Scripts/Building/BlockPlacementController.cs | S | Low | — | Open | 2026-12-01 | Backlog |
 | TD-007 | Performance | OnGUI allocates per redraw: ClayUi.Measure creates a GUIContent, BlockPlacementController rebuilds its hint array — from production/epics/castle-architect/story-011-art-clay-tile-ui.md | Assets/Scripts/UI/ClayUi.cs, Assets/Scripts/Building/BlockPlacementController.cs | S | Low | — | Open | 2026-12-01 | Backlog |
 | TD-008 | Code Quality | Hover ghost loads URP Unlit with Shader.Find, which a player build can strip; player-facing strings hard-coded — from production/epics/castle-architect/story-011-art-clay-tile-ui.md | Assets/Scripts/Building/PlacementHoverPreview.cs, Assets/Scripts/UI/ | M | Med | — | Open | 2026-12-01 | Backlog |
+| TD-009 | Performance | A 100-cell connected stroke solves in ~18 ms in the editor against story 013 budget of 7 ms; a ground-level stroke solves in the same ~18 ms, so the solver slowdown predates story 013 (story 003c measured 4.4 ms and it no longer reproduces) — from production/epics/castle-architect/story-013-overhangs-auto-columns.md | Assets/Scripts/TileSolver/TileSolverModel.cs, Assets/Scripts/TileSolver/Editor/TileSolverPreviewBuild.cs | M | Med | — | Open | 2026-12-02 | Backlog |

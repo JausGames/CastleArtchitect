@@ -87,6 +87,9 @@ namespace CastleArchitect.Pathfinding
         private static PathCellKind KindOf(CastleState castle, int quad, int keepQuad)
         {
             if (quad == keepQuad) return PathCellKind.Keep;
+            // A support column standing on the ground blocks enemies and breaks like a wall (story 013); the ground under
+            // a span with no column stays open, so enemies walk under bridges.
+            if (castle.IsColumn(new CellAddress(quad, 0))) return PathCellKind.Wall;
             switch (castle.Classify(new CellAddress(quad, 0)))
             {
                 case CellShape.Gate: return PathCellKind.Gate;

@@ -152,7 +152,7 @@ MonoBehaviour:
   _palette: {fileID: 11400000, guid: 2af3ce56ac22a5749aeb7277d414895a, type: 2}
   _viewCamera: {fileID: 1218152613}
   _settings:
-    _heightStepCount: 4
+    _heightStepCount: 6
     _blockHeight: 0.36
     _footprintFraction: 0.72
   _seedPreviewBlocks: 0
