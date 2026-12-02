@@ -1,7 +1,7 @@
 # Story 028: Terrain: elevation and rocks
 
 > **Epic**: castle-architect
-> **Status**: Ready
+> **Status**: In Review (code complete, untested)
 > **Layer**: Foundation
 > **Type**: Integration
 > **Estimate**: XL
@@ -61,7 +61,98 @@
 - Assets/Scripts/Building/CastleState.cs
 - Assets/Scripts/Building/SupportSolver.cs
 - Assets/Scripts/Pathfinding/EnemyPathfinder.cs
-- Assets/Scripts/Siege/TowerFireController.cs
+- Assets/Scripts/Siege/TowerFireController.cs (comment only: range already counts terrain, see Calls beyond the design)
+
+Also changed (outside the list, each a small hunk needed so "ground level" follows the terrain):
+
+- Assets/Scripts/Building/CellClassifier.cs (`QuadTopology.GroundLevel` / `IsRock`; gates stand on the terrain top)
+- Assets/Scripts/Building/BlockPlacementController.cs (ground pick only: one hunk in `TryPickCell`)
+- Assets/Scripts/Building/Editor/PlacementReasonsValidation.cs, Assets/Data/Building/PlacementReasons.json (*rock* refusal)
+- Assets/Scripts/Pathfinding/PathfindingSettings.cs (`uphill_cost`)
+- Assets/Scripts/Siege/Walker.cs (walkers stand on the terrain top)
+- Assets/Scripts/Siege/HealthModel.cs, FlankingRule.cs, TowerRangeView.cs (ground cell = terrain top)
+- Assets/Scripts/TileSolver/TileSolverModel.cs (gate re-solve on the terrain top)
+- Assets/Tests/EditMode/Pathfinding/Editor/PathfindingTests.cs (story 028 tests)
+
+## Implementation summary
+
+- **Heights are absolute levels.** A quad's terrain level is its *ground level*: the `HeightStep` of a block standing on it
+  (`CastleState.GroundLevel(quad)`, 0 on a flat map). A block on a two-level terrace is at `HeightStep` 2, so the tile
+  solver, the hover preview and the placeholder cubes already draw it on the terrace top with no change to
+  `TileSolverView`. Cells below a quad's ground are inside the terrain and refused as *Outside the board*.
+- **Flag:** `GridSettings.TerrainEnabled`, off by default; every existing scene and validation keeps a flat map and
+  identical grid checksums (terrain enters `GridData.ComputeChecksum` only when present). For screenshots a player or
+  editor play run can force it on with the `--terrain` launch argument (`GridRenderer.TerrainArgument`).
+- **Generator** (`GridGenerator`): `hill_count` cone hills cut into `max_terrain_levels` equal rings (stepped
+  terraces), placed from the seed within the inner 45% of the board; border quads stay at 0 and neighbours never differ
+  by more than one level. `rock_count` single-quad rocks from interior quads, never on or beside the keep's start quad
+  and never within two steps of each other.
+- **Support** (`SupportSolver`, `CastleState.IsHeld`): terrain is solid. A block on its quad's ground is held and acts as
+  a reach source for air blocks beside it; columns drop to the terrain top (story 013).
+- **Pathfinding:** the ground cell of each quad is read on its terrain; a step up one level adds `UphillCost`
+  (`uphill_cost`, default 3); a step of two or more levels, up or down, and a rock cost `EnemyPathfinder.ImpassableCost`
+  (`PathfindingSettings.MaximumCost`), so they are taken only when nothing else reaches the keep.
+- **Towers:** `HeightInBlocks` is the absolute top plus one, so `RangeFor(HeightInBlocks)` is
+  `RangeFor(terrainLevel + height)` and the muzzle is on the real top.
+- **Ground mesh** (`GridRenderer`): each quad's top on its terrain level; an edge down to a lower neighbour gets a
+  45-degree Tabletop chamfer and a riser (groove tone, like the plinth side) down to the foot of the lower quad's groove;
+  rocks are two or three smooth, lumpy, squashed-sphere boulders in the groove tone on their own material (submesh 4).
+- **Placement pick:** `GridRenderer.TryRaycastGround` hits each quad's terrain top; `BlockPlacementController` uses it for
+  the ground pick (the only change in that file).
+
+## Calls beyond the design
+
+1. **Absolute heights, not heights relative to the terrain.** The AC says "level 0 of a block there sits on top of the
+   terrain"; it is met by the block on the terrain having `HeightStep` = terrain level. Chosen because the tile solver
+   positions pieces at `HeightStep * BlockHeight` with no height hook, and because walls on a slope then join their
+   neighbours at the same world height. The AC's `RangeFor(terrainLevel + height)` falls out unchanged.
+2. **The level cap stays absolute** (`BuildSettings.HeightStepCount`, 6): a two-level hill leaves four levels to build.
+   Every loop over `MaximumHeightSteps` (view, range rings, health, siege) keeps working unchanged. `max_terrain_levels`
+   is capped at 3.
+3. **Tuning lives in `GridSettings` / `PathfindingSettings` serialized fields**, like the other grid and pathfinding
+   tuning, not a new JSON file: a JSON file would need a TextAsset wired into every scene builder. Names in the docs
+   match the story's keys (`hill_count`, `max_terrain_levels`, `rock_count`, `uphill_cost`). Extra knobs: hill radius
+   (3.2 hex spacings) and the terrain level height (0.36).
+4. **Terrain level height is its own setting** (`GridSettings.TerrainLevelHeight`, 0.36) and must equal
+   `BuildSettings.BlockHeight` (0.36); nothing enforces it.
+5. **Climb limit applies both ways:** walkers cannot drop two levels either (a cliff is a cliff). Generated maps never
+   have such a step, so this only matters for hand-made terrain.
+6. **Impassable is a huge cost, not a hard block**, matching story 004's "a path is always found". A walker only crosses
+   a rock or cliff when the keep is unreachable any other way, which generated maps rule out.
+7. **Rocks keep a terrain level** (a rock on a hill sits on the terrace) and are never a gate.
+8. **Touched files outside the story list** (listed under Files) so every "ground level = 0" rule follows the terrain;
+   with terrain off each is byte-for-byte the same behaviour.
+9. **Demo stages left flat:** `SiegeDirector` / `BuildUiDemoStage` / `OverhangDemoStage` screenshot stages still assume
+   level 0; they run on flat scenes.
+
+## Testing still needed
+
+Nothing here has been compiled, run or looked at (the owner asked for code only).
+
+- Compile in Unity 6000.3.10f1; run EditMode tests (`PathfindingTests`: 8 new, 5 existing must still pass;
+  `FlankingRuleTests` and the rest unchanged).
+- Re-run `PlacementReasonsValidation.Validate` (adds the *rock* scenario and two raised-ground scenarios), and the
+  earlier stories' validations on their flat scenes, to confirm nothing changed with terrain off.
+- Launch with `--terrain` and capture the retained screenshots in
+  `production/qa/evidence/story-028-terrain-elevation/`: the hill map in Build, a castle on the hilltop, walkers taking
+  the slope.
+- Look for: cracks at terrace corners (the chamfer/groove filler triangles), riser and boulder winding (faces visible
+  from outside), boulder size and colour against art bible §3.4, hover picking on terrace tops and on rocks (hover
+  should show "Rock: nothing can be built here").
+- Check the range rings and flank highlights on a hill: they are drawn at board height and may sit under terraces.
+- Check walkers: they move in a straight line between quad centres, so they glide up a riser rather than step.
+- Check pieces whose look depends on `HeightStep == 0` in `TileSolverView` (see Questions).
+
+## Questions for the owner
+
+1. `TileSolverView` (not touched; story 022 is editing it) treats `HeightStep == 0` as "on the ground" for the wall
+   footing, house doors / entrances and its gate checks (around its lines 329, 1134-1153, 2457, 2596-2698). On a terrace
+   those pieces read as upper levels (no footing, no door). The fix is to compare with `state.GroundLevel(quad)` /
+   `state.IsGroundLevel(cell)` instead of 0. Do it after 022 merges?
+2. Should the build level cap count from the terrain top (a hill does not cost build height) instead of staying absolute?
+3. Is `uphill_cost` = 3 (three open steps per climb) the right default for "high ground is a real defensive position"?
+4. Should the terrain level height be tied to `BuildSettings.BlockHeight` in code rather than kept equal by hand?
+5. Range rings and the fill tool are drawn/applied on one absolute level; should they follow the terrain?
 
 ## QA Test Cases
 

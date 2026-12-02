@@ -159,8 +159,9 @@ namespace CastleArchitect.Siege
             Vector2 centre = Vector2.zero;
             for (int i = 0; i < 4; i++) centre += _grid.Vertices[quad[i]];
             centre *= 0.25f;
-            // The body is two body-scales tall, so lifting by one scale stands it on the ground.
-            return new Vector3(centre.x, _stats.BodyScale, centre.y);
+            // The body is two body-scales tall, so lifting by one scale stands it on the ground: the top of the quad's
+            // terrain (story 028; zero on a flat map). Between two terraces the walker moves straight up the step.
+            return new Vector3(centre.x, _grid.TerrainHeight(quadIndex) + _stats.BodyScale, centre.y);
         }
     }
 }

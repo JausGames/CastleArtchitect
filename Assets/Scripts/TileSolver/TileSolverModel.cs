@@ -278,12 +278,13 @@ namespace CastleArchitect.TileSolver
                         var lower = new CellAddress(quadIndex, layer);
                         if (_state.TryGetBlock(lower, out _)) Enqueue(lower);
                     }
-                    if (!_state.TryGetBlock(new CellAddress(quadIndex, 0), out _)) continue;
+                    int baseLevel = _state.GroundLevel(quadIndex); // the terrain top (story 028)
+                    if (!_state.TryGetBlock(new CellAddress(quadIndex, baseLevel), out _)) continue;
                     // A gate beside the base depends on whether it still reads as wall.
                     for (int side = 0; side < 4; side++)
                     {
                         int neighbor = _neighbors[quadIndex, side].Quad;
-                        if (neighbor >= 0) Enqueue(new CellAddress(neighbor, 0));
+                        if (neighbor >= 0) Enqueue(new CellAddress(neighbor, baseLevel));
                     }
                 }
 
@@ -293,11 +294,12 @@ namespace CastleArchitect.TileSolver
                     foreach (int neighborQuad in _vertexToQuads[vertex])
                     {
                         Enqueue(new CellAddress(neighborQuad, layer));
-                        if (layer != 0) continue;
+                        // Gates stand on each quad's ground level (story 028: the terrain top, 0 on a flat map).
                         for (int side = 0; side < 4; side++)
                         {
                             int gateCandidate = _neighbors[neighborQuad, side].Quad;
-                            if (gateCandidate >= 0) Enqueue(new CellAddress(gateCandidate, 0));
+                            if (gateCandidate >= 0 && _state.GroundLevel(gateCandidate) == layer)
+                                Enqueue(new CellAddress(gateCandidate, layer));
                         }
                     }
         }

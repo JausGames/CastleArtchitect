@@ -7,7 +7,8 @@ namespace CastleArchitect.Building
     /// The single pure support rule of story 013 (brief MVP features 2 and 3, "build sideways into the air").
     /// A block is supported when something solid is directly under it, or when it is at most <c>maxOverhang</c> cells from a
     /// supported cell, counted through same-level blocks. Where a block would lie farther than that, a column drops from
-    /// under it. The result depends on occupancy alone, so the same layout always gives the same columns.
+    /// under it. The result depends on occupancy alone, so the same layout always gives the same columns. Terrain is solid
+    /// ground (story 028): a block on its quad's ground level is held, and a column drops only to the terrain top.
     /// </summary>
     public static class SupportSolver
     {
@@ -31,6 +32,8 @@ namespace CastleArchitect.Building
             HashSet<CellAddress> fixedColumns, HashSet<CellAddress> columnsOut, List<CellAddress> unsupportedOut)
         {
             List<int>[] byLevel = null;
+            // Blocks on level 0 are all held and need no solve. A block on a raised quad's ground is held by the terrain,
+            // but it is solved with its level so that it can reach out to air blocks beside it.
             foreach (CellAddress block in blocks)
             {
                 if (block.HeightStep <= 0 || block.HeightStep >= maxLevels) continue;
@@ -53,8 +56,9 @@ namespace CastleArchitect.Building
                 foreach (int quad in quads)
                 {
                     var below = new CellAddress(quad, level - 1);
-                    if (!hasBlock(below) && (fixedColumns == null || !fixedColumns.Contains(below)) &&
-                        (level != 1 || !isGate(below))) continue;
+                    int ground = topology.GroundLevel(quad);
+                    if (level > ground && !hasBlock(below) && (fixedColumns == null || !fixedColumns.Contains(below)) &&
+                        (level - 1 != ground || !isGate(below))) continue;
                     distance[quad] = 0;
                     queue.Enqueue(quad);
                     reached++;
@@ -79,10 +83,11 @@ namespace CastleArchitect.Building
                     if (pick < 0)
                         foreach (int quad in quads)
                             if (distance[quad] == int.MaxValue && (pick < 0 || quad < pick)) pick = quad;
-                    for (int k = level - 1; k >= 0; k--)
+                    int pickGround = topology.GroundLevel(pick);
+                    for (int k = level - 1; k >= pickGround; k--)
                     {
                         var below = new CellAddress(pick, k);
-                        if (hasBlock(below) || (k == 0 && isGate(below))) break;
+                        if (hasBlock(below) || (k == pickGround && isGate(below))) break;
                         columnsOut.Add(below);
                     }
                     distance[pick] = 0;

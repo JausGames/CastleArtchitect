@@ -154,6 +154,8 @@ namespace CastleArchitect.Siege
             {
                 if (!_towers.TryGetValue(top.Key, out Tower tower)) _towers.Add(top.Key, tower = new Tower());
                 if (tower.HeightInBlocks != top.Value + 1) ClearMarks(top.Key); // a rebuilt tower is clean again
+                // Heights are absolute levels, so a tower on a terrace already counts the terrain under it (story 028):
+                // RangeFor(HeightInBlocks) is RangeFor(terrainLevel + height), and its muzzle sits on the real top.
                 tower.HeightInBlocks = top.Value + 1;
             }
             RefreshFlanks();

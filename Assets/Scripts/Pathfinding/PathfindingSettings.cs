@@ -18,6 +18,7 @@ namespace CastleArchitect.Pathfinding
         [Min(MinimumCost)] [SerializeField] private float _wallBreakCost = 50f;
         [Min(MinimumCost)] [SerializeField] private float _towerBreakCost = 60f;
         [Min(MinimumCost)] [SerializeField] private float _houseBreakCost = 80f;
+        [Min(0f)] [SerializeField] private float _uphillCost = 3f;
 
         /// <summary>Cost of walking into an empty ground cell.</summary>
         public float OpenCost { get => _openCost; set => _openCost = Mathf.Max(MinimumCost, value); }
@@ -33,5 +34,12 @@ namespace CastleArchitect.Pathfinding
 
         /// <summary>Cost of breaking through a house cell.</summary>
         public float HouseBreakCost { get => _houseBreakCost; set => _houseBreakCost = Mathf.Max(MinimumCost, value); }
+
+        /// <summary>
+        /// <c>uphill_cost</c> (story 028): extra cost of a step onto a quad one terrain level higher, on top of the cost of
+        /// entering it, so high ground is a real defensive position. Walkers cannot climb two levels in one step at all.
+        /// Has no effect on a flat map.
+        /// </summary>
+        public float UphillCost { get => _uphillCost; set => _uphillCost = Mathf.Max(0f, value); }
     }
 }

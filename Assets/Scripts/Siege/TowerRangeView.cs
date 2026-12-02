@@ -196,7 +196,7 @@ namespace CastleArchitect.Siege
             string typeId = hover.HoveredTypeId;
             int colorIndex = hover.HoveredColorIndex;
             System.Func<int, bool> isWall = changes
-                ? (System.Func<int, bool>)(q => _castle.PreviewClassify(new CellAddress(q, 0), cell, typeId, colorIndex) == CellShape.Wall)
+                ? (System.Func<int, bool>)(q => _castle.PreviewClassify(new CellAddress(q, _castle.GroundLevel(q)), cell, typeId, colorIndex) == CellShape.Wall)
                 : _groundWalls.Contains;
             foreach (int quad in quads)
             {

@@ -63,7 +63,7 @@ namespace CastleArchitect.Siege
             if (castle == null) throw new ArgumentNullException(nameof(castle));
             walls.Clear();
             foreach (KeyValuePair<CellAddress, BlockRecord> block in castle.Blocks)
-                if (block.Key.HeightStep == 0 && castle.Classify(block.Key) == CellShape.Wall)
+                if (castle.IsGroundLevel(block.Key) && castle.Classify(block.Key) == CellShape.Wall)
                     walls.Add(block.Key.QuadIndex);
         }
 

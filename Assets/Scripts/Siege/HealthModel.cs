@@ -86,10 +86,11 @@ namespace CastleArchitect.Siege
 
         /// <summary>
         /// Hit the thing an enemy is attacking in grid quad <paramref name="quadIndex"/>: the keep if it stands there,
-        /// otherwise the ground cell (a block, or a gate). Returns whether it was destroyed.
+        /// otherwise the ground cell (a block, or a gate) on the quad's terrain. Returns whether it was destroyed.
         /// </summary>
         public bool DamageAt(int quadIndex, float amount) =>
-            Damage(quadIndex == _castle.KeepCell.QuadIndex ? _castle.KeepCell : new CellAddress(quadIndex, 0), amount);
+            Damage(quadIndex == _castle.KeepCell.QuadIndex ? _castle.KeepCell
+                : new CellAddress(quadIndex, _castle.GroundLevel(quadIndex)), amount);
 
         /// <summary>Deal damage to a cell. Empty cells take none. Returns whether the cell was destroyed.</summary>
         public bool Damage(CellAddress cell, float amount)
@@ -139,9 +140,10 @@ namespace CastleArchitect.Siege
             else if (shape != CellShape.Gate) RemoveColumn(cell);
             // A wall removed from a line of walls leaves ground that the classifier reads as an implied gate at full
             // health; open it, so a destroyed block is a real breach.
-            if (cell.HeightStep == 0 && _castle.IsGate(cell)) _castle.TryBreachGate(cell);
+            bool ground = _castle.IsGroundLevel(cell); // on the quad's terrain (story 028)
+            if (ground && _castle.IsGate(cell)) _castle.TryBreachGate(cell);
             // The castle edit above cleared this cell's entries through OnCellsChanged; the breach is recorded after it.
-            if (cell.HeightStep == 0) _breaches.Add(cell);
+            if (ground) _breaches.Add(cell);
             HealthChanged?.Invoke(cell);
             CellDestroyed?.Invoke(cell);
         }

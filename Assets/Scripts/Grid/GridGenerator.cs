@@ -167,8 +167,152 @@ namespace CastleArchitect.Grid
 
             Relax(vertices, quads, border, settings.RelaxationStrength, settings.RelaxationIterations);
             for (int i = 0; i < quads.Count; i++) Canonicalize(quads[i], vertices);
-            return new GridData(vertices.ToArray(), quads.ToArray());
+            Vector2[] vertexArray = vertices.ToArray();
+            int[][] quadArray = quads.ToArray();
+            if (!settings.TerrainEnabled) return new GridData(vertexArray, quadArray);
+            int[] levels = TerrainLevels(settings, regionPosition, vertexArray, quadArray, out List<int>[] neighbours);
+            bool[] rocks = Rocks(settings, regionPosition, vertexArray, quadArray, neighbours);
+            return new GridData(vertexArray, quadArray, levels, rocks, settings.TerrainLevelHeight);
         }
+
+        // ---- Terrain (story 028) ----
+
+        /// <summary>
+        /// Deterministic hills in whole levels (art bible 3.4: stepped terraces, never smooth slopes). Each hill is a cone
+        /// cut into <c>max_terrain_levels</c> equal rings; overlapping hills take the higher level. Border quads stay at
+        /// level 0 so the plinth rim is flat, and no two neighbouring quads differ by more than one level, so walkers can
+        /// always climb a generated hill.
+        /// </summary>
+        private static int[] TerrainLevels(GridSettings settings, Vector2Int region, Vector2[] vertices, int[][] quads,
+            out List<int>[] neighbours)
+        {
+            int count = quads.Length;
+            neighbours = Neighbours(quads, vertices.Length);
+            var centres = new Vector2[count];
+            Vector2 middle = Vector2.zero;
+            for (int q = 0; q < count; q++)
+            {
+                centres[q] = QuadCentre(vertices, quads[q]);
+                middle += centres[q];
+            }
+            middle /= Mathf.Max(1, count);
+            float boardRadius = 0f;
+            for (int q = 0; q < count; q++) boardRadius = Mathf.Max(boardRadius, (centres[q] - middle).magnitude);
+
+            var levels = new int[count];
+            int top = settings.MaxTerrainLevels;
+            if (top <= 0) return levels;
+            float hillRadius = settings.HillRadius * Mathf.Max(0.01f, settings.HexSpacing);
+            int regionKey = unchecked(region.x * 7919 + region.y);
+            for (int hill = 0; hill < settings.HillCount; hill++)
+            {
+                float angle = Unit(Hash(hill, regionKey, settings.Seed, 101)) * Mathf.PI * 2f;
+                float distance = Mathf.Sqrt(Unit(Hash(hill, regionKey, settings.Seed, 102))) * boardRadius * 0.45f;
+                Vector2 peak = middle + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * distance;
+                for (int q = 0; q < count; q++)
+                {
+                    float t = 1f - (centres[q] - peak).magnitude / hillRadius;
+                    if (t <= 0f) continue;
+                    levels[q] = Math.Max(levels[q], Math.Min(top, Mathf.FloorToInt(t * (top + 1))));
+                }
+            }
+
+            for (int q = 0; q < count; q++)
+                if (neighbours[q].Count < 4) levels[q] = 0;
+            // Lower any quad more than one level above a neighbour until none is: only lowering, so this settles.
+            bool changed = true;
+            while (changed)
+            {
+                changed = false;
+                for (int q = 0; q < count; q++)
+                    foreach (int near in neighbours[q])
+                        if (levels[q] > levels[near] + 1)
+                        {
+                            levels[q] = levels[near] + 1;
+                            changed = true;
+                        }
+            }
+            return levels;
+        }
+
+        /// <summary>
+        /// <c>rock_count</c> single-quad outcrops, picked in seed-hash order from interior quads. A rock never sits on the
+        /// border (walkers spawn there), on or beside the quad nearest the origin (where the keep starts), or within two
+        /// steps of another rock, so rocks can never wall a quad in.
+        /// </summary>
+        private static bool[] Rocks(GridSettings settings, Vector2Int region, Vector2[] vertices, int[][] quads,
+            List<int>[] neighbours)
+        {
+            int count = quads.Length;
+            var rocks = new bool[count];
+            if (settings.RockCount <= 0) return rocks;
+
+            int keep = 0;
+            float best = float.PositiveInfinity;
+            for (int q = 0; q < count; q++)
+            {
+                float distance = QuadCentre(vertices, quads[q]).sqrMagnitude;
+                if (distance >= best) continue;
+                best = distance;
+                keep = q;
+            }
+
+            int regionKey = unchecked(region.x * 7919 + region.y);
+            var candidates = new List<int>();
+            for (int q = 0; q < count; q++)
+                if (neighbours[q].Count == 4 && q != keep && !neighbours[keep].Contains(q)) candidates.Add(q);
+            var priority = new uint[count];
+            foreach (int q in candidates) priority[q] = Hash(q, regionKey, settings.Seed, 131);
+            candidates.Sort((a, b) =>
+            {
+                int comparison = priority[a].CompareTo(priority[b]);
+                return comparison != 0 ? comparison : a.CompareTo(b);
+            });
+
+            var blocked = new bool[count];
+            int placed = 0;
+            foreach (int q in candidates)
+            {
+                if (placed >= settings.RockCount) break;
+                if (blocked[q]) continue;
+                rocks[q] = true;
+                placed++;
+                // Nothing within two steps may become a rock too.
+                blocked[q] = true;
+                foreach (int near in neighbours[q])
+                {
+                    blocked[near] = true;
+                    foreach (int far in neighbours[near]) blocked[far] = true;
+                }
+            }
+            return rocks;
+        }
+
+        private static List<int>[] Neighbours(int[][] quads, int vertexCount)
+        {
+            var neighbours = new List<int>[quads.Length];
+            var owners = new Dictionary<Edge, int>();
+            for (int q = 0; q < quads.Length; q++)
+            {
+                neighbours[q] = new List<int>(4);
+                for (int i = 0; i < 4; i++)
+                {
+                    var edge = new Edge(quads[q][i], quads[q][(i + 1) % 4]);
+                    if (owners.TryGetValue(edge, out int other))
+                    {
+                        neighbours[q].Add(other);
+                        neighbours[other].Add(q);
+                    }
+                    else owners.Add(edge, q);
+                }
+            }
+            return neighbours;
+        }
+
+        private static Vector2 QuadCentre(Vector2[] vertices, int[] quad) =>
+            (vertices[quad[0]] + vertices[quad[1]] + vertices[quad[2]] + vertices[quad[3]]) * 0.25f;
+
+        private static float Unit(uint hash) => hash / (float)uint.MaxValue;
 
         private static Vector2 Position(Vector2Int key, float spacing, float jitter, int seed)
         {

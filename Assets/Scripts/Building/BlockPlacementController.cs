@@ -844,8 +844,8 @@ namespace CastleArchitect.Building
                 hitPoint = ray.GetPoint(distance);
             }
 
-            var ground = new Plane(Vector3.up, Vector3.zero);
-            bool groundHit = ground.Raycast(ray, out float groundDistance);
+            // The ground is each quad's terrain top (story 028); on a flat map, the y = 0 plane.
+            bool groundHit = GridRenderer.TryRaycastGround(grid, ray, out int groundQuad, out float groundDistance);
             if (nearest < groundDistance || (!groundHit && nearest < float.PositiveInfinity))
             {
                 HoverHitQuad = hitCell.QuadIndex;
@@ -868,15 +868,8 @@ namespace CastleArchitect.Building
             }
 
             if (!groundHit) return false;
-            Vector3 local = ray.GetPoint(groundDistance);
-            Vector2 point = new Vector2(local.x, local.z);
-            for (int q = 0; q < grid.Quads.Count; q++)
-            {
-                if (!ContainsPoint(grid, q, point)) continue;
-                cell = new CellAddress(q, 0);
-                return true;
-            }
-            return false;
+            cell = new CellAddress(groundQuad, grid.TerrainLevel(groundQuad));
+            return true;
         }
 
         private bool TryAdjacentQuad(GridData grid, int quadIndex, Vector2 outward, out int adjacent)
