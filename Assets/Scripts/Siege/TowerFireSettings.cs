@@ -14,6 +14,7 @@ namespace CastleArchitect.Siege
         {
             public float base_range; public float range_per_height_step; public float fire_rate;
             public float damage; public float projectile_speed; public float projectile_size;
+            public float flank_damage_bonus; public float flank_min_projection;
         }
 
         /// <summary>Range in world units of a tower one block high.</summary>
@@ -34,6 +35,18 @@ namespace CastleArchitect.Siege
         /// <summary>Diameter of the shot sphere in world units.</summary>
         public float ProjectileSize { get; }
 
+        /// <summary>
+        /// Extra damage, as a fraction of <see cref="Damage"/>, a flanking tower's shot deals to a walker standing next to
+        /// the wall it flanks (story 018). 0.5 means half again as much.
+        /// </summary>
+        public float FlankDamageBonus { get; }
+
+        /// <summary>
+        /// How far beyond a wall's outer face a tower's centre must stand to flank it, in cell depths across that face
+        /// (story 018, <see cref="FlankingRule"/>). A tower just outside the wall stands about one depth beyond it.
+        /// </summary>
+        public float FlankMinProjection { get; }
+
         private TowerFireSettings(FileDto file)
         {
             BaseRange = file.base_range;
@@ -42,10 +55,18 @@ namespace CastleArchitect.Siege
             Damage = file.damage;
             ProjectileSpeed = file.projectile_speed;
             ProjectileSize = file.projectile_size;
+            FlankDamageBonus = Mathf.Max(0f, file.flank_damage_bonus);
+            FlankMinProjection = file.flank_min_projection;
         }
 
         /// <summary>Parse the JSON text of a tower data file.</summary>
         public static TowerFireSettings Parse(string json) => new TowerFireSettings(JsonUtility.FromJson<FileDto>(json));
+
+        /// <summary>
+        /// Damage of one shot: <see cref="Damage"/>, plus <see cref="FlankDamageBonus"/> of it when the shot comes from a
+        /// tower flanking the wall its target stands next to (story 018).
+        /// </summary>
+        public float DamageAgainst(bool flanked) => flanked ? Damage * (1f + FlankDamageBonus) : Damage;
 
         /// <summary>Range in world units of a tower whose column is <paramref name="heightInBlocks"/> blocks tall.</summary>
         public float RangeFor(int heightInBlocks) => BaseRange + RangePerHeightStep * (heightInBlocks - 1);
