@@ -1,0 +1,6 @@
+{
+  "fill_max_cells": 200,
+  "box_max_cells": 400,
+  "clipboard_max_cells": 400,
+  "snap_distance": 0.75
+}

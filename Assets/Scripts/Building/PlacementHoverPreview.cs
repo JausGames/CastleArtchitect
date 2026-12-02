@@ -29,6 +29,24 @@ namespace CastleArchitect.Building
         private bool _lastRepaint;
         private int _revision;
         private int _drawnRevision = -1;
+        private readonly GhostLayer _ghosts;
+        private readonly GhostLayer _selection;
+
+        // A set of extra ghosts beside the hover (story 024): the cells of a line, box, fill, mirror or paste, or the box
+        // selection. Redrawn only when its content key changes.
+        private sealed class GhostLayer
+        {
+            public readonly Transform Root;
+            public readonly List<GameObject> Objects = new List<GameObject>();
+            public int Key;
+            public bool Shown;
+
+            public GhostLayer(string name, Transform parent)
+            {
+                Root = new GameObject(name).transform;
+                Root.SetParent(parent, false);
+            }
+        }
 
         private static readonly Color ValidColor = new Color(0.30f, 0.87f, 0.73f, 0.43f);
         private static readonly Color ChangedColor = new Color(1f, 0.73f, 0.35f, 0.32f);
@@ -74,7 +92,136 @@ namespace CastleArchitect.Building
             _invalid.mainTexture = _hatch;
             _invalid.mainTextureScale = Vector2.one * ClayUi.Tuning.HatchStripesPerFace;
             _changed = MakeMaterial("Affected neighbors", ChangedColor);
+            _ghosts = new GhostLayer("Tool Ghosts", parent);
+            _selection = new GhostLayer("Box Selection", parent);
             _state.StateChanged += Invalidate;
+        }
+
+        /// <summary>
+        /// Show one ghost per edit of a multi-cell action (story 024): the line, box, fill, mirrored cell or paste the
+        /// next click applies. Placements are the valid or hatched invalid ghost; removals are the amber "changes" tint.
+        /// Each ghost is checked alone, so an air cell that will lean on another ghost beside or under it counts as held.
+        /// </summary>
+        internal void ShowGhosts(IReadOnlyList<BlockEdit> edits, float levelHeight, float footprintFraction)
+        {
+            Pulse();
+            int key = _revision;
+            unchecked
+            {
+                foreach (BlockEdit edit in edits)
+                    key = key * 31 + edit.Cell.GetHashCode() * 7 + (edit.TypeId?.GetHashCode() ?? 1) + edit.ColorIndex;
+            }
+            if (_ghosts.Shown && _ghosts.Key == key) return;
+            ClearLayer(_ghosts);
+            _ghosts.Key = key;
+            _ghosts.Shown = true;
+
+            var cells = new HashSet<CellAddress>();
+            foreach (BlockEdit edit in edits) cells.Add(edit.Cell);
+            foreach (BlockEdit edit in edits)
+            {
+                CellAddress cell = edit.Cell;
+                if (cell.QuadIndex < 0 || cell.QuadIndex >= _grid.Quads.Count) continue;
+                float width = Footprint(cell.QuadIndex, footprintFraction, out Vector2 centre);
+                if (edit.IsRemoval)
+                {
+                    AddTo(_ghosts, "Removal ghost", new Vector3(centre.x, (cell.HeightStep + 0.5f) * levelHeight, centre.y),
+                        new Vector3(width * 1.04f, levelHeight * 1.04f, width * 1.04f), _changed);
+                    continue;
+                }
+                AddTo(_ghosts, "Tool ghost", new Vector3(centre.x, (cell.HeightStep + 0.5f) * levelHeight, centre.y),
+                    new Vector3(width * 0.8f, levelHeight, width * 0.8f), GhostValid(edit, cells) ? _valid : _invalid);
+            }
+        }
+
+        /// <summary>Remove the tool ghosts.</summary>
+        internal void HideGhosts()
+        {
+            if (!_ghosts.Shown) return;
+            ClearLayer(_ghosts);
+            _ghosts.Shown = false;
+        }
+
+        /// <summary>
+        /// Mark the cells of the box selection (story 024, Ctrl+drag) with thin amber slabs: on top of a block, or on the
+        /// floor of an empty cell. An empty list clears it.
+        /// </summary>
+        internal void ShowSelection(IReadOnlyList<CellAddress> cells, float levelHeight, float footprintFraction)
+        {
+            int key = _revision;
+            unchecked
+            {
+                foreach (CellAddress cell in cells) key = key * 31 + cell.GetHashCode();
+            }
+            if (cells.Count == 0)
+            {
+                if (_selection.Shown) ClearLayer(_selection);
+                _selection.Shown = false;
+                return;
+            }
+            if (_selection.Shown && _selection.Key == key) return;
+            ClearLayer(_selection);
+            _selection.Key = key;
+            _selection.Shown = true;
+            foreach (CellAddress cell in cells)
+            {
+                if (cell.QuadIndex < 0 || cell.QuadIndex >= _grid.Quads.Count) continue;
+                float width = Footprint(cell.QuadIndex, footprintFraction, out Vector2 centre);
+                float top = (cell.HeightStep + (_state.IsSolid(cell) ? 1.04f : 0.04f)) * levelHeight;
+                AddTo(_selection, "Selection mark", new Vector3(centre.x, top, centre.y),
+                    new Vector3(width, levelHeight * 0.06f, width), _changed);
+            }
+        }
+
+        private bool GhostValid(BlockEdit edit, HashSet<CellAddress> ghostCells)
+        {
+            CellAddress cell = edit.Cell;
+            if (_state.CanPlace(cell, edit.TypeId, edit.ColorIndex, out PlacementRefusal refusal)) return true;
+            if (refusal != PlacementRefusal.NothingToHoldIt) return false;
+            if (ghostCells.Contains(new CellAddress(cell.QuadIndex, cell.HeightStep - 1))) return true;
+            for (int side = 0; side < 4; side++)
+            {
+                int neighbor = _state.Topology.GetNeighbor(cell.QuadIndex, side);
+                if (neighbor >= 0 && ghostCells.Contains(new CellAddress(neighbor, cell.HeightStep))) return true;
+            }
+            return false;
+        }
+
+        private float Footprint(int quadIndex, float footprintFraction, out Vector2 centre)
+        {
+            int[] quad = _grid.Quads[quadIndex];
+            centre = Vector2.zero;
+            float shortest = float.PositiveInfinity;
+            for (int i = 0; i < 4; i++)
+            {
+                centre += _grid.Vertices[quad[i]];
+                shortest = Mathf.Min(shortest, Vector2.Distance(_grid.Vertices[quad[i]], _grid.Vertices[quad[(i + 1) % 4]]));
+            }
+            centre *= 0.25f;
+            return shortest * footprintFraction;
+        }
+
+        private static void AddTo(GhostLayer layer, string name, Vector3 position, Vector3 scale, Material material)
+        {
+            GameObject obj = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            obj.name = name;
+            obj.transform.SetParent(layer.Root, false);
+            obj.transform.localPosition = position;
+            obj.transform.localScale = scale;
+            obj.GetComponent<MeshRenderer>().sharedMaterial = material;
+            UnityEngine.Object.Destroy(obj.GetComponent<Collider>());
+            layer.Objects.Add(obj);
+        }
+
+        private static void ClearLayer(GhostLayer layer)
+        {
+            foreach (GameObject obj in layer.Objects)
+                if (obj != null)
+                {
+                    obj.SetActive(false);
+                    UnityEngine.Object.Destroy(obj);
+                }
+            layer.Objects.Clear();
         }
 
         private static Material MakeMaterial(string name, Color color)
@@ -414,7 +561,11 @@ namespace CastleArchitect.Building
         {
             _state.StateChanged -= Invalidate;
             ClearObjects();
+            ClearLayer(_ghosts);
+            ClearLayer(_selection);
             if (_root != null) UnityEngine.Object.Destroy(_root.gameObject);
+            if (_ghosts.Root != null) UnityEngine.Object.Destroy(_ghosts.Root.gameObject);
+            if (_selection.Root != null) UnityEngine.Object.Destroy(_selection.Root.gameObject);
             UnityEngine.Object.Destroy(_valid);
             UnityEngine.Object.Destroy(_invalid);
             UnityEngine.Object.Destroy(_changed);

@@ -16,6 +16,7 @@ namespace CastleArchitect.Building
         [SerializeField] private BuildSettings _settings = new BuildSettings();
         [SerializeField] private bool _seedPreviewBlocks;
         [SerializeField] private TextAsset _placementReasons;
+        [SerializeField] private TextAsset _buildTools;
 
         private CastleState _state;
         private Transform _blockRoot;
@@ -38,6 +39,49 @@ namespace CastleArchitect.Building
         private CellAddress? _pinnedHover;
         private int _pinnedHitQuad = -1;
         private bool _pinnedRepaint;
+
+        // Painting tools (story 024).
+        private BuildToolSettings _toolSettings;
+        private BuildToolGeometry _geometry;
+        private BuildTool _tool = BuildTool.Brush;
+        private MirrorAxis _mirror = MirrorAxis.Off;
+        private enum DragMode { None, Shape, Select }
+        private DragMode _drag;
+        private bool _dragErase;
+        private bool _dragAlt;
+        private CellAddress _dragStart;
+        private CellAddress _dragEnd;
+        private Vector2 _dragPressPosition;
+        private int _dragKey;
+        private readonly List<BlockEdit> _dragEdits = new List<BlockEdit>();
+        private readonly List<CellAddress> _selection = new List<CellAddress>();
+        private readonly BuildClipboard _clipboard = new BuildClipboard();
+        private bool _pasting;
+        private readonly List<BlockEdit> _ghostEdits = new List<BlockEdit>();
+        private readonly List<CellAddress> _fillRegion = new List<CellAddress>();
+        private CellAddress? _fillPreviewCell;
+        private int _fillPreviewVersion = -1;
+        private bool _fillPreviewEnclosed;
+        private int _stateVersion;
+        private string _toolNote;
+
+        /// <summary>The painting tool a left drag uses (story 024: L line, B box, F fill; the same key again: brush).</summary>
+        public BuildTool CurrentTool => _tool;
+
+        /// <summary>The mirror axis through the keep (story 024, M cycles off / left-right / front-back).</summary>
+        public MirrorAxis Mirror => _mirror;
+
+        /// <summary>
+        /// The cells of the current box selection (Ctrl+drag), all on one level; empty when nothing is selected. Ctrl+C
+        /// copies its blocks; story 027 saves it as a blueprint.
+        /// </summary>
+        public IReadOnlyList<CellAddress> Selection => _selection;
+
+        /// <summary>Tuning for the painting tools, from <c>BuildTools.json</c>.</summary>
+        public BuildToolSettings ToolSettings => _toolSettings;
+
+        /// <summary>Grid geometry shared by the painting tools (nearest quad, lines, boxes, floods).</summary>
+        public BuildToolGeometry ToolGeometry => _geometry;
 
         /// <summary>Current castle state, including blocks and eight-corner occupancy for future tile solving.</summary>
         public CastleState State => _state;
@@ -74,7 +118,11 @@ namespace CastleArchitect.Building
             _editingAllowed = allowed;
             if (allowed) return;
             EndActiveStroke();
+            CancelDrag();
+            _pasting = false;
             _hoverPreview?.Hide();
+            _hoverPreview?.HideGhosts();
+            _hoverPreview?.ShowSelection(Array.Empty<CellAddress>(), BlockHeight, _settings.FootprintFraction);
         }
 
         /// <summary>Allow a preview overlay to reserve screen space from painting and hover.</summary>
@@ -90,13 +138,14 @@ namespace CastleArchitect.Building
 
         /// <summary>Bind scene references when authoring a preview through Unity Editor APIs.</summary>
         public void Configure(GridRenderer gridRenderer, BlockPalette palette, UnityEngine.Camera viewCamera,
-            bool seedPreviewBlocks, TextAsset placementReasons = null)
+            bool seedPreviewBlocks, TextAsset placementReasons = null, TextAsset buildTools = null)
         {
             _gridRenderer = gridRenderer;
             _palette = palette;
             _viewCamera = viewCamera;
             _seedPreviewBlocks = seedPreviewBlocks;
             if (placementReasons != null) _placementReasons = placementReasons; // a re-configure keeps the reasons file
+            if (buildTools != null) _buildTools = buildTools;
         }
 
         /// <summary>Screenshot aid: select palette entry <paramref name="index"/> as the 1 / 2 keys do.</summary>
@@ -118,24 +167,40 @@ namespace CastleArchitect.Building
                 Debug.LogWarning("Block placement has no PlacementReasons.json: refusals show their value names.");
             _hoverPreview = new PlacementHoverPreview(_gridRenderer.transform, _gridRenderer.Data, _state,
                 _placementReasons != null ? PlacementReasons.Parse(_placementReasons.text) : null);
+            if (_buildTools == null)
+                Debug.LogWarning("Block placement has no BuildTools.json: the painting tools use their default tuning.");
+            _toolSettings = BuildToolSettings.Parse(_buildTools != null ? _buildTools.text : null);
+            _geometry = new BuildToolGeometry(_gridRenderer.Data, _state.Topology);
             if (_seedPreviewBlocks) SeedPreviewBlocks();
             _state.StateChanged += RebuildBlockViews;
+            _state.StateChanged += CountStateChange;
             RebuildBlockViews();
         }
+
+        private void CountStateChange() => _stateVersion++;
 
         private void OnDestroy()
         {
             EndActiveStroke();
+            CancelDrag();
             _hoverPreview?.Dispose();
             _ui?.Dispose();
-            if (_state != null) _state.StateChanged -= RebuildBlockViews;
+            if (_state == null) return;
+            _state.StateChanged -= RebuildBlockViews;
+            _state.StateChanged -= CountStateChange;
         }
 
-        private void OnDisable() => EndActiveStroke();
+        private void OnDisable()
+        {
+            EndActiveStroke();
+            CancelDrag();
+        }
 
         private void OnApplicationFocus(bool focused)
         {
-            if (!focused) EndActiveStroke();
+            if (focused) return;
+            EndActiveStroke();
+            CancelDrag();
         }
 
         private void Update()
@@ -143,26 +208,43 @@ namespace CastleArchitect.Building
             if (_state == null || !_editingAllowed) return;
             Keyboard keyboard = Keyboard.current;
             Mouse mouse = Mouse.current;
+            bool control = keyboard != null && (keyboard.leftCtrlKey.isPressed || keyboard.rightCtrlKey.isPressed);
+            bool shift = keyboard != null && (keyboard.leftShiftKey.isPressed || keyboard.rightShiftKey.isPressed);
+            bool alt = keyboard != null && (keyboard.leftAltKey.isPressed || keyboard.rightAltKey.isPressed);
             if (keyboard != null)
             {
-                bool control = keyboard.leftCtrlKey.isPressed || keyboard.rightCtrlKey.isPressed;
                 if (control && keyboard.zKey.wasPressedThisFrame)
                 {
                     EndActiveStroke();
+                    CancelDrag();
                     _state.Undo();
                     return;
                 }
                 if (control && keyboard.yKey.wasPressedThisFrame)
                 {
                     EndActiveStroke();
+                    CancelDrag();
                     _state.Redo();
                     return;
                 }
 
                 if (keyboard.digit1Key.wasPressedThisFrame) SelectType(0);
                 if (keyboard.digit2Key.wasPressedThisFrame) SelectType(1);
+                // Ctrl+C copies the selection (story 024); C alone still cycles the colour.
                 if (keyboard.cKey.wasPressedThisFrame)
-                    _selectedColorIndex = (_selectedColorIndex + 1) % 4;
+                {
+                    if (control) CopySelection();
+                    else _selectedColorIndex = (_selectedColorIndex + 1) % 4;
+                }
+                if (control && keyboard.vKey.wasPressedThisFrame) BeginPaste();
+                if (!control)
+                {
+                    if (keyboard.lKey.wasPressedThisFrame) ToggleTool(BuildTool.Line);
+                    if (keyboard.bKey.wasPressedThisFrame) ToggleTool(BuildTool.Box);
+                    if (keyboard.fKey.wasPressedThisFrame) ToggleTool(BuildTool.Fill);
+                    if (keyboard.mKey.wasPressedThisFrame) CycleMirror();
+                }
+                if (keyboard.escapeKey.wasPressedThisFrame) Escape();
                 if (keyboard.qKey.wasPressedThisFrame)
                     _manualLevel = Mathf.Clamp(_manualLevel < 0 ? 0 : _manualLevel - 1,
                         0, _state.MaximumHeightSteps - 1);
@@ -172,26 +254,35 @@ namespace CastleArchitect.Building
                 if (keyboard.gKey.wasPressedThisFrame)
                     _gridRenderer.SetGridVisible(!_gridRenderer.GridVisible);
             }
+            _hoverPreview.ShowSelection(_selection, BlockHeight, _settings.FootprintFraction);
 
             if (_pinnedHover.HasValue)
             {
                 HoverHitQuad = _pinnedHitQuad;
                 _hoverPreview.Show(_pinnedHover.Value, _palette.Definitions[_selectedTypeIndex].Id, _selectedColorIndex,
                     BlockHeight, _settings.FootprintFraction, _pinnedRepaint);
+                ShowHoverGhosts(_pinnedHover.Value, _pinnedRepaint);
                 return;
             }
-            if (mouse == null) { EndActiveStroke(); _hoverPreview.Hide(); return; }
+            if (mouse == null)
+            {
+                EndActiveStroke();
+                CancelDrag();
+                _hoverPreview.Hide();
+                _hoverPreview.HideGhosts();
+                return;
+            }
 
             Vector2 screenPosition = mouse.position.ReadValue();
             bool overHud = HelpPanel.Contains(new Vector2(screenPosition.x, Screen.height - screenPosition.y)) ||
                 (_additionalHudHitTest != null && _additionalHudHitTest(screenPosition));
             bool startedStroke = false;
-            if (_strokeMode == StrokeMode.None && !overHud && !mouse.middleButton.isPressed)
+            if (_strokeMode == StrokeMode.None && _drag == DragMode.None && !overHud && !mouse.middleButton.isPressed)
             {
                 if (mouse.leftButton.wasPressedThisFrame && !mouse.rightButton.isPressed)
-                    startedStroke = StartStroke(screenPosition, true);
+                    startedStroke = StartLeft(screenPosition, control, shift, alt);
                 else if (mouse.rightButton.wasPressedThisFrame && !mouse.leftButton.isPressed)
-                    startedStroke = StartStroke(screenPosition, false);
+                    startedStroke = StartRight(screenPosition);
             }
             if (_strokeMode != StrokeMode.None)
             {
@@ -204,41 +295,111 @@ namespace CastleArchitect.Building
                     _previousStrokePosition = screenPosition;
                 }
             }
+            if (_drag != DragMode.None) UpdateDrag(mouse, screenPosition, alt);
 
+            if (_drag != DragMode.None)
+            {
+                _hoverPreview.Hide(); // The drag's own ghosts stand in for the hover.
+                return;
+            }
+            _toolNote = null;
             if (mouse.middleButton.isPressed || mouse.leftButton.isPressed ||
                 mouse.rightButton.isPressed || overHud)
+            {
                 _hoverPreview.Hide();
-            else if (TryPickCell(screenPosition,
-                keyboard == null || (!keyboard.leftShiftKey.isPressed && !keyboard.rightShiftKey.isPressed),
-                out CellAddress hovered))
+                _hoverPreview.HideGhosts();
+            }
+            else if (_pasting)
+            {
+                _hoverPreview.Hide();
+                if (TryPickCell(screenPosition, true, out CellAddress target))
+                {
+                    BuildPasteEdits(target, _ghostEdits);
+                    _hoverPreview.ShowGhosts(_ghostEdits, BlockHeight, _settings.FootprintFraction);
+                    _toolNote = "Paste " + _clipboard.Entries.Count + " blocks  •  click to place, Esc cancels";
+                }
+                else _hoverPreview.HideGhosts();
+            }
+            else if (TryPickCell(screenPosition, !shift, out CellAddress hovered))
+            {
                 _hoverPreview.Show(hovered, _palette.Definitions[_selectedTypeIndex].Id,
-                    _selectedColorIndex, BlockHeight, _settings.FootprintFraction,
-                    keyboard != null && (keyboard.leftShiftKey.isPressed || keyboard.rightShiftKey.isPressed));
-            else _hoverPreview.Hide();
+                    _selectedColorIndex, BlockHeight, _settings.FootprintFraction, shift);
+                ShowHoverGhosts(hovered, shift);
+            }
+            else
+            {
+                _hoverPreview.Hide();
+                _hoverPreview.HideGhosts();
+            }
+        }
+
+        // A left press: paste, select (Ctrl), eyedropper (Alt, except Box where Alt fills), repaint (Shift), the keep,
+        // or the current tool. Returns true when a brush stroke started this frame.
+        private bool StartLeft(Vector2 screenPosition, bool control, bool shift, bool alt)
+        {
+            if (_pasting)
+            {
+                ApplyPaste(screenPosition);
+                return false;
+            }
+            if (control)
+            {
+                StartDrag(screenPosition, DragMode.Select, false, false);
+                return false;
+            }
+            if (alt && _tool != BuildTool.Box)
+            {
+                PickColour(screenPosition);
+                return false;
+            }
+            if (shift)
+            {
+                Repaint(screenPosition);
+                return false;
+            }
+            string typeId = _palette.Definitions[_selectedTypeIndex].Id;
+            if (typeId == _state.KeepTypeId)
+            {
+                // The singular keep remains a one-click action with every tool, and is never mirrored.
+                if (TryPickCell(screenPosition, true, out CellAddress keepCell)) _state.TryPlace(keepCell, typeId);
+                return false;
+            }
+            switch (_tool)
+            {
+                case BuildTool.Line:
+                case BuildTool.Box:
+                    StartDrag(screenPosition, DragMode.Shape, false, alt);
+                    return false;
+                case BuildTool.Fill:
+                    Fill(screenPosition);
+                    return false;
+                default:
+                    return StartStroke(screenPosition, true);
+            }
+        }
+
+        // A right press: cancels a paste; with Line or Box, an erase line or box; otherwise the erase stroke.
+        private bool StartRight(Vector2 screenPosition)
+        {
+            if (_pasting)
+            {
+                _pasting = false;
+                return false;
+            }
+            if (_tool == BuildTool.Line || _tool == BuildTool.Box)
+            {
+                StartDrag(screenPosition, DragMode.Shape, true, false);
+                return false;
+            }
+            return StartStroke(screenPosition, false);
         }
 
         private bool StartStroke(Vector2 screenPosition, bool build)
         {
-            Keyboard keyboard = Keyboard.current;
-            if (build && keyboard != null &&
-                (keyboard.leftShiftKey.isPressed || keyboard.rightShiftKey.isPressed))
-            {
-                if (TryPickCell(screenPosition, false, out CellAddress painted) &&
-                    _state.TryGetBlock(painted, out BlockRecord original) &&
-                    original.TypeId != _state.KeepTypeId)
-                    _state.TryPlace(painted, original.TypeId, _selectedColorIndex);
-                return false;
-            }
             if (!TryPickCell(screenPosition, build, out CellAddress cell)) return false;
-            string typeId = _palette.Definitions[_selectedTypeIndex].Id;
-            if (build && typeId == _state.KeepTypeId)
-            {
-                _state.TryPlace(cell, typeId); // The singular keep remains a one-click action.
-                return false;
-            }
             _strokeMode = build ? StrokeMode.Build : StrokeMode.Erase;
             _strokeLevel = cell.HeightStep;
-            _strokeTypeId = typeId;
+            _strokeTypeId = _palette.Definitions[_selectedTypeIndex].Id;
             _previousStrokePosition = screenPosition;
             _strokeVisited.Clear();
             _state.BeginStroke();
@@ -250,26 +411,34 @@ namespace CastleArchitect.Building
         {
             int steps = Mathf.Clamp(Mathf.CeilToInt(Vector2.Distance(from, to) / 10f), 1, 256);
             for (int step = 1; step <= steps; step++)
-                if (TryPickCellAtStrokeLevel(Vector2.Lerp(from, to, step / (float)steps),
-                    out CellAddress cell)) ApplyStrokeCell(cell);
+                if (TryPickCellAtLevel(Vector2.Lerp(from, to, step / (float)steps), _strokeLevel,
+                    _strokeMode == StrokeMode.Erase, out CellAddress cell)) ApplyStrokeCell(cell);
         }
 
+        // The stroke edits the cell and, with the mirror on, its mirrored cell (story 024), in the same undo step.
         private void ApplyStrokeCell(CellAddress cell)
+        {
+            ApplyStrokeEdit(cell, true);
+            if (TryMirror(cell, out CellAddress mirrored)) ApplyStrokeEdit(mirrored, false);
+        }
+
+        private void ApplyStrokeEdit(CellAddress cell, bool reportPause)
         {
             if (_strokeVisited.Contains(cell)) return;
             bool changed = _strokeMode == StrokeMode.Build
                 ? _state.TryPlace(cell, _strokeTypeId, _selectedColorIndex)
                 : _state.TryRemove(cell);
             if (changed) _strokeVisited.Add(cell);
-            else if (_strokeMode == StrokeMode.Erase)
+            else if (_strokeMode == StrokeMode.Erase && reportPause)
             {
                 // A refused build cell says nothing during the stroke: its reason shows when the cell is hovered (story 016).
-                _strokeFeedback = "Stroke paused: no removable block here";
-                _feedbackUntil = Time.unscaledTime + 1.5f;
+                Notify("Stroke paused: no removable block here");
             }
         }
 
-        private bool TryPickCellAtStrokeLevel(Vector2 screenPosition, out CellAddress cell)
+        // Pick the cell under the pointer on one level: the level's floor plane for a placement, its top for a removal
+        // or a selection (the top faces of the blocks there).
+        private bool TryPickCellAtLevel(Vector2 screenPosition, int level, bool top, out CellAddress cell)
         {
             cell = default;
             if (screenPosition.x < 0f || screenPosition.y < 0f ||
@@ -278,7 +447,7 @@ namespace CastleArchitect.Building
             Ray viewRay = _viewCamera.ScreenPointToRay(screenPosition);
             var ray = new Ray(gridTransform.InverseTransformPoint(viewRay.origin),
                 gridTransform.InverseTransformDirection(viewRay.direction));
-            float planeHeight = (_strokeLevel + (_strokeMode == StrokeMode.Erase ? 1 : 0)) * BlockHeight;
+            float planeHeight = (level + (top ? 1 : 0)) * BlockHeight;
             if (!new Plane(Vector3.up, new Vector3(0f, planeHeight, 0f)).Raycast(ray,
                 out float distance)) return false;
             Vector3 point = ray.GetPoint(distance);
@@ -287,10 +456,333 @@ namespace CastleArchitect.Building
             for (int quad = 0; quad < grid.Quads.Count; quad++)
             {
                 if (!ContainsPoint(grid, quad, flat)) continue;
-                cell = new CellAddress(quad, _strokeLevel);
+                cell = new CellAddress(quad, level);
                 return true;
             }
             return false;
+        }
+
+        // ---- Painting tools (story 024) ----
+
+        private void ToggleTool(BuildTool tool)
+        {
+            CancelDrag();
+            _pasting = false;
+            _tool = _tool == tool ? BuildTool.Brush : tool;
+        }
+
+        private void CycleMirror()
+        {
+            _mirror = _mirror == MirrorAxis.Off ? MirrorAxis.LeftRight :
+                _mirror == MirrorAxis.LeftRight ? MirrorAxis.FrontBack : MirrorAxis.Off;
+            Notify(_mirror == MirrorAxis.Off ? "Mirror off" : "Mirror " + MirrorName(_mirror) + " through the keep");
+        }
+
+        private static string MirrorName(MirrorAxis axis) =>
+            axis == MirrorAxis.LeftRight ? "left / right" : axis == MirrorAxis.FrontBack ? "front / back" : "off";
+
+        private static string ToolName(BuildTool tool) =>
+            tool == BuildTool.Line ? "Line" : tool == BuildTool.Box ? "Box" : tool == BuildTool.Fill ? "Fill" : "Brush";
+
+        // Esc backs out one step: a paste, then a drag, then the selection, then the tool (back to the brush).
+        private void Escape()
+        {
+            if (_pasting) _pasting = false;
+            else if (_drag != DragMode.None) CancelDrag();
+            else if (_selection.Count > 0) _selection.Clear();
+            else _tool = BuildTool.Brush;
+        }
+
+        private void Notify(string text)
+        {
+            _strokeFeedback = text;
+            _feedbackUntil = Time.unscaledTime + 1.5f;
+        }
+
+        private float SnapDistance => _toolSettings.SnapDistance * _geometry.MeanEdge;
+
+        // The mirrored cell on the same level: the cell centre reflected through the keep's centre, then the nearest quad.
+        private bool TryMirror(CellAddress cell, out CellAddress mirrored)
+        {
+            mirrored = cell;
+            if (_mirror == MirrorAxis.Off || _geometry == null) return false;
+            int quad = _geometry.MirrorQuad(cell.QuadIndex, _geometry.Centre(_state.KeepCell.QuadIndex), _mirror,
+                SnapDistance);
+            if (quad < 0 || quad == cell.QuadIndex) return false;
+            mirrored = new CellAddress(quad, cell.HeightStep);
+            return true;
+        }
+
+        // Add an edit and, with the mirror on, the same edit at the mirrored cell; each cell is edited once.
+        private void AddEdit(List<BlockEdit> edits, HashSet<CellAddress> seen, BlockEdit edit)
+        {
+            if (seen.Add(edit.Cell)) edits.Add(edit);
+            if (TryMirror(edit.Cell, out CellAddress mirrored) && seen.Add(mirrored)) edits.Add(edit.At(mirrored));
+        }
+
+        private void StartDrag(Vector2 screenPosition, DragMode mode, bool erase, bool alt)
+        {
+            bool placing = mode == DragMode.Shape && !erase;
+            if (!TryPickCell(screenPosition, placing, out CellAddress cell)) return;
+            _drag = mode;
+            _dragErase = erase;
+            _dragAlt = alt;
+            _dragStart = cell;
+            _dragEnd = cell;
+            _dragPressPosition = screenPosition;
+            _dragKey = int.MinValue;
+            if (mode == DragMode.Select) _selection.Clear();
+            RefreshDrag();
+        }
+
+        private void UpdateDrag(Mouse mouse, Vector2 screenPosition, bool alt)
+        {
+            if (mouse.middleButton.isPressed)
+            {
+                CancelDrag();
+                return;
+            }
+            bool held = _dragErase ? mouse.rightButton.isPressed : mouse.leftButton.isPressed;
+            if (!held)
+            {
+                FinishDrag();
+                return;
+            }
+            bool top = _dragErase || _drag == DragMode.Select;
+            if (TryPickCellAtLevel(screenPosition, _dragStart.HeightStep, top, out CellAddress end)) _dragEnd = end;
+            if (_drag == DragMode.Shape && !_dragErase) _dragAlt = alt;
+            RefreshDrag();
+        }
+
+        // Recompute the drag's cells when its end, Alt, the colour or the castle changed, and show them as ghosts.
+        private void RefreshDrag()
+        {
+            int key;
+            unchecked
+            {
+                key = ((_dragEnd.GetHashCode() * 31 + (_dragAlt ? 1 : 0)) * 31 + _selectedColorIndex) * 31 +
+                    _selectedTypeIndex + _stateVersion * 7919;
+            }
+            if (key == _dragKey) return;
+            _dragKey = key;
+            _dragEdits.Clear();
+            int level = _dragStart.HeightStep;
+
+            if (_drag == DragMode.Select)
+            {
+                _selection.Clear();
+                List<int> area = _geometry.Box(_dragStart.QuadIndex, _dragEnd.QuadIndex, true,
+                    _toolSettings.BoxMaxCells);
+                if (area == null)
+                {
+                    _toolNote = "Selection too large: at most " + _toolSettings.BoxMaxCells + " cells";
+                    return;
+                }
+                foreach (int quad in area) _selection.Add(new CellAddress(quad, level));
+                _toolNote = "Select " + _selection.Count + " cells  •  Ctrl+C copies";
+                return;
+            }
+
+            List<int> quads = _tool == BuildTool.Line
+                ? _geometry.Line(_dragStart.QuadIndex, _dragEnd.QuadIndex)
+                : _geometry.Box(_dragStart.QuadIndex, _dragEnd.QuadIndex, _dragAlt, _toolSettings.BoxMaxCells);
+            if (quads == null)
+            {
+                _hoverPreview.HideGhosts();
+                _toolNote = "Box too large: at most " + _toolSettings.BoxMaxCells + " cells";
+                return;
+            }
+            var seen = new HashSet<CellAddress>();
+            string typeId = _palette.Definitions[_selectedTypeIndex].Id;
+            foreach (int quad in quads)
+            {
+                var cell = new CellAddress(quad, level);
+                AddEdit(_dragEdits, seen, _dragErase ? BlockEdit.Remove(cell) :
+                    BlockEdit.Place(cell, typeId, _selectedColorIndex));
+            }
+            if (_dragErase) RemoveUnremovable(_dragEdits);
+            _hoverPreview.ShowGhosts(_dragEdits, BlockHeight, _settings.FootprintFraction);
+            string shape = _tool == BuildTool.Line ? "Line" : _dragAlt ? "Filled box" : "Box outline";
+            _toolNote = (_dragErase ? "Erase " : "") + shape + "  •  " + _dragEdits.Count + " cells";
+        }
+
+        private bool IsRemovable(CellAddress cell) =>
+            _state.TryGetBlock(cell, out BlockRecord block) && block.TypeId != _state.KeepTypeId;
+
+        // An erase line or box (and its mirror) only removes cells that hold a removable block.
+        private void RemoveUnremovable(List<BlockEdit> edits) => edits.RemoveAll(edit => !IsRemovable(edit.Cell));
+
+        private void FinishDrag()
+        {
+            DragMode mode = _drag;
+            _drag = DragMode.None;
+            _toolNote = null;
+            _hoverPreview.HideGhosts();
+            if (mode == DragMode.Select)
+            {
+                if (_selection.Count > 0)
+                    Notify("Selected " + _selection.Count + " cells  •  Ctrl+C copies");
+                return;
+            }
+            // In the Box tool Alt fills, so an Alt click that never left its cell is the eyedropper.
+            if (_tool == BuildTool.Box && _dragAlt && !_dragErase && _dragEnd.Equals(_dragStart))
+                PickColour(_dragPressPosition);
+            else if (_dragEdits.Count > 0) _state.ApplyEdits(_dragEdits);
+            _dragEdits.Clear();
+        }
+
+        private void CancelDrag()
+        {
+            if (_drag == DragMode.None) return;
+            if (_drag == DragMode.Select) _selection.Clear();
+            _drag = DragMode.None;
+            _dragEdits.Clear();
+            _toolNote = null;
+            _hoverPreview?.HideGhosts();
+        }
+
+        // Fill: the enclosed empty region around the clicked cell, on its level, as one undo step (and mirrored).
+        private void Fill(Vector2 screenPosition)
+        {
+            if (!TryPickCell(screenPosition, true, out CellAddress cell)) return;
+            if (!FloodFrom(cell, _fillRegion))
+            {
+                Notify(_fillRegion.Count == 0 ? "Nothing to fill here"
+                    : "Not enclosed: fill stops at " + _toolSettings.FillMaxCells + " cells");
+                return;
+            }
+            BuildFillEdits(_fillRegion, _ghostEdits);
+            _state.ApplyEdits(_ghostEdits);
+            _fillPreviewCell = null;
+        }
+
+        // The open cells (no block, no gate) side-connected to `cell` on its level; false when over fill_max_cells.
+        private bool FloodFrom(CellAddress cell, List<CellAddress> region) =>
+            _geometry.TryFlood(cell, open => !_state.IsSolid(open), _toolSettings.FillMaxCells, region);
+
+        private void BuildFillEdits(List<CellAddress> region, List<BlockEdit> edits)
+        {
+            edits.Clear();
+            var seen = new HashSet<CellAddress>();
+            string typeId = _palette.Definitions[_selectedTypeIndex].Id;
+            foreach (CellAddress cell in region) AddEdit(edits, seen, BlockEdit.Place(cell, typeId, _selectedColorIndex));
+        }
+
+        // The hover's extra ghosts: the fill region in the Fill tool, else the mirrored cell when the mirror is on.
+        private void ShowHoverGhosts(CellAddress hovered, bool repaint)
+        {
+            string typeId = _palette.Definitions[_selectedTypeIndex].Id;
+            if (typeId == _state.KeepTypeId)
+            {
+                _hoverPreview.HideGhosts();
+                return;
+            }
+            if (_tool == BuildTool.Fill && !repaint)
+            {
+                if (!_fillPreviewCell.HasValue || !_fillPreviewCell.Value.Equals(hovered) ||
+                    _fillPreviewVersion != _stateVersion)
+                {
+                    _fillPreviewCell = hovered;
+                    _fillPreviewVersion = _stateVersion;
+                    _fillPreviewEnclosed = FloodFrom(hovered, _fillRegion);
+                }
+                if (_fillPreviewEnclosed)
+                {
+                    BuildFillEdits(_fillRegion, _ghostEdits);
+                    _hoverPreview.ShowGhosts(_ghostEdits, BlockHeight, _settings.FootprintFraction);
+                    _toolNote = "Fill " + _ghostEdits.Count + " cells";
+                }
+                else
+                {
+                    _hoverPreview.HideGhosts();
+                    if (_fillRegion.Count > 0)
+                        _toolNote = "Not enclosed: fill stops at " + _toolSettings.FillMaxCells + " cells";
+                }
+                return;
+            }
+            if (!TryMirror(hovered, out CellAddress mirrored))
+            {
+                _hoverPreview.HideGhosts();
+                return;
+            }
+            _ghostEdits.Clear();
+            if (!repaint) _ghostEdits.Add(BlockEdit.Place(mirrored, typeId, _selectedColorIndex));
+            else if (_state.TryGetBlock(mirrored, out BlockRecord block) && block.TypeId != _state.KeepTypeId)
+                _ghostEdits.Add(BlockEdit.Place(mirrored, block.TypeId, _selectedColorIndex));
+            if (_ghostEdits.Count > 0) _hoverPreview.ShowGhosts(_ghostEdits, BlockHeight, _settings.FootprintFraction);
+            else _hoverPreview.HideGhosts();
+        }
+
+        // Shift+click: repaint the block (and its mirrored block) in the current colour, as one undo step.
+        private void Repaint(Vector2 screenPosition)
+        {
+            if (!TryPickCell(screenPosition, false, out CellAddress painted) ||
+                !_state.TryGetBlock(painted, out BlockRecord original) || original.TypeId == _state.KeepTypeId) return;
+            var edits = new List<BlockEdit> { BlockEdit.Place(painted, original.TypeId, _selectedColorIndex) };
+            if (TryMirror(painted, out CellAddress mirrored) && _state.TryGetBlock(mirrored, out BlockRecord other) &&
+                other.TypeId != _state.KeepTypeId)
+                edits.Add(BlockEdit.Place(mirrored, other.TypeId, _selectedColorIndex));
+            _state.ApplyEdits(edits);
+        }
+
+        // Eyedropper (Alt+click): take the façade colour of the clicked block.
+        private void PickColour(Vector2 screenPosition)
+        {
+            if (!TryPickCell(screenPosition, false, out CellAddress cell) ||
+                !_state.TryGetBlock(cell, out BlockRecord block) || block.TypeId == _state.KeepTypeId)
+            {
+                Notify("No block to take a colour from");
+                return;
+            }
+            _selectedColorIndex = block.ColorIndex;
+            Notify("Colour " + (block.ColorIndex + 1) + " picked");
+        }
+
+        private void CopySelection()
+        {
+            if (_selection.Count == 0)
+            {
+                Notify("Nothing selected: Ctrl+drag a box first");
+                return;
+            }
+            int copied = _clipboard.Copy(_state, _selection, _geometry, _toolSettings.ClipboardMaxCells);
+            Notify(copied == 0 ? "No blocks in the selection" : "Copied " + copied + " blocks  •  Ctrl+V pastes");
+        }
+
+        private void BeginPaste()
+        {
+            if (_clipboard.IsEmpty)
+            {
+                Notify("Nothing copied yet: Ctrl+C a selection");
+                return;
+            }
+            CancelDrag();
+            _pasting = true;
+        }
+
+        // The copied blocks placed around the hovered cell, each mapped to the nearest quad (and mirrored).
+        private void BuildPasteEdits(CellAddress target, List<BlockEdit> edits)
+        {
+            edits.Clear();
+            var seen = new HashSet<CellAddress>();
+            Vector2 origin = _geometry.Centre(target.QuadIndex);
+            foreach (BuildClipboard.Entry entry in _clipboard.Entries)
+            {
+                int quad = _geometry.NearestQuad(origin + entry.Offset, SnapDistance);
+                int level = target.HeightStep + entry.LevelOffset;
+                if (quad < 0 || level >= _state.MaximumHeightSteps) continue;
+                AddEdit(edits, seen, BlockEdit.Place(new CellAddress(quad, level), entry.TypeId, entry.ColorIndex));
+            }
+        }
+
+        private void ApplyPaste(Vector2 screenPosition)
+        {
+            if (!TryPickCell(screenPosition, true, out CellAddress target)) return;
+            BuildPasteEdits(target, _ghostEdits);
+            int placed = _state.ApplyEdits(_ghostEdits);
+            _pasting = false;
+            _hoverPreview.HideGhosts();
+            Notify("Pasted " + placed + " of " + _ghostEdits.Count + " blocks");
         }
 
         private void EndActiveStroke()
@@ -500,7 +992,7 @@ namespace CastleArchitect.Building
 
         // The Build help panel in the top-left corner, in IMGUI coordinates (y counts from the top). In 1080p pixels:
         // padding, a heading line, the type chips, then one small line per hint.
-        private const int HelpLines = 8;
+        private const int HelpLines = 13;
         private const float HelpWidth = 340f;
 
         private static Rect HelpPanel
@@ -508,7 +1000,8 @@ namespace CastleArchitect.Building
             get
             {
                 float height = ClayUi.Tuning.Pad * 2f + ClayUi.Tuning.BodyLine + ClayUi.Tuning.Gap +
-                    ClayUi.Tuning.ChipHeight + ClayUi.Tuning.Gap + HelpLines * ClayUi.Tuning.SmallLine;
+                    ClayUi.Tuning.ChipHeight + ClayUi.Tuning.Gap + ClayUi.Tuning.ChipHeight + ClayUi.Tuning.Gap +
+                    HelpLines * ClayUi.Tuning.SmallLine;
                 float margin = ClayUi.S(ClayUi.Tuning.Margin);
                 return new Rect(margin, margin, ClayUi.S(HelpWidth), ClayUi.S(height));
             }
@@ -556,6 +1049,12 @@ namespace CastleArchitect.Building
             }
             y += chipHeight + gap;
 
+            // The current tool (story 024): a clay chip with the arch stamp of the selected context.
+            string tool = "Tool: " + ToolName(_tool) + (_pasting ? "  •  pasting" : "") +
+                (_mirror != MirrorAxis.Off ? "  •  mirror" : "");
+            _ui.Chip(new Rect(x, y, width, chipHeight), ClayIcon.Selected, ClayUi.Tuning.FiredTerracotta, tool);
+            y += chipHeight + gap;
+
             string[] hints =
             {
                 "Drag L/R: build / erase",
@@ -566,7 +1065,12 @@ namespace CastleArchitect.Building
                     (_manualLevel < 0 ? "auto" : (_manualLevel + 1).ToString()),
                 "0: auto height   G: grid " + (_gridRenderer.GridVisible ? "on" : "off"),
                 "Shift+click: repaint block",
-                "Hold R: all tower ranges"
+                "Hold R: all tower ranges",
+                "L line   B box   F fill   Esc: back",
+                "Box: Alt fills  •  right-drag erases",
+                "Alt+click: pick a block's color",
+                "M: mirror " + MirrorName(_mirror),
+                "Ctrl+drag: select  •  Ctrl+C / V"
             };
             float smallLine = ClayUi.S(ClayUi.Tuning.SmallLine);
             foreach (string hint in hints)
@@ -577,14 +1081,22 @@ namespace CastleArchitect.Building
 
             if (Time.unscaledTime < _feedbackUntil)
                 DrawNote(new Vector2(panel.x, panel.yMax + gap), _strokeFeedback, ClayIcon.Info, ClayUi.Tuning.InnerLine);
-            if (_hoverPreview != null && !string.IsNullOrEmpty(_hoverPreview.Description) &&
-                (Mouse.current != null || _pinnedHover.HasValue))
+            bool hoverNote = _hoverPreview != null && !string.IsNullOrEmpty(_hoverPreview.Description);
+            if ((hoverNote || !string.IsNullOrEmpty(_toolNote)) && (Mouse.current != null || _pinnedHover.HasValue))
             {
                 Vector2 mouse = _pinnedHover.HasValue ? PinnedPointer() : Mouse.current.position.ReadValue();
-                bool invalid = _hoverPreview.DescribesInvalid;
-                DrawNote(new Vector2(mouse.x + 16f, Screen.height - mouse.y + 16f), _hoverPreview.Description,
-                    invalid ? ClayIcon.Refused : ClayIcon.Action,
-                    invalid ? ClayUi.Tuning.InvalidGrey : ClayUi.Tuning.FiredTerracotta);
+                var corner = new Vector2(mouse.x + 16f, Screen.height - mouse.y + 16f);
+                if (hoverNote)
+                {
+                    bool invalid = _hoverPreview.DescribesInvalid;
+                    DrawNote(corner, _hoverPreview.Description,
+                        invalid ? ClayIcon.Refused : ClayIcon.Action,
+                        invalid ? ClayUi.Tuning.InvalidGrey : ClayUi.Tuning.FiredTerracotta);
+                    corner.y += ClayUi.S(ClayUi.Tuning.ChipHeight) + gap;
+                }
+                // The line, box, fill, selection or paste under way (story 024).
+                if (!string.IsNullOrEmpty(_toolNote))
+                    DrawNote(corner, _toolNote, ClayIcon.Info, ClayUi.Tuning.SiegeIndigo);
             }
         }
 
