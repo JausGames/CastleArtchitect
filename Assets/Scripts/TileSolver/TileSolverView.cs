@@ -361,7 +361,7 @@ namespace CastleArchitect.TileSolver
             }
 
             // A higher defensive level still needs a return into a shorter house roof below it.
-            if (cell.HeightStep == 0 ||
+            if (_placement.State.IsGroundLevel(cell) ||
                 (piece.Kind != TilePieceKind.Wall && piece.Kind != TilePieceKind.Corner &&
                  piece.Kind != TilePieceKind.Tower)) return;
             CastleState state = _placement.State;
@@ -1035,7 +1035,7 @@ namespace CastleArchitect.TileSolver
             // The player's façade colour stays on every plaster surface whatever the style.
             PieceProportions proportions = _catalog.Proportions;
             HouseStyle style = ResolveHouseStyle(state, cell);
-            bool groundStorey = cell.HeightStep == 0 || state.Classify(
+            bool groundStorey = state.IsGroundLevel(cell) || state.Classify(
                 new CellAddress(cell.QuadIndex, cell.HeightStep - 1)) != CellShape.House;
             bool storeyAbove = state.Classify(
                 new CellAddress(cell.QuadIndex, cell.HeightStep + 1)) == CellShape.House;
@@ -1188,9 +1188,9 @@ namespace CastleArchitect.TileSolver
                         levelHeight, _catalog.Proportions.ArmThickness * _catalog.Proportions.FootprintFraction);
                     continue;
                 }
-                KeyValuePair<int, int> entrance = cell.HeightStep == 0 ?
+                KeyValuePair<int, int> entrance = state.IsGroundLevel(cell) ?
                     FindEntrance(grid, state, cell) : new KeyValuePair<int, int>(-1, -1);
-                bool door = cell.HeightStep == 0 && entrance.Key == cell.QuadIndex &&
+                bool door = state.IsGroundLevel(cell) && entrance.Key == cell.QuadIndex &&
                     entrance.Value == side;
                 int variant = CastleVisualStyle.EdgeVariant(quad[side],
                     quad[(side + 1) % 4], cell.HeightStep, 3);
@@ -1207,7 +1207,7 @@ namespace CastleArchitect.TileSolver
                         CastleVisualStyle.Wood, true);
                     beam.transform.localRotation = facing;
                 }
-                if (cell.HeightStep == 0)
+                if (state.IsGroundLevel(cell))
                 {
                     var footing = AddCube(root, "Stone house foundation", new Vector3(mid.x,
                         levelHeight * 0.085f, mid.y) + outward * shortest * 0.018f,
@@ -1333,7 +1333,7 @@ namespace CastleArchitect.TileSolver
                     }
                     continue;
                 }
-                if (cell.HeightStep > 0 &&
+                if (!state.IsGroundLevel(cell) &&
                     state.Classify(new CellAddress(cell.QuadIndex,
                         cell.HeightStep - 1)) == CellShape.House &&
                     SameCornerOutline(context, BuildingCellContext.Build(state,
@@ -1353,7 +1353,7 @@ namespace CastleArchitect.TileSolver
                 var topCell = new CellAddress(cell.QuadIndex, topStep);
                 bool endsAtRoof = IsRoofedHouse(state, topCell) &&
                     !state.IsTerrace(topCell);
-                bool entersFromRoof = cell.HeightStep > 0 &&
+                bool entersFromRoof = !state.IsGroundLevel(cell) &&
                     (context.Edge(nextSide).TouchesLowerRoof ||
                      context.Edge(previousSide).TouchesLowerRoof);
                 // The lower roof already has a wall flashing here. An exposed
@@ -1425,12 +1425,12 @@ namespace CastleArchitect.TileSolver
         /// </summary>
         private static bool StandsOnTerrace(CastleState state, CellAddress cell)
         {
-            if (cell.HeightStep == 0) return false;
+            if (state.IsGroundLevel(cell)) return false;
             System.Func<CellAddress, CellOccupant> occupant = address =>
                 !state.TryGetBlock(address, out _) ? CellOccupant.Empty :
                 state.Classify(address) == CellShape.Keep ? CellOccupant.Keep : CellOccupant.Block;
             if (CellClassifier.TouchesCourtyard(state.Topology, occupant, cell)) return false;
-            for (int step = cell.HeightStep - 1; step >= 0; step--)
+            for (int step = cell.HeightStep - 1; step >= state.GroundLevel(cell.QuadIndex); step--)
             {
                 var below = new CellAddress(cell.QuadIndex, step);
                 if (state.Classify(below) != CellShape.House) return false;

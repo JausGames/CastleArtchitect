@@ -3951,3 +3951,17 @@ MonoBehaviour:
     _keepBase: 0.86
     _keepCrownHeight: 0.12
     _capSegments: 10
+    _slitsPerLevel: 1
+    _hoardingHeight: 3
+    _machicolationHeight: 4
+    _hoardingDepth: 0.22
+    _hoardingRise: 0.55
+    _machicolationSpread: 1.45
+    _machicolationCorbels: 8
+    _chimneyCells: 4
+    _hipMinCells: 4
+    _hipCompactFill: 0.72
+    _chimneyRidgeFraction: 0.8
+    _stoneSocleHeight: 0.27
+    _timberBeam: 0.06
+    _timberStudOffset: 0.32
