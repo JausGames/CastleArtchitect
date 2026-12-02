@@ -36,6 +36,14 @@ namespace CastleArchitect.TileSolver
         [Range(0.1f, 1f)] [SerializeField] private float _hoardingRise = 0.55f;
         [Range(1f, 2f)] [SerializeField] private float _machicolationSpread = 1.45f;
         [Range(4, 16)] [SerializeField] private int _machicolationCorbels = 8;
+        // Story 022: roof forms, chimneys and house styles, chosen by rule from the footprint and context (art bible 6).
+        [Range(1, 32)] [SerializeField] private int _chimneyCells = 4;
+        [Range(2, 16)] [SerializeField] private int _hipMinCells = 4;
+        [Range(0.3f, 1f)] [SerializeField] private float _hipCompactFill = 0.72f;
+        [Range(0.5f, 1f)] [SerializeField] private float _chimneyRidgeFraction = 0.8f;
+        [Range(0.1f, 1f)] [SerializeField] private float _stoneSocleHeight = 0.27f;
+        [Range(0.02f, 0.15f)] [SerializeField] private float _timberBeam = 0.06f;
+        [Range(0.15f, 0.45f)] [SerializeField] private float _timberStudOffset = 0.32f;
 
         /// <summary>Fraction of the shortest cell edge used as the nominal piece width.</summary>
         public float FootprintFraction => _footprintFraction;
@@ -88,6 +96,29 @@ namespace CastleArchitect.TileSolver
         public float MachicolationSpread => _machicolationSpread;
         /// <summary>Stone corbels in the ring under a machicolated tower parapet.</summary>
         public int MachicolationCorbels => _machicolationCorbels;
+        /// <summary>
+        /// Roof cells per chimney (story 022, <c>chimney_cells</c>): a roof gets one chimney per this many cells, rounded
+        /// down, and every roof of two or more cells gets at least one. Chimneys stand on the ridge.
+        /// </summary>
+        public int ChimneyCells => _chimneyCells;
+        /// <summary>Fewest cells a footprint at least two cells wide needs before its roof becomes hipped (story 022).</summary>
+        public int HipMinCells => _hipMinCells;
+        /// <summary>
+        /// How much of its bounding box a footprint must fill to count as a compact block with a hipped roof (story 022).
+        /// A footprint at least two cells wide that fills less is an L or T and gets valleys where its ridges meet.
+        /// </summary>
+        public float HipCompactFill => _hipCompactFill;
+        /// <summary>A chimney may only stand where the roof reaches this fraction of its highest rise, so it sits on the ridge.</summary>
+        public float ChimneyRidgeFraction => _chimneyRidgeFraction;
+        /// <summary>
+        /// Stone ground floor style (a house against a wall): height of the Kiln Stone base on a one-storey house, as a
+        /// fraction of level height. A house with a storey above gets its whole ground storey in stone.
+        /// </summary>
+        public float StoneSocleHeight => _stoneSocleHeight;
+        /// <summary>Timber-framed style (a house on a terrace): beam thickness, as a fraction of level height.</summary>
+        public float TimberBeam => _timberBeam;
+        /// <summary>Timber-framed style: distance of each upright stud from the façade middle, as a fraction of the edge length.</summary>
+        public float TimberStudOffset => _timberStudOffset;
     }
 
     /// <summary>An authored piece variant with four horizontal and two vertical join profiles.</summary>
