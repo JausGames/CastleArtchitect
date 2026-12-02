@@ -112,6 +112,22 @@ namespace CastleArchitect.Building
         /// <summary>Height of one build level, shared with the tile solver view.</summary>
         public float BlockHeight => _settings.BlockHeight;
 
+        /// <summary>Whether placement, removal, undo and hover are on (see <see cref="SetEditingAllowed"/>).</summary>
+        public bool EditingAllowed => _editingAllowed;
+
+        /// <summary>
+        /// Start pasting a blueprint (story 027): its entries replace the clipboard, and the next click places them as
+        /// one undo step, exactly like Ctrl+V. Returns false, changing nothing, when editing is off or there are no
+        /// entries.
+        /// </summary>
+        public bool PasteBlueprint(IEnumerable<BuildClipboard.Entry> entries)
+        {
+            if (entries == null || _state == null || !_editingAllowed) return false;
+            if (_clipboard.Load(entries, _toolSettings.ClipboardMaxCells) == 0) return false;
+            BeginPaste();
+            return true;
+        }
+
         /// <summary>Turn all placement, removal, undo and hover off or on (the siege locks building during Test).</summary>
         public void SetEditingAllowed(bool allowed)
         {
@@ -992,7 +1008,7 @@ namespace CastleArchitect.Building
 
         // The Build help panel in the top-left corner, in IMGUI coordinates (y counts from the top). In 1080p pixels:
         // padding, a heading line, the type chips, then one small line per hint.
-        private const int HelpLines = 13;
+        private const int HelpLines = 15;
         private const float HelpWidth = 340f;
 
         private static Rect HelpPanel
@@ -1070,7 +1086,10 @@ namespace CastleArchitect.Building
                 "Box: Alt fills  •  right-drag erases",
                 "Alt+click: pick a block's color",
                 "M: mirror " + MirrorName(_mirror),
-                "Ctrl+drag: select  •  Ctrl+C / V"
+                "Ctrl+drag: select  •  Ctrl+C / V",
+                // Save, load and blueprints (story 027): handled by UI.SaveLoadPanel.
+                "Ctrl+S: save   Ctrl+O: load",
+                "Ctrl+B: selection to blueprint"
             };
             float smallLine = ClayUi.S(ClayUi.Tuning.SmallLine);
             foreach (string hint in hints)

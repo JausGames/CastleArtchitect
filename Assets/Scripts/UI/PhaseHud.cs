@@ -72,6 +72,8 @@ namespace CastleArchitect.UI
         {
             // An end screen owns the keyboard while it is up.
             if (_director.EndState != SiegeEndState.None) return;
+            // So does the save / load panel (story 027): Enter there confirms a save, not the next wave.
+            if (SaveLoadPanel.IsOpen) return;
             Keyboard keyboard = Keyboard.current;
             if (keyboard == null) return;
             if (keyboard.enterKey.wasPressedThisFrame) PressPrimary();
