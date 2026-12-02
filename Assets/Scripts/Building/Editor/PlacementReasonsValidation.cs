@@ -142,6 +142,27 @@ namespace CastleArchitect.Building.Editor
                 return reason;
             }
 
+            // Story 028: a map with terrain on, for the rock refusal and for blocks on raised ground.
+            var terrainSettings = new GridSettings { TerrainEnabled = true, HillCount = 1, MaxTerrainLevels = 2, RockCount = 3 };
+            GridData hills = GridGenerator.Generate(terrainSettings, Vector2Int.zero);
+            int rock = -1, raised = -1, flatKeep = -1;
+            for (int q = 0; q < hills.Quads.Count; q++)
+            {
+                if (hills.IsRock(q)) { if (rock < 0) rock = q; }
+                else if (hills.TerrainLevel(q) > 0) { if (raised < 0) raised = q; }
+                else if (flatKeep < 0) flatKeep = q;
+            }
+            if (rock < 0 || raised < 0 || flatKeep < 0)
+                throw new InvalidOperationException("The terrain scenario map has no rock, no raised quad or no flat quad.");
+            var hillState = new CastleState(hills, keep, flatKeep);
+            int raisedGround = hillState.GroundLevel(raised);
+
+            PlacementRefusal PlaceOnHills(CellAddress cell, string type)
+            {
+                hillState.CanPlace(cell, type, 0, out PlacementRefusal reason);
+                return reason;
+            }
+
             return new List<Scenario>
             {
                 new Scenario("a block on free ground", PlacementRefusal.None, () => Place(new CellAddress(free, 0), building)),
@@ -164,6 +185,12 @@ namespace CastleArchitect.Building.Editor
                 new Scenario("a repaint of the keep", PlacementRefusal.KeepCannotBeRepainted, () => state.CheckRepaint(state.KeepCell, 2)),
                 new Scenario("a repaint to the same colour", PlacementRefusal.AlreadyThisColour, () => state.CheckRepaint(new CellAddress(other, 0), 1)),
                 new Scenario("a repaint to a new colour", PlacementRefusal.None, () => state.CheckRepaint(new CellAddress(other, 0), 2)),
+                new Scenario("a block on a rock outcrop (story 028)", PlacementRefusal.Rock,
+                    () => PlaceOnHills(new CellAddress(rock, hillState.GroundLevel(rock)), building)),
+                new Scenario("a block on a raised quad's ground (story 028)", PlacementRefusal.None,
+                    () => PlaceOnHills(new CellAddress(raised, raisedGround), building)),
+                new Scenario("a block inside a raised quad's terrain (story 028)", PlacementRefusal.OutsideGrid,
+                    () => PlaceOnHills(new CellAddress(raised, raisedGround - 1), building)),
             };
         }
     }

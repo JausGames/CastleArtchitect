@@ -8,9 +8,23 @@ namespace CastleArchitect.Pathfinding
     /// <summary>
     /// Dijkstra over the ground-level quad graph. Blocks are traversable at their break cost, so a
     /// single search finds either a walkable route or the cheapest place to break through.
+    /// With terrain (story 028) each quad's ground cell sits on its terrain level: a step up one level adds
+    /// <see cref="PathfindingSettings.UphillCost"/>, while a step of two or more levels (up or down) and a step onto a
+    /// rock are impassable.
     /// </summary>
     public static class EnemyPathfinder
     {
+        /// <summary>Most terrain levels a walker climbs or descends in one step (story 028).</summary>
+        public const int MaximumClimb = 1;
+
+        /// <summary>
+        /// Cost of an impassable step (a rock, or a climb of more than <see cref="MaximumClimb"/> levels). It is
+        /// <see cref="PathfindingSettings.MaximumCost"/>, like an infinite block cost, so it is taken only when no other
+        /// route reaches the keep at all and a path is still always found. Generated maps never need it: rocks stand apart
+        /// and neighbouring quads differ by at most one level.
+        /// </summary>
+        public const float ImpassableCost = PathfindingSettings.MaximumCost;
+
         /// <summary>
         /// Find the cheapest route from any map-edge quad to the keep's quad. Costs are paid when
         /// entering a cell, including the starting edge cell. The keep's quad is always the
@@ -30,11 +44,15 @@ namespace CastleArchitect.Pathfinding
 
             var kinds = new PathCellKind[count];
             var costs = new float[count];
+            var ground = new int[count];
             for (int q = 0; q < count; q++)
             {
-                kinds[q] = KindOf(castle, q, keepQuad);
-                costs[q] = CostOf(kinds[q], settings);
+                ground[q] = castle.GroundLevel(q);
+                kinds[q] = KindOf(castle, q, keepQuad, ground[q]);
+                costs[q] = castle.IsRock(q) && q != keepQuad ? ImpassableCost : CostOf(kinds[q], settings);
             }
+            float uphill = float.IsNaN(settings.UphillCost) ? 0f
+                : Mathf.Clamp(settings.UphillCost, 0f, PathfindingSettings.MaximumCost);
 
             var distance = new float[count];
             var previous = new int[count];
@@ -62,7 +80,7 @@ namespace CastleArchitect.Pathfinding
                 {
                     int next = topology.GetNeighbor(quad, side);
                     if (next < 0) continue;
-                    float candidate = cost + costs[next];
+                    float candidate = cost + costs[next] + StepCost(ground[quad], ground[next], uphill);
                     if (candidate >= distance[next]) continue;
                     if (!float.IsPositiveInfinity(distance[next])) open.Remove((distance[next], next));
                     distance[next] = candidate;
@@ -77,6 +95,18 @@ namespace CastleArchitect.Pathfinding
             return new EnemyPath(steps, distance[keepQuad]);
         }
 
+        /// <summary>
+        /// Extra cost of stepping from a quad at terrain level <paramref name="fromLevel"/> to one at
+        /// <paramref name="toLevel"/>: nothing on the level or one level down, <paramref name="uphillCost"/> one level up,
+        /// and <see cref="ImpassableCost"/> for a step of more than <see cref="MaximumClimb"/> levels either way.
+        /// </summary>
+        public static float StepCost(int fromLevel, int toLevel, float uphillCost)
+        {
+            int rise = toLevel - fromLevel;
+            if (Math.Abs(rise) > MaximumClimb) return ImpassableCost;
+            return rise > 0 ? uphillCost * rise : 0f;
+        }
+
         private static bool IsEdge(QuadTopology topology, int quad)
         {
             for (int side = 0; side < 4; side++)
@@ -84,13 +114,15 @@ namespace CastleArchitect.Pathfinding
             return false;
         }
 
-        private static PathCellKind KindOf(CastleState castle, int quad, int keepQuad)
+        private static PathCellKind KindOf(CastleState castle, int quad, int keepQuad, int groundLevel)
         {
             if (quad == keepQuad) return PathCellKind.Keep;
             // A support column standing on the ground blocks enemies and breaks like a wall (story 013); the ground under
-            // a span with no column stays open, so enemies walk under bridges.
-            if (castle.IsColumn(new CellAddress(quad, 0))) return PathCellKind.Wall;
-            switch (castle.Classify(new CellAddress(quad, 0)))
+            // a span with no column stays open, so enemies walk under bridges. The ground cell is the one on the quad's
+            // terrain (story 028).
+            var cell = new CellAddress(quad, groundLevel);
+            if (castle.IsColumn(cell)) return PathCellKind.Wall;
+            switch (castle.Classify(cell))
             {
                 case CellShape.Gate: return PathCellKind.Gate;
                 case CellShape.Wall: return PathCellKind.Wall;

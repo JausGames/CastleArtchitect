@@ -114,7 +114,9 @@ namespace CastleArchitect.Building
         /// <summary>A repaint of the keep.</summary>
         KeepCannotBeRepainted,
         /// <summary>A repaint to the colour the block already has.</summary>
-        AlreadyThisColour
+        AlreadyThisColour,
+        /// <summary>The quad is a rock outcrop (story 028): nothing can be built on it.</summary>
+        Rock
     }
 
     /// <summary>Mutable castle topology with one keep, shared corner occupancy, and exact command undo/redo.</summary>
@@ -216,10 +218,23 @@ namespace CastleArchitect.Building
         /// <summary>Whether a column segment stands in this cell.</summary>
         public bool IsColumn(CellAddress cell) => _columns.Contains(cell);
 
-        /// <summary>Whether the cell is above level 0 with nothing solid under it, held up only by the reach rule.</summary>
-        public bool IsAir(CellAddress cell) => cell.HeightStep > 0 && !IsHeld(cell);
+        /// <summary>Whether the cell is above its quad's ground with nothing solid under it, held up only by the reach rule.</summary>
+        public bool IsAir(CellAddress cell) => cell.HeightStep > GroundLevel(cell.QuadIndex) && !IsHeld(cell);
 
-        /// <summary>Create a castle on a quad grid and seed its mandatory keep at height zero.</summary>
+        /// <summary>
+        /// The quad's ground level (story 028): the <c>HeightStep</c> of a block standing on its terrain. Heights are
+        /// absolute levels, so a block on a two-level terrace is at <c>HeightStep</c> 2 and is drawn on the terrace top.
+        /// Always 0 on a flat map.
+        /// </summary>
+        public int GroundLevel(int quad) => _topology.GroundLevel(quad);
+
+        /// <summary>Whether the cell is the one standing on its quad's terrain (level 0 on a flat map).</summary>
+        public bool IsGroundLevel(CellAddress cell) => cell.HeightStep == GroundLevel(cell.QuadIndex);
+
+        /// <summary>Whether the quad is a rock outcrop (story 028): unbuildable, and walkers cannot enter it.</summary>
+        public bool IsRock(int quad) => _topology.IsRock(quad);
+
+        /// <summary>Create a castle on a quad grid and seed its mandatory keep on the ground of its quad (height zero on a flat map).</summary>
         public CastleState(GridData grid, string keepTypeId, int initialKeepQuad, BuildSettings settings = null)
         {
             _grid = grid ?? throw new ArgumentNullException(nameof(grid));
@@ -237,7 +252,7 @@ namespace CastleArchitect.Building
             _isGate = IsGate;
             _isHeld = IsHeld;
 
-            _keepCell = new CellAddress(initialKeepQuad, 0);
+            _keepCell = new CellAddress(initialKeepQuad, _topology.GroundLevel(initialKeepQuad));
             _blocks.Add(_keepCell, new BlockRecord(_keepTypeId));
             AdjustCorners(_keepCell, 1);
             RefreshMasks(new[] { _keepCell });
@@ -313,13 +328,13 @@ namespace CastleArchitect.Building
                 run ?? new List<CellAddress>(), out index, out axisSide, out pierA, out pierB);
 
         /// <summary>
-        /// The number of empty levels under a cell, down to the first solid thing or the ground: the clear height an
-        /// arch under it can use.
+        /// The number of empty levels under a cell, down to the first solid thing or the ground (the terrain top, story
+        /// 028): the clear height an arch under it can use.
         /// </summary>
         public int ClearanceBelow(CellAddress cell)
         {
             int clear = 0;
-            for (int level = cell.HeightStep - 1; level >= 0; level--)
+            for (int level = cell.HeightStep - 1; level >= GroundLevel(cell.QuadIndex); level--)
             {
                 var below = new CellAddress(cell.QuadIndex, level);
                 if (_blocks.ContainsKey(below) || _columns.Contains(below) || IsGate(below)) break;
@@ -328,10 +343,11 @@ namespace CastleArchitect.Building
             return clear;
         }
 
-        // Something solid directly under it: a block, a gate or a column. Ground-level cells always stand.
+        // Something solid directly under it: a block, a gate or a column. Ground-level cells always stand: the terrain
+        // under them is solid (story 028).
         private bool IsHeld(CellAddress cell)
         {
-            if (cell.HeightStep <= 0) return true;
+            if (cell.HeightStep <= GroundLevel(cell.QuadIndex)) return true;
             var below = new CellAddress(cell.QuadIndex, cell.HeightStep - 1);
             return _blocks.ContainsKey(below) || _columns.Contains(below) || IsGate(below);
         }
@@ -374,13 +390,15 @@ namespace CastleArchitect.Building
 
         private PlacementRefusal CheckPlacement(CellAddress cell, string selectedTypeId, int colorIndex)
         {
-            if (cell.QuadIndex < 0 || cell.QuadIndex >= _grid.Quads.Count || cell.HeightStep < 0)
+            // A cell inside the terrain is below the ground (story 028), like a negative level on a flat map.
+            if (cell.QuadIndex < 0 || cell.QuadIndex >= _grid.Quads.Count || cell.HeightStep < GroundLevel(cell.QuadIndex))
                 return PlacementRefusal.OutsideGrid;
+            if (IsRock(cell.QuadIndex)) return PlacementRefusal.Rock;
             if (cell.HeightStep >= _maximumHeightSteps) return PlacementRefusal.AboveHeightLimit;
             if (string.IsNullOrWhiteSpace(selectedTypeId)) return PlacementRefusal.NoBlockType;
             bool keep = selectedTypeId == _keepTypeId;
 
-            if (cell.HeightStep > 0)
+            if (cell.HeightStep > GroundLevel(cell.QuadIndex))
             {
                 // The keep needs a block or gate under it. Any other block may also go in the air beside a block on its
                 // own level: the reach rule then holds it, adding columns where it reaches too far.
@@ -805,7 +823,7 @@ namespace CastleArchitect.Building
             if (_breachedGates.Count == 0) return healed;
             foreach (Change change in command.Changes)
             {
-                if (change.Cell.HeightStep != 0) continue;
+                if (!IsGroundLevel(change.Cell)) continue;
                 TryHeal(change.Cell.QuadIndex, healed);
                 for (int side = 0; side < 4; side++)
                 {
@@ -818,7 +836,7 @@ namespace CastleArchitect.Building
 
         private void TryHeal(int quad, List<CellAddress> healed)
         {
-            var gate = new CellAddress(quad, 0);
+            var gate = new CellAddress(quad, GroundLevel(quad));
             if (_breachedGates.Remove(gate)) healed.Add(gate);
         }
 

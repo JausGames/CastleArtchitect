@@ -84,6 +84,14 @@ namespace CastleArchitect.Building
 
         /// <summary>The four vertex indices of a quad in canonical order.</summary>
         public int[] GetCorners(int quad) => _grid.Quads[quad];
+
+        /// <summary>
+        /// The quad's ground level (story 028): the <c>HeightStep</c> of a block standing on its terrain. 0 on a flat map.
+        /// </summary>
+        public int GroundLevel(int quad) => _grid.TerrainLevel(quad);
+
+        /// <summary>Whether the quad is a rock outcrop (story 028): unbuildable and impassable.</summary>
+        public bool IsRock(int quad) => _grid.IsRock(quad);
     }
 
     /// <summary>
@@ -107,10 +115,16 @@ namespace CastleArchitect.Building
             }
         }
 
-        /// <summary>An open, empty ground cell with wall cells across canonical sides i and i + 2.</summary>
+        /// <summary>
+        /// An open, empty ground cell with wall cells across canonical sides i and i + 2. The ground cell is the one on the
+        /// quad's terrain (<see cref="QuadTopology.GroundLevel"/>, story 028); its neighbours are read on the same level.
+        /// A rock is never a gate.
+        /// </summary>
         public static bool IsGate(QuadTopology topology, Func<CellAddress, CellOccupant> occupant, CellAddress cell)
         {
-            if (cell.HeightStep != 0 || occupant(cell) != CellOccupant.Empty) return false;
+            if (cell.HeightStep != topology.GroundLevel(cell.QuadIndex) || topology.IsRock(cell.QuadIndex) ||
+                occupant(cell) != CellOccupant.Empty) return false;
+            int level = cell.HeightStep;
             for (int side = 0; side < 2; side++)
             {
                 int first = topology.GetNeighbor(cell.QuadIndex, side);
@@ -118,10 +132,10 @@ namespace CastleArchitect.Building
                 if (first < 0 || second < 0) continue;
                 int openA = topology.GetNeighbor(cell.QuadIndex, (side + 1) % 4);
                 int openB = topology.GetNeighbor(cell.QuadIndex, (side + 3) % 4);
-                if ((openA >= 0 && occupant(new CellAddress(openA, 0)) != CellOccupant.Empty) ||
-                    (openB >= 0 && occupant(new CellAddress(openB, 0)) != CellOccupant.Empty)) continue;
-                if (IsWall(topology, occupant, new CellAddress(first, 0)) &&
-                    IsWall(topology, occupant, new CellAddress(second, 0))) return true;
+                if ((openA >= 0 && occupant(new CellAddress(openA, level)) != CellOccupant.Empty) ||
+                    (openB >= 0 && occupant(new CellAddress(openB, level)) != CellOccupant.Empty)) continue;
+                if (IsWall(topology, occupant, new CellAddress(first, level)) &&
+                    IsWall(topology, occupant, new CellAddress(second, level))) return true;
             }
             return false;
         }

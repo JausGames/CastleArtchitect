@@ -7,7 +7,8 @@ namespace CastleArchitect.Grid
 {
     /// <summary>
     /// Generates the grid on enable, renders the tabletop board with inset grid grooves and a bevelled
-    /// plinth edge (art bible 3.4), and draws corner and quad gizmos.
+    /// plinth edge (art bible 3.4), and draws corner and quad gizmos. With terrain on (story 028) raised quads
+    /// become stacked clay terraces with a bevelled top edge, and rock outcrops become rounded clay boulders.
     /// </summary>
     [RequireComponent(typeof(MeshFilter), typeof(MeshRenderer))]
     public sealed class GridRenderer : MonoBehaviour
@@ -24,6 +25,13 @@ namespace CastleArchitect.Grid
         private const float GrooveDepth = CastleVisualStyle.MinFeature;
         private const float PlinthBevel = 0.1f;
         private const float PlinthHeight = 0.3f;
+        // Terraces (story 028, art bible 3.4): the top edge of a raised quad is chamfered at 45 degrees, like the plinth.
+        private const float TerraceBevel = 0.08f;
+        // Rock outcrops: boulder size as a fraction of the quad's mean edge length.
+        private const float BoulderSize = 0.34f;
+
+        /// <summary>Launch argument that turns terrain on for this run whatever the scene's settings say (screenshots, story 028).</summary>
+        public const string TerrainArgument = "--terrain";
 
         private GridData _data;
         private Mesh _groundMesh;
@@ -31,6 +39,7 @@ namespace CastleArchitect.Grid
         private Material _fallbackLineMaterial;
         private Material[] _groundVariants;
         private Material _grooveMaterial;
+        private Material _rockMaterial;
 
         /// <summary>Current generated topology. For example, inspect Quads to place blocks on this patch.</summary>
         public GridData Data => _data;
@@ -74,6 +83,8 @@ namespace CastleArchitect.Grid
         public void Rebuild()
         {
             ClearGenerated();
+            if (Application.isPlaying && !_settings.TerrainEnabled && HasLaunchArgument(TerrainArgument))
+                _settings.TerrainEnabled = true;
             _data = GridGenerator.Generate(_settings, _regionPosition);
             _groundMesh = MakeGroundMesh(_data);
             GetComponent<MeshFilter>().sharedMesh = _groundMesh;
@@ -101,8 +112,56 @@ namespace CastleArchitect.Grid
                 hideFlags = HideFlags.DontSave
             };
             SetMaterialColor(_grooveMaterial, GrooveColor);
+            // Rocks keep the darker groove tone even when the grid grooves are hidden (art bible 3.4).
+            _rockMaterial = new Material(_lineMaterialAsset != null ? _lineMaterialAsset : _fallbackLineMaterial)
+            {
+                name = "Tabletop rock",
+                hideFlags = HideFlags.DontSave
+            };
+            SetMaterialColor(_rockMaterial, CastleVisualStyle.Palette.Color(CastleVisualStyle.Palette.TabletopGroove));
             groundRenderer.sharedMaterials = new[]
-                { _groundVariants[0], _groundVariants[1], _groundVariants[2], _grooveMaterial };
+                { _groundVariants[0], _groundVariants[1], _groundVariants[2], _grooveMaterial, _rockMaterial };
+        }
+
+        /// <summary>
+        /// Story 028: where a grid-local ray first meets the ground, counting each quad's terrain top. Returns the quad
+        /// and the distance along the ray. On a flat map this is the y = 0 plane, as before terrain existed. Rocks are
+        /// returned like any quad, so placement can say why they are refused.
+        /// </summary>
+        public static bool TryRaycastGround(GridData data, Ray localRay, out int quad, out float distance)
+        {
+            if (data == null) throw new System.ArgumentNullException(nameof(data));
+            quad = -1;
+            distance = float.PositiveInfinity;
+            for (int q = 0; q < data.Quads.Count; q++)
+            {
+                if (!new Plane(Vector3.up, new Vector3(0f, data.TerrainHeight(q), 0f)).Raycast(localRay, out float hit) ||
+                    hit >= distance) continue;
+                Vector3 point = localRay.GetPoint(hit);
+                if (!QuadContains(data, q, new Vector2(point.x, point.z))) continue;
+                quad = q;
+                distance = hit;
+            }
+            return quad >= 0;
+        }
+
+        private static bool QuadContains(GridData data, int quadIndex, Vector2 point)
+        {
+            int[] quad = data.Quads[quadIndex];
+            for (int i = 0; i < 4; i++)
+            {
+                Vector2 a = data.Vertices[quad[i]], b = data.Vertices[quad[(i + 1) % 4]];
+                Vector2 edge = b - a, relative = point - a;
+                if (edge.x * relative.y - edge.y * relative.x < -0.0001f) return false;
+            }
+            return true;
+        }
+
+        private static bool HasLaunchArgument(string argument)
+        {
+            foreach (string arg in System.Environment.GetCommandLineArgs())
+                if (arg == argument) return true;
+            return false;
         }
 
         private static Material MakeMaterial()
@@ -122,13 +181,16 @@ namespace CastleArchitect.Grid
         /// <summary>
         /// Board slab. Submeshes 0-2 are the top faces in three tones, each quad inset by half a groove
         /// on interior edges; submesh 3 holds the groove walls and floors plus the bevelled plinth rim.
+        /// With terrain (story 028) each quad's top sits on its terrain level; on an edge down to a lower neighbour
+        /// the top is chamfered (in the top tone) and a riser (submesh 3, like the plinth side) drops to the foot of
+        /// the lower quad's groove. Submesh 4 holds the rock boulders.
         /// </summary>
         private static Mesh MakeGroundMesh(GridData data)
         {
             var vertices = new List<Vector3>();
             var uv = new List<Vector2>();
-            var triangles = new List<int>[4]
-                { new List<int>(), new List<int>(), new List<int>(), new List<int>() };
+            var triangles = new List<int>[5]
+                { new List<int>(), new List<int>(), new List<int>(), new List<int>(), new List<int>() };
 
             // Flat-shaded face; winding is chosen so the geometric normal agrees with the hint.
             void Face(int submesh, Vector3 hint, Vector3 a, Vector3 b, Vector3 c, Vector3 d)
@@ -140,6 +202,15 @@ namespace CastleArchitect.Grid
                 List<int> list = triangles[submesh];
                 list.Add(start); list.Add(start + (flip ? 2 : 1)); list.Add(start + (flip ? 1 : 2));
                 list.Add(start); list.Add(start + (flip ? 3 : 2)); list.Add(start + (flip ? 2 : 3));
+            }
+            void Tri(int submesh, Vector3 hint, Vector3 a, Vector3 b, Vector3 c)
+            {
+                int start = vertices.Count;
+                vertices.Add(a); vertices.Add(b); vertices.Add(c);
+                foreach (Vector3 v in new[] { a, b, c }) uv.Add(new Vector2(v.x, v.z));
+                bool flip = Vector3.Dot(Vector3.Cross(b - a, c - a), hint) < 0f;
+                List<int> list = triangles[submesh];
+                list.Add(start); list.Add(start + (flip ? 2 : 1)); list.Add(start + (flip ? 1 : 2));
             }
             Vector3 P(Vector2 point, float y) => new Vector3(point.x, y, point.y);
             ulong Key(int a, int b) => a < b ? ((ulong)(uint)a << 32) | (uint)b : ((ulong)(uint)b << 32) | (uint)a;
@@ -155,12 +226,26 @@ namespace CastleArchitect.Grid
             }
 
             var edgeUse = new Dictionary<ulong, int>();
-            foreach (int[] quad in data.Quads)
+            var edgeOwner = new Dictionary<ulong, int>();
+            var across = new int[data.Quads.Count, 4];
+            for (int q = 0; q < data.Quads.Count; q++)
+            {
+                int[] quad = data.Quads[q];
                 for (int i = 0; i < 4; i++)
                 {
+                    across[q, i] = -1;
                     ulong key = Key(quad[i], quad[(i + 1) % 4]);
                     edgeUse[key] = edgeUse.TryGetValue(key, out int uses) ? uses + 1 : 1;
+                    if (edgeOwner.TryGetValue(key, out int other))
+                    {
+                        across[q, i] = other;
+                        int[] otherQuad = data.Quads[other];
+                        for (int j = 0; j < 4; j++)
+                            if (Key(otherQuad[j], otherQuad[(j + 1) % 4]) == key) across[other, j] = q;
+                    }
+                    else edgeOwner.Add(key, q);
                 }
+            }
 
             // Border edges and the averaged outward direction at each border vertex, so plinth faces
             // meet cleanly at corners.
@@ -188,17 +273,23 @@ namespace CastleArchitect.Grid
                 for (int i = 0; i < 4; i++) p[i] = data.Vertices[quad[i]];
                 Vector2 centre = (p[0] + p[1] + p[2] + p[3]) * 0.25f;
                 float orient = Orientation(quad);
+                float y = data.TerrainHeight(q);
+                int level = data.TerrainLevel(q);
 
                 // Edge i runs p[i] -> p[i+1]; interior edges sit half a groove inside the quad.
                 var origin = new Vector2[4];
                 var direction = new Vector2[4];
                 var inwardNormal = new Vector2[4];
                 var inset = new float[4];
+                var riser = new bool[4];
                 for (int i = 0; i < 4; i++)
                 {
                     direction[i] = (p[(i + 1) % 4] - p[i]).normalized;
                     inwardNormal[i] = new Vector2(-direction[i].y, direction[i].x) * orient;
-                    inset[i] = edgeUse[Key(quad[i], quad[(i + 1) % 4])] > 1 ? GrooveWidth * 0.5f : 0f;
+                    bool interior = edgeUse[Key(quad[i], quad[(i + 1) % 4])] > 1;
+                    // Down to a lower neighbour: a bevelled terrace edge instead of a groove.
+                    riser[i] = interior && across[q, i] >= 0 && data.TerrainLevel(across[q, i]) < level;
+                    inset[i] = riser[i] ? TerraceBevel : interior ? GrooveWidth * 0.5f : 0f;
                     origin[i] = p[i] + inwardNormal[i] * inset[i];
                 }
                 var corner = new Vector2[4];
@@ -218,8 +309,9 @@ namespace CastleArchitect.Grid
                 }
 
                 float meadow = Mathf.PerlinNoise(centre.x * 0.24f + 11.3f, centre.y * 0.24f + 7.1f);
-                Face(meadow < 0.38f ? 0 : meadow > 0.61f ? 2 : 1, Vector3.up,
-                    P(corner[0], 0f), P(corner[1], 0f), P(corner[2], 0f), P(corner[3], 0f));
+                int tone = meadow < 0.38f ? 0 : meadow > 0.61f ? 2 : 1;
+                Face(tone, Vector3.up,
+                    P(corner[0], y), P(corner[1], y), P(corner[2], y), P(corner[3], y));
 
                 for (int i = 0; i < 4; i++)
                 {
@@ -227,11 +319,92 @@ namespace CastleArchitect.Grid
                     int next = (i + 1) % 4;
                     // The wall faces into the groove, away from this quad's interior.
                     Vector3 intoGroove = new Vector3(-inwardNormal[i].x, 0f, -inwardNormal[i].y);
-                    Face(3, intoGroove, P(corner[i], 0f), P(corner[next], 0f),
-                        P(corner[next], -GrooveDepth), P(corner[i], -GrooveDepth));
+                    if (riser[i])
+                    {
+                        // Terrace edge: a 45-degree chamfer out to the shared edge, then a riser down to the foot of
+                        // the lower quad's groove, which closes against it.
+                        float lowerY = data.TerrainHeight(across[q, i]);
+                        Face(tone, intoGroove + Vector3.up, P(corner[i], y), P(corner[next], y),
+                            P(p[next], y - TerraceBevel), P(p[i], y - TerraceBevel));
+                        Face(3, intoGroove, P(p[i], y - TerraceBevel), P(p[next], y - TerraceBevel),
+                            P(p[next], lowerY - GrooveDepth), P(p[i], lowerY - GrooveDepth));
+                        continue;
+                    }
+                    Face(3, intoGroove, P(corner[i], y), P(corner[next], y),
+                        P(corner[next], y - GrooveDepth), P(corner[i], y - GrooveDepth));
                     // Groove floor from the inset line out to the shared edge; the neighbour fills the rest.
-                    Face(3, Vector3.up, P(corner[i], -GrooveDepth), P(corner[next], -GrooveDepth),
-                        P(p[next], -GrooveDepth), P(p[i], -GrooveDepth));
+                    Face(3, Vector3.up, P(corner[i], y - GrooveDepth), P(corner[next], y - GrooveDepth),
+                        P(p[next], y - GrooveDepth), P(p[i], y - GrooveDepth));
+                }
+
+                // Where a terrace chamfer meets a groove at a corner, close the small gap between them.
+                for (int i = 0; i < 4; i++)
+                {
+                    int previous = (i + 3) % 4;
+                    if (riser[i] == riser[previous] || inset[i] <= 0f || inset[previous] <= 0f) continue;
+                    int grooveEdge = riser[i] ? previous : i;
+                    Vector3 outward = new Vector3(-inwardNormal[grooveEdge].x, 0f, -inwardNormal[grooveEdge].y);
+                    Vector2 foot = Vector2.Lerp(corner[i], p[i], GrooveDepth / TerraceBevel);
+                    Tri(3, outward, P(corner[i], y), P(corner[i], y - GrooveDepth), P(foot, y - GrooveDepth));
+                }
+
+                if (data.IsRock(q)) AddBoulders(q, centre, p, y);
+            }
+
+            // Rock outcrop (art bible 3.4): two or three chunky rounded clay boulders on the quad, smooth-shaded.
+            void AddBoulders(int q, Vector2 centre, Vector2[] p, float y)
+            {
+                float edge = 0f;
+                for (int i = 0; i < 4; i++) edge += (p[(i + 1) % 4] - p[i]).magnitude;
+                edge *= 0.25f;
+                int count = 2 + (q % 2);
+                for (int b = 0; b < count; b++)
+                {
+                    float scale = edge * BoulderSize * (b == 0 ? 1f : 0.62f - 0.08f * b);
+                    float angle = (q * 2.399f + b * 2.1f) % (Mathf.PI * 2f);
+                    Vector2 offset = b == 0 ? Vector2.zero
+                        : new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * edge * 0.27f;
+                    Boulder(new Vector3(centre.x + offset.x, y, centre.y + offset.y), scale, q * 7 + b);
+                }
+            }
+
+            // A low-poly squashed sphere with shared vertices, so RecalculateNormals shades it round.
+            void Boulder(Vector3 foot, float radius, int variant)
+            {
+                const int rings = 4, segments = 7;
+                const float squash = 0.72f;
+                int start = vertices.Count;
+                // Sunk by a fifth of its height into the board, so it reads as set into the clay.
+                Vector3 middle = foot + Vector3.up * (radius * squash * 0.8f);
+                vertices.Add(middle + Vector3.up * (radius * squash));
+                for (int r = 1; r < rings; r++)
+                {
+                    float polar = Mathf.PI * r / rings;
+                    for (int s = 0; s < segments; s++)
+                    {
+                        float azimuth = Mathf.PI * 2f * s / segments + variant * 0.7f;
+                        // A little lumpiness keeps each boulder hand-made; deterministic per rock.
+                        float lump = 1f + 0.09f * Mathf.Sin(variant * 1.7f + s * 2.3f + r * 1.1f);
+                        vertices.Add(middle + new Vector3(Mathf.Sin(polar) * Mathf.Cos(azimuth) * radius * lump,
+                            Mathf.Cos(polar) * radius * squash, Mathf.Sin(polar) * Mathf.Sin(azimuth) * radius * lump));
+                    }
+                }
+                vertices.Add(middle - Vector3.up * (radius * squash));
+                for (int i = start; i < vertices.Count; i++) uv.Add(new Vector2(vertices[i].x, vertices[i].z));
+                int bottom = vertices.Count - 1;
+                List<int> list = triangles[4];
+                int Ring(int r, int s) => start + 1 + (r - 1) * segments + (s % segments);
+                // Clockwise seen from outside, Unity's front-face winding: top cap, bands, bottom cap. Azimuth runs
+                // from +X toward +Z, which is clockwise seen from above.
+                for (int s = 0; s < segments; s++)
+                {
+                    list.Add(start); list.Add(Ring(1, s + 1)); list.Add(Ring(1, s));
+                    for (int r = 1; r < rings - 1; r++)
+                    {
+                        list.Add(Ring(r, s)); list.Add(Ring(r, s + 1)); list.Add(Ring(r + 1, s));
+                        list.Add(Ring(r, s + 1)); list.Add(Ring(r + 1, s + 1)); list.Add(Ring(r + 1, s));
+                    }
+                    list.Add(bottom); list.Add(Ring(rings - 1, s)); list.Add(Ring(rings - 1, s + 1));
                 }
             }
 
@@ -254,7 +427,7 @@ namespace CastleArchitect.Grid
             var mesh = new Mesh { name = "Tabletop Ground", indexFormat = IndexFormat.UInt32, hideFlags = HideFlags.DontSave };
             mesh.SetVertices(vertices);
             mesh.SetUVs(0, uv);
-            mesh.subMeshCount = 4;
+            mesh.subMeshCount = 5;
             for (int i = 0; i < triangles.Length; i++) mesh.SetTriangles(triangles[i], i);
             mesh.RecalculateNormals();
             mesh.RecalculateBounds();
@@ -270,12 +443,16 @@ namespace CastleArchitect.Grid
             foreach (Vector2 point in _data.Vertices)
                 Gizmos.DrawSphere(new Vector3(point.x, 0.04f, point.y), cornerRadius);
             Gizmos.color = Color.cyan;
-            foreach (int[] quad in _data.Quads)
+            for (int q = 0; q < _data.Quads.Count; q++)
+            {
+                int[] quad = _data.Quads[q];
+                float y = _data.TerrainHeight(q) + 0.05f;
                 for (int i = 0; i < 4; i++)
                 {
                     Vector2 a = _data.Vertices[quad[i]], b = _data.Vertices[quad[(i + 1) % 4]];
-                    Gizmos.DrawLine(new Vector3(a.x, 0.05f, a.y), new Vector3(b.x, 0.05f, b.y));
+                    Gizmos.DrawLine(new Vector3(a.x, y, a.y), new Vector3(b.x, y, b.y));
                 }
+            }
         }
 
         private void ClearGenerated()
@@ -284,6 +461,7 @@ namespace CastleArchitect.Grid
             if (_fallbackGroundMaterial != null) DestroyGenerated(_fallbackGroundMaterial);
             if (_fallbackLineMaterial != null) DestroyGenerated(_fallbackLineMaterial);
             if (_grooveMaterial != null) DestroyGenerated(_grooveMaterial);
+            if (_rockMaterial != null) DestroyGenerated(_rockMaterial);
             if (_groundVariants != null)
                 foreach (Material variant in _groundVariants)
                     if (variant != null) DestroyGenerated(variant);
@@ -291,6 +469,7 @@ namespace CastleArchitect.Grid
             _fallbackGroundMaterial = null;
             _fallbackLineMaterial = null;
             _grooveMaterial = null;
+            _rockMaterial = null;
             _groundVariants = null;
             _data = null;
         }

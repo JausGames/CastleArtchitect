@@ -12,6 +12,7 @@
     { "id": "AlreadyBuilt", "text": "Already built here" },
     { "id": "NothingToRepaint", "text": "No block to repaint" },
     { "id": "KeepCannotBeRepainted", "text": "The keep cannot be repainted" },
-    { "id": "AlreadyThisColour", "text": "Already this colour" }
+    { "id": "AlreadyThisColour", "text": "Already this colour" },
+    { "id": "Rock", "text": "Rock: nothing can be built here" }
   ]
 }
