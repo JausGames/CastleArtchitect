@@ -22,16 +22,23 @@ Merged `main` (stories 018, 021, 022, 024, 027, 028), plus the terrain ground-le
 | after 022 merge (36cfd24) | 45.7 ms |
 | current main, run 1 / run 2 | 72.6 / 45.8 ms |
 
-Run-to-run noise is large (paint time varied 10–23 ms between runs), but the solve is ~2.5x the story 013
-baseline from the 021 merge on. 022 adds nothing measurable. Fails the ≤10% criterion of 021 (and so far 022).
-Pre-021 view could not be re-timed in place (it no longer compiles against 021's `HealthDamageView`).
+Run-to-run noise is large (paint time varied 10–24 ms between runs; a later pair on main gave 46.1 / 43.3 ms).
+**Correction:** the first reading of this table blamed the 021 merge. That is wrong: the `solve` figure times
+`TileSolverModel` only, not `TileSolverView`, so 021's and 022's view code cannot account for it. Review of every
+wave 1–2 diff on the model path (016, 024, 028) found only O(1) additions (terrain level lookups). A pre-wave-1
+comparison build was attempted and failed to compile in batchmode, so no bisect point exists. The ~2.5x slowdown
+against story 013 is **unexplained**; it is recorded under TD-009 and needs a profiler pass, not a guess.
 
 ## Screenshots (Siege preview player, `--wave-demo`, `Assets/Scripts/Siege/WaveDemoStage.cs`)
 - 018 `01-flank-hover.png`: tower beside a 2-level wall, hovered; 4 flanked wall cells outlined in Chalk. OK.
 - 021 `01-walltop.png`, `02-walltop-close.png`, `03-walltop-back.png`, `04-tower-close.png`:
   arrow slits OK; machicolations under the 5-level tower's parapet OK.
-  **BUG**: the timber hoarding on the 3-level wall appears only on the two end cells (wrapping the free ends);
-  neither long face of the middle cells gets a gallery, so galleries of neighbouring cells do not meet (criterion 2).
+  **BUG (fixed)**: the timber hoarding on the 3-level wall appeared only on the end cells. Cause: outer faces were
+  tested on the cell's axis-aligned core faces, so bend and diagonal cells found no outer face and returned early.
+  Fix: galleries now run along each joined wall arm, on the side that faces the spawn edge (`OuterFaceMinCosine` −0.25),
+  with a short end run on free ends. Re-shot as `05-hoarding-fixed-front.png`, `06-hoarding-fixed-back.png`,
+  `07-hoarding-fixed-top.png` (top view: gallery continuous along all four high cells, bend included) and
+  028 `04-terrain-castle-after-fix.png`. Galleries of neighbouring cells now meet (criterion 2).
 - 022 `01-houses.png`, `02-house-against-wall.png`: hipped compact block, L/T houses with valleys, ridge chimneys,
   windows and doors. OK. Stone base vs timber style not distinguishable at this distance; terrace (timber) style not staged.
 - 028 `01-terrain-hill.png`, `02-terrain-castle.png`, `03-terrain-walkers.png`: stepped clay terraces, 3 rocks, castle on

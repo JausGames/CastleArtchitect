@@ -23,7 +23,7 @@ namespace CastleArchitect.Siege
 
         /// <summary>The demo names this stage handles.</summary>
         public static readonly string[] Demos =
-            { "flank-hover", "walltop", "walltop-close", "walltop-back", "tower-close", "houses", "houses-wall", "terrain-hill", "terrain-castle", "terrain-walkers" };
+            { "flank-hover", "walltop", "walltop-close", "walltop-back", "walltop-top", "tower-close", "houses", "houses-wall", "terrain-hill", "terrain-castle", "terrain-walkers" };
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void Boot()
@@ -103,6 +103,7 @@ namespace CastleArchitect.Siege
                 case "walltop":
                 case "walltop-close":
                 case "walltop-back":
+                case "walltop-top":
                 case "tower-close":
                 {
                     List<int> low = Line(FreeQuad(new Vector2(-2.2f, 0.8f)), 4);
@@ -110,11 +111,12 @@ namespace CastleArchitect.Siege
                     List<int> high = Line(FreeQuad(new Vector2(0.4f, 1.6f)), 4);
                     foreach (int quad in high) for (int level = 0; level < 3; level++) Place(quad, level);
                     int tower = Tower(new Vector2(2.4f, 0.2f), 5);
-                    _log.Append("low wall 1 level ").Append(low.Count).Append(" cells, high wall 3 levels ")
+                    _log.Append("high wall quads ").Append(string.Join(",", high)).Append("; low wall 1 level ").Append(low.Count).Append(" cells, high wall 3 levels ")
                         .Append(high.Count).Append(" cells, tower 5 levels at ").Append(tower);
                     var all = new List<int>(low); all.AddRange(high); all.Add(tower);
                     if (demo == "walltop-close") { var close = new List<int>(high); close.Add(tower); FrameOn(close, 4.6f, 24f); }
                     else if (demo == "walltop-back") FrameOn(high, 3.6f, 26f, 200f);
+                    else if (demo == "walltop-top") FrameOn(high, 3.4f, 85f, 20f, 1.1f);
                     else if (demo == "tower-close") FrameOn(new[] { tower }, 2.6f, 12f, 20f, 1.7f);
                     else FrameOn(all, 8.5f, 32f);
                     break;
@@ -197,6 +199,15 @@ namespace CastleArchitect.Siege
                 }
             }
             for (int i = 0; i < 30; i++) yield return null;
+            if (demo.StartsWith("walltop"))
+            {
+                // Story 021 check: which cells drew a hoarding gallery, and how each wall cell classifies.
+                var galleries = new StringBuilder();
+                foreach (Transform t in FindObjectsByType<Transform>(FindObjectsSortMode.None))
+                    if (t.name == "Hoarding gallery" && t.parent != null)
+                        galleries.Append(t.parent.name).Append(" @").Append(t.localPosition.ToString("F2")).Append(" | ");
+                _log.Append("; galleries: ").Append(galleries);
+            }
             Debug.Log("EVIDENCE " + demo + ": phase " + _director.Phases.Current + "; " + _log);
         }
 

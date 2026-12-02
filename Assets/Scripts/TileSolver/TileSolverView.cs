@@ -48,6 +48,8 @@ namespace CastleArchitect.TileSolver
         private int _drawnColumnsVersion = -1;
         // Story 021: steps to the nearest map edge per quad, hoarding wear per quad, and a reused face list.
         private int[] _borderDistance;
+        private int[] _borderSource;
+        private Vector2 _mapCentroid;
         private readonly Dictionary<int, HoardingWear> _hoardingWear = new Dictionary<int, HoardingWear>();
         private readonly List<Vector3> _outerDirections = new List<Vector3>();
 
@@ -775,21 +777,35 @@ namespace CastleArchitect.TileSolver
         /// </summary>
         private int BorderDistance(int quadIndex)
         {
-            if (_borderDistance == null) _borderDistance = BuildBorderDistance(_placement.State.Topology);
+            EnsureBorderField();
             return _borderDistance[quadIndex];
         }
 
-        private static int[] BuildBorderDistance(QuadTopology topology)
+        private void EnsureBorderField()
+        {
+            if (_borderDistance != null) return;
+            QuadTopology topology = _placement.State.Topology;
+            _borderDistance = BuildBorderDistance(topology, out _borderSource);
+            GridData grid = _gridRenderer.Data;
+            Vector2 sum = Vector2.zero;
+            for (int v = 0; v < grid.Vertices.Count; v++) sum += grid.Vertices[v];
+            _mapCentroid = grid.Vertices.Count > 0 ? sum / grid.Vertices.Count : Vector2.zero;
+        }
+
+        private static int[] BuildBorderDistance(QuadTopology topology, out int[] source)
         {
             var distance = new int[topology.QuadCount];
+            source = new int[topology.QuadCount];
             var queue = new Queue<int>();
             for (int q = 0; q < distance.Length; q++)
             {
                 distance[q] = int.MaxValue;
+                source[q] = -1;
                 for (int side = 0; side < 4; side++)
                 {
                     if (topology.GetNeighbor(q, side) >= 0) continue;
                     distance[q] = 0;
+                    source[q] = q;
                     queue.Enqueue(q);
                     break;
                 }
@@ -802,6 +818,7 @@ namespace CastleArchitect.TileSolver
                     int next = topology.GetNeighbor(q, side);
                     if (next < 0 || distance[next] != int.MaxValue) continue;
                     distance[next] = distance[q] + 1;
+                    source[next] = source[q];
                     queue.Enqueue(next);
                 }
             }
@@ -809,15 +826,35 @@ namespace CastleArchitect.TileSolver
         }
 
         /// <summary>
-        /// Whether an exposed face looks toward the nearest spawn edge: it is on the map border, or the quad across it is
-        /// nearer the border, and nothing stands against it at this level. Faces toward the courtyard are inner faces.
+        /// Unit grid-plane direction from a quad toward its nearest map edge, where walkers spawn: toward the nearest
+        /// border quad, or straight out from the map centre for a quad on the border itself.
+        /// </summary>
+        private Vector2 TowardSpawnEdge(int quadIndex)
+        {
+            EnsureBorderField();
+            Vector2 here = QuadCentre(quadIndex);
+            int source = _borderSource[quadIndex];
+            Vector2 toward = source >= 0 && source != quadIndex ? QuadCentre(source) - here : here - _mapCentroid;
+            return toward.sqrMagnitude > 1e-8f ? toward.normalized : Vector2.up;
+        }
+
+        // A face counts as outer up to this far past side-on (cosine): a wall running toward the edge is exposed on
+        // both long faces, a wall running along the edge only on the face toward it.
+        private const float OuterFaceMinCosine = -0.25f;
+
+        /// <summary>
+        /// Whether an exposed face looks toward the nearest spawn edge: it is on the map border, or its outward direction
+        /// points toward the nearest edge (or side-on to it), and nothing stands against it at this level. Faces toward
+        /// the courtyard are inner faces.
         /// </summary>
         private bool FacesSpawnEdge(CellAddress cell, int side)
         {
             int neighbor = _placement.State.Topology.GetNeighbor(cell.QuadIndex, side);
             if (neighbor < 0) return true;
-            if (BorderDistance(neighbor) >= BorderDistance(cell.QuadIndex)) return false;
-            return !_placement.State.IsSolid(new CellAddress(neighbor, cell.HeightStep));
+            if (_placement.State.IsSolid(new CellAddress(neighbor, cell.HeightStep))) return false;
+            Vector2 outward = QuadCentre(neighbor) - QuadCentre(cell.QuadIndex);
+            if (outward.sqrMagnitude < 1e-8f) return false;
+            return Vector2.Dot(outward.normalized, TowardSpawnEdge(cell.QuadIndex)) >= OuterFaceMinCosine;
         }
 
         private Vector3 SideDirection(int[] quad, Vector2 centre, int side)
@@ -868,32 +905,73 @@ namespace CastleArchitect.TileSolver
                 else if (FacesSpawnEdge(cell, side)) outerFaces |= 1 << face;
             }
             outerFaces &= ~joinedFaces; // an arm already covers that face
-            if (outerFaces == 0) return;
 
-            bool hoarded = exposedTop && cell.HeightStep + 1 >= p.HoardingHeight;
-            HoardingWear wear = _hoardingWear.TryGetValue(cell.QuadIndex, out HoardingWear stored) ? stored : HoardingWear.Intact;
-            float depth = width * p.HoardingDepth;
             for (int face = 0; face < 4; face++)
             {
                 if ((outerFaces & (1 << face)) == 0) continue;
                 Vector3 normal = FaceNormal(face);
                 Vector3 tangent = new Vector3(Mathf.Abs(normal.z), 0f, Mathf.Abs(normal.x));
                 AddWallSlits(root, normal, tangent, core, levelHeight, p.SlitsPerLevel);
-                if (!hoarded || wear == HoardingWear.Gone) continue;
-
-                // The gallery runs to each joined edge so neighbouring hoardings meet, and wraps the core at a free end.
-                float plus = core * 0.5f + depth, minus = core * 0.5f + depth;
-                for (int side = 0; side < 4; side++)
-                {
-                    if (piece.Profile(side) == 0) continue;
-                    Vector3 toEdge = SideDirection(quad, centre, side);
-                    if (AxisFace(toEdge) % 2 == face % 2) continue; // runs along the normal, not the gallery
-                    float along = Vector3.Dot(toEdge, tangent);
-                    if (along > 0f) plus = Mathf.Max(plus, along);
-                    else minus = Mathf.Max(minus, -along);
-                }
-                AddHoarding(root, normal, tangent, minus, plus, core, width, levelHeight, p, wear);
             }
+
+            bool hoarded = exposedTop && cell.HeightStep + 1 >= p.HoardingHeight;
+            HoardingWear wear = _hoardingWear.TryGetValue(cell.QuadIndex, out HoardingWear stored) ? stored : HoardingWear.Intact;
+            if (hoarded && wear != HoardingWear.Gone)
+                AddWallHoardings(root, cell, quad, centre, width, levelHeight, p, piece, wear);
+        }
+
+        /// <summary>
+        /// Timber hoardings that follow the wall itself: one gallery along each wall arm (centre to joined edge), on the
+        /// arm side that looks toward the nearest spawn edge (or both sides when the arm runs toward it). Neighbouring cells
+        /// meet at the shared edge; each run also reaches back past the centre so a bend closes. A free wall end gets a
+        /// short gallery across its end when that end faces the edge.
+        /// </summary>
+        private void AddWallHoardings(Transform root, CellAddress cell, int[] quad, Vector2 centre, float width,
+            float levelHeight, PieceProportions p, TilePieceDefinition piece, HoardingWear wear)
+        {
+            Vector2 toward = TowardSpawnEdge(cell.QuadIndex);
+            float armWidth = width * p.ArmThickness;
+            float depth = width * p.HoardingDepth;
+            int arms = 0, lastArm = -1;
+            for (int side = 0; side < 4; side++)
+            {
+                if (piece.Profile(side) == 0) continue;
+                arms++;
+                lastArm = side;
+                Vector3 toEdge = SideDirection(quad, centre, side);
+                float length = new Vector2(toEdge.x, toEdge.z).magnitude;
+                if (length < 1e-5f) continue;
+                Vector2 along = new Vector2(toEdge.x, toEdge.z) / length;
+                for (int sign = -1; sign <= 1; sign += 2)
+                {
+                    Vector2 outward = new Vector2(-along.y, along.x) * sign;
+                    if (Vector2.Dot(outward, toward) < OuterFaceMinCosine) continue;
+                    AddHoardingRun(root, along, outward, armWidth * 0.5f + depth, length, armWidth, width,
+                        levelHeight, p, wear);
+                }
+            }
+            if (arms != 1) return;
+            // A free end: the gallery wraps across it when the end looks toward the spawn edge.
+            Vector3 armDirection = SideDirection(quad, centre, lastArm);
+            Vector2 endOutward = -new Vector2(armDirection.x, armDirection.z).normalized;
+            if (Vector2.Dot(endOutward, toward) < OuterFaceMinCosine) return;
+            Vector2 endAlong = new Vector2(endOutward.y, -endOutward.x);
+            float half = armWidth * 0.5f + depth;
+            AddHoardingRun(root, endAlong, endOutward, half, half, armWidth, width, levelHeight, p, wear);
+        }
+
+        // One straight gallery in a child frame whose +z runs along the wall and whose +x is the outward side.
+        private static void AddHoardingRun(Transform root, Vector2 along, Vector2 outward, float back, float forward,
+            float wallWidth, float width, float levelHeight, PieceProportions p, HoardingWear wear)
+        {
+            var run = new GameObject("Hoarding run").transform;
+            run.SetParent(root, false);
+            Vector3 forwardAxis = new Vector3(along.x, 0f, along.y);
+            run.localRotation = Quaternion.LookRotation(forwardAxis, Vector3.up);
+            // LookRotation's local +x is (along.y, -along.x); flip so +x is the outward side.
+            Vector3 right = new Vector3(along.y, 0f, -along.x);
+            Vector3 normal = Vector3.Dot(right, new Vector3(outward.x, 0f, outward.y)) >= 0f ? Vector3.right : Vector3.left;
+            AddHoarding(run, normal, Vector3.forward, back, forward, wallWidth, width, levelHeight, p, wear);
         }
 
         private static void AddWallSlits(Transform root, Vector3 normal, Vector3 tangent, float core, float levelHeight,

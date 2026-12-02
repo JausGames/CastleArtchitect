@@ -1,7 +1,7 @@
 # Story 021: Wall-top defences: arrow slits, hoardings, machicolations
 
 > **Epic**: castle-architect
-> **Status**: In Review (code complete, untested)
+> **Status**: In Review (tested 2026-12-02; hoarding fix applied; criterion 5 and 6 open)
 > **Layer**: Presentation
 > **Type**: Visual/Feel
 > **Estimate**: M
@@ -93,8 +93,10 @@
 2. **Height = the cell's level from the ground** (`HeightStep + 1` of the top cell), not the count of stacked blocks, so
    a wall bridged in the air still counts its full height.
 3. **Slits on every level**, ground level included, `slits_per_level` per outer face per level.
-4. **Wall faces snap to the axis-aligned wall core** (as the crenels and masonry already do); a face shared with a
-   joined arm gets nothing.
+4. **Slits snap to the axis-aligned wall core** (as the crenels and masonry already do); a face shared with a
+   joined arm gets nothing. **Hoardings do not**: they run along each joined wall arm, on the side whose outward
+   direction is within `OuterFaceMinCosine` (−0.25) of the direction to the nearest border, plus a short end run on a
+   free end. The first build snapped hoardings to the core faces too, so bend/diagonal cells got no gallery.
 5. **"Burn away first" = one tier ahead** of the stone: a chipped wall already shows a scorched hoarding; at crack the
    gallery is gone while the stone only cracks. The worst tier anywhere in the column drives it. Charred timber uses
    the Recess colour (no new palette entry).
@@ -107,17 +109,21 @@
 
 Nothing has been compiled or run (owner rule for this wave: code only). Each item needs a Unity run:
 
-- [ ] Compiles in Unity 6000.3.10f1 with no new warnings.
+Tested 2026-12-02 (see `production/qa/evidence/wave-1-2/test-report.md`).
+
+- [x] Compiles in Unity 6000.3.10f1 with no new warnings.
 - [ ] Criterion 1: slits appear only on faces toward the nearest map edge; courtyard faces plain; count grows with
       height and with `slits_per_level`. Screenshot.
-- [ ] Criterion 2: a wall at 3+ levels gets a hoarding overhanging its outer face; galleries of neighbouring wall
+- [x] Criterion 2 (after the arm fix, shots 05–07): a wall at 3+ levels gets a hoarding overhanging its outer face; galleries of neighbouring wall
       cells meet; corners look closed. Screenshot.
-- [ ] Criterion 3: a tower at 4+ levels gets machicolations under its cap; soot covers (story 012) still sit on the
+- [x] Criterion 3 (shot 04): a tower at 4+ levels gets machicolations under its cap; soot covers (story 012) still sit on the
       merlons. Screenshot.
 - [ ] Criterion 4: art bible §6 look check (Kiln Stone corbels, Timber gallery, dark rounded slots, chunky ≥ 0.05).
 - [ ] Criterion 5: damage a hoarded wall through chip → crack → breach in Test; hoarding goes scorched → charred
       joists → gone ahead of the stone; rebuild/restore brings it back. Screenshot per tier.
 - [ ] Criterion 6: solve/redraw time of a 100-cell stroke vs main, ≤ 10% rise, logged in `validation.log`.
+      Open: the solve is ~2.5x story 013, but the timing covers the model only, so 021 is not the cause; unexplained,
+      logged under TD-009. Redraw time is not measured yet.
 - [ ] Criterion 7: retained screenshots at the gallery angle (low wall, mid wall with hoardings, tall tower with
       machicolations) in `production/qa/evidence/story-021-wall-top-defences/`.
 
@@ -142,7 +148,7 @@ Nothing has been compiled or run (owner rule for this wave: code only). Each ite
 **Story Type**: Visual/Feel
 **Required evidence**: Retained screenshots and `validation.log` in `production/qa/evidence/story-021-wall-top-defences/`
 
-**Status**: [ ] Not yet created
+**Status**: [x] Screenshots 01–07 retained
 
 ---
 
