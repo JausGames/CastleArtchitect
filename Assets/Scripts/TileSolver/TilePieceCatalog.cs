@@ -28,6 +28,14 @@ namespace CastleArchitect.TileSolver
         [Range(0.2f, 1f)] [SerializeField] private float _keepBase = 0.86f;
         [Range(0.01f, 0.5f)] [SerializeField] private float _keepCrownHeight = 0.12f;
         [Range(4, 32)] [SerializeField] private int _capSegments = 10;
+        // Story 021: wall-top defences, chosen by rule from shape and height (art bible 6).
+        [Range(0, 4)] [SerializeField] private int _slitsPerLevel = 1;
+        [Range(1, 16)] [SerializeField] private int _hoardingHeight = 3;
+        [Range(1, 16)] [SerializeField] private int _machicolationHeight = 4;
+        [Range(0.05f, 0.6f)] [SerializeField] private float _hoardingDepth = 0.22f;
+        [Range(0.1f, 1f)] [SerializeField] private float _hoardingRise = 0.55f;
+        [Range(1f, 2f)] [SerializeField] private float _machicolationSpread = 1.45f;
+        [Range(4, 16)] [SerializeField] private int _machicolationCorbels = 8;
 
         /// <summary>Fraction of the shortest cell edge used as the nominal piece width.</summary>
         public float FootprintFraction => _footprintFraction;
@@ -63,6 +71,23 @@ namespace CastleArchitect.TileSolver
         public float KeepCrownHeight => _keepCrownHeight;
         /// <summary>Segments around a tower cap cone.</summary>
         public int CapSegments => _capSegments;
+        /// <summary>
+        /// Arrow slits per level on each wall or tower face that looks toward the nearest spawn edge (story 021,
+        /// <c>slits_per_level</c>). A face gets this many on every level it rises, so the count follows height.
+        /// </summary>
+        public int SlitsPerLevel => _slitsPerLevel;
+        /// <summary>Wall top height, in levels, from which its outer faces carry a timber hoarding (<c>hoarding_height</c>).</summary>
+        public int HoardingHeight => _hoardingHeight;
+        /// <summary>Tower top height, in levels, from which it carries stone machicolations under its cap (<c>machicolation_height</c>).</summary>
+        public int MachicolationHeight => _machicolationHeight;
+        /// <summary>How far a hoarding gallery overhangs the wall face, as a fraction of piece width.</summary>
+        public float HoardingDepth => _hoardingDepth;
+        /// <summary>Hoarding gallery height, floor to eaves, as a fraction of level height.</summary>
+        public float HoardingRise => _hoardingRise;
+        /// <summary>Machicolated parapet diameter relative to the tower diameter; the corbels reach out to it.</summary>
+        public float MachicolationSpread => _machicolationSpread;
+        /// <summary>Stone corbels in the ring under a machicolated tower parapet.</summary>
+        public int MachicolationCorbels => _machicolationCorbels;
     }
 
     /// <summary>An authored piece variant with four horizontal and two vertical join profiles.</summary>
