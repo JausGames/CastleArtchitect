@@ -42,6 +42,8 @@ namespace CastleArchitect.TileSolver
         private readonly Dictionary<CellAddress, HouseRoofPlan> _roofPlans = new Dictionary<CellAddress, HouseRoofPlan>();
         private readonly Dictionary<CellAddress, KeyValuePair<int, int>> _entrances =
             new Dictionary<CellAddress, KeyValuePair<int, int>>();
+        // Story 022: the style of each connected house footprint, chosen by rule from its context.
+        private readonly Dictionary<CellAddress, HouseStyle> _houseStyles = new Dictionary<CellAddress, HouseStyle>();
         private Transform _columnRoot;
         private int _drawnColumnsVersion = -1;
         // Story 021: steps to the nearest map edge per quad, hoarding wear per quad, and a reused face list.
@@ -132,6 +134,7 @@ namespace CastleArchitect.TileSolver
             _views.Clear();
             _roofPlans.Clear();
             _entrances.Clear();
+            _houseStyles.Clear();
             _hoardingWear.Clear();
         }
 
@@ -141,6 +144,7 @@ namespace CastleArchitect.TileSolver
         {
             _roofPlans.Clear();
             _entrances.Clear();
+            _houseStyles.Clear();
             // Collect nearby façades first, then traverse each affected roof component once.
             QuadTopology topology = _placement.State.Topology;
             var roofQueue = new Queue<CellAddress>();
@@ -191,6 +195,37 @@ namespace CastleArchitect.TileSolver
                     if (neighbor >= 0 && IsRoofedHouse(_placement.State, next) &&
                         seenRoofs.Add(next)) roofQueue.Enqueue(next);
                 }
+            }
+            DirtyHouseStyleFootprints();
+        }
+
+        /// <summary>
+        /// Story 022: a house style belongs to a whole footprint, and a footprint's style can follow from a wall or a
+        /// courtyard that touches only one of its cells. Redraw every house footprint (and the storeys above it) that a
+        /// changed region reached.
+        /// </summary>
+        private void DirtyHouseStyleFootprints()
+        {
+            CastleState state = _placement.State;
+            QuadTopology topology = state.Topology;
+            var queue = new Queue<CellAddress>();
+            var seen = new HashSet<CellAddress>();
+            foreach (CellAddress cell in _dirty)
+                if (state.Classify(cell) == CellShape.House && seen.Add(cell)) queue.Enqueue(cell);
+            while (queue.Count > 0)
+            {
+                CellAddress house = queue.Dequeue();
+                _dirty.Add(house);
+                for (int side = 0; side < 4; side++)
+                {
+                    int neighbor = topology.GetNeighbor(house.QuadIndex, side);
+                    if (neighbor < 0) continue;
+                    var next = new CellAddress(neighbor, house.HeightStep);
+                    if (state.Classify(next) == CellShape.House && seen.Add(next)) queue.Enqueue(next);
+                }
+                var above = new CellAddress(house.QuadIndex, house.HeightStep + 1);
+                if (above.HeightStep < state.MaximumHeightSteps &&
+                    state.Classify(above) == CellShape.House && seen.Add(above)) queue.Enqueue(above);
             }
         }
 
@@ -996,15 +1031,32 @@ namespace CastleArchitect.TileSolver
             // an irregular grid: two separately inset facade edges do not meet at their shared vertex.
             Vector2[] corners = local;
 
+            // Story 022: the construction style follows the footprint's context, never the player.
+            // The player's façade colour stays on every plaster surface whatever the style.
+            PieceProportions proportions = _catalog.Proportions;
+            HouseStyle style = ResolveHouseStyle(state, cell);
+            bool groundStorey = cell.HeightStep == 0 || state.Classify(
+                new CellAddress(cell.QuadIndex, cell.HeightStep - 1)) != CellShape.House;
+            bool storeyAbove = state.Classify(
+                new CellAddress(cell.QuadIndex, cell.HeightStep + 1)) == CellShape.House;
+            float stoneTop = style == HouseStyle.StoneGround && groundStorey ?
+                (storeyAbove ? levelHeight : levelHeight * proportions.StoneSocleHeight) : 0f;
+            bool timberFramed = style == HouseStyle.TimberFramed;
+
             var mesh = new HouseMeshBuilder();
+            var stoneBase = new HouseMeshBuilder();
             for (int side = 0; side < 4; side++)
             {
                 if (context.Edge(side).JoinsHouse) continue;
                 Vector2 c0 = corners[side], c1 = corners[(side + 1) % 4];
                 Vector3 outward = new Vector3(-normals[side].x, 0f, -normals[side].y);
-                mesh.AddQuad(new Vector3(c0.x, 0f, c0.y), new Vector3(c1.x, 0f, c1.y),
-                    new Vector3(c1.x, levelHeight, c1.y), new Vector3(c0.x, levelHeight, c0.y), outward);
+                if (stoneTop > 0f)
+                    stoneBase.AddQuad(V(c0, 0f), V(c1, 0f), V(c1, stoneTop), V(c0, stoneTop), outward);
+                if (stoneTop < levelHeight)
+                    mesh.AddQuad(V(c0, stoneTop), V(c1, stoneTop),
+                        V(c1, levelHeight), V(c0, levelHeight), outward);
             }
+            AddGeneratedMesh(root, "Stone ground floor", stoneBase, CastleVisualStyle.Stone);
 
             if (!exposedTop)
             {
@@ -1096,23 +1148,28 @@ namespace CastleArchitect.TileSolver
                 AddGeneratedMesh(root, "Plaster gables", gables, CastleVisualStyle.PlasterFor(colorIndex));
                 if (cell.QuadIndex == roofPlan.FirstQuad)
                     AddJoinedRoofTrim(root, roofPlan, centre, levelHeight);
-                if (cell.QuadIndex == roofPlan.FirstQuad && roofPlan.CellCount > 1)
+                // Story 022: chimneys stand on the ridge, one per ChimneyCells roof cells.
+                if (roofPlan.Chimneys.TryGetValue(cell.QuadIndex, out Vector3 chimney))
                 {
-                    Vector2 chimney = centre + new Vector2(shortest * 0.15f, shortest * 0.13f);
+                    var chimneyBase = new Vector3(chimney.x - centre.x, chimney.y, chimney.z - centre.y);
+                    Quaternion alongRidge = Quaternion.LookRotation(
+                        new Vector3(roofPlan.RidgeAxis.x, 0f, roofPlan.RidgeAxis.y));
                     int chimneyVariant = CastleVisualStyle.EdgeVariant(quad[0], quad[2],
                         cell.HeightStep, 3);
-                    AddCube(root, "Small chimney", new Vector3(chimney.x - centre.x,
-                        roofPlan.HeightAt(chimney) + levelHeight * 0.12f, chimney.y - centre.y),
+                    var shaft = AddCube(root, "Small chimney", chimneyBase + Vector3.up * (levelHeight * 0.12f),
                         new Vector3(shortest * (chimneyVariant == 1 ? 0.13f : 0.09f),
                             levelHeight * (chimneyVariant == 2 ? 0.53f : 0.38f),
                             shortest * 0.09f),
                         CastleVisualStyle.LightStone, true);
+                    shaft.transform.localRotation = alongRidge;
                     if (chimneyVariant == 2)
-                        AddCube(root, "Chimney crown", new Vector3(chimney.x - centre.x,
-                                roofPlan.HeightAt(chimney) + levelHeight * 0.40f,
-                                chimney.y - centre.y),
+                    {
+                        var crown = AddCube(root, "Chimney crown",
+                            chimneyBase + Vector3.up * (levelHeight * 0.40f),
                             new Vector3(shortest * 0.14f, levelHeight * 0.07f,
                                 shortest * 0.14f), CastleVisualStyle.Stone, true);
+                        crown.transform.localRotation = alongRidge;
+                    }
                 }
             }
             AddGeneratedMesh(root, "Warm plaster house", mesh, CastleVisualStyle.PlasterFor(colorIndex));
@@ -1158,8 +1215,21 @@ namespace CastleArchitect.TileSolver
                         CastleVisualStyle.LightStone, true);
                     footing.transform.localRotation = facing;
                 }
+                // Story 022: a stone base that stops below the eaves is capped by a lit stone course.
+                // A doorway breaks it, so the doorway side has none.
+                if (stoneTop > 0f && stoneTop < levelHeight && !door)
+                {
+                    var course = AddCube(root, "Stone course cap", new Vector3(mid.x,
+                        stoneTop, mid.y) + outward * shortest * 0.02f,
+                        new Vector3(length, levelHeight * 0.05f, shortest * 0.04f),
+                        CastleVisualStyle.LightStone, true);
+                    course.transform.localRotation = facing;
+                }
                 // The shorter neighbour's roof meets this facade; an opening here would be buried.
                 if (edgeContext.TouchesLowerRoof) continue;
+                if (timberFramed)
+                    AddTimberFraming(root, mid, outward, facing, length, shortest, levelHeight,
+                        proportions);
                 var recess = AddCube(root, door ? "Recessed doorway" : "Recessed window", centre3 +
                     outward * shortest * 0.004f,
                     new Vector3(featureWidth * 1.17f, featureHeight * 1.13f, shortest * 0.025f),
@@ -1302,6 +1372,110 @@ namespace CastleArchitect.TileSolver
                         new Vector3(point.x, postTop * 0.5f, point.y),
                         new Vector3(shortest * 0.046f, postTop,
                             shortest * 0.046f), CastleVisualStyle.Wood, true);
+            }
+        }
+
+        /// <summary>
+        /// Story 022: how a house is built (art bible 6). Chosen by rule from context, never by the player; a style
+        /// changes construction only, and the player's four façade colours apply to every style.
+        /// </summary>
+        private enum HouseStyle
+        {
+            /// <summary>Plain lime plaster: the default.</summary>
+            Plaster,
+            /// <summary>Kiln Stone ground floor, for a house against a wall or tower.</summary>
+            StoneGround,
+            /// <summary>Timber framing on plaster, for a house standing on a courtyard terrace.</summary>
+            TimberFramed
+        }
+
+        /// <summary>
+        /// Story 022: the style of the connected house footprint at <paramref name="start"/>'s level. A footprint that
+        /// touches a wall or tower is stone-based; otherwise one that stands on a courtyard terrace is timber-framed;
+        /// otherwise it is plain plaster. Cached per footprint until the next change.
+        /// </summary>
+        private HouseStyle ResolveHouseStyle(CastleState state, CellAddress start)
+        {
+            if (_houseStyles.TryGetValue(start, out HouseStyle cached)) return cached;
+            var footprint = new List<CellAddress> { start };
+            var seen = new HashSet<int> { start.QuadIndex };
+            bool againstWall = false, onTerrace = false;
+            for (int i = 0; i < footprint.Count; i++)
+            {
+                CellAddress cell = footprint[i];
+                BuildingCellContext context = BuildingCellContext.Build(state, cell);
+                for (int side = 0; side < 4; side++)
+                {
+                    BuildingEdgeContext edge = context.Edge(side);
+                    againstWall |= edge.TouchesFortification;
+                    if (edge.JoinsHouse && seen.Add(edge.NeighborQuad))
+                        footprint.Add(new CellAddress(edge.NeighborQuad, cell.HeightStep));
+                }
+                if (!againstWall && !onTerrace) onTerrace = StandsOnTerrace(state, cell);
+            }
+            HouseStyle style = againstWall ? HouseStyle.StoneGround :
+                onTerrace ? HouseStyle.TimberFramed : HouseStyle.Plaster;
+            foreach (CellAddress cell in footprint) _houseStyles[cell] = style;
+            return style;
+        }
+
+        /// <summary>
+        /// Whether a house cell stands on a courtyard ring: it is not part of the ring at its own level, but a house
+        /// cell somewhere beneath it, through an unbroken column of houses, belongs to a ring around a courtyard.
+        /// </summary>
+        private static bool StandsOnTerrace(CastleState state, CellAddress cell)
+        {
+            if (cell.HeightStep == 0) return false;
+            System.Func<CellAddress, CellOccupant> occupant = address =>
+                !state.TryGetBlock(address, out _) ? CellOccupant.Empty :
+                state.Classify(address) == CellShape.Keep ? CellOccupant.Keep : CellOccupant.Block;
+            if (CellClassifier.TouchesCourtyard(state.Topology, occupant, cell)) return false;
+            for (int step = cell.HeightStep - 1; step >= 0; step--)
+            {
+                var below = new CellAddress(cell.QuadIndex, step);
+                if (state.Classify(below) != CellShape.House) return false;
+                if (CellClassifier.TouchesCourtyard(state.Topology, occupant, below)) return true;
+            }
+            return false;
+        }
+
+        /// <summary>
+        /// Story 022: timber framing on one plaster façade: a sill and a head beam, two upright studs clear of the
+        /// window, and a diagonal brace in each outer bay. All Timber, standing just proud of the plaster.
+        /// </summary>
+        private static void AddTimberFraming(Transform root, Vector2 mid, Vector3 outward,
+            Quaternion facing, float length, float shortest, float levelHeight, PieceProportions proportions)
+        {
+            float beam = levelHeight * proportions.TimberBeam;
+            float depth = shortest * 0.03f;
+            Vector3 face = new Vector3(mid.x, 0f, mid.y) + outward * (shortest * 0.02f);
+            Vector3 along = facing * Vector3.right;
+            float sill = beam * 0.5f + levelHeight * 0.02f;
+            float head = levelHeight * 0.86f;
+            foreach (float y in new[] { sill, head })
+            {
+                var plate = AddCube(root, "Timber frame beam", face + Vector3.up * y,
+                    new Vector3(length, beam, depth), CastleVisualStyle.Wood, true);
+                plate.transform.localRotation = facing;
+            }
+            float studX = length * proportions.TimberStudOffset;
+            float edgeX = length * 0.5f - beam;
+            float studHeight = head - sill;
+            for (int sign = -1; sign <= 1; sign += 2)
+            {
+                var stud = AddCube(root, "Timber frame stud",
+                    face + along * (sign * studX) + Vector3.up * ((sill + head) * 0.5f),
+                    new Vector3(beam, studHeight, depth), CastleVisualStyle.Wood, true);
+                stud.transform.localRotation = facing;
+                // Brace from the low outer corner up to the stud head, in the façade plane.
+                Vector3 low = along * (sign * edgeX) + Vector3.up * sill;
+                Vector3 high = along * (sign * studX) + Vector3.up * head;
+                Vector3 span = high - low;
+                Vector3 localSpan = Quaternion.Inverse(facing) * span;
+                float angle = Mathf.Atan2(localSpan.y, localSpan.x) * Mathf.Rad2Deg;
+                var brace = AddCube(root, "Timber frame brace", face + (low + high) * 0.5f,
+                    new Vector3(span.magnitude, beam, depth * 0.9f), CastleVisualStyle.Wood, true);
+                brace.transform.localRotation = facing * Quaternion.Euler(0f, 0f, angle);
             }
         }
 
@@ -1493,10 +1667,20 @@ namespace CastleArchitect.TileSolver
             }
         }
 
+        /// <summary>
+        /// Story 022: the roof form chosen from a house footprint (art bible 6). A one-cell-wide chain is gabled, a compact
+        /// block is hipped, and an L or T footprint gets valleys where its ridges meet.
+        /// </summary>
+        private enum HouseRoofForm { Gabled, Hipped, Valleyed }
+
+        /// <summary>Corner angle sum (degrees) above which a footprint boundary vertex is an inside corner with a valley.</summary>
+        private const float ValleyCornerAngle = 225f;
+
         /// <summary>Shared roof outline and gable ends over one connected house footprint.</summary>
         private sealed class HouseRoofPlan
         {
             private readonly RoofRun[] _runs;
+            private readonly HashSet<int> _valleyVertices;
             private readonly Dictionary<int, float> _spineRises;
             private readonly Dictionary<ulong, float> _spineEdgeRises;
             private readonly HashSet<int> _boundaryVertices;
@@ -1515,6 +1699,10 @@ namespace CastleArchitect.TileSolver
             public readonly Vector2 RidgeAxis;
             public readonly RoofBoundaryEdge[] TrimEdges;
             public readonly float TrimScale;
+            /// <summary>The roof form chosen for this footprint (story 022).</summary>
+            public readonly HouseRoofForm Form;
+            /// <summary>Chimneys by the quad that draws them: x and z on the board plane, y the roof height there (story 022).</summary>
+            public readonly Dictionary<int, Vector3> Chimneys = new Dictionary<int, Vector3>();
             public float EaveHeight => _eave;
 
             public HouseRoofPlan(RoofRun[] runs, float pitch, float maximumRise,
@@ -1522,9 +1710,12 @@ namespace CastleArchitect.TileSolver
                 float runExtension, Dictionary<int, float> spineRises,
                 Dictionary<ulong, float> spineEdgeRises, bool fourFace,
                 float minAlong, float maxAlong, float minAcross, float maxAcross,
-                RoofBoundaryEdge[] trimEdges, float trimScale)
+                RoofBoundaryEdge[] trimEdges, float trimScale,
+                HashSet<int> valleyVertices, HouseRoofForm form)
             {
                 _runs = runs;
+                _valleyVertices = valleyVertices;
+                Form = form;
                 _spineRises = spineRises;
                 _spineEdgeRises = spineEdgeRises;
                 _boundaryVertices = new HashSet<int>();
@@ -1569,6 +1760,8 @@ namespace CastleArchitect.TileSolver
             }
 
             public bool IsGableEdge(int a, int b) => _gableEdges.Contains(EdgeKey(a, b));
+            /// <summary>Whether this grid vertex is an inside corner of the footprint, where two roof planes meet in a valley.</summary>
+            public bool IsValleyVertex(int vertex) => _valleyVertices.Contains(vertex);
             public bool TryGableWindow(int a, int b, out Vector2 position) =>
                 _gableWindows.TryGetValue(EdgeKey(a, b), out position);
             public float HeightAtVertex(int vertex, Vector2 point) =>
@@ -1695,16 +1888,45 @@ namespace CastleArchitect.TileSolver
                 }
             }
             float averageEdge = edgeLengthSum / Mathf.Max(1, edgeCount);
-            float pitch = levelHeight * _catalog.Proportions.RoofRise * 2f /
+            PieceProportions proportions = _catalog.Proportions;
+            // Story 022: a footprint with no interior grid vertex is one cell wide. Boundary vertices
+            // whose footprint corners add up past a straight angle are inside corners: valleys.
+            var boundaryVertices = new HashSet<int>();
+            foreach (RoofBoundaryEdge edge in boundary)
+            {
+                boundaryVertices.Add(edge.StartVertex);
+                boundaryVertices.Add(edge.EndVertex);
+            }
+            var cornerAngles = new Dictionary<int, float>();
+            foreach (int quad in visited)
+            {
+                int[] corners = grid.Quads[quad];
+                for (int i = 0; i < 4; i++)
+                {
+                    Vector2 at = grid.Vertices[corners[i]];
+                    float angle = Vector2.Angle(grid.Vertices[corners[(i + 3) % 4]] - at,
+                        grid.Vertices[corners[(i + 1) % 4]] - at);
+                    cornerAngles[corners[i]] = (cornerAngles.TryGetValue(corners[i], out float sum) ?
+                        sum : 0f) + angle;
+                }
+            }
+            bool hasInterior = false;
+            var valleyVertices = new HashSet<int>();
+            foreach (KeyValuePair<int, float> entry in cornerAngles)
+            {
+                if (!boundaryVertices.Contains(entry.Key)) hasInterior = true;
+                else if (entry.Value > ValleyCornerAngle) valleyVertices.Add(entry.Key);
+            }
+            float pitch = levelHeight * proportions.RoofRise * 2f /
                 Mathf.Max(0.01f, averageEdge);
             pitch *= 0.70f * (0.91f + CastleVisualStyle.EdgeVariant(first, first + 1,
                 start.HeightStep, 4) * 0.06f);
             float maximumRise = levelHeight * (meetsHigherNeighbor ? 0.68f : 1.05f);
             RoofRun[] runs = BuildRoofRuns(boundary);
             BuildRoofSpines(grid, state, visited, pitch,
-                maximumRise, out Dictionary<int, float> spineRises,
+                maximumRise, !hasInterior, out Dictionary<int, float> spineRises,
                 out Dictionary<ulong, float> spineEdgeRises,
-                out HashSet<ulong> spineEnds);
+                out HashSet<ulong> spineEnds, out HashSet<ulong> chainGables);
             Vector2 axis = ChooseRoofAxis(grid, visited, out float elongation,
                 out Vector2 footprintCentre, out float minAlong, out float maxAlong);
             Vector2 acrossAxis = new Vector2(-axis.y, axis.x);
@@ -1726,15 +1948,25 @@ namespace CastleArchitect.TileSolver
                 roofArea += Mathf.Abs(twiceArea) * 0.5f;
             }
             float boxArea = (maxAlong - minAlong) * (maxAcross - minAcross);
-            bool fourFace = visited.Count >= 4 && elongation >= 1.25f &&
-                !meetsHigherNeighbor && boxArea > 0.0001f &&
-                roofArea / boxArea >= 0.72f;
+            // Story 022: only a footprint at least two cells wide can be a compact, hipped block.
+            bool compact = hasInterior && visited.Count >= proportions.HipMinCells &&
+                boxArea > 0.0001f && roofArea / boxArea >= proportions.HipCompactFill;
+            HouseRoofForm form = !hasInterior ?
+                (valleyVertices.Count > 0 ? HouseRoofForm.Valleyed : HouseRoofForm.Gabled) :
+                (compact || valleyVertices.Count == 0 ? HouseRoofForm.Hipped : HouseRoofForm.Valleyed);
+            bool fourFace = compact && elongation >= 1.25f && !meetsHigherNeighbor;
             if (fourFace)
             {
                 spineRises.Clear();
                 spineEdgeRises.Clear();
             }
-            if (!fourFace && visited.Count >= 4 && elongation >= 1.35f)
+            // A one-cell-wide chain ends in gables: its ridge runs out to the end edge.
+            if (!hasInterior)
+                foreach (RoofRun run in runs)
+                    if (run.Edges.TrueForAll(edge => chainGables.Contains(
+                        EdgeKey(edge.StartVertex, edge.EndVertex)))) run.IsGable = true;
+            // A wide L or T keeps hipped arm ends; a compact block is hipped all round.
+            if (hasInterior && !compact && visited.Count >= 4 && elongation >= 1.35f)
                 foreach (RoofRun run in runs)
                 {
                     if (run.MeetsHigherWall) continue;
@@ -1757,27 +1989,89 @@ namespace CastleArchitect.TileSolver
                 maxAlong + Vector2.Dot(footprintCentre, axis),
                 minAcross + Vector2.Dot(footprintCentre, acrossAxis),
                 maxAcross + Vector2.Dot(footprintCentre, acrossAxis),
-                boundary.ToArray(), averageEdge);
+                boundary.ToArray(), averageEdge, valleyVertices, form);
+            AssignChimneys(grid, plan, visited, start.HeightStep, averageEdge);
             foreach (int quad in visited)
                 _roofPlans[new CellAddress(quad, start.HeightStep)] = plan;
             return plan;
         }
 
         /// <summary>
+        /// Story 022: one chimney per <see cref="PieceProportions.ChimneyCells"/> roof cells (at least one on a roof of two
+        /// or more cells), each on the ridge. Cells are tried in an order hashed from their quad index, so the choice is
+        /// stable across redraws, and chimneys keep at least one and a half cells apart.
+        /// </summary>
+        private void AssignChimneys(GridData grid, HouseRoofPlan plan, HashSet<int> footprint,
+            int heightStep, float averageEdge)
+        {
+            PieceProportions proportions = _catalog.Proportions;
+            int wanted = footprint.Count / Mathf.Max(1, proportions.ChimneyCells);
+            if (footprint.Count >= 2) wanted = Mathf.Max(1, wanted);
+            if (wanted == 0) return;
+            var candidates = new List<KeyValuePair<int, Vector3>>();
+            float highest = plan.EaveHeight;
+            foreach (int quad in footprint)
+            {
+                int[] corners = grid.Quads[quad];
+                Vector2 centre = Vector2.zero;
+                for (int i = 0; i < 4; i++) centre += grid.Vertices[corners[i]] * 0.25f;
+                // The highest point of the cell is where the ridge crosses it: its centre on a
+                // one-cell-wide ridge, or a shared interior vertex under a wider roof.
+                Vector2 best = centre;
+                float bestHeight = plan.HeightAtCentre(quad, centre);
+                for (int i = 0; i < 4; i++)
+                {
+                    Vector2 point = grid.Vertices[corners[i]];
+                    float height = plan.HeightAtVertex(corners[i], point);
+                    if (height <= bestHeight + 0.0001f) continue;
+                    best = point;
+                    bestHeight = height;
+                }
+                candidates.Add(new KeyValuePair<int, Vector3>(quad, new Vector3(best.x, bestHeight, best.y)));
+                highest = Mathf.Max(highest, bestHeight);
+            }
+            candidates.Sort((x, y) =>
+            {
+                int order = CastleVisualStyle.EdgeVariant(x.Key, x.Key, heightStep, int.MaxValue)
+                    .CompareTo(CastleVisualStyle.EdgeVariant(y.Key, y.Key, heightStep, int.MaxValue));
+                return order != 0 ? order : x.Key.CompareTo(y.Key);
+            });
+            float ridge = plan.EaveHeight + (highest - plan.EaveHeight) * proportions.ChimneyRidgeFraction;
+            var chosen = new List<Vector2>();
+            foreach (KeyValuePair<int, Vector3> candidate in candidates)
+            {
+                if (candidate.Value.y < ridge || candidate.Value.y <= plan.EaveHeight + 0.0001f) continue;
+                var at = new Vector2(candidate.Value.x, candidate.Value.z);
+                bool crowded = false;
+                foreach (Vector2 other in chosen)
+                    crowded |= Vector2.Distance(other, at) < averageEdge * 1.5f;
+                if (crowded) continue;
+                chosen.Add(at);
+                plan.Chimneys[candidate.Key] = candidate.Value;
+                if (chosen.Count >= wanted) break;
+            }
+        }
+
+        /// <summary>
         /// A one-cell-wide chain has a single ridge through its cell centres.
         /// Use the side eaves to set its rise, then smooth that rise along the
         /// chain. Shared edge midpoints carry the same ridge into the next cell.
-        /// Ends stay at eave height, making two slopes and two end hips.
+        /// Without <paramref name="gableEnds"/> the ends stay at eave height, making two slopes and
+        /// two end hips. With it (story 022, a one-cell-wide chain) the ridge runs out to the end
+        /// edge of each end cell, listed in <paramref name="gableEdges"/>, which becomes a gable.
         /// </summary>
         private static void BuildRoofSpines(GridData grid, CastleState state,
-            HashSet<int> footprint, float pitch, float maximumRise,
+            HashSet<int> footprint, float pitch, float maximumRise, bool gableEnds,
             out Dictionary<int, float> rises,
             out Dictionary<ulong, float> edgeRises,
-            out HashSet<ulong> boundaryEdges)
+            out HashSet<ulong> boundaryEdges,
+            out HashSet<ulong> gableEdges)
         {
             rises = new Dictionary<int, float>();
             edgeRises = new Dictionary<ulong, float>();
             boundaryEdges = new HashSet<ulong>();
+            gableEdges = new HashSet<ulong>();
+            var gableOwners = new List<KeyValuePair<int, ulong>>();
             var centres = new Dictionary<int, Vector2>();
             var chainNeighbors = new Dictionary<int, List<int>>();
             var ordered = new List<int>(footprint);
@@ -1808,6 +2102,12 @@ namespace CastleArchitect.TileSolver
                 int[] corners = grid.Quads[quad];
                 float sideDistance = float.PositiveInfinity;
                 float fallbackDistance = float.PositiveInfinity;
+                // Story 022: a chain end cell's gable is the free edge facing away from its one neighbour.
+                Vector2 away = neighbors.Count == 1 ?
+                    (centres[quad] - centres[neighbors[0]]).normalized : Vector2.zero;
+                float bestAway = 0.5f;
+                ulong endEdge = 0;
+                bool hasEndEdge = false;
                 for (int side = 0; side < 4; side++)
                 {
                     int neighbor = state.Topology.GetNeighbor(quad, side);
@@ -1818,6 +2118,13 @@ namespace CastleArchitect.TileSolver
                     Vector2 span = grid.Vertices[b] - start;
                     float lengthSquared = span.sqrMagnitude;
                     if (lengthSquared < 0.000001f) continue;
+                    float facing = Vector2.Dot((start + span * 0.5f - centres[quad]).normalized, away);
+                    if (gableEnds && facing > bestAway)
+                    {
+                        bestAway = facing;
+                        endEdge = EdgeKey(a, b);
+                        hasEndEdge = true;
+                    }
                     float t = Mathf.Clamp01(Vector2.Dot(centres[quad] - start, span) /
                         lengthSquared);
                     float distance = Vector2.Distance(centres[quad], start + span * t);
@@ -1829,6 +2136,7 @@ namespace CastleArchitect.TileSolver
                 if (float.IsPositiveInfinity(sideDistance)) continue;
                 rises.Add(quad, Mathf.Min(maximumRise, sideDistance * pitch));
                 chainNeighbors.Add(quad, neighbors);
+                if (hasEndEdge) gableOwners.Add(new KeyValuePair<int, ulong>(quad, endEdge));
             }
 
             // A side wing can give a run three neighbors at one cell. Continue
@@ -1906,6 +2214,14 @@ namespace CastleArchitect.TileSolver
                     edgeRises[EdgeKey(corners[side], corners[(side + 1) % 4])] =
                         (entry.Value + next) * 0.5f;
                 }
+            }
+
+            // The gable apex carries the end cell's own (smoothed) ridge height.
+            foreach (KeyValuePair<int, ulong> owner in gableOwners)
+            {
+                if (!rises.TryGetValue(owner.Key, out float rise)) continue;
+                edgeRises[owner.Value] = rise;
+                gableEdges.Add(owner.Value);
             }
         }
 
@@ -2030,6 +2346,16 @@ namespace CastleArchitect.TileSolver
             }
 
             const float tolerance = 0.0001f;
+            // Story 022: an inside corner of the footprint whose two sides both continue the roof
+            // is where two ridges meet; the roof folds down to it in a valley.
+            var valley = new bool[4];
+            int crease = -1;
+            for (int corner = 0; corner < 4; corner++)
+            {
+                valley[corner] = plan.IsValleyVertex(quad[corner]) &&
+                    context.Edge(corner).SharesRoof && context.Edge((corner + 3) % 4).SharesRoof;
+                if (valley[corner] && crease < 0) crease = corner;
+            }
             var raisedMiddle = new bool[4];
             var middleHeights = new float[4];
             bool needsMiddle = false;
@@ -2123,6 +2449,10 @@ namespace CastleArchitect.TileSolver
                             AddRoofRidge(ridges, Vector2.zero, peak.y,
                                 (points[side] + points[(side + 1) % 4]) * 0.5f - centre,
                                 middleHeights[side], shortest);
+                for (int corner = 0; corner < 4; corner++)
+                    if (valley[corner] && peak.y > heights[corner] + tolerance)
+                        AddRoofValley(ridges, points[corner] - centre, heights[corner],
+                            Vector2.zero, peak.y, shortest);
                 return;
             }
 
@@ -2134,6 +2464,15 @@ namespace CastleArchitect.TileSolver
             var vertices = new Vector3[4];
             for (int i = 0; i < 4; i++)
                 vertices[i] = V(points[i] - centre, heights[i]);
+            // Story 022: a valley corner takes the diagonal instead, so the fold is a mesh edge.
+            if (crease >= 0)
+            {
+                highCorner = crease;
+                int opposite = (crease + 2) % 4;
+                if (heights[opposite] > heights[crease] + tolerance)
+                    AddRoofValley(ridges, points[crease] - centre, heights[crease],
+                        points[opposite] - centre, heights[opposite], shortest);
+            }
             if ((highCorner & 1) == 0)
             {
                 roof.AddTriangle(vertices[0], vertices[1], vertices[2], Vector3.up);
@@ -2154,6 +2493,22 @@ namespace CastleArchitect.TileSolver
             Vector2 offset = new Vector2(-span.y, span.x).normalized *
                 Mathf.Max(shortest * 0.018f, CastleVisualStyle.MinFeature * 0.5f);
             float lift = shortest * 0.009f;
+            ridges.AddQuad(V(a - offset, aHeight + lift), V(b - offset, bHeight + lift),
+                V(b + offset, bHeight + lift), V(a + offset, aHeight + lift), Vector3.up);
+        }
+
+        /// <summary>
+        /// Story 022: a timber strip along a roof valley, from the inside eave corner up to where the ridges meet. The
+        /// slopes rise away from the fold on both sides, so the strip is lifted by its own half-width to stay visible.
+        /// </summary>
+        private static void AddRoofValley(HouseMeshBuilder ridges, Vector2 a, float aHeight,
+            Vector2 b, float bHeight, float shortest)
+        {
+            Vector2 span = b - a;
+            if (span.sqrMagnitude < 0.000001f) return;
+            float halfWidth = Mathf.Max(shortest * 0.018f, CastleVisualStyle.MinFeature * 0.5f);
+            Vector2 offset = new Vector2(-span.y, span.x).normalized * halfWidth;
+            float lift = shortest * 0.009f + halfWidth;
             ridges.AddQuad(V(a - offset, aHeight + lift), V(b - offset, bHeight + lift),
                 V(b + offset, bHeight + lift), V(a + offset, aHeight + lift), Vector3.up);
         }
