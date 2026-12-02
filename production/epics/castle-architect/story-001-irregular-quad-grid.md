@@ -1,12 +1,12 @@
 # Story 001: Irregular quad grid
 
 > **Epic**: castle-architect
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Logic
 > **Estimate**: L
 > **Manifest Version**: N/A (minimal — no control manifest)
-> **Last Updated**: [set by /dev-story when implementation begins]
+> **Last Updated**: 2026-11-01
 
 ## Context
 
@@ -53,8 +53,15 @@
 
 ## Files
 
-- Assets/Scripts/Grid/*.cs
-- Assets/Tests/EditMode/Grid/GridGenerationTests.cs
+- Assets/Scripts/Grid/GridSettings.cs
+- Assets/Scripts/Grid/GridData.cs
+- Assets/Scripts/Grid/GridGenerator.cs
+- Assets/Scripts/Grid/GridRenderer.cs
+- Assets/Scripts/Grid/Editor/GridPreviewBuild.cs
+- Assets/Scripts/Grid/GridGround.mat
+- Assets/Scripts/Grid/GridLines.mat
+- Assets/Scripts/Grid/GridPreview.unity
+- Assets/Scripts/ScreenshotOnArg.cs
 
 ---
 
@@ -79,3 +86,14 @@
 
 - Depends on: None
 - Unlocks: `production/epics/castle-architect/story-002-block-placement-camera.md`
+
+---
+
+## Completion Notes
+
+**Completed**: 2026-11-01
+**Criteria**: 7/7 passing (Unity grid validation and retained player screenshot)
+**Deviations**: None
+**Test Evidence**: waived at qa.level minimal; Unity validation passed with 1,156 convex quads and matching checksums
+**Visual Evidence**: `production/qa/evidence/story-001-irregular-quad-grid/01-relaxed-grid.png`
+**Reviewed by**: self, no independent code review (solo mode); Unity API specialist check found no definite incompatibilities

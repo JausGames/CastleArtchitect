@@ -4,6 +4,12 @@
 EditorBuildSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 2
-  m_Scenes: []
+  m_Scenes:
+  - enabled: 1
+    path: Assets/Scripts/TileSolver/TileSolverPreview.unity
+    guid: e5dc78694894e5545aadc84a95dfb91d
+  - enabled: 1
+    path: Assets/Scripts/Siege/SiegePreview.unity
+    guid: 7abe9a75505157e4cacc150f15318326
   m_configObjects: {}
   m_UseUCBPForAssetBundles: 0

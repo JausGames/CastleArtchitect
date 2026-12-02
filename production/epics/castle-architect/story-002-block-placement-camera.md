@@ -1,12 +1,12 @@
 # Story 002: Block placement, undo/redo, orbit camera
 
 > **Epic**: castle-architect
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Core
 > **Type**: Integration
 > **Estimate**: L
 > **Manifest Version**: N/A (minimal — no control manifest)
-> **Last Updated**: [set by /dev-story when implementation begins]
+> **Last Updated**: 2026-11-01
 
 ## Context
 
@@ -53,9 +53,21 @@
 
 ## Files
 
-- Assets/Scripts/Building/*.cs
+- Assets/Scripts/Building/CastleState.cs
+- Assets/Scripts/Building/BuildSettings.cs
+- Assets/Scripts/Building/BlockPalette.cs
+- Assets/Scripts/Building/BlockPlacementController.cs
+- Assets/Scripts/Building/Editor/BlockPlacementPreviewBuild.cs
+- Assets/Scripts/Building/PreviewBlockPalette.asset
+- Assets/Scripts/Building/WallPreview.mat
+- Assets/Scripts/Building/TowerPreview.mat
+- Assets/Scripts/Building/GatePreview.mat
+- Assets/Scripts/Building/KeepPreview.mat
+- Assets/Scripts/Building/BlockPlacementPreview.unity
 - Assets/Scripts/Camera/OrbitCamera.cs
-- Assets/Tests/EditMode/Building/BlockPlacementTests.cs
+- Packages/manifest.json
+- Packages/packages-lock.json
+- ProjectSettings/ProjectSettings.asset
 
 ---
 
@@ -80,3 +92,13 @@
 
 - Depends on: `production/epics/castle-architect/story-001-irregular-quad-grid.md`
 - Unlocks: `production/epics/castle-architect/story-003-tile-solver.md`, `production/epics/castle-architect/story-004-enemy-pathfinding.md`
+
+---
+
+## Completion Notes
+
+**Completed**: 2026-11-01
+**Criteria**: 7/7 passing; AC-4 (undo/redo) and AC-5 (orbit to all sides) rest on the user's confirmation with no retained image. The verdict was BLOCKED on that gap and the user closed anyway.
+**Deviations**: ADVISORY: `BlockPlacementController.cs:148-158` seeds the preview scene with hardcoded block positions (demo seeding, not gameplay values).
+**Test Evidence**: tests waived at qa.level minimal; retained screenshots `production/qa/evidence/story-002-block-placement-camera/01-blocks-and-orbit-view.png` and `02-live-placement.jpg`. Untracked: an undo/redo image and an opposite-side orbit image.
+**Reviewed by**: self, no independent review (solo mode)

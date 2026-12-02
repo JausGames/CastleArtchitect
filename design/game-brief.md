@@ -31,15 +31,41 @@
 10. Art pass — siege visuals: walker silhouettes and motion, tower fire, damage tiers and rubble (art bible §3.3, §4.3, §5)
 11. [x] Art pass — clay-tile UI/HUD: UI palette, typography, stamp icons, diegetic keep health (art bible §3.5, §4.5, §7)
 
+## Building tool expansion — after the MVP (decided 2026-12-02)
+Stories 014–030 in `production/epics/castle-architect/`. Each one ties the builder closer to the siege, makes the castle more like a real one, or fills a gap in the tool.
+
+*Builder and siege*
+12. Enemy path preview during Build (story 014)
+13. Tower range rings on hover (story 015)
+14. Reasons shown for a refused placement (story 016)
+
+*Realistic structure (still inferred from shape, never a separate block type)*
+15. Gatehouses: a gate between two towers (story 017)
+16. Flanking towers: a tower projecting from the wall line covers it (story 018)
+17. Battered bases: tall walls need a flared base or a thicker footprint (story 019)
+18. Wall-walk access: stairs and tower doors reach every walkway (story 020)
+19. Wall-top defences: arrow slits, hoardings, machicolations (story 021)
+20. House and roof variety: hipped/gabled from footprint, chimneys, house styles (story 022)
+21. A keep that grows with the castle (story 023)
+
+*Tool completeness*
+22. Line, box, fill, mirror, eyedropper, copy/paste (story 024)
+23. Cutaway view by level (story 025)
+24. Castle stats panel (story 026)
+25. Save/load and blueprints (story 027)
+26. Terrain: elevation and rocks (story 028)
+27. Moat and drawbridge (story 029)
+28. Automatic decor — banners, torches, trees — placed by rule, never by the player (story 030)
+
 ## Out of scope — not building this
 - Separate tower, wall or gate block types: the shape is always inferred
 - Corner-driven partial cells like Townscaper; a roof/walkway toggle
-- Walkable thick ramparts (a wall two cells wide becomes a house); furnished interiors; multiple house styles
+- Walkable thick ramparts (a wall two cells wide becomes a house); furnished interiors
 - Climber and ram enemy types; gates that open for the player
 - Resources, repair costs, economy (building is free in the MVP)
 - Player control during a siege (watch only)
-- More than one map, a campaign, save/load
-- Final audio, decor pass, the "sticky" anti-flicker module selection
+- More than one map, a campaign
+- Final audio; player-placed decor (decor is automatic, see item 28); the "sticky" anti-flicker module selection
 - Any decompiled Townscaper code or assets
 
 ## Build order

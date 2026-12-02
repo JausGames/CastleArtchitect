@@ -49,7 +49,7 @@ namespace CastleArchitect.Siege
             public float trail_width_ratio;
         }
 
-        /// <summary>Damage marks, rubble aprons and scorch (art bible 1.2, 3.2, 4.3, 6). Sizes are fractions of the cell's shortest edge or of one block height.</summary>
+        /// <summary>Damage marks and rubble aprons (art bible 1.2, 3.2, 4.3, 6). Sizes are fractions of the cell's shortest edge or of one block height.</summary>
         [Serializable]
         public sealed class DamageLook
         {
@@ -103,14 +103,42 @@ namespace CastleArchitect.Siege
             public float apron_length;
             /// <summary>Half-angle of the apron's fan, in degrees.</summary>
             public float apron_spread_degrees;
-            /// <summary>Radius of a tower's scorch mark.</summary>
-            public float scorch_radius;
-            /// <summary>How far the scorch is pushed toward the target the tower fired at.</summary>
-            public float scorch_offset;
-            /// <summary>Thickness of the scorch mark in world units.</summary>
-            public float scorch_thickness;
-            /// <summary>Scorch streak width across the firing line, as a fraction of its length.</summary>
-            public float scorch_width_ratio;
+        }
+
+        /// <summary>Tower kill notches, crown band and crenel soot (story 012, art bible 4.3 and 6). Heights are in blocks; "shaft" is the tower column's diameter.</summary>
+        [Serializable]
+        public sealed class MarkLook
+        {
+            /// <summary>Notches a tower can show before the crown band replaces them.</summary>
+            public int notch_cap;
+            /// <summary>Height of one notch band, in blocks.</summary>
+            public float notch_height;
+            /// <summary>Height of the first notch's bottom above the ground, in blocks.</summary>
+            public float notch_first_lift;
+            /// <summary>Distance from one notch's bottom to the next, in blocks.</summary>
+            public float notch_spacing;
+            /// <summary>Notch radius as a multiple of the shaft radius.</summary>
+            public float notch_radius_over_shaft;
+            /// <summary>Height of the crown band, in blocks.</summary>
+            public float crown_height;
+            /// <summary>Crown band radius as a multiple of the shaft radius.</summary>
+            public float crown_radius_over_shaft;
+            /// <summary>Crenels stained, centred on the one facing the first shot.</summary>
+            public int soot_merlon_count;
+            /// <summary>Distance of a crenel's centre from the tower axis, in shaft diameters.</summary>
+            public float soot_ring_radius;
+            /// <summary>Crenel size outward, in shaft diameters.</summary>
+            public float soot_radial_size;
+            /// <summary>Crenel size along the ring, in shaft diameters.</summary>
+            public float soot_tangent_size;
+            /// <summary>Crenel height, in blocks.</summary>
+            public float soot_height;
+            /// <summary>Height of the crenel centres above the tower top, in blocks.</summary>
+            public float soot_lift;
+            /// <summary>Size of the soot over a crenel, as a multiple.</summary>
+            public float soot_grow;
+            /// <summary>How far the soot colour is taken from Recess toward black (0 to 1).</summary>
+            public float soot_darkness;
         }
 
         /// <summary>
@@ -142,7 +170,7 @@ namespace CastleArchitect.Siege
             public int segments;
         }
 
-        [Serializable] private sealed class FileDto { public WalkerLook walker; public ShotLook shot; public DamageLook damage; public RangeLook range; }
+        [Serializable] private sealed class FileDto { public WalkerLook walker; public ShotLook shot; public DamageLook damage; public MarkLook marks; public RangeLook range; }
 
         /// <summary>Walker look settings.</summary>
         public WalkerLook Walker { get; }
@@ -150,8 +178,11 @@ namespace CastleArchitect.Siege
         /// <summary>Tower shot look settings.</summary>
         public ShotLook Shot { get; }
 
-        /// <summary>Damage, rubble and scorch look settings.</summary>
+        /// <summary>Damage and rubble look settings.</summary>
         public DamageLook Damage { get; }
+
+        /// <summary>Tower kill-mark look settings.</summary>
+        public MarkLook Marks { get; }
 
         /// <summary>Tower range ring look settings (story 015).</summary>
         public RangeLook Range { get; }
@@ -161,6 +192,7 @@ namespace CastleArchitect.Siege
             Walker = file.walker;
             Shot = file.shot;
             Damage = file.damage;
+            Marks = file.marks;
             Range = file.range;
         }
 
@@ -168,8 +200,8 @@ namespace CastleArchitect.Siege
         public static SiegeLookSettings Parse(string json)
         {
             FileDto file = string.IsNullOrEmpty(json) ? null : JsonUtility.FromJson<FileDto>(json);
-            if (file == null || file.walker == null || file.shot == null || file.damage == null || file.range == null)
-                throw new System.FormatException("SiegeLookData.json is empty or is missing the walker, shot, damage or range group.");
+            if (file == null || file.walker == null || file.shot == null || file.damage == null || file.marks == null || file.range == null)
+                throw new System.FormatException("SiegeLookData.json is empty or is missing the walker, shot, damage, marks or range group.");
             // Durations divide an age: a missing or zero key would turn the walker's pose into NaN.
             file.walker.fall_duration = Mathf.Max(MinimumDuration, file.walker.fall_duration);
             file.walker.hit_duration = Mathf.Max(MinimumDuration, file.walker.hit_duration);

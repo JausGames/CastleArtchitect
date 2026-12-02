@@ -1,0 +1,367 @@
+# Art Bible: Castle Architect
+
+> **Status**: Draft
+> **Owned By**: art-director
+> **Last Updated**: 2026-12-02 — amended for the building-tool expansion (stories 014, 021, 022, 028, 029, 030); approved by the owner
+> **Art Director Sign-Off (AD-ART-BIBLE)**: SKIPPED 2026-11-30 — solo mode
+
+`/art-bible` writes these nine sections in this order and replaces each
+section's `[To be designed]` line as that section is approved. A section still
+holding its placeholder is incomplete; a later run fills only those.
+
+## 1. Visual Identity Statement
+
+**Identity anchor:** *Fired-Clay Diorama*
+
+**Visual rule:** The silhouette tells you what a piece is; colour tells you what is happening to it.
+
+- If the player can only tell a piece's form (wall, house, tower, gate) by its colour, the shape needs fixing.
+- If something changes during a siege but doesn't change colour or value, the colour isn't doing its job.
+
+### 1.1 Shape Is the Language
+*Serves: the pitch, "watch it assemble itself... from the shape you paint"*
+
+- Each solver form has its own outline at every camera distance: walls are crenellated and long, houses are roofed masses, towers are tall with a cap, gates are an arched gap.
+- Detail sits inside the silhouette, never on its edge.
+- Bevels are chunky and edges are softened, so every block reads as one hand-made piece.
+- **Design test:** when a detail competes with a form's outline at the far camera distance (~6 units), simplify or flatten the detail until the outline wins.
+
+### 1.2 Quiet World, Loud Stakes
+*Serves: "calm and toylike while building; tense while watching the siege"*
+
+- The built world uses a narrow, warm, low-saturation palette: stone, plaster, terracotta, timber, muted ground.
+- High saturation and strong hue contrast belong only to things that change during Test: enemies, projectiles, tower fire, damage and breaches.
+- Enemies differ from the ground in value as well as hue, so they read in greyscale and for colour-blind players.
+- After a siege, damage shows as chipped and cracked blocks that expose a raw inner material of a clearly different value, scannable from overhead.
+- **Design test:** when it's unclear whether something gets saturated colour, ask whether it changes during Test. If not, desaturate it.
+
+### 1.3 A Toy You Could Hold
+*Serves: "calm and toylike while building" (and the break from Tiny Glade)*
+
+- The look comes from made objects: matte fired clay, painted wood, a slightly hand-glazed surface. It does not come from painterly nature.
+- Softness comes from material and light (warm key light, gentle ambient occlusion, rounded edges), not from foliage, pastel washes or haze.
+- Trees (story 030) are toy-set trees: a chunky fired-clay or painted-wood crown on a short trunk, one rounded mass, no leaf detail. They read as pieces from the same box as the castle, not as nature.
+- The ground is a tabletop for the diorama, not a landscape.
+- **Design test:** when choosing between a realistic or organic detail and a chunky simplification, pick the one that looks carved or fired as part of a toy set.
+
+## 2. Mood & Atmosphere
+
+**Rule for every state:** the built world never changes material. Only light, grade and the moving agents change. A screenshot from each state must be identifiable with the HUD hidden.
+
+### 2.1 Build
+- **Emotional target:** absorbed, unhurried making. The feeling of rearranging pieces on a desk on a free morning.
+- **Lighting:** warm-neutral key (~4800K), sun high (~50° up, front-left of the default camera), soft shadows, low contrast, generous ambient fill, gentle AO.
+- **Descriptors:** settled, tactile, airy, inviting.
+- **Energy:** low (2/5).
+- **Mood carriers:** the Chalk hover ghost "breathes" (slow 2 s alpha pulse). Pieces settle into place with a small squash. No agents move; the world is still.
+
+### 2.2 Test (siege running)
+- **Emotional target:** held breath. You watch your design get stress-tested and can't step in. The stakes are clear, not frightening.
+- **Lighting:** low raking sun (~20° up, ~3800K warm key) against a cool fill (~8000K). High contrast and long shadows, so wall gaps and gate arches read as dark negative space. World saturation −15% so the agents pop.
+- **Descriptors:** taut, raking, watchful, kinetic.
+- **Energy:** high (4/5), building with each wave.
+- **Mood carriers:** long tower shadows sweep the ground. Ember Gold tracers. Siege Indigo walkers enter from the board edge. Kiln Core cracks open on struck pieces.
+
+### 2.3 Review (post-wave damage)
+- **Emotional target:** sober reflection, like a debrief: "here is what happened." Calm again, but not Build.
+- **Lighting:** overcast and diffuse, neutral-cool (~6000K), near top-down. Low contrast and minimal shadows, so no damage hides in shade. Saturation returns; Ember emissives are off.
+- **Descriptors:** still, clinical, honest, dusty.
+- **Energy:** very low (1/5).
+- **Mood carriers:** slow drifting dust motes over damaged cells. Kiln Core exposure is the highest-contrast element on screen. Rubble chunks sit where they fell.
+
+### 2.4 Win
+- **Emotional target:** earned pride. The toy you made held.
+- **Lighting:** warm golden glow (~3500K), sun rising back to ~35°. Mid contrast, soft bloom on the keep.
+- **Descriptors:** radiant, proud, warm, celebratory.
+- **Energy:** medium-high (3/5), a short burst that then settles.
+- **Mood carriers:** the keep pennant unfurls. A rim light sweeps along the walls that held. Saturation +10% over Build, the only time it goes above.
+
+### 2.5 Lose
+- **Emotional target:** deflated. The toy got knocked over. Disappointment that invites a retry, not grief.
+- **Lighting:** light drains to cool dusk (~7500K), sun drops toward the horizon, mild vignette. World −40% saturation, except Kiln Core and Siege Indigo.
+- **Descriptors:** hushed, drained, toppled, cooling.
+- **Energy:** low and falling (2/5 → 1/5).
+- **Mood carriers:** the breach at the keep keeps full colour while everything else greys. Walkers freeze in place, like toys left mid-pose.
+
+### 2.6 Menus / Gallery
+- **Emotional target:** curatorial pride, like finished models in a display case.
+- **Lighting:** studio three-point (~5000K), soft key, rim light separating the model from a backdrop that falls off to dark at the tabletop edge.
+- **Descriptors:** displayed, polished, quiet, collectible.
+- **Energy:** low (1/5).
+- **Mood carriers:** the diorama sits on a visible bevelled plinth. Slow turntable orbit. No grid lines.
+
+### 2.7 Distinctness check
+
+| State | Key temp | Sun elevation | Contrast | Saturation vs Build |
+|---|---|---|---|---|
+| Build | 4800K | 50° | Low | 0 |
+| Test | 3800K key / 8000K fill | 20° | High | −15% world |
+| Review | 6000K | ~top-down, diffuse | Very low | 0, emissives off |
+| Win | 3500K | 35° | Mid | +10% |
+| Lose | 7500K | ~5° | Mid, vignette | −40% (agents and damage exempt) |
+| Menu | 5000K studio | n/a | Mid, rim | 0 |
+
+## 3. Shape Language
+
+### 3.1 Core principles
+- **Outline before detail** (1.1). Each piece type owns one primitive silhouette. Detail is carved inside the outline and never breaks it. Test: at ~6 units, or flat-filled black at 32 px, every piece type can be named.
+- **Rounded built world, pointed threat** (1.2 + feel line). Everything the player builds uses bevelled, rounded-rectangle masses: holdable, safe, toylike. Everything that attacks leans forward and carries one point or wedge. The calm/tense split is drawn into the geometry before colour is added.
+- **Chunky over fine** (1.3). Bevel radius ≥ 8% of the piece's shortest dimension. No feature thinner than ~0.05 units. Nothing reads as filigree; a piece should look like it could survive being dropped.
+- **Horizontal = protection, vertical = importance.** Walls and houses spread low and long. Towers and the keep rise. The eye climbs to what matters.
+
+### 3.2 Building silhouettes
+
+| Piece | Primitive | Signature trait | Communicates |
+|---|---|---|---|
+| Wall | Long low box | Square crenel rhythm along the top | Barrier, steadiness |
+| House | Box + pitched roof | Triangle roof mass with a visible rim | Shelter, the life you protect |
+| Tower | Tall cylinder/octagon | Cap (cone or crenellated crown) wider than the shaft | Watchfulness, active defence |
+| Gate | Wall with an arch void | Round-arch negative space | Passage, vulnerability |
+| Keep (hero) | Stepped stack, largest footprint | Tallest point on the board + unique cap and pennant | Goal, the thing that must not fall |
+
+- The keep stays the tallest silhouette. Tower cap height is capped below the keep's shoulder line.
+- Damage changes the outline (chipped crenels, a broken roof plane, a rubble apron), so state stays readable without colour.
+
+### 3.3 Enemy walker silhouettes
+- **Shared grammar:** compact, rounded-pebble body (still toys), forward lean of ~10–15°, one hard point per archetype. Feet or base sit flat on the board; no floating.
+- **Scale:** height ~0.35–0.5 of a wall's height. Small enough to read as an army, big enough to identify at ~24 px tall on screen at the far camera.
+- **One trait per archetype, never two.** Placeholder roster: the MVP builds only the basic walker (brief); the others are reserved silhouettes for later enemy types, to be confirmed by game-designer:
+  - Basic walker (MVP): single spike helmet.
+  - Fast walker: narrow, tall, deep lean.
+  - Heavy/ram: wide body carrying a horizontal log; breaks the vertical read on purpose.
+  - Ranged: raised arm or stave breaking the top outline.
+- Enemy silhouettes never use crenels, arches or pitched roofs. Those shapes belong to the player.
+
+### 3.4 Environment geometry
+- **Board:** slab with a bevelled, visible edge, like a diorama plinth. Elevation (story 028) comes only as whole-level stepped terraces with bevelled clay edges in Tabletop, like stacked plinth layers; never smooth undulating terrain or cliffs. Rock outcrops are chunky rounded clay boulders in a darker Tabletop groove tone.
+- **Water (story 029):** only the player-dug moat. A flat, still, glazed plane one level down, in a desaturated blue-green within the built-world chroma cap (≤ ~25) and kept well apart in value and hue from Siege Indigo; no waves, foam or reflections beyond the glaze highlight. The drawbridge is Timber with iron `#4A4744` hardware, like a gate.
+- **Grid:** thin inset lines (grooves pressed into the board), never raised.
+- **Spawn edges:** notches or small posts on the plinth rim: a shape cue, not only colour.
+- **Props:** at most a few rounded pebbles or stumps on the rim. Every other prop is automatic decor (story 030): placed by rule from the player's shape, never by the player, never blocking clicks, enemies or fire, and never competing with piece silhouettes. Trees grow in small clumps of toy trees (1.3), not dense foliage.
+
+### 3.5 UI shape grammar
+- **Panels and buttons:** rounded-rectangle "clay tiles" with a bevel inset. Corner radius matches the world's bevel ratio, so UI and world share one material family.
+- **Icons:** stamp/token style, heavy single-weight outline, filled silhouettes drawn from §3.2 (a wall icon is crenels).
+- **Shape meanings:** circle = status/info; rounded square = action; downward wedge = threat (echoes the enemy point); arch frame = selected/primary context (echoes the gate).
+- No hairline rules or sharp 90° corners anywhere in the UI.
+
+### 3.6 Hero vs supporting
+- **Build:** hero = the piece under the cursor and the keep; everything else supports.
+- **Test:** heroes = enemies, fire and damage, winning through colour and motion, not size. Buildings become the stage.
+- **Review:** hero = damaged geometry (outline breaks + Kiln Core).
+- **Rule:** at most two hero elements pushed at once per state.
+
+## 4. Color System
+
+### 4.1 Primary palette (7)
+
+| Name | Hex | Value (L*) | Role / meaning | vs. placeholder |
+|---|---|---|---|---|
+| Kiln Stone | lit `#CFC2B1` / shade `#B0A393` | ~79 / ~68 | Walls, towers, keep body. "Built and holding." | Adjusts `#CDC1B5`/`#B6ABA5`: warmer shade, less pink |
+| Terracotta | `#B06F58` | ~54 | Default roof, tower caps. "Home, warmth." | Adjusts; house variant roofs kept (§4.3) |
+| Timber | `#7A5646` | ~40 | Gate doors, roof rims, framing. "Joinery, the handmade." | Merges `#866354` and `#8D584C` |
+| Tabletop | `#938F70`, grooves `#837F62` | ~59 | Ground. "The board, not land." | **Replaces** pale green (read as landscape, Townscaper-adjacent, broke 1.3) |
+| Siege Indigo | `#2E3A8F` | ~27 | Enemies, spawn markers. "Threat / who." | New |
+| Ember Gold | `#FFB43C` (emissive) | ~79 | Tower fire, projectiles. "Our defence answering." | New |
+| Kiln Core | `#8C2A1C`; Test-only crack rim `#E8622C` | ~31 | Exposed damage, breaches. "What was lost." | New |
+
+- **Saturation cap:** built-world colours (rows 1–4 and house variants) stay at chroma ≤ ~25. Test agents (rows 5–7) sit at chroma ≥ 45. This band split enforces 1.2.
+- **Value ladder:** Stone (79) > Tabletop (59) > Terracotta (54) > Timber (40) > Kiln Core (31) > Indigo (27). Ember (79) separates by motion and bloom, not value.
+
+### 4.2 Why these meanings
+- **Indigo = threat.** The only cool, saturated mass in a warm, low-saturation world; complementary to every built material, so enemies cannot camouflage. Large value gap against the ground (1.2).
+- **Gold = defence.** Fire-coloured, the brightest light source in Test. Indigo vs Gold is the blue/yellow axis, which survives red-green colour blindness.
+- **Kiln Core = damage.** The "raw inner material" of 1.2: unglazed, deep-fired clay under the stone glaze, fitting the fired-clay anchor. ~48 L* below lit stone, so it scans from overhead.
+- **Tabletop olive-ochre.** Neutral enough that the buildings own the warmth, dark enough that stone pops, light enough that Indigo walkers read as dark figures.
+
+### 4.3 Semantic usage
+
+| Meaning | Colour | Backup (non-colour) | Notes |
+|---|---|---|---|
+| Danger / threat | Siege Indigo | Downward-wedge icon; spawn posts on the plinth | Danger is coloured by who threatens |
+| Damage | Kiln Core (+ ember rim during Test) | Outline break, rubble apron, 3 tiers (chip / crack / breach) | Never used in Build |
+| Tower fire / projectiles | Ember Gold | Motion trail, muzzle-flash shape | Emissive only |
+| Selection / hover preview | Chalk `#FFF6E5` rim + 35% ghost fill, inner line `#6B5E52` | Arch-bracket cursor, rim thickness | Build only |
+| Invalid placement | Desaturated `#8C8580` ghost + diagonal hatch | X stamp icon | **Never red** — red means damage |
+| Keep | Kiln Stone body + Verdigris cap `#5F9488` + pennant | Tallest, unique stepped silhouette | Verdigris is reserved for the keep: the only static cool accent |
+| Gate | Timber door + iron hardware `#4A4744` | Arch void | Under attack: Kiln Core crack rim like any piece |
+
+**House variants (kept, within the cap):** plaster `#E5CDB8`, `#D6C8B7`, `#E7BAA4`, `#C3D1C4`; roofs `#BD8066`, `#A77C71`, `#B67462`, `#9C7E77`. `#C3D1C4` is the coolest variant; acceptable because static and desaturated, but never used for selection.
+
+### 4.4 Per-state temperature rules (no biomes)
+- **Build:** neutral-warm grade, full built-world saturation. No Gold or Core on screen. Indigo appears only as the enemy path preview (story 014): a thin dotted line at reduced opacity and its breach stamps, threat shown ahead of time. Torches (story 030) stay unlit.
+- **Test:** warm key, cool fill. World −15%; agents keep full saturation. Crack rim `#E8622C` active.
+- **Review:** neutral-cool grade. Emissives off (no Gold, no rim). Kiln Core at full strength.
+- **Win:** warm grade, world +10%. Keep cap and pennant bloom.
+- **Lose:** cool grade, world −40%. Indigo and Kiln Core exempt.
+- **Menu/Gallery:** neutral studio grade, dark backdrop falloff `#2A2420`.
+
+### 4.5 UI palette
+
+| Token | Hex | Use |
+|---|---|---|
+| Glaze Cream | `#F2E8D8` | Panels |
+| Kiln Ink | `#2E2622` | Body text and icons on cream |
+| Fired Terracotta | `#96523D` | Primary action button (cream text, ~4.8:1) |
+| Panel Shade | `#D9CBB6` | Secondary buttons, dividers |
+| Chalk | `#FFF6E5` | Focus and selection outline |
+
+**Divergence from the world:** higher contrast; all text meets WCAG AA (4.5:1). Terracotta darkened from `#B06F58` to pass contrast. Siege Indigo, Ember Gold and Kiln Core appear in UI only tied to their world meaning (wave/enemy counts, tower stats, damage report) — never as decoration or button colour.
+
+### 4.6 Colourblind safety
+
+| Pair at risk | Deficiency | Required backup |
+|---|---|---|
+| Kiln Core vs Timber | Protan/deutan (both dark brown) | Damage always changes geometry (chips, rubble, outline breaks); Test crack rim adds a value spike |
+| Kiln Core vs Terracotta roof | Protan | Value gap (31 vs 54); damage is jagged holes, roofs are whole planes |
+| Verdigris keep cap vs Tabletop | Deutan | Keep identified by silhouette (tallest, stepped) + pennant motion |
+| Siege Indigo vs Kiln Core | Tritan, low light | Enemies move on the ground; damage is static on buildings. Distinct audio cues for enemy spawn and piece damaged/breached (owned by audio-director) |
+| Ember Gold vs crack rim `#E8622C` | Deutan/tritan | Gold moves as tracers; rim is static in cracks and stops in Review |
+| Chalk preview vs light plaster | All (low value gap) | Dark inner line `#6B5E52` + arch-bracket cursor shape |
+
+- **Required:** a colourblind-mode option that swaps Siege Indigo to a higher-value violet and outlines enemies (specifics: accessibility-specialist).
+- **Validation:** check every Test screenshot in greyscale and with deuteranopia/protanopia/tritanopia simulation before sign-off.
+
+## 5. Character Design Direction
+
+*Serves: 1.2 (threat is loud), 1.3 (toy you could hold); the pitch's "watch" during Test.*
+
+- **No player avatar.** The player is the builder's hand. Its only visual presence is the Chalk hover ghost and the arch-bracket cursor (§4.3), never a figure on the board.
+- **Characters = enemy walkers only.** No NPCs or allies in the MVP. Towers defend without visible soldiers, so any moving figure on the board is a threat by definition.
+- **Tell-apart rule:** all walkers share the Siege Indigo pebble body and forward lean (§3.3); archetypes differ by their single trait only. A walker is never as tall as a wall.
+- **Pose and motion:** toy-like and stiff, like wind-up tin soldiers. Rigid body with a rocking waddle (~±8° roll); no limb articulation; no facial expression. Hit: quick squash-and-recoil. Defeated: tips over and stays down until Review.
+- **LOD philosophy:** only silhouette + the one trait survive at game distance. No faces (at most one Chalk eye-slit); no texture detail on bodies; flat Indigo with baked AO. At the far camera (~6 units) a walker reads as a dark wedge-topped pebble, and that is sufficient.
+- **Design test:** if a character detail cannot be seen at 24 px on screen, cut it.
+
+## 6. Environment Design Language
+
+*Serves: 1.1 (shape is the language), 1.2 (quiet world, marked only by the siege), 1.3 (toy you could hold).*
+
+- **Architecture:** an invented toy-medieval tradition: fired-clay stone walls, lime-plaster houses, terracotta roofs, timber joinery. Not tied to any real culture or period (no Gothic tracery, onion domes, Japanese roofs). Forms come only from the solver vocabulary (§3.2), and every variation is chosen by rule, never by the player.
+  - **Roofs (story 022):** gabled for a one-cell-wide chain, hipped for a compact block of 4+ cells, a valley where an L or T footprint meets; chimneys in Kiln Stone on the ridge. All in Terracotta and the house-variant roofs (§4.3).
+  - **House styles (story 022):** two to three, chosen from context: stone ground floor (Kiln Stone) for a house against a wall, timber-framed upper storey (Timber framing on plaster) for a house on a terrace, plain plaster otherwise. Styles change construction, never palette; the four player façade colours apply to every style.
+  - **Wall-top defences (story 021):** arrow slits as dark rounded-slot voids, hoardings as chunky Timber galleries, machicolations as Kiln Stone corbels; chunky per §3.1, chosen by height.
+  - **Masonry:** one masonry style.
+- **Texture philosophy:** stylised flat colour, not PBR. Matte materials with little roughness variation and one subtle surface pattern per material (roof tile courses, stone coursing, plaster grain at very low contrast). Softness comes from shape and light: baked or screen-space AO plus the warm key (§2.1). No normal-map grime, moss, dirt or weathering in Build — a quiet world is marked only by the siege (1.2), and a glazed toy is clean (1.3).
+- **Prop density by area:**
+  - Buildable cells: zero props, except automatic decor that belongs to a piece (banners on towers and gatehouses, torches by doors and on walkways) and toy trees on empty cells away from blocks (story 030).
+  - Board rim: sparse — at most a few pebbles or stumps per edge.
+  - Courtyard terraces: paving only.
+  - Spawn edges: posts or notches only (§3.4).
+- **Environmental storytelling (no text):**
+  - Damage tiers: chip → crack → breach (§4.3).
+  - Rubble aprons fall on the side the attack came from.
+  - Kill notches and crown soot only on towers that fired; cleared at each new wave.
+  - House colour variants let the player build readable "neighbourhoods".
+  - Nothing is pre-placed for story; every mark is caused by play. Automatic decor is caused by play too: it follows the shape the player built and the siege. Banners fall with their tower; torches go out at a breached gate.
+  - **Decor in each state (story 030):** Build is still (banners hang static, torches unlit; 2.1); Test lights torches with a small Ember Gold flicker and lets banners sway; Review leaves them unlit and still.
+  - **Decor colours:** banners use the house-variant roof colours (§4.3), never Siege Indigo, Ember Gold, Kiln Core or Verdigris (the keep's pennant stays unique).
+- **Design test:** if an environment element exists for flavour and neither the player's shape nor the siege caused it, it does not go on the board. If the player would have to place it by hand, it is not decor we make.
+
+## 7. UI/HUD Visual Direction
+
+*Serves: 1.1 (stamp icons from the piece silhouettes), 1.3 (clay-tile UI shares the world's material family); the feel line (calm Build UI, tense but legible Test).*
+
+### 7.1 Art view
+- **HUD type:** screen-space HUD built from rounded "clay tile" panels (§3.5, UI palette §4.5), anchored to screen corners so the diorama owns the centre.
+- **Diegetic elements:**
+  - Keep health lives on the keep itself: the pennant lowers as health falls, and the keep cracks in Kiln Core tiers (§4.3).
+  - Wave progress shows as clay tokens along the board rim.
+- **Typography:** one rounded humanist sans; bold for headings, medium for body. Size hierarchy at 1080p: 32 / 24 / 18 / 16 px. No serif or blackletter "medieval" fonts — the medieval read comes from the world, not the type.
+- **Iconography:** stamp/token style, single heavy outline, filled silhouettes from §3.2.
+- **Animation feel:** tiles press in with a small squash (~120 ms); panels slide on with a soft overshoot (~200 ms). Nothing loops at idle except the Build hover pulse (§2.1).
+
+### 7.2 UX view
+- **Interaction fit:** Build is precise mouse painting; the help panel and hover prediction ("Place House • 1 nearby piece changes") must stay readable over a busy board, so panels are opaque Glaze Cream, never translucent.
+- **Accessibility floor:**
+  - Minimum text 16 px at 1080p, scaling with resolution.
+  - Every status pairs colour with an icon and a number.
+  - No flashing faster than 3 Hz.
+  - Every Build action keeps a keyboard shortcut.
+  - No critical information is hover-only (platform notes).
+- **Feedback:** after each wave, Review names what failed in text (e.g. "Breach at gate · 3 pieces lost"), not only in 3D.
+
+### 7.3 Decided conflict: keep health
+- **Art view:** keep health is diegetic only (pennant + cracks).
+- **UX view:** the orbit camera can put the keep off-screen or behind towers during Test, hiding health exactly when it matters.
+- **Decision (2026-11-30, by the project owner):** diegetic only. Accepted trade-off: keep health can be hidden by the camera. Revisit if playtests show players losing track of the keep during Test; the fallback is a screen-space keep health bar in the HUD.
+
+## 8. Asset Standards
+
+*Engine: Unity 6000.3.10f1 (6.3 LTS), URP. Budgets from `.claude/docs/technical-preferences.md` (none set in `project.yaml`): 60 fps, 16.6 ms frame, < 2000 draw calls per frame.*
+
+### 8.1 Art view
+- **What is authored:** most pieces (walls, houses, roofs, rims, towers) are generated at runtime. Authored assets are few: enemy walkers, keep cap and pennant, rim props, UI icons, one font family.
+- **Formats:** FBX for authored meshes; PNG for textures and UI rasters; one font family.
+- **Naming:** `[category]_[name]_[variant]_[size].[ext]` — e.g. `enemy_walker_basic_01.fbx`, `prop_pebble_02.fbx`, `ui_icon_wall_64.png`. C# files follow the coding standard (PascalCase matching the class).
+- **Texture tiers:** flat colour first. Pattern textures (roof tile courses, stone coursing, plaster grain): 256 px. Keep cap/pennant: 512 px. UI icons: authored at 256, exported at 64 and 128.
+- **LOD:** one LOD for pieces and walkers — detail lives in the silhouette, not in triangles (§5).
+- **Look requirements:** soft shadows, ambient occlusion, bloom and per-state colour grading across the six lighting states (§2).
+
+### 8.2 Technical view
+- **Draw calls (< 2000):** one GameObject per cell with several child meshes and per-variant materials makes draw calls grow with castle size. Shared material instances let the SRP Batcher help; vertex colour or a palette texture would cut material count further (engineering choice — not decided here).
+- **Bevels (§3.1):** add vertices, not draw calls; they fit the draw-call budget.
+- **Not set:** no memory ceiling, no texture memory budget, no poly budget per asset category, no minimum-spec hardware. These are recorded as unset, not invented; set them before content production scales.
+- **Unverified:** URP specifics (GPU Resident Drawer behaviour, SSAO cost, post-processing cost at 16.6 ms) are not covered by `docs/engine-reference/unity/`; treat them as unverified until profiled.
+
+### 8.3 Decided conflict: post-processing stack
+- **Ideal standard:** SSAO, bloom, vignette, per-state colour grading and soft shadows in every state (§2.7).
+- **Constrained standard:** baked or vertex-colour AO, colour grading and bloom only; no SSAO, no vignette.
+- **Decision (2026-11-30, by the project owner):** document both. Build to the ideal standard; once a minimum-spec machine is profiled, drop to the constrained standard per state wherever the 16.6 ms frame budget is exceeded. Per-state mood must still read under the constrained standard through sun angle, light temperature and grading alone.
+
+## 9. Reference Direction
+
+**Not a visual reference — Townscaper.** Mechanical reference only (irregular grid, self-assembling pieces). Take nothing visual: no pastel water, floating islands or pastel palette (§4.1 replaced its pale green ground).
+
+### 9.1 Tiny Glade (game)
+- **Take:**
+  - Assembly as reward: a painted stroke resolving into finished form in front of you — crenels, arches and roof rims appearing as the shape grows, with a small settle squash (§2.1, §3.2).
+  - Chunky masonry: rounded, oversized stones and generous bevels, so a wall reads as one solid mass, not a pile of bricks (§3.1, bevel ≥ 8%).
+- **Avoid:**
+  - Painterly landscape: grass, flowers, trees, ivy, rolling terrain, water. Our ground is a flat tabletop (§3.4).
+  - Pastel washes, haze, watercolour bloom in Build; our softness is bevels and AO (§1.3).
+  - Organic, uneven field-stone wobble; our pieces look fired and moulded, regular.
+  - Green-gold meadow colours; built-world chroma stays ≤ ~25 (§4.1).
+
+### 9.2 Glazed and unglazed fired-clay miniatures (ceramic village houses, terracotta figurines)
+- **Take:**
+  - Surface response: matte bisque on lit faces; thin glaze pooling slightly darker in recesses and at crenel bases — what our AO should imitate (§2.1).
+  - Chipped glaze exposing darker raw clay: the direct model for Kiln Core damage (§1.2, §4.2).
+- **Avoid:**
+  - Folk-pottery decoration: painted florals, regional motifs, culture-specific forms (§6: the tradition is invented).
+  - Glossy, wet-looking glaze with sharp speculars; we stay matte (§6).
+  - Kiln flaws (crazing, drips, speckle) in Build; marks come only from play (§6).
+
+### 9.3 Classic wooden toy castle and block sets (painted beech blocks, turned-wood figures)
+- **Take:**
+  - One painted primitive per piece, one flat colour; identity is the outline (§1.1, §3.2).
+  - Cone and crown tower caps wider than the shaft (§3.2).
+  - Turned-wood figure construction for walkers: rounded body, flat base, no limbs (§3.3, §5).
+  - The stiff, rocking waddle of a wind-up or push-along toy (§5).
+- **Avoid:**
+  - Primary red/blue/yellow toybox colours; only Test agents get saturation (§4.1).
+  - Visible wood grain on stone, plaster or roofs; wood is only the Timber role.
+  - Peg-doll faces and painted features (§5).
+  - Studs, knobs or anything reading as a branded building toy.
+
+### 9.4 Tabletop diorama and miniature photography (model-maker display shots, tilt-shift)
+- **Take:**
+  - The board as plinth: visible bevelled edge, tight contact shadows where pieces meet the board (§3.4).
+  - Menu/Gallery staging: three-point studio light, rim separation, dark falloff at the table edge (§2.6, `#2A2420`).
+  - Camera height: looking down at a model on your desk, never eye level inside the castle.
+- **Avoid:**
+  - Heavy tilt-shift depth of field in Build, Test or Review — it hides grid grooves and breaks readability at ~6 units. At most a light touch in Gallery.
+  - Model-railway realism: flocked grass, static-grass tufts, weathering powders, scenic backdrops (§6).
+  - Glass display cases or vitrine reflections.
+
+### 9.5 Aardman stop-motion (practical miniature lighting)
+- **Take:**
+  - Light as storyteller on a small set: one clear key with real warm/cool bounce; mood changes by moving or recolouring lights, not changing the set — our "only light, grade and agents change" rule (§2, §2.7).
+  - Hard, long practical shadows for Test's raking sun, so gaps and arches read as dark negative space (§2.2).
+  - *Optional, not a rule:* walker animation on twos (12 fps steps) for toy feel; confirm with whoever owns animation feel.
+- **Avoid:**
+  - Plasticine surfaces: thumbprints, smears, deforming buildings. Our clay is fired and rigid; only the settle squash and walker hit-recoil deform.
+  - Expressive faces, eyebrows, character acting (§5).
+  - Cosy warm lighting in every scene; Review is overcast and clinical, Lose drains to cool dusk (§2.3, §2.5).
+
+**Ownership:** Tiny Glade owns assembly and settle; ceramic miniatures own surface and damage; wooden toy sets own silhouette, colour blocking and walker construction; diorama photography owns board, framing and menu staging; Aardman owns per-state lighting and shadow.

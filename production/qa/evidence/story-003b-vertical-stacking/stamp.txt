@@ -1,0 +1,11 @@
+Reviewed-Content-Hash: Assets/Scripts/Building/BlockPlacementController.cs 31b20a86911568fcbb619c9f7e56108fd1e2f33e
+Reviewed-Content-Hash: Assets/Scripts/Building/BuildSettings.cs 1abd27a187b317192c847a9072591fff91458803
+Reviewed-Content-Hash: Assets/Scripts/Building/CastleState.cs 7606ca4b3541d066112dc4b8be6107f7a7f31cc3
+Reviewed-Content-Hash: Assets/Scripts/Building/Editor/BlockPlacementPreviewBuild.cs 6597632ab6fc00baf8f87710bf4877f0daedcc5a
+Reviewed-Content-Hash: Assets/Scripts/Building/BlockPlacementPreview.unity 137959a34ef8689c291d05e8c270c1a869fc1d7c
+Reviewed-Content-Hash: Assets/Scripts/TileSolver/TilePieceCatalog.cs 8e88c7cd289b54b933515b11a744abad4b0b2780
+Reviewed-Content-Hash: Assets/Scripts/TileSolver/TileSolverModel.cs 27665723f449eb6a56b3b3c7b1fefdd4d061eb28
+Reviewed-Content-Hash: Assets/Scripts/TileSolver/TileSolverView.cs be1341dbd29900222165c88b59b4e04076c17fe8
+Reviewed-Content-Hash: Assets/Scripts/TileSolver/Editor/TileSolverPreviewBuild.cs 260a877178e9af9ef4e0c749cd87746f64716274
+Reviewed-Content-Hash: Assets/Scripts/TileSolver/TileSolverPreview.unity 3785e8573389ce75c8140a159e7f130e7a2ae137
+Reviewed-Content-Hash: Assets/Scripts/TileSolver/PreviewTilePieceCatalog.asset 9eb3016f44982a2b6c52139ef0a1607344b53da1

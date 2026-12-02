@@ -1,0 +1,6 @@
+Reviewed-Content-Hash: Assets/Scripts/Building/BlockPlacementController.cs 02dc3aaa8dd44cc4ea9f52e118b28abb5b16ec05
+Reviewed-Content-Hash: Assets/Scripts/Building/CastleState.cs fb514201b9ba121e4eca4583c89f5ba99314b662
+Reviewed-Content-Hash: Assets/Scripts/Building/Editor/BlockPlacementPreviewBuild.cs 473e813231e07718a99ccca462f9d29582a21ba6
+Reviewed-Content-Hash: Assets/Scripts/Building/BlockPlacementPreview.unity b59771c2c048bd5e405972d2023118e4f7695c28
+Reviewed-Content-Hash: Assets/Scripts/Camera/OrbitCamera.cs f5acd4ef6885c698224b8e870cb9445cffd092b4
+Reviewed-Content-Hash: Assets/Scripts/TileSolver/TileSolverPreview.unity 4b3fd9e0d5a44c51ba02b526492da064c31bc7e9

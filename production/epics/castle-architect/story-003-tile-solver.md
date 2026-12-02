@@ -1,12 +1,12 @@
 # Story 003: Tile solver and placeholder pieces
 
 > **Epic**: castle-architect
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Core
 > **Type**: Logic
 > **Estimate**: L
 > **Manifest Version**: N/A (minimal — no control manifest)
-> **Last Updated**: [set by /dev-story when implementation begins]
+> **Last Updated**: 2026-11-01
 
 ## Context
 
@@ -54,8 +54,19 @@
 
 ## Files
 
-- Assets/Scripts/TileSolver/*.cs
-- Assets/Tests/EditMode/TileSolver/TileSolverTests.cs
+- Assets/Scripts/TileSolver/TilePieceCatalog.cs
+- Assets/Scripts/TileSolver/TileSolverSettings.cs
+- Assets/Scripts/TileSolver/TileSolverModel.cs
+- Assets/Scripts/TileSolver/TileSolverView.cs
+- Assets/Scripts/TileSolver/Editor/TileSolverPreviewBuild.cs
+- Assets/Scripts/TileSolver/PreviewTilePieceCatalog.asset
+- Assets/Scripts/TileSolver/FallbackPreview.mat
+- Assets/Scripts/TileSolver/WallPiecePreview.mat
+- Assets/Scripts/TileSolver/CornerPiecePreview.mat
+- Assets/Scripts/TileSolver/TowerPiecePreview.mat
+- Assets/Scripts/TileSolver/GatePiecePreview.mat
+- Assets/Scripts/TileSolver/KeepPiecePreview.mat
+- Assets/Scripts/TileSolver/TileSolverPreview.unity
 
 ---
 
@@ -80,3 +91,13 @@
 
 - Depends on: `production/epics/castle-architect/story-002-block-placement-camera.md`
 - Unlocks: `production/epics/castle-architect/story-006-health-win-lose.md`, `production/epics/castle-architect/story-007-auto-firing-towers.md`
+
+---
+
+## Completion Notes
+
+**Completed**: 2026-11-01
+**Criteria**: 7/7 passing. A first run found AC-3 failing (gate misaligned, not a real gate); it was fixed and re-verified.
+**Deviations**: ADVISORY: placeholder piece proportions hardcoded in `TileSolverView.cs` (TD-001); validation is an editor menu command, not an automated test (TD-002).
+**Test Evidence**: tests waived at qa.level minimal; validation log `production/qa/evidence/story-003-tile-solver/03-validate-solver-unity.txt`; screenshots 01–03 in the same folder.
+**Reviewed by**: self, no independent review (solo mode)

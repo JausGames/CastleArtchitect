@@ -51,10 +51,29 @@ in `WaveData.json` (0.081 gives 0.162 units, 0.45 of a one-block wall of 0.36 un
 | `apron_chunks` | chunks | Rubble in the apron on the side the attack came from. |
 | `apron_length` | cell edge | Apron reach past the cell edge. |
 | `apron_spread_degrees` | degrees | Half-angle of the apron fan. |
-| `scorch_radius` | cell edge | Scorch mark radius at a tower that fired. |
-| `scorch_offset` | cell edge | Push of the scorch toward the target fired at. |
-| `scorch_thickness` | world units | Scorch thickness. |
-| `scorch_width_ratio` | fraction of scorch length | Width of the burn streak across the firing line; the streak is turned toward the target. |
+
+## marks
+
+Tower kill marks (story 012, art bible 4.3 and 6). "Shaft" is the tower column's diameter, measured from the drawn
+tower. The notch and crown bands are Ember Gold `#FFB43C` (the shot material); soot is the Recess colour darkened.
+Nothing is thinner than 0.05 world units (art bible 3.1), so a very small height is raised to that.
+
+| Key | Unit | Meaning |
+|---|---|---|
+| `notch_cap` | notches | Notches a tower can show. The kill after this many replaces them with the crown band; later kills add nothing. |
+| `notch_height` | blocks | Height of one notch band. |
+| `notch_first_lift` | blocks | Height of the first notch's bottom above the ground. Keep above the footing (0.16). |
+| `notch_spacing` | blocks | Distance from one notch's bottom to the next. Shrunk when needed so `notch_cap` notches fit under the tower top. |
+| `notch_radius_over_shaft` | multiple of shaft radius | How far a notch stands out of the shaft. |
+| `crown_height` | blocks | Height of the crown band, whose top is the top of the shaft (under the platform and crenels). |
+| `crown_radius_over_shaft` | multiple of shaft radius | How far the crown band stands out of the shaft. Keep below the platform's 1.24. |
+| `soot_merlon_count` | crenels | Crenels stained, centred on the one facing the first shot. Odd values stay centred. |
+| `soot_ring_radius` | shaft | Distance of a crenel's centre from the tower axis. Matches the crenels `TileSolverView.DrawTower` builds (0.52). |
+| `soot_radial_size`, `soot_tangent_size` | shaft | Crenel size outward and along the ring. Matches `DrawTower` (0.23, 0.16). |
+| `soot_height` | blocks | Crenel height. Matches `DrawTower` (0.22). |
+| `soot_lift` | blocks | Height of the crenel centres above the tower top. Matches `DrawTower` (0.20). |
+| `soot_grow` | multiple | Size of the soot over a crenel; above 1 so it covers the stone. |
+| `soot_darkness` | 0 to 1 | How far the soot colour is taken from Recess `#49404B` toward black. |
 
 ## range
 
