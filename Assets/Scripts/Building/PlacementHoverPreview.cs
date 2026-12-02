@@ -32,6 +32,24 @@ namespace CastleArchitect.Building
 
         internal string Description { get; private set; }
 
+        /// <summary>The cell the ghost is drawn for, or null when nothing is hovered.</summary>
+        internal CellAddress? HoveredCell => _lastCell;
+
+        /// <summary>Block type of the hovered placement (valid while <see cref="HoveredCell"/> is set).</summary>
+        internal string HoveredTypeId => _lastType;
+
+        /// <summary>Colour index of the hovered placement (valid while <see cref="HoveredCell"/> is set).</summary>
+        internal int HoveredColorIndex => _lastColor;
+
+        /// <summary>Whether the hover is a Shift repaint of an existing block rather than a placement.</summary>
+        internal bool HoveredRepaint => _lastRepaint;
+
+        /// <summary>Whether the hovered placement (or repaint) is allowed.</summary>
+        internal bool HoveredValid { get; private set; }
+
+        /// <summary>Goes up whenever the hover changes (a redraw or a hide), so views that follow it rebuild only then.</summary>
+        internal int HoverVersion { get; private set; }
+
         /// <summary>True when <see cref="Description"/> says the placement cannot happen.</summary>
         internal bool DescribesInvalid { get; private set; }
 
@@ -89,6 +107,8 @@ namespace CastleArchitect.Building
             _lastCell = null;
             Description = null;
             DescribesInvalid = false;
+            HoveredValid = false;
+            HoverVersion++;
         }
 
         internal void Show(CellAddress cell, string typeId, int colorIndex, float levelHeight,
@@ -109,6 +129,8 @@ namespace CastleArchitect.Building
                 _state.TryGetBlock(cell, out BlockRecord existing) &&
                 existing.TypeId != _state.KeepTypeId :
                 _state.CanPlace(cell, typeId, colorIndex);
+            HoveredValid = valid;
+            HoverVersion++;
             CellShape shape = !valid ? CellShape.Empty : repaint ?
                 _state.Classify(cell) : _state.PreviewClassify(cell, cell, typeId, colorIndex);
             int bridgeSide = -1;

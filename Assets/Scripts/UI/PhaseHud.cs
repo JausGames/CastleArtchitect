@@ -75,7 +75,9 @@ namespace CastleArchitect.UI
             Keyboard keyboard = Keyboard.current;
             if (keyboard == null) return;
             if (keyboard.enterKey.wasPressedThisFrame) PressPrimary();
-            else if (keyboard.rKey.wasPressedThisFrame) _director.RestoreCastle();
+            // Ctrl+R, because a plain R is held to show every tower's range (story 015).
+            else if (keyboard.rKey.wasPressedThisFrame &&
+                (keyboard.leftCtrlKey.isPressed || keyboard.rightCtrlKey.isPressed)) _director.RestoreCastle();
         }
 
         private void PressPrimary()
@@ -142,7 +144,7 @@ namespace CastleArchitect.UI
             {
                 Rect restore = RestoreButton(phase);
                 restore.position += slid;
-                if (_ui.Button(restore, "restore", "Restore pre-wave castle", "R", false))
+                if (_ui.Button(restore, "restore", "Restore pre-wave castle", "Ctrl+R", false))
                     _director.RestoreCastle();
             }
         }

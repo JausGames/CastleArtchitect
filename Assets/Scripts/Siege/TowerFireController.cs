@@ -3,6 +3,7 @@ using CastleArchitect.Building;
 using CastleArchitect.Grid;
 using CastleArchitect.TileSolver;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 namespace CastleArchitect.Siege
 {
@@ -45,6 +46,10 @@ namespace CastleArchitect.Siege
         private readonly Dictionary<int, int> _tops = new Dictionary<int, int>();
         private readonly List<int> _gone = new List<int>();
         private readonly List<Shot> _shots = new List<Shot>();
+        private TowerRangeView _ranges;
+
+        /// <summary>The tower range rings (story 015); null until the castle exists.</summary>
+        public TowerRangeView Ranges => _ranges;
 
         /// <summary>Bind scene references when authoring a preview through Unity Editor APIs.</summary>
         public void Configure(SiegeDirector director, GridRenderer grid, TextAsset towerData, Material shotMaterial)
@@ -61,6 +66,7 @@ namespace CastleArchitect.Siege
         {
             if (_director != null) _director.Phases.PhaseChanged -= OnPhaseChanged;
             if (_castle != null) _castle.StateChanged -= MarkStale;
+            _ranges?.Dispose();
         }
 
         private void Update()
@@ -77,7 +83,15 @@ namespace CastleArchitect.Siege
                 _scorchRoot = new GameObject("Tower Scorch").transform;
                 _scorchRoot.SetParent(_grid.transform, false);
             }
-            if (_director.Phases.Current != GamePhase.Test) return;
+            bool testing = _director.Phases.Current == GamePhase.Test;
+            // Range rings: Build and Review only, never in Test or behind an end screen (story 015).
+            if (_ranges == null)
+                _ranges = new TowerRangeView(_grid.transform, _grid.Data, _castle, _settings, _look.Range,
+                    _director.Placement.BlockHeight);
+            Keyboard keyboard = Keyboard.current;
+            _ranges.Tick(!testing && _director.EndState == SiegeEndState.None, keyboard != null && keyboard.rKey.isPressed,
+                _director.Placement.HoverPreview, _director.Placement.HoverHitQuad);
+            if (!testing) return;
 
             if (_towersStale) RefreshTowers();
             FlyShots(Time.deltaTime);
@@ -98,14 +112,7 @@ namespace CastleArchitect.Siege
         private void RefreshTowers()
         {
             _towersStale = false;
-            _tops.Clear();
-            foreach (KeyValuePair<CellAddress, BlockRecord> block in _castle.Blocks)
-            {
-                CellAddress cell = block.Key;
-                if (_castle.Classify(cell) != CellShape.Tower) continue;
-                if (!_tops.TryGetValue(cell.QuadIndex, out int top) || cell.HeightStep > top)
-                    _tops[cell.QuadIndex] = cell.HeightStep;
-            }
+            TowerRangeView.CollectTowerTops(_castle, _tops); // the same towers the range rings show
 
             _gone.Clear();
             foreach (int quad in _towers.Keys)

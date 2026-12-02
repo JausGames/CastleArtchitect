@@ -55,3 +55,23 @@ in `WaveData.json` (0.081 gives 0.162 units, 0.45 of a one-block wall of 0.36 un
 | `scorch_offset` | cell edge | Push of the scorch toward the target fired at. |
 | `scorch_thickness` | world units | Scorch thickness. |
 | `scorch_width_ratio` | fraction of scorch length | Width of the burn streak across the firing line; the streak is turned toward the target. |
+
+## range
+
+Tower range rings (story 015, art bible 4.3 selection colours). The rim is Chalk `#FFF6E5` with a keyline `#6B5E52`
+just inside it; the fill inside a full ring is the keyline colour, so where rings overlap the fills stack and shared
+coverage reads darker. Never Ember Gold, which means fire. The radius is not data: it is the ground reach of
+`TowerData.json`'s range, `TowerFireSettings.GroundReachFor`, measured from the top of the tower as the siege does.
+
+| Key | Unit | Meaning |
+|---|---|---|
+| `ring_width` | world units | Width of the Chalk rim. Raised to 0.05 (art bible 3.1) if smaller. |
+| `keyline_width` | world units | Width of the dark keyline just inside the rim. |
+| `ring_alpha` | 0 to 1 | Opacity of a full ring: a tower's range, or the range a hovered placement would give it. |
+| `before_alpha` | 0 to 1 | Opacity of the tower's current ring, drawn beside the ring a placement would give it. |
+| `lost_alpha` | 0 to 1 | Opacity of the dashed ring a tower would lose (the placement turns it into a wall or house). |
+| `fill_alpha` | 0 to 1 | Opacity of the fill inside each full ring. Overlaps stack. |
+| `dash_count` | dashes | Dashes around a lost ring. |
+| `dash_fill` | 0 to 1 | Drawn fraction of each dash period. |
+| `ground_lift` | world units | Height of the rings above the ground, so they do not flicker against it. |
+| `segments` | segments | Segments around a full circle (at least 12). |

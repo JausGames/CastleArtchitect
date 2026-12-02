@@ -49,5 +49,18 @@ namespace CastleArchitect.Siege
 
         /// <summary>Range in world units of a tower whose column is <paramref name="heightInBlocks"/> blocks tall.</summary>
         public float RangeFor(int heightInBlocks) => BaseRange + RangePerHeightStep * (heightInBlocks - 1);
+
+        /// <summary>
+        /// Horizontal reach on the ground of a tower <paramref name="heightInBlocks"/> blocks tall whose muzzle stands
+        /// <paramref name="muzzleHeight"/> world units above the ground: the radius of the circle of ground points within
+        /// <see cref="RangeFor"/> of the muzzle (the siege measures range from the muzzle, in 3D). Zero when the range
+        /// does not reach the ground. Story 015 draws the range ring at this radius.
+        /// </summary>
+        public float GroundReachFor(int heightInBlocks, float muzzleHeight)
+        {
+            float range = RangeFor(heightInBlocks);
+            float squared = range * range - muzzleHeight * muzzleHeight;
+            return squared > 0f ? Mathf.Sqrt(squared) : 0f;
+        }
     }
 }

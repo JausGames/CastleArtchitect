@@ -46,5 +46,17 @@
     "scorch_offset": 0.25,
     "scorch_thickness": 0.05,
     "scorch_width_ratio": 0.6
+  },
+  "range": {
+    "ring_width": 0.05,
+    "keyline_width": 0.02,
+    "ring_alpha": 0.95,
+    "before_alpha": 0.45,
+    "lost_alpha": 0.6,
+    "fill_alpha": 0.2,
+    "dash_count": 24,
+    "dash_fill": 0.55,
+    "ground_lift": 0.012,
+    "segments": 96
   }
 }

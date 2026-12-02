@@ -113,7 +113,36 @@ namespace CastleArchitect.Siege
             public float scorch_width_ratio;
         }
 
-        [Serializable] private sealed class FileDto { public WalkerLook walker; public ShotLook shot; public DamageLook damage; }
+        /// <summary>
+        /// Tower range rings (story 015, art bible 4.3 selection colours): a Chalk rim with a dark inner keyline on the
+        /// ground, over a faint fill that darkens where rings overlap. Widths are world units; alphas are 0 to 1.
+        /// </summary>
+        [Serializable]
+        public sealed class RangeLook
+        {
+            /// <summary>Width of the Chalk rim, in world units (at least 0.05, art bible 3.1).</summary>
+            public float ring_width;
+            /// <summary>Width of the dark inner keyline just inside the rim, in world units.</summary>
+            public float keyline_width;
+            /// <summary>Opacity of a full ring (rim and keyline).</summary>
+            public float ring_alpha;
+            /// <summary>Opacity of the ring a tower has now, drawn faded beside the ring a placement would give it.</summary>
+            public float before_alpha;
+            /// <summary>Opacity of the dashed ring a tower would lose (it would become a wall or house).</summary>
+            public float lost_alpha;
+            /// <summary>Opacity of the fill inside each ring; overlapping fills stack, so shared coverage reads darker.</summary>
+            public float fill_alpha;
+            /// <summary>Number of dashes around a lost ring.</summary>
+            public int dash_count;
+            /// <summary>Fraction of each dash period that is drawn (the rest is the gap).</summary>
+            public float dash_fill;
+            /// <summary>Height of the rings above the ground, in world units, so they do not flicker against it.</summary>
+            public float ground_lift;
+            /// <summary>Segments around a full circle.</summary>
+            public int segments;
+        }
+
+        [Serializable] private sealed class FileDto { public WalkerLook walker; public ShotLook shot; public DamageLook damage; public RangeLook range; }
 
         /// <summary>Walker look settings.</summary>
         public WalkerLook Walker { get; }
@@ -124,25 +153,35 @@ namespace CastleArchitect.Siege
         /// <summary>Damage, rubble and scorch look settings.</summary>
         public DamageLook Damage { get; }
 
+        /// <summary>Tower range ring look settings (story 015).</summary>
+        public RangeLook Range { get; }
+
         private SiegeLookSettings(FileDto file)
         {
             Walker = file.walker;
             Shot = file.shot;
             Damage = file.damage;
+            Range = file.range;
         }
 
         /// <summary>Parse the JSON text of the siege look data file.</summary>
         public static SiegeLookSettings Parse(string json)
         {
             FileDto file = string.IsNullOrEmpty(json) ? null : JsonUtility.FromJson<FileDto>(json);
-            if (file == null || file.walker == null || file.shot == null || file.damage == null)
-                throw new System.FormatException("SiegeLookData.json is empty or is missing the walker, shot or damage group.");
+            if (file == null || file.walker == null || file.shot == null || file.damage == null || file.range == null)
+                throw new System.FormatException("SiegeLookData.json is empty or is missing the walker, shot, damage or range group.");
             // Durations divide an age: a missing or zero key would turn the walker's pose into NaN.
             file.walker.fall_duration = Mathf.Max(MinimumDuration, file.walker.fall_duration);
             file.walker.hit_duration = Mathf.Max(MinimumDuration, file.walker.hit_duration);
+            // A ring needs a few segments and dashes to be a circle; nothing is thinner than the art bible's minimum feature.
+            file.range.segments = Mathf.Max(MinimumRingSegments, file.range.segments);
+            file.range.dash_count = Mathf.Max(1, file.range.dash_count);
+            file.range.ring_width = Mathf.Max(MinimumFeature, file.range.ring_width);
             return new SiegeLookSettings(file);
         }
 
         private const float MinimumDuration = 0.01f;
+        private const int MinimumRingSegments = 12;
+        private const float MinimumFeature = 0.05f; // art bible 3.1
     }
 }

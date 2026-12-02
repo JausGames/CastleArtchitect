@@ -34,12 +34,35 @@ namespace CastleArchitect.Building
         private bool _renderPlaceholders = true;
         private bool _editingAllowed = true;
         private ClayUi _ui;
+        private CellAddress? _pinnedHover;
+        private int _pinnedHitQuad = -1;
+        private bool _pinnedRepaint;
 
         /// <summary>Current castle state, including blocks and eight-corner occupancy for future tile solving.</summary>
         public CastleState State => _state;
 
         /// <summary>The block palette in use: one Building type plus the Keep.</summary>
         public BlockPalette Palette => _palette;
+
+        /// <summary>The hover ghost under the pointer; views that follow the hover (tower range rings) read it.</summary>
+        internal PlacementHoverPreview HoverPreview => _hoverPreview;
+
+        /// <summary>
+        /// Grid quad of the block under the pointer when the hover was picked from a block face, or -1 when it was picked
+        /// from the ground or a level plane. The hovered cell is the one the placement goes to, beside or above this block.
+        /// </summary>
+        internal int HoverHitQuad { get; private set; } = -1;
+
+        /// <summary>
+        /// Screenshot aid: hold the hover on <paramref name="cell"/> instead of following the mouse, as if the pointer rested
+        /// on the block of <paramref name="hitQuad"/> (-1 for the ground). Null releases it. Repaint is the Shift hover.
+        /// </summary>
+        internal void PinHover(CellAddress? cell, int hitQuad = -1, bool repaint = false)
+        {
+            _pinnedHover = cell;
+            _pinnedHitQuad = hitQuad;
+            _pinnedRepaint = repaint;
+        }
 
         /// <summary>Height of one build level, shared with the tile solver view.</summary>
         public float BlockHeight => _settings.BlockHeight;
@@ -142,6 +165,13 @@ namespace CastleArchitect.Building
                     _gridRenderer.SetGridVisible(!_gridRenderer.GridVisible);
             }
 
+            if (_pinnedHover.HasValue)
+            {
+                HoverHitQuad = _pinnedHitQuad;
+                _hoverPreview.Show(_pinnedHover.Value, _palette.Definitions[_selectedTypeIndex].Id, _selectedColorIndex,
+                    BlockHeight, _settings.FootprintFraction, _pinnedRepaint);
+                return;
+            }
             if (mouse == null) { EndActiveStroke(); _hoverPreview.Hide(); return; }
 
             Vector2 screenPosition = mouse.position.ReadValue();
@@ -280,6 +310,7 @@ namespace CastleArchitect.Building
             var ray = new Ray(gridTransform.InverseTransformPoint(viewRay.origin),
                 gridTransform.InverseTransformDirection(viewRay.direction));
             GridData grid = _gridRenderer.Data;
+            HoverHitQuad = -1;
 
             if (_manualLevel >= 0)
             {
@@ -318,6 +349,7 @@ namespace CastleArchitect.Building
             bool groundHit = ground.Raycast(ray, out float groundDistance);
             if (nearest < groundDistance || (!groundHit && nearest < float.PositiveInfinity))
             {
+                HoverHitQuad = hitCell.QuadIndex;
                 if (!placing) { cell = hitCell; return true; }
                 float top = (hitCell.HeightStep + 1) * BlockHeight;
                 if (Mathf.Abs(hitPoint.y - top) < BlockHeight * 0.05f)
@@ -461,7 +493,7 @@ namespace CastleArchitect.Building
 
         // The Build help panel in the top-left corner, in IMGUI coordinates (y counts from the top). In 1080p pixels:
         // padding, a heading line, the type chips, then one small line per hint.
-        private const int HelpLines = 7;
+        private const int HelpLines = 8;
         private const float HelpWidth = 340f;
 
         private static Rect HelpPanel
@@ -526,7 +558,8 @@ namespace CastleArchitect.Building
                 "C: color " + (_selectedColorIndex + 1) + "/4   Q/E: level " +
                     (_manualLevel < 0 ? "auto" : (_manualLevel + 1).ToString()),
                 "0: auto height   G: grid " + (_gridRenderer.GridVisible ? "on" : "off"),
-                "Shift+click: repaint block"
+                "Shift+click: repaint block",
+                "Hold R: all tower ranges"
             };
             float smallLine = ClayUi.S(ClayUi.Tuning.SmallLine);
             foreach (string hint in hints)
@@ -537,14 +570,25 @@ namespace CastleArchitect.Building
 
             if (Time.unscaledTime < _feedbackUntil)
                 DrawNote(new Vector2(panel.x, panel.yMax + gap), _strokeFeedback, ClayIcon.Info, ClayUi.Tuning.InnerLine);
-            if (_hoverPreview != null && !string.IsNullOrEmpty(_hoverPreview.Description) && Mouse.current != null)
+            if (_hoverPreview != null && !string.IsNullOrEmpty(_hoverPreview.Description) &&
+                (Mouse.current != null || _pinnedHover.HasValue))
             {
-                Vector2 mouse = Mouse.current.position.ReadValue();
+                Vector2 mouse = _pinnedHover.HasValue ? PinnedPointer() : Mouse.current.position.ReadValue();
                 bool invalid = _hoverPreview.DescribesInvalid;
                 DrawNote(new Vector2(mouse.x + 16f, Screen.height - mouse.y + 16f), _hoverPreview.Description,
                     invalid ? ClayIcon.Info : ClayIcon.Action,
                     invalid ? ClayUi.Tuning.InvalidGrey : ClayUi.Tuning.FiredTerracotta);
             }
+        }
+
+        // Where a pinned hover's note goes: the screen point of the pinned cell's centre, half a level up.
+        private Vector2 PinnedPointer()
+        {
+            CellAddress cell = _pinnedHover.Value;
+            Vector2 centre = QuadCentre(_gridRenderer.Data, cell.QuadIndex);
+            Vector3 world = _gridRenderer.transform.TransformPoint(
+                new Vector3(centre.x, (cell.HeightStep + 0.5f) * BlockHeight, centre.y));
+            return _viewCamera.WorldToScreenPoint(world);
         }
 
         // A one-line clay tile with an icon at `corner`, kept on screen: the hover prediction and the stroke feedback.

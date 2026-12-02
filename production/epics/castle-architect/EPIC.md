@@ -9,7 +9,7 @@ Paint a castle onto an organic, irregular grid, watch it assemble itself into wa
 
 ## Scope
 
-The 7 MVP items of the brief, in its build order. Out of scope is whatever the brief's "Out of scope" list names.
+The MVP items of the brief, in its build order (stories 001–013), then the brief's building-tool expansion, items 12–28 (stories 014–030, added 2026-12-02). Out of scope is whatever the brief's "Out of scope" list names.
 
 ## Stories
 
@@ -32,3 +32,20 @@ The 7 MVP items of the brief, in its build order. Out of scope is whatever the b
 | 011 | Art pass — clay-tile UI/HUD | UI | Complete | N/A |
 | 012 | Tower marks — kill notches and crown soot | Visual/Feel | Complete | N/A |
 | 013 | Overhangs and automatic support columns | Integration | Complete | N/A |
+| 014 | Enemy path preview during Build | Integration | Ready | N/A |
+| 015 | Tower range rings on hover | UI | Complete | N/A |
+| 016 | Reasons shown for a refused placement | UI | Ready | N/A |
+| 017 | Gatehouses: a gate between two towers | Integration | Ready | N/A |
+| 018 | Flanking towers cover the wall | Logic | Ready | N/A |
+| 019 | Battered bases: tall walls need a wider footing | Logic | Ready | N/A |
+| 020 | Wall-walk access: stairs and tower doors | Integration | Ready | N/A |
+| 021 | Wall-top defences: arrow slits, hoardings, machicolations | Visual/Feel | Ready | N/A |
+| 022 | House and roof variety | Visual/Feel | Ready | N/A |
+| 023 | A keep that grows with the castle | Integration | Ready | N/A |
+| 024 | Painting tools: line, box, fill, mirror, eyedropper, copy/paste | Integration | Ready | N/A |
+| 025 | Cutaway view by level | UI | Ready | N/A |
+| 026 | Castle stats panel | UI | Ready | N/A |
+| 027 | Save/load and blueprints | Integration | Ready | N/A |
+| 028 | Terrain: elevation and rocks | Integration | Ready | N/A |
+| 029 | Moat and drawbridge | Integration | Ready | N/A |
+| 030 | Automatic decor: banners, torches, trees | Visual/Feel | Ready | N/A |
