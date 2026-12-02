@@ -1,7 +1,7 @@
 # Story 018: Flanking towers cover the wall
 
 > **Epic**: castle-architect
-> **Status**: Ready
+> **Status**: In Review (code complete, untested)
 > **Layer**: Core
 > **Type**: Logic
 > **Estimate**: M
@@ -56,7 +56,7 @@
 - Assets/Scripts/Siege/TowerRangeView.cs
 - Assets/Data/Towers/TowerData.json
 - Assets/Data/Towers/TowerData.md
-- Assets/Tests/EditMode/Siege/FlankingRuleTests.cs (new)
+- Assets/Tests/EditMode/Siege/FlankingRuleTests.cs (new) — written at `Assets/Tests/EditMode/Siege/Editor/FlankingRuleTests.cs`, see Calls beyond the design
 
 ## QA Test Cases
 
@@ -79,3 +79,64 @@
 
 - Depends on: `production/epics/castle-architect/story-007-auto-firing-towers.md`, `production/epics/castle-architect/story-015-tower-range-rings.md`
 - Unlocks: none
+
+## Implementation Notes (as built, 2026-12-02)
+
+- `Assets/Scripts/Siege/FlankingRule.cs` (new): pure static rule over `GridData`, `QuadTopology` and a wall predicate.
+  `BorderDistances` (quad steps to the map edge, once per grid), `CollectGroundWalls`, `FindFlankedWalls`,
+  `ProjectsBeyond`, `CollectApproach` (the quads next to the flanked wall) and `IsInAny` / `Contains` (point in quad).
+- `TowerFireSettings.cs`: parses `flank_damage_bonus` and `flank_min_projection`; `DamageAgainst(bool flanked)`.
+- `TowerFireController.cs`: re-derives each tower's flanked walls and approach quads with the towers (so a destroyed
+  wall removes the bonus on the next frame); a shot that lands on a walker inside its tower's approach deals
+  `DamageAgainst(true)`.
+- `TowerRangeView.cs`: hovering a tower (or a placement, using `PreviewClassify`) outlines its flanked wall cells on the
+  ground with the ring's Chalk rim and dark keyline; `FlankedWalls` exposes the set for validation logs.
+- Data: `TowerData.json` gains `flank_damage_bonus: 0.5` and `flank_min_projection: 0.75` (documented in `TowerData.md`).
+
+## Calls beyond the design
+
+- **Outer face**: a side of a ground wall cell is outer when it is on the map border or its neighbour is fewer quad
+  steps from the border than the wall cell (walkers spawn on every border quad). A wall in the middle of the map running
+  toward the edge can have two outer sides · 2026-12-02
+- **Touches** means shares an edge *or a corner* with a ground wall cell, so a corner tower set out diagonally beyond the
+  corner (the real projecting corner tower on a quad grid) counts · 2026-12-02
+- **Projects one cell**: measured per wall cell and per outer side, as the tower centre's distance beyond the wall
+  cell's centre along the side's outward normal, in depths of that wall cell; threshold `flank_min_projection = 0.75`
+  (below 1 so irregular quads still count; in line = 0, inner face = -1) · 2026-12-02
+- **Which wall is flanked**: every ground wall cell edge-connected to a touched cell, within the tower's ground reach
+  (the ring radius), whose own outer face the tower projects beyond. So a tower beside a wall's end flanks that wall but
+  not the wall it stands in line with, and the highlight never runs past the ring · 2026-12-02
+- **Next to the wall**: a walker is next to the flanked wall when it stands inside a quad sharing an edge with a flanked
+  cell, judged when the shot lands (not when it is fired) · 2026-12-02
+- **Bonus** is multiplicative on the shot: damage x (1 + `flank_damage_bonus`), 0.5 by default · 2026-12-02
+- **Only ground walls** (level 0) are flanked, since walkers walk on the ground; upper wall levels and gates are not · 2026-12-02
+- **Highlight look**: no new look keys; the flanked cells reuse the range ring's Chalk rim material and keyline
+  (`SiegeLookData.json`, `range`: `ring_width`, `keyline_width`, `ring_alpha`, `ground_lift`), drawn as a band just inside
+  each cell's edges on the ground, where a narrow wall leaves the ground visible. Shown on hover only, not with R · 2026-12-02
+- **Tests location**: the file is `Assets/Tests/EditMode/Siege/Editor/FlankingRuleTests.cs`, not `.../Siege/`, because
+  the project has no assembly definitions and only an `Editor` folder compiles against NUnit (as `PathfindingTests`) · 2026-12-02
+- **Beyond the file list**: `TowerFireSettings.cs` (parses the two new keys); `.meta` files for the new script, test and
+  folders were written by hand with fresh GUIDs · 2026-12-02
+
+## Testing still needed
+
+Nothing has been compiled or run (owner's rule for this wave: code only).
+
+- [ ] Compile in Unity 6000.3.10f1 with no errors (the code was reviewed by hand only)
+- [ ] Run `FlankingRuleTests` (EditMode): projecting corner tower flanks both walls; tower beside a wall end; tower on
+      the outer face; in-line tower flanks none; inner-face tower flanks none; destroyed wall removes the bonus; approach;
+      reach limit; border distances; damage bonus
+- [ ] Criterion 2 in the Siege preview: a flanking tower's shots hurt walkers at the foot of its wall more (e.g. log
+      damage per hit) and a non-flanking tower's do not
+- [ ] Criterion 4, retained screenshot in `production/qa/evidence/story-018-flanking-towers/`: a projecting tower hovered
+      with its flanked wall cells outlined in Chalk; check the band is visible beside the wall pieces and not hidden
+      under them, and that it reads as selection (Chalk), not fire
+- [ ] Hover a placement that would make a projecting tower and check the outline previews correctly
+- [ ] Frame time while walls are being destroyed in Test with many towers (flanks re-derive on every castle change)
+
+## Questions for the owner
+
+1. Should a tower set out diagonally beyond a corner (touching only at a corner) count as touching the wall? Built: yes.
+2. Is 0.75 cell depths the right projection threshold, and 50% the right bonus?
+3. Should holding R also show every tower's flanked walls, or only the hover? Built: hover only.
+4. Should "next to the wall" include walkers inside the castle at the wall's inner foot? Built: yes (any side of a flanked cell).

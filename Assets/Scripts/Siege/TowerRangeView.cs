@@ -17,6 +17,9 @@ namespace CastleArchitect.Siege
     /// from the top of the tower as <see cref="TowerFireController"/> does. Rings use the selection colours of art bible
     /// 4.3 (Chalk rim, dark inner keyline), never Ember Gold, which means fire. Sizes and opacities are data
     /// (<c>SiegeLookData.json</c>, group <c>range</c>).
+    /// Flanking (story 018): when a hovered tower flanks a wall (<see cref="FlankingRule"/>), each flanked wall cell is
+    /// outlined on the ground in the same Chalk rim and keyline as the ring, just inside the cell's edges where the narrow
+    /// wall leaves the ground visible. A hovered placement shows the walls the tower would flank after it.
     /// </summary>
     public sealed class TowerRangeView
     {
@@ -63,6 +66,10 @@ namespace CastleArchitect.Siege
         private readonly List<Mesh> _meshes = new List<Mesh>();
         private readonly Dictionary<int, int> _tops = new Dictionary<int, int>();
         private readonly List<Ring> _rings = new List<Ring>();
+        private readonly HashSet<int> _groundWalls = new HashSet<int>();
+        private readonly HashSet<int> _flanked = new HashSet<int>();
+        private readonly List<int> _flankScratch = new List<int>();
+        private readonly int[] _borderDistance;
         private bool _topsStale = true;
         private int _castleVersion;
         private string _drawnKey;
@@ -72,6 +79,9 @@ namespace CastleArchitect.Siege
 
         /// <summary>The rings currently drawn, for validation and screenshot logs.</summary>
         public IReadOnlyList<Ring> Rings => _rings;
+
+        /// <summary>The wall cells (grid quads) highlighted as flanked by a hovered tower, for validation and screenshot logs.</summary>
+        public IReadOnlyCollection<int> FlankedWalls => _flanked;
 
         /// <summary>
         /// Create the (empty) ring view under <paramref name="gridTransform"/> for <paramref name="castle"/>, with the
@@ -85,6 +95,7 @@ namespace CastleArchitect.Siege
             _fire = fire;
             _look = look;
             _blockHeight = blockHeight;
+            _borderDistance = FlankingRule.BorderDistances(castle.Topology);
             _root = new GameObject("Tower Range Rings").transform;
             _root.SetParent(gridTransform, false);
             Color chalk = ClayUi.Tuning.Chalk, keyline = ClayUi.Tuning.InnerLine;
@@ -153,11 +164,13 @@ namespace CastleArchitect.Siege
             if (key == _drawnKey) return;
             _drawnKey = key;
             _rings.Clear();
+            _flanked.Clear();
             if (visible)
             {
                 if (_topsStale)
                 {
                     CollectTowerTops(_castle, _tops);
+                    FlankingRule.CollectGroundWalls(_castle, _groundWalls);
                     _topsStale = false;
                 }
                 var hovered = new HashSet<int>();
@@ -179,6 +192,12 @@ namespace CastleArchitect.Siege
                 foreach (int quad in _castle.Topology.GetVertexQuads(vertex))
                     quads.Add(quad);
             bool changes = hover.HoveredValid && !hover.HoveredRepaint;
+            // The walls as they would stand after the hovered placement, or as they stand now.
+            string typeId = hover.HoveredTypeId;
+            int colorIndex = hover.HoveredColorIndex;
+            System.Func<int, bool> isWall = changes
+                ? (System.Func<int, bool>)(q => _castle.PreviewClassify(new CellAddress(q, 0), cell, typeId, colorIndex) == CellShape.Wall)
+                : _groundWalls.Contains;
             foreach (int quad in quads)
             {
                 int before = _tops.TryGetValue(quad, out int top) ? top + 1 : 0;
@@ -187,6 +206,7 @@ namespace CastleArchitect.Siege
                 if (before == 0 && after == 0) continue;
                 if (before == after && quad != cell.QuadIndex && quad != hitQuad) continue;
                 hovered.Add(quad);
+                if (after > 0) AddFlanked(quad, after, isWall);
                 if (after == before) _rings.Add(new Ring(quad, before, RingStyle.Full));
                 else if (after > 0)
                 {
@@ -195,6 +215,14 @@ namespace CastleArchitect.Siege
                 }
                 else _rings.Add(new Ring(quad, before, RingStyle.Lost));
             }
+        }
+
+        // The walls a hovered tower (after the placement, if any) flanks within its ring join the highlighted set.
+        private void AddFlanked(int quad, int height, System.Func<int, bool> isWall)
+        {
+            FlankingRule.FindFlankedWalls(_grid, _castle.Topology, _borderDistance, isWall, quad, RadiusFor(height),
+                _fire.FlankMinProjection, _flankScratch);
+            foreach (int wall in _flankScratch) _flanked.Add(wall);
         }
 
         /// <summary>Ground radius, in world units, of the ring of a tower <paramref name="heightInBlocks"/> blocks tall.</summary>
@@ -221,6 +249,43 @@ namespace CastleArchitect.Siege
                 AddPart("Range keyline " + ring.Quad, centre, Annulus(keyInner, rimInner, dashed), key);
                 AddPart("Range rim " + ring.Quad, centre, Annulus(rimInner, outer, dashed), rim);
             }
+            // Flanked wall cells: a Chalk band with the dark keyline inside it, inset from the cell's edges by one rim width.
+            float margin = _look.ring_width;
+            foreach (int wall in _flanked)
+            {
+                Vector2 centre = Centre(wall);
+                Mesh rimBand = Band(wall, margin, margin + _look.ring_width);
+                Mesh keyBand = Band(wall, margin + _look.ring_width, margin + _look.ring_width + _look.keyline_width);
+                if (rimBand != null) AddPart("Flanked wall rim " + wall, centre, rimBand, _rimFull);
+                if (keyBand != null) AddPart("Flanked wall keyline " + wall, centre, keyBand, _keyFull);
+            }
+        }
+
+        // A flat band around the inside of a quad, between two insets measured from each corner toward the centre, in
+        // coordinates relative to the quad centre. Null when the quad is too small for the inner inset.
+        private Mesh Band(int quadIndex, float outerInset, float innerInset)
+        {
+            int[] quad = _grid.Quads[quadIndex];
+            Vector2 centre = Centre(quadIndex);
+            var vertices = new List<Vector3>();
+            for (int i = 0; i < 4; i++)
+            {
+                Vector2 corner = _grid.Vertices[quad[i]] - centre;
+                float distance = corner.magnitude;
+                if (innerInset >= distance) return null;
+                Vector2 inward = -corner / distance;
+                Vector2 outer = corner + inward * outerInset, inner = corner + inward * innerInset;
+                vertices.Add(new Vector3(outer.x, 0f, outer.y));
+                vertices.Add(new Vector3(inner.x, 0f, inner.y));
+            }
+            var triangles = new List<int>();
+            for (int i = 0; i < 4; i++)
+            {
+                int a = i * 2, b = ((i + 1) % 4) * 2;
+                triangles.Add(a); triangles.Add(b); triangles.Add(a + 1);
+                triangles.Add(a + 1); triangles.Add(b); triangles.Add(b + 1);
+            }
+            return Build("Flanked wall band", vertices, triangles);
         }
 
         private void AddPart(string name, Vector2 centre, Mesh mesh, Material material)

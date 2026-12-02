@@ -18,6 +18,10 @@ namespace CastleArchitect.Siege
     /// shot; each walker its shot kills adds an Ember Gold notch up the shaft, and the kill after the cap swaps them for a
     /// crown band. Marks stay through Test, Review and Build, are cleared when the next wave starts, and a destroyed or
     /// rebuilt tower loses its own. Towers that never fired stay clean.
+    /// Flanking (story 018): a tower that projects beyond a wall's outer face flanks it (<see cref="FlankingRule"/>), and
+    /// its shots deal <see cref="TowerFireSettings.FlankDamageBonus"/> extra damage to a walker that stands next to the
+    /// flanked wall when the shot lands. The flanked walls are re-derived with the towers, so a destroyed wall stops the
+    /// bonus at once.
     /// </summary>
     public sealed class TowerFireController : MonoBehaviour
     {
@@ -25,6 +29,8 @@ namespace CastleArchitect.Siege
         {
             public int HeightInBlocks;
             public float Cooldown;
+            /// <summary>Quads next to the wall this tower flanks (story 018); empty when it flanks none.</summary>
+            public readonly HashSet<int> Approach = new HashSet<int>();
         }
 
         private sealed class Shot
@@ -56,6 +62,9 @@ namespace CastleArchitect.Siege
         private readonly Dictionary<int, int> _tops = new Dictionary<int, int>();
         private readonly List<int> _gone = new List<int>();
         private readonly List<Shot> _shots = new List<Shot>();
+        private readonly HashSet<int> _groundWalls = new HashSet<int>();
+        private readonly HashSet<int> _flanked = new HashSet<int>();
+        private int[] _borderDistance;
         private TowerRangeView _ranges;
 
         /// <summary>The tower range rings (story 015); null until the castle exists.</summary>
@@ -147,6 +156,30 @@ namespace CastleArchitect.Siege
                 if (tower.HeightInBlocks != top.Value + 1) ClearMarks(top.Key); // a rebuilt tower is clean again
                 tower.HeightInBlocks = top.Value + 1;
             }
+            RefreshFlanks();
+        }
+
+        // Which walls each tower flanks, within its ground reach (the radius of its range ring), and the quads beside them.
+        private void RefreshFlanks()
+        {
+            if (_borderDistance == null) _borderDistance = FlankingRule.BorderDistances(_castle.Topology);
+            FlankingRule.CollectGroundWalls(_castle, _groundWalls);
+            float blockHeight = _director.Placement.BlockHeight;
+            foreach (KeyValuePair<int, Tower> entry in _towers)
+            {
+                int height = entry.Value.HeightInBlocks;
+                FlankingRule.FindFlankedWalls(_grid.Data, _castle.Topology, _borderDistance, _groundWalls.Contains,
+                    entry.Key, _settings.GroundReachFor(height, height * blockHeight), _settings.FlankMinProjection, _flanked);
+                FlankingRule.CollectApproach(_castle.Topology, _flanked, entry.Value.Approach);
+            }
+        }
+
+        // Whether the tower on `towerQuad` flanks the wall `walker` stands next to. A tower destroyed in flight gives no bonus.
+        private bool IsFlanked(int towerQuad, Walker walker)
+        {
+            if (!_towers.TryGetValue(towerQuad, out Tower tower) || tower.Approach.Count == 0) return false;
+            Vector3 local = _grid.transform.InverseTransformPoint(walker.transform.position);
+            return FlankingRule.IsInAny(_grid.Data, tower.Approach, new Vector2(local.x, local.z));
         }
 
         private void ClearMarks(int quad)
@@ -262,7 +295,7 @@ namespace CastleArchitect.Siege
                     shot.Body.position += toTarget.normalized * step;
                     continue;
                 }
-                shot.Target.TakeDamage(_settings.Damage);
+                shot.Target.TakeDamage(_settings.DamageAgainst(IsFlanked(shot.TowerQuad, shot.Target)));
                 if (!shot.Target.IsAlive) AddKillMark(shot.TowerQuad); // this shot brought its health to zero: the kill is this tower's
                 RetireShot(shot.Body.gameObject);
                 _shots.RemoveAt(i);
