@@ -45,7 +45,7 @@ The MVP items of the brief, in its build order (stories 001–013), then the bri
 | 024 | Painting tools: line, box, fill, mirror, eyedropper, copy/paste | Integration | In Review | N/A |
 | 025 | Cutaway view by level | UI | Ready | N/A |
 | 026 | Castle stats panel | UI | Ready | N/A |
-| 027 | Save/load and blueprints | Integration | Ready | N/A |
+| 027 | Save/load and blueprints | Integration | In Review | N/A |
 | 028 | Terrain: elevation and rocks | Integration | Ready | N/A |
 | 029 | Moat and drawbridge | Integration | Ready | N/A |
 | 030 | Automatic decor: banners, torches, trees | Visual/Feel | Ready | N/A |

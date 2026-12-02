@@ -366,5 +366,23 @@ namespace CastleArchitect.Building
             if (_entries.Count > maxCells) _entries.RemoveRange(maxCells, _entries.Count - maxCells);
             return _entries.Count;
         }
+
+        /// <summary>
+        /// Replace the clipboard with <paramref name="entries"/>, as loaded from a blueprint (story 027), at most
+        /// <paramref name="maxCells"/> of them. Entries are re-sorted lowest level first, nearest the centre first, as
+        /// <see cref="Copy"/> sorts them. Returns how many were kept; with none, the clipboard keeps what it had.
+        /// </summary>
+        public int Load(IEnumerable<Entry> entries, int maxCells)
+        {
+            if (entries == null) throw new ArgumentNullException(nameof(entries));
+            var loaded = new List<Entry>(entries);
+            if (loaded.Count == 0) return 0;
+            loaded.Sort((p, q) => p.LevelOffset != q.LevelOffset ? p.LevelOffset.CompareTo(q.LevelOffset) :
+                p.Offset.sqrMagnitude.CompareTo(q.Offset.sqrMagnitude));
+            if (loaded.Count > maxCells) loaded.RemoveRange(maxCells, loaded.Count - maxCells);
+            _entries.Clear();
+            _entries.AddRange(loaded);
+            return _entries.Count;
+        }
     }
 }
