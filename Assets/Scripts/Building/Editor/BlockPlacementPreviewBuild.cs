@@ -18,6 +18,7 @@ namespace CastleArchitect.Building.Editor
         private const string MaterialDirectory = "Assets/Scripts/Building/";
         private const string PlayerPath = "Builds/BlockPlacementPreview/BlockPlacementPreview.exe";
         private const string PlacementReasonsPath = "Assets/Data/Building/PlacementReasons.json";
+        private const string BuildToolsPath = "Assets/Data/Building/BuildTools.json";
 
         /// <summary>Validate placement, corner updates, unique keep relocation, undo/redo, support and gate support.</summary>
         [MenuItem("Castle Architect/Building/Validate Placement")]
@@ -296,7 +297,10 @@ namespace CastleArchitect.Building.Editor
             AssetDatabase.ImportAsset(PlacementReasonsPath);
             var reasons = AssetDatabase.LoadAssetAtPath<TextAsset>(PlacementReasonsPath);
             if (reasons == null) throw new InvalidOperationException("Missing placement reasons: " + PlacementReasonsPath);
-            controller.Configure(gridRenderer, palette, view, true, reasons);
+            AssetDatabase.ImportAsset(BuildToolsPath);
+            var buildTools = AssetDatabase.LoadAssetAtPath<TextAsset>(BuildToolsPath);
+            if (buildTools == null) throw new InvalidOperationException("Missing build tools data: " + BuildToolsPath);
+            controller.Configure(gridRenderer, palette, view, true, reasons, buildTools);
 
             if (!EditorSceneManager.SaveScene(scene, ScenePath))
                 throw new InvalidOperationException("Could not save placement preview scene: " + ScenePath);

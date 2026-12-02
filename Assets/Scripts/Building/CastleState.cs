@@ -46,6 +46,42 @@ namespace CastleArchitect.Building
     }
 
     /// <summary>
+    /// One cell of a multi-cell action (story 024: line, box, fill, mirror, paste): place a block type and colour, or
+    /// remove the block. A repaint is a placement of the block's own type in the new colour.
+    /// </summary>
+    public readonly struct BlockEdit
+    {
+        /// <summary>The cell the edit applies to.</summary>
+        public CellAddress Cell { get; }
+
+        /// <summary>Block type to place, or null for a removal.</summary>
+        public string TypeId { get; }
+
+        /// <summary>Façade palette index of the placed block (ignored for a removal).</summary>
+        public int ColorIndex { get; }
+
+        /// <summary>Whether the edit removes the block in <see cref="Cell"/>.</summary>
+        public bool IsRemoval => TypeId == null;
+
+        private BlockEdit(CellAddress cell, string typeId, int colorIndex)
+        {
+            Cell = cell;
+            TypeId = typeId;
+            ColorIndex = colorIndex;
+        }
+
+        /// <summary>Place <paramref name="typeId"/> in <paramref name="colorIndex"/> at <paramref name="cell"/>.</summary>
+        public static BlockEdit Place(CellAddress cell, string typeId, int colorIndex) =>
+            new BlockEdit(cell, typeId ?? throw new ArgumentNullException(nameof(typeId)), colorIndex);
+
+        /// <summary>Remove the block at <paramref name="cell"/>.</summary>
+        public static BlockEdit Remove(CellAddress cell) => new BlockEdit(cell, null, 0);
+
+        /// <summary>The same edit at another cell (the mirrored or pasted copy).</summary>
+        public BlockEdit At(CellAddress cell) => new BlockEdit(cell, TypeId, ColorIndex);
+    }
+
+    /// <summary>
     /// Why a placement or repaint is refused (story 016). Every refusal path in <see cref="CastleState.CanPlace(CellAddress, string, int, out PlacementRefusal)"/>
     /// and <see cref="CastleState.CheckRepaint"/> returns one of these; the player-facing line for each is in
     /// <c>Assets/Data/Building/PlacementReasons.json</c>, and the editor validation fails on a value with no line there or
@@ -141,6 +177,8 @@ namespace CastleArchitect.Building
         private bool _columnsFrozen;
         private Dictionary<CellAddress, Change> _strokeChanges;
         private CellAddress _keepCell;
+        private bool _deferEvents;
+        private readonly HashSet<CellAddress> _deferredCells = new HashSet<CellAddress>();
 
         /// <summary>Raised after a placement, removal, undo, or redo changes blocks or corner occupancy.</summary>
         public event Action StateChanged;
@@ -429,6 +467,42 @@ namespace CastleArchitect.Building
             return true;
         }
 
+        /// <summary>
+        /// Apply a multi-cell action (story 024) as one undo step. Each edit goes through <see cref="TryPlace"/> or
+        /// <see cref="TryRemove"/> in order, so the reach rule, refusals and columns apply exactly as for single clicks and
+        /// later cells may lean on earlier ones; refused edits are skipped. Change events are raised once, after the last
+        /// edit. Returns how many edits changed the castle.
+        /// </summary>
+        public int ApplyEdits(IEnumerable<BlockEdit> edits)
+        {
+            if (edits == null) throw new ArgumentNullException(nameof(edits));
+            BeginStroke();
+            _deferEvents = true;
+            int changed = 0;
+            try
+            {
+                foreach (BlockEdit edit in edits)
+                    if (edit.IsRemoval ? TryRemove(edit.Cell) : TryPlace(edit.Cell, edit.TypeId, edit.ColorIndex))
+                        changed++;
+            }
+            finally
+            {
+                _deferEvents = false;
+                EndStroke();
+                FlushDeferredEvents();
+            }
+            return changed;
+        }
+
+        private void FlushDeferredEvents()
+        {
+            if (_deferredCells.Count == 0) return;
+            var cells = new List<CellAddress>(_deferredCells);
+            _deferredCells.Clear();
+            CellsChanged?.Invoke(cells);
+            StateChanged?.Invoke();
+        }
+
         /// <summary>Remove a regular block from a cell; the keep is protected.</summary>
         public bool TryRemove(CellAddress cell)
         {
@@ -714,6 +788,12 @@ namespace CastleArchitect.Building
             cells.AddRange(healedGates);
             RefreshMasks(cells);
             UpdateColumns(cells);
+            if (_deferEvents)
+            {
+                // Inside ApplyEdits: one event for the whole action, raised by FlushDeferredEvents.
+                _deferredCells.UnionWith(cells);
+                return;
+            }
             CellsChanged?.Invoke(cells);
             StateChanged?.Invoke();
         }
