@@ -45,6 +45,42 @@ namespace CastleArchitect.Building
         }
     }
 
+    /// <summary>
+    /// Why a placement or repaint is refused (story 016). Every refusal path in <see cref="CastleState.CanPlace(CellAddress, string, int, out PlacementRefusal)"/>
+    /// and <see cref="CastleState.CheckRepaint"/> returns one of these; the player-facing line for each is in
+    /// <c>Assets/Data/Building/PlacementReasons.json</c>, and the editor validation fails on a value with no line there or
+    /// no scenario that produces it. Add new reasons (battered bases, terrain) at the end.
+    /// </summary>
+    public enum PlacementRefusal
+    {
+        /// <summary>Not refused: the placement is allowed.</summary>
+        None,
+        /// <summary>The cell is not on the board, or below the ground.</summary>
+        OutsideGrid,
+        /// <summary>The cell is at or above the level cap.</summary>
+        AboveHeightLimit,
+        /// <summary>No block type is selected.</summary>
+        NoBlockType,
+        /// <summary>An air block with nothing under it and no block beside it on its own level.</summary>
+        NothingToHoldIt,
+        /// <summary>The keep above the ground with no block or gate directly under it (or only the keep itself).</summary>
+        KeepNeedsSolidGround,
+        /// <summary>The keep is moved onto the cell it already stands in.</summary>
+        KeepAlreadyHere,
+        /// <summary>A block would replace the keep.</summary>
+        KeepCannotBeRemoved,
+        /// <summary>The keep would replace a support column.</summary>
+        CellIsColumn,
+        /// <summary>The same block in the same colour is already in the cell.</summary>
+        AlreadyBuilt,
+        /// <summary>A repaint where no block stands.</summary>
+        NothingToRepaint,
+        /// <summary>A repaint of the keep.</summary>
+        KeepCannotBeRepainted,
+        /// <summary>A repaint to the colour the block already has.</summary>
+        AlreadyThisColour
+    }
+
     /// <summary>Mutable castle topology with one keep, shared corner occupancy, and exact command undo/redo.</summary>
     public sealed class CastleState
     {
@@ -285,28 +321,62 @@ namespace CastleArchitect.Building
         public byte GetCornerMask(CellAddress cell) => _cornerMasks.TryGetValue(cell, out byte mask) ? mask : (byte)0;
 
         /// <summary>Check a placement without changing the castle or its undo history.</summary>
-        public bool CanPlace(CellAddress cell, string selectedTypeId, int colorIndex = 0)
+        public bool CanPlace(CellAddress cell, string selectedTypeId, int colorIndex = 0) =>
+            CanPlace(cell, selectedTypeId, colorIndex, out _);
+
+        /// <summary>
+        /// Check a placement without changing the castle or its undo history, and say why it is refused
+        /// (<see cref="PlacementRefusal.None"/> when it is allowed). Story 016.
+        /// </summary>
+        public bool CanPlace(CellAddress cell, string selectedTypeId, int colorIndex, out PlacementRefusal reason)
         {
-            if (cell.QuadIndex < 0 || cell.QuadIndex >= _grid.Quads.Count ||
-                cell.HeightStep < 0 || cell.HeightStep >= _maximumHeightSteps ||
-                string.IsNullOrWhiteSpace(selectedTypeId)) return false;
+            reason = CheckPlacement(cell, selectedTypeId, colorIndex);
+            return reason == PlacementRefusal.None;
+        }
+
+        private PlacementRefusal CheckPlacement(CellAddress cell, string selectedTypeId, int colorIndex)
+        {
+            if (cell.QuadIndex < 0 || cell.QuadIndex >= _grid.Quads.Count || cell.HeightStep < 0)
+                return PlacementRefusal.OutsideGrid;
+            if (cell.HeightStep >= _maximumHeightSteps) return PlacementRefusal.AboveHeightLimit;
+            if (string.IsNullOrWhiteSpace(selectedTypeId)) return PlacementRefusal.NoBlockType;
+            bool keep = selectedTypeId == _keepTypeId;
 
             if (cell.HeightStep > 0)
             {
                 // The keep needs a block or gate under it. Any other block may also go in the air beside a block on its
                 // own level: the reach rule then holds it, adding columns where it reaches too far.
                 var below = new CellAddress(cell.QuadIndex, cell.HeightStep - 1);
-                if (selectedTypeId == _keepTypeId)
+                if (keep)
                 {
-                    if (!(_blocks.ContainsKey(below) || IsGate(below)) || below.Equals(_keepCell)) return false;
+                    if (!(_blocks.ContainsKey(below) || IsGate(below)) || below.Equals(_keepCell))
+                        return PlacementRefusal.KeepNeedsSolidGround;
                 }
-                else if (!IsHeld(cell) && !HasSideNeighbor(cell)) return false;
+                else if (!IsHeld(cell) && !HasSideNeighbor(cell)) return PlacementRefusal.NothingToHoldIt;
             }
 
-            if (selectedTypeId == _keepTypeId) return !cell.Equals(_keepCell);
-            return !_blocks.TryGetValue(cell, out BlockRecord existing) ||
-                (existing.TypeId != _keepTypeId &&
-                 (existing.TypeId != selectedTypeId || existing.ColorIndex != colorIndex));
+            if (keep)
+            {
+                if (cell.Equals(_keepCell)) return PlacementRefusal.KeepAlreadyHere;
+                // A block may replace a column segment (story 013), but the keep would end up standing in as a pier.
+                return _columns.Contains(cell) ? PlacementRefusal.CellIsColumn : PlacementRefusal.None;
+            }
+            if (!_blocks.TryGetValue(cell, out BlockRecord existing)) return PlacementRefusal.None;
+            if (existing.TypeId == _keepTypeId) return PlacementRefusal.KeepCannotBeRemoved;
+            return existing.TypeId == selectedTypeId && existing.ColorIndex == colorIndex ?
+                PlacementRefusal.AlreadyBuilt : PlacementRefusal.None;
+        }
+
+        /// <summary>
+        /// Check a Shift repaint of the block in <paramref name="cell"/> to <paramref name="colorIndex"/>, and say why it
+        /// is refused (<see cref="PlacementRefusal.None"/> when it is allowed). Story 016.
+        /// </summary>
+        public PlacementRefusal CheckRepaint(CellAddress cell, int colorIndex)
+        {
+            if (!_blocks.TryGetValue(cell, out BlockRecord block))
+                return _columns.Contains(cell) ? PlacementRefusal.CellIsColumn : PlacementRefusal.NothingToRepaint;
+            if (block.TypeId == _keepTypeId) return PlacementRefusal.KeepCannotBeRepainted;
+            return block.ColorIndex == colorIndex ? PlacementRefusal.AlreadyThisColour : PlacementRefusal.None;
         }
 
         /// <summary>Classify a cell as it would look after a valid placement, without applying that placement.</summary>

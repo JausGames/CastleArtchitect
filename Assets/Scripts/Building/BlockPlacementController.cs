@@ -15,6 +15,7 @@ namespace CastleArchitect.Building
         [SerializeField] private UnityEngine.Camera _viewCamera;
         [SerializeField] private BuildSettings _settings = new BuildSettings();
         [SerializeField] private bool _seedPreviewBlocks;
+        [SerializeField] private TextAsset _placementReasons;
 
         private CastleState _state;
         private Transform _blockRoot;
@@ -89,13 +90,17 @@ namespace CastleArchitect.Building
 
         /// <summary>Bind scene references when authoring a preview through Unity Editor APIs.</summary>
         public void Configure(GridRenderer gridRenderer, BlockPalette palette, UnityEngine.Camera viewCamera,
-            bool seedPreviewBlocks)
+            bool seedPreviewBlocks, TextAsset placementReasons = null)
         {
             _gridRenderer = gridRenderer;
             _palette = palette;
             _viewCamera = viewCamera;
             _seedPreviewBlocks = seedPreviewBlocks;
+            if (placementReasons != null) _placementReasons = placementReasons; // a re-configure keeps the reasons file
         }
+
+        /// <summary>Screenshot aid: select palette entry <paramref name="index"/> as the 1 / 2 keys do.</summary>
+        internal void SelectPaletteEntry(int index) => SelectType(index);
 
         private void Start()
         {
@@ -109,7 +114,10 @@ namespace CastleArchitect.Building
             _state = new CastleState(_gridRenderer.Data, _palette.Keep.Id, keepQuad, _settings);
             _blockRoot = new GameObject("Placeholder Blocks").transform;
             _blockRoot.SetParent(_gridRenderer.transform, false);
-            _hoverPreview = new PlacementHoverPreview(_gridRenderer.transform, _gridRenderer.Data, _state);
+            if (_placementReasons == null)
+                Debug.LogWarning("Block placement has no PlacementReasons.json: refusals show their value names.");
+            _hoverPreview = new PlacementHoverPreview(_gridRenderer.transform, _gridRenderer.Data, _state,
+                _placementReasons != null ? PlacementReasons.Parse(_placementReasons.text) : null);
             if (_seedPreviewBlocks) SeedPreviewBlocks();
             _state.StateChanged += RebuildBlockViews;
             RebuildBlockViews();
@@ -253,11 +261,10 @@ namespace CastleArchitect.Building
                 ? _state.TryPlace(cell, _strokeTypeId, _selectedColorIndex)
                 : _state.TryRemove(cell);
             if (changed) _strokeVisited.Add(cell);
-            else
+            else if (_strokeMode == StrokeMode.Erase)
             {
-                _strokeFeedback = _strokeMode == StrokeMode.Build ?
-                    "Stroke paused: this cell needs a block under or beside it, or is already painted" :
-                    "Stroke paused: no removable block here";
+                // A refused build cell says nothing during the stroke: its reason shows when the cell is hovered (story 016).
+                _strokeFeedback = "Stroke paused: no removable block here";
                 _feedbackUntil = Time.unscaledTime + 1.5f;
             }
         }
@@ -576,7 +583,7 @@ namespace CastleArchitect.Building
                 Vector2 mouse = _pinnedHover.HasValue ? PinnedPointer() : Mouse.current.position.ReadValue();
                 bool invalid = _hoverPreview.DescribesInvalid;
                 DrawNote(new Vector2(mouse.x + 16f, Screen.height - mouse.y + 16f), _hoverPreview.Description,
-                    invalid ? ClayIcon.Info : ClayIcon.Action,
+                    invalid ? ClayIcon.Refused : ClayIcon.Action,
                     invalid ? ClayUi.Tuning.InvalidGrey : ClayUi.Tuning.FiredTerracotta);
             }
         }

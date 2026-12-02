@@ -18,7 +18,9 @@ namespace CastleArchitect.UI
         /// <summary>Downward wedge: a threat (echoes the enemy point).</summary>
         Threat,
         /// <summary>Arch frame: the selected or primary context (echoes the gate).</summary>
-        Selected
+        Selected,
+        /// <summary>X stamp: a refused placement (art bible 4.3, the non-colour backup for invalid; story 016).</summary>
+        Refused
     }
 
     /// <summary>The text hierarchy at 1080p: 32 / 24 / 18 / 16 px (art bible 7.1).</summary>
@@ -106,6 +108,16 @@ namespace CastleArchitect.UI
             public const float HoverPulseHz = 1f;
             public const float HoverPulseDepth = 0.15f;
 
+            // Invalid placement ghost (art bible 4.3, story 016): InvalidGrey at this alpha, hatched with diagonal bands.
+            public const float InvalidGhostAlpha = 0.5f;
+            public const int HatchTextureSize = 32;
+            public const float HatchBandFraction = 0.5f;
+            public const float HatchGapAlpha = 0.25f;
+            public const float HatchStripesPerFace = 3f;
+            // X stamp: arm length and half-width in icon texture pixels, before the outline stroke.
+            public const float RefusedArmHalfLength = 26f;
+            public const float RefusedArmHalfWidth = 9f;
+
             private static Color Hex(string hex)
             {
                 ColorUtility.TryParseHtmlString("#" + hex, out Color color);
@@ -123,7 +135,7 @@ namespace CastleArchitect.UI
         /// <summary>When true all UI tweens snap to their end state (no motion setting exists in the game yet).</summary>
         public static bool ReduceMotion;
 
-        private const int IconKinds = 4;
+        private const int IconKinds = 5;
 
         private readonly Texture2D _tileTexture;
         private readonly Texture2D _ringTexture;
@@ -467,6 +479,14 @@ namespace CastleArchitect.UI
                     return RoundBox(p, Vector2.zero, new Vector2(25f, 25f), 10f);
                 case ClayIcon.Threat:
                     return Triangle(p, new Vector2(-21f, 17f), new Vector2(21f, 17f), new Vector2(0f, -23f)) - 6f;
+                case ClayIcon.Refused:
+                {
+                    // Two rounded bars crossed at 45 degrees.
+                    float reach = Tuning.RefusedArmHalfLength * 0.7071f;
+                    return Mathf.Min(
+                        SegmentDistance(p, new Vector2(-reach, -reach), new Vector2(reach, reach)),
+                        SegmentDistance(p, new Vector2(-reach, reach), new Vector2(reach, -reach))) - Tuning.RefusedArmHalfWidth;
+                }
                 default:
                     float outer = Mathf.Min(RoundBox(p, new Vector2(0f, -11.5f), new Vector2(24f, 15.5f), 4f),
                         (p - new Vector2(0f, 4f)).magnitude - 24f);

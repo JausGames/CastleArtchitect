@@ -1,0 +1,10 @@
+Reviewed-Content-Hash: Assets/Scripts/Building/CastleState.cs 53f9946ab8a7b8edb0a75753f6e0b34c35bef976
+Reviewed-Content-Hash: Assets/Scripts/Building/PlacementReasons.cs f0195d747860851031613ad94906a3cbe46b088d
+Reviewed-Content-Hash: Assets/Scripts/Building/PlacementHoverPreview.cs e383a8e4b7504de8a2368a2e199fd66e555d2685
+Reviewed-Content-Hash: Assets/Scripts/Building/BlockPlacementController.cs cca982984f47b23aa510170a7471e54cc068d3cc
+Reviewed-Content-Hash: Assets/Scripts/Building/Editor/BlockPlacementPreviewBuild.cs c1ff8462da011f87663363376a840cee90931981
+Reviewed-Content-Hash: Assets/Scripts/Building/Editor/PlacementReasonsValidation.cs 055ae80f8aaf7a69f76666cfb0bf977f00f38231
+Reviewed-Content-Hash: Assets/Scripts/UI/ClayUi.cs 686749d976860d117ac29e055b5048037167ebb6
+Reviewed-Content-Hash: Assets/Scripts/Siege/BuildUiDemoStage.cs aa6f86925cdd6587bc48fca2146cdf87760b1cf2
+Reviewed-Content-Hash: Assets/Data/Building/PlacementReasons.json beda889664f3ddf1f19942844dd6303000ed89a9
+Reviewed-Content-Hash: Assets/Data/Building/PlacementReasons.md ef57364b874482b1eb5c3aef25e9f735c7bb90b9

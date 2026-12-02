@@ -16,6 +16,9 @@ namespace CastleArchitect.Siege
     /// tower's top: the placement raises it), <c>range-raised</c> (the same tower after the click), <c>range-lost</c>
     /// (a placement turns a tower into a wall), <c>range-all</c> (every ring, as with R held) and <c>range-test</c> (the
     /// same with the wave running: no rings).
+    /// Story 016 (refusal reasons): <c>refuse-height</c> (pointer on top of a full-height tower), <c>refuse-air</c> (level 3
+    /// chosen with E over bare ground), <c>refuse-keep-ground</c> (the Keep selected, pointer on the side of a raised wall)
+    /// and <c>refuse-column</c> (the Keep selected, level 1 chosen, pointer on a support column).
     /// </summary>
     public sealed class BuildUiDemoStage : MonoBehaviour
     {
@@ -23,7 +26,8 @@ namespace CastleArchitect.Siege
 
         /// <summary>The demo names this stage handles.</summary>
         public static readonly string[] Demos =
-            { "range-hover", "range-raise", "range-raised", "range-lost", "range-all", "range-test" };
+            { "range-hover", "range-raise", "range-raised", "range-lost", "range-all", "range-test",
+              "refuse-height", "refuse-air", "refuse-keep-ground", "refuse-column" };
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void Boot()
@@ -119,6 +123,46 @@ namespace CastleArchitect.Siege
                     }
                     break;
                 }
+                case "refuse-height":
+                {
+                    int tower = Tower(new Vector2(1.6f, 0.6f), _castle.MaximumHeightSteps);
+                    _placement.PinHover(new CellAddress(tower, _castle.MaximumHeightSteps), tower);
+                    FrameOn(new[] { tower }, 7.5f, 38f);
+                    break;
+                }
+                case "refuse-air":
+                {
+                    int tower = Tower(new Vector2(1.6f, 0.6f), 2);
+                    int air = FreeQuad(new Vector2(0.2f, 1.4f));
+                    _placement.PinHover(new CellAddress(air, 2));
+                    FrameOn(new[] { tower, air }, 6.5f, 40f);
+                    break;
+                }
+                case "refuse-keep-ground":
+                {
+                    List<int> wall = Line(FreeQuad(new Vector2(1.6f, 0.6f)), 3);
+                    foreach (int quad in wall) { Place(quad, 0); Place(quad, 1); }
+                    _placement.SelectPaletteEntry(KeepEntry());
+                    int beside = OpenNeighbor(wall[1]);
+                    _placement.PinHover(new CellAddress(beside, 1), wall[1]);
+                    FrameOn(wall, 6.5f, 40f);
+                    break;
+                }
+                case "refuse-column":
+                {
+                    // A tower two high, then a deck on level 1 reaching out past the overhang limit: the support rule
+                    // drops a column. The player has chosen level 1 with E and points at the column.
+                    List<int> line = Line(FreeQuad(new Vector2(1.8f, 0.8f)), _castle.MaxOverhang + 3);
+                    Place(line[0], 0);
+                    foreach (int quad in line) Place(quad, 1);
+                    CellAddress column = default;
+                    foreach (CellAddress c in _castle.Columns)
+                        if (c.HeightStep == 0) { column = c; break; }
+                    _placement.SelectPaletteEntry(KeepEntry());
+                    _placement.PinHover(column);
+                    FrameOn(line, 6.5f, 30f);
+                    break;
+                }
             }
             for (int i = 0; i < 30; i++) yield return null;
             Debug.Log("EVIDENCE " + demo + ": phase " + _director.Phases.Current + "; " + DescribeRings());
@@ -133,8 +177,42 @@ namespace CastleArchitect.Siege
                     .Append(ring.Style).Append(", radius ").Append(_fire.Ranges.RadiusFor(ring.Height).ToString("0.00"))
                     .Append(']');
             PlacementHoverPreview hover = _placement.HoverPreview;
+            if (hover != null && hover.HoveredCell.HasValue)
+                text.Append("; hover ").Append(hover.HoveredCell.Value.QuadIndex).Append(':')
+                    .Append(hover.HoveredCell.Value.HeightStep).Append(' ').Append(hover.HoveredTypeId)
+                    .Append(hover.HoveredValid ? " valid" : " refused " + hover.HoveredRefusal);
             if (hover != null && hover.Description != null) text.Append("; hover note \"").Append(hover.Description).Append('"');
             return text.ToString();
+        }
+
+        private int KeepEntry()
+        {
+            IReadOnlyList<BlockDefinition> definitions = _placement.Palette.Definitions;
+            for (int i = 0; i < definitions.Count; i++)
+                if (definitions[i].Id == _castle.KeepTypeId) return i;
+            throw new System.InvalidOperationException("The palette has no keep.");
+        }
+
+        // A straight run of `count` quads from `start`: each step leaves through the side opposite the one it entered by.
+        private List<int> Line(int start, int count)
+        {
+            for (int side = 0; side < 4; side++)
+            {
+                var line = new List<int> { start };
+                int quad = start, exit = side;
+                while (line.Count < count)
+                {
+                    int next = _castle.Topology.GetNeighbor(quad, exit);
+                    if (next < 0 || next == _castle.KeepCell.QuadIndex) break;
+                    int entry = 0;
+                    while (_castle.Topology.GetNeighbor(next, entry) != quad) entry++;
+                    line.Add(next);
+                    quad = next;
+                    exit = (entry + 2) % 4;
+                }
+                if (line.Count == count) return line;
+            }
+            throw new System.InvalidOperationException("No straight line of " + count + " from quad " + start);
         }
 
         // Start from a bare board around the keep, so only the demo castle is on screen.

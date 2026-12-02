@@ -1,0 +1,17 @@
+{
+  "max_length": 40,
+  "reasons": [
+    { "id": "OutsideGrid", "text": "Outside the board" },
+    { "id": "AboveHeightLimit", "text": "Above the height limit" },
+    { "id": "NoBlockType", "text": "No block type selected" },
+    { "id": "NothingToHoldIt", "text": "Nothing to hold it up" },
+    { "id": "KeepNeedsSolidGround", "text": "The keep needs solid ground" },
+    { "id": "KeepAlreadyHere", "text": "The keep is already here" },
+    { "id": "KeepCannotBeRemoved", "text": "The keep cannot be removed" },
+    { "id": "CellIsColumn", "text": "This cell is a support column" },
+    { "id": "AlreadyBuilt", "text": "Already built here" },
+    { "id": "NothingToRepaint", "text": "No block to repaint" },
+    { "id": "KeepCannotBeRepainted", "text": "The keep cannot be repainted" },
+    { "id": "AlreadyThisColour", "text": "Already this colour" }
+  ]
+}

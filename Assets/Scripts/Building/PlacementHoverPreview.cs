@@ -9,6 +9,8 @@ namespace CastleArchitect.Building
     /// <summary>
     /// A non-interactive, translucent silhouette of the result under the pointer. Its ghost fill breathes gently
     /// (the one idle loop the UI allows, art bible 7.1; rate and depth in <see cref="ClayUi.Tuning"/>).
+    /// A refused placement shows a desaturated ghost with a diagonal hatch (art bible 4.3, never red) and its reason
+    /// (story 016): <see cref="Description"/> is then the one-line reason from <c>PlacementReasons.json</c>.
     /// </summary>
     internal sealed class PlacementHoverPreview
     {
@@ -18,6 +20,8 @@ namespace CastleArchitect.Building
         private readonly Material _valid;
         private readonly Material _invalid;
         private readonly Material _changed;
+        private readonly Texture2D _hatch;
+        private readonly PlacementReasons _reasons;
         private readonly List<GameObject> _objects = new List<GameObject>();
         private CellAddress? _lastCell;
         private string _lastType;
@@ -27,8 +31,9 @@ namespace CastleArchitect.Building
         private int _drawnRevision = -1;
 
         private static readonly Color ValidColor = new Color(0.30f, 0.87f, 0.73f, 0.43f);
-        private static readonly Color InvalidColor = new Color(0.97f, 0.37f, 0.34f, 0.44f);
         private static readonly Color ChangedColor = new Color(1f, 0.73f, 0.35f, 0.32f);
+        // Art bible 4.3: invalid is the desaturated grey ghost, hatched; never red, which means damage.
+        private static Color InvalidColor => WithAlpha(ClayUi.Tuning.InvalidGrey, ClayUi.Tuning.InvalidGhostAlpha);
 
         internal string Description { get; private set; }
 
@@ -53,14 +58,21 @@ namespace CastleArchitect.Building
         /// <summary>True when <see cref="Description"/> says the placement cannot happen.</summary>
         internal bool DescribesInvalid { get; private set; }
 
-        internal PlacementHoverPreview(Transform parent, GridData grid, CastleState state)
+        /// <summary>Why the hovered placement or repaint is refused; <see cref="PlacementRefusal.None"/> when it is allowed.</summary>
+        internal PlacementRefusal HoveredRefusal { get; private set; }
+
+        internal PlacementHoverPreview(Transform parent, GridData grid, CastleState state, PlacementReasons reasons)
         {
             _grid = grid;
             _state = state;
+            _reasons = reasons;
             _root = new GameObject("Placement Preview").transform;
             _root.SetParent(parent, false);
             _valid = MakeMaterial("Valid placement", ValidColor);
             _invalid = MakeMaterial("Invalid placement", InvalidColor);
+            _hatch = MakeHatch();
+            _invalid.mainTexture = _hatch;
+            _invalid.mainTextureScale = Vector2.one * ClayUi.Tuning.HatchStripesPerFace;
             _changed = MakeMaterial("Affected neighbors", ChangedColor);
             _state.StateChanged += Invalidate;
         }
@@ -79,6 +91,27 @@ namespace CastleArchitect.Building
             material.SetInt("_ZWrite", 0);
             material.renderQueue = (int)RenderQueue.Transparent;
             return material;
+        }
+
+        // Diagonal stripes for the invalid ghost: opaque bands, and gaps at a fraction of the ghost's alpha.
+        private static Texture2D MakeHatch()
+        {
+            int size = ClayUi.Tuning.HatchTextureSize;
+            var texture = new Texture2D(size, size, TextureFormat.RGBA32, false)
+            {
+                name = "Invalid hatch",
+                hideFlags = HideFlags.HideAndDontSave,
+                wrapMode = TextureWrapMode.Repeat,
+                filterMode = FilterMode.Bilinear
+            };
+            var pixels = new Color[size * size];
+            float band = size * ClayUi.Tuning.HatchBandFraction;
+            for (int y = 0; y < size; y++)
+                for (int x = 0; x < size; x++)
+                    pixels[y * size + x] = new Color(1f, 1f, 1f, (x + y) % size < band ? 1f : ClayUi.Tuning.HatchGapAlpha);
+            texture.SetPixels(pixels);
+            texture.Apply();
+            return texture;
         }
 
         private void Invalidate() => _revision++;
@@ -108,6 +141,7 @@ namespace CastleArchitect.Building
             Description = null;
             DescribesInvalid = false;
             HoveredValid = false;
+            HoveredRefusal = PlacementRefusal.None;
             HoverVersion++;
         }
 
@@ -125,10 +159,11 @@ namespace CastleArchitect.Building
             _lastColor = colorIndex;
             _lastRepaint = repaint;
             _drawnRevision = _revision;
+            PlacementRefusal refusal = PlacementRefusal.None;
             bool valid = repaint ?
-                _state.TryGetBlock(cell, out BlockRecord existing) &&
-                existing.TypeId != _state.KeepTypeId :
-                _state.CanPlace(cell, typeId, colorIndex);
+                (refusal = _state.CheckRepaint(cell, colorIndex)) == PlacementRefusal.None :
+                _state.CanPlace(cell, typeId, colorIndex, out refusal);
+            HoveredRefusal = refusal;
             HoveredValid = valid;
             HoverVersion++;
             CellShape shape = !valid ? CellShape.Empty : repaint ?
@@ -163,8 +198,12 @@ namespace CastleArchitect.Building
                 (columns > 0 ? "  •  adds a column" : "") +
                 (changed > 0 ? "  •  " + changed +
                 " nearby " + (changed == 1 ? "piece changes" : "pieces change") : "") :
-                (repaint ? "No block to repaint" : "Cannot place: needs a block under or beside it");
+                ReasonLine(refusal);
         }
+
+        // The one-line reason for a refusal; without a reasons file, the value name (the editor validation forbids that).
+        private string ReasonLine(PlacementRefusal refusal) =>
+            _reasons != null ? _reasons.Line(refusal) : refusal.ToString();
 
         // Ghost stone piers for the column segments the placement would add (story 013). Returns how many columns.
         private int DrawColumns(CellAddress cell, string typeId, int colorIndex, Vector2 centre, float width,
@@ -379,6 +418,7 @@ namespace CastleArchitect.Building
             UnityEngine.Object.Destroy(_valid);
             UnityEngine.Object.Destroy(_invalid);
             UnityEngine.Object.Destroy(_changed);
+            UnityEngine.Object.Destroy(_hatch);
         }
     }
 }
