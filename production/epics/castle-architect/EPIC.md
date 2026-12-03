@@ -49,3 +49,4 @@ The MVP items of the brief, in its build order (stories 001–013), then the bri
 | 028 | Terrain: elevation and rocks | Integration | In Review | N/A |
 | 029 | Moat and drawbridge | Integration | Ready | N/A |
 | 030 | Automatic decor: banners, torches, trees | Visual/Feel | Ready | N/A |
+| 031 | Dual-grid vertex placement (sandbox) | Integration | Complete | N/A |

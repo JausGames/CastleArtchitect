@@ -471,7 +471,7 @@ namespace CastleArchitect.Building
             GridData grid = _gridRenderer.Data;
             for (int quad = 0; quad < grid.Quads.Count; quad++)
             {
-                if (!ContainsPoint(grid, quad, flat)) continue;
+                if (!QuadMath.ContainsPoint(grid, quad, flat)) continue;
                 cell = new CellAddress(quad, level);
                 return true;
             }
@@ -835,7 +835,7 @@ namespace CastleArchitect.Building
                 Vector3 manualPoint = ray.GetPoint(manualDistance);
                 Vector2 flatPoint = new Vector2(manualPoint.x, manualPoint.z);
                 for (int q = 0; q < grid.Quads.Count; q++)
-                    if (ContainsPoint(grid, q, flatPoint))
+                    if (QuadMath.ContainsPoint(grid, q, flatPoint))
                     {
                         cell = new CellAddress(q, _manualLevel);
                         return true;
@@ -922,18 +922,6 @@ namespace CastleArchitect.Building
             for (int i = 0; i < 4; i++)
                 shortest = Mathf.Min(shortest, Vector2.Distance(grid.Vertices[quad[i]], grid.Vertices[quad[(i + 1) % 4]]));
             return shortest * _settings.FootprintFraction;
-        }
-
-        private static bool ContainsPoint(GridData grid, int quadIndex, Vector2 point)
-        {
-            int[] quad = grid.Quads[quadIndex];
-            for (int i = 0; i < 4; i++)
-            {
-                Vector2 a = grid.Vertices[quad[i]], b = grid.Vertices[quad[(i + 1) % 4]];
-                Vector2 edge = b - a, relative = point - a;
-                if (edge.x * relative.y - edge.y * relative.x < -0.0001f) return false;
-            }
-            return true;
         }
 
         private int FindClosestQuad(Vector2 point)

@@ -59,7 +59,7 @@ Stories 014–030 in `production/epics/castle-architect/`. Each one ties the bui
 
 ## Out of scope — not building this
 - Separate tower, wall or gate block types: the shape is always inferred
-- Corner-driven partial cells like Townscaper; a roof/walkway toggle
+- Corner-driven partial cells like Townscaper in the main game (a sandbox experiment exists, see below); a roof/walkway toggle
 - Walkable thick ramparts (a wall two cells wide becomes a house); furnished interiors
 - Climber and ram enemy types; gates that open for the player
 - Resources, repair costs, economy (building is free in the MVP)
@@ -67,6 +67,8 @@ Stories 014–030 in `production/epics/castle-architect/`. Each one ties the bui
 - More than one map, a campaign
 - Final audio; player-placed decor (decor is automatic, see item 28); the "sticky" anti-flicker module selection
 - Any decompiled Townscaper code or assets
+
+**Sandbox experiment (story 031):** dual-grid vertex placement is built in isolation under `Assets/Scripts/DualGrid/` with its own scene. It touches no shipped system; if rejected, deleting that folder removes it. Migrating the main game to it is a separate future decision.
 
 ## Build order
 1. Grid generation and relaxation (done)
