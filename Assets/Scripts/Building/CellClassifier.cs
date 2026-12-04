@@ -79,6 +79,68 @@ namespace CastleArchitect.Building
         /// <summary>Every quad that has this vertex as a corner.</summary>
         public IReadOnlyList<int> GetVertexQuads(int vertex) => _vertexQuads[vertex];
 
+        /// <summary>
+        /// The vertices joined to <paramref name="vertex"/> by a grid edge, in cyclic order around it (story 033). Found by
+        /// walking the incident quads across their shared edges, so it is exact on skewed quads. An interior vertex gives a
+        /// closed ring (valence-many entries, last is adjacent to first); a border vertex gives an open chain (valence + 1
+        /// entries, first and last are not adjacent). The direction of travel follows the first incident quad.
+        /// </summary>
+        public int[] GetVertexNeighbors(int vertex)
+        {
+            IReadOnlyList<int> quads = _vertexQuads[vertex];
+            int count = quads.Count;
+            if (count == 0) return new int[0];
+
+            // Per incident quad, the two corners next to the vertex (its two grid edges at this vertex).
+            var first = new int[count];
+            var second = new int[count];
+            for (int i = 0; i < count; i++)
+            {
+                int[] corners = _grid.Quads[quads[i]];
+                int at = Array.IndexOf(corners, vertex);
+                first[i] = corners[(at + 3) % 4];
+                second[i] = corners[(at + 1) % 4];
+            }
+
+            // An open chain starts at the edge used by only one incident quad.
+            int startQuad = 0, startVertex = first[0];
+            if (_border[vertex])
+            {
+                for (int i = 0; i < count; i++)
+                {
+                    if (UsedOnce(first, second, first[i])) { startQuad = i; startVertex = first[i]; break; }
+                    if (UsedOnce(first, second, second[i])) { startQuad = i; startVertex = second[i]; break; }
+                }
+            }
+
+            var result = new List<int>(count + 1);
+            int quad = startQuad, current = startVertex;
+            while (true)
+            {
+                result.Add(current);
+                int next = first[quad] == current ? second[quad] : first[quad];
+                int other = -1;
+                for (int j = 0; j < count; j++)
+                    if (j != quad && (first[j] == next || second[j] == next)) { other = j; break; }
+                if (other < 0) { result.Add(next); break; }
+                if (other == startQuad) break;
+                quad = other;
+                current = next;
+            }
+            return result.ToArray();
+        }
+
+        private static bool UsedOnce(int[] first, int[] second, int vertex)
+        {
+            int uses = 0;
+            for (int i = 0; i < first.Length; i++)
+            {
+                if (first[i] == vertex) uses++;
+                if (second[i] == vertex) uses++;
+            }
+            return uses == 1;
+        }
+
         /// <summary>Whether the vertex lies on the grid border. Border vertices never count as surrounded.</summary>
         public bool IsBorderVertex(int vertex) => _border[vertex];
 

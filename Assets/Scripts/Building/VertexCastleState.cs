@@ -42,6 +42,7 @@ namespace CastleArchitect.Building
         private readonly Stack<Command> _undo = new Stack<Command>();
         private readonly Stack<Command> _redo = new Stack<Command>();
         private readonly HashSet<DualCellAddress> _deferredCells = new HashSet<DualCellAddress>();
+        private readonly HashSet<int> _deferredVertices = new HashSet<int>();
         private Dictionary<VertexAddress, Change> _strokeChanges;
         private VertexAddress _keepVertex;
         private bool _deferEvents;
@@ -54,6 +55,12 @@ namespace CastleArchitect.Building
         /// level either side. Once per batch. The list is the handler's to keep.
         /// </summary>
         public event Action<IReadOnlyList<DualCellAddress>> CellsChanged;
+
+        /// <summary>
+        /// Raised with the vertex indices whose shape may have changed (<see cref="GetAffectedVertices"/>, unioned over the
+        /// batch), just before <see cref="CellsChanged"/>. Once per batch. The list is the handler's to keep.
+        /// </summary>
+        public event Action<IReadOnlyList<int>> ShapesAffected;
 
         /// <summary>
         /// Create a castle on a quad grid and seed its mandatory keep at level 0 of <paramref name="keepVertex"/>. Level cap
@@ -77,6 +84,36 @@ namespace CastleArchitect.Building
 
         /// <summary>All placed blocks, keyed by vertex and level.</summary>
         public IEnumerable<KeyValuePair<VertexAddress, BlockRecord>> Blocks => _blocks;
+
+        /// <summary>The quad topology this castle was built on.</summary>
+        public QuadTopology Topology => _topology;
+
+        /// <summary>Classify the block (or gate, or nothing) at a vertex and level; see <see cref="VertexClassifier"/>.</summary>
+        public CellShape Classify(VertexAddress vertex) => VertexClassifier.Classify(this, vertex);
+
+        /// <summary>
+        /// Every vertex whose shape, at any level, can change when <paramref name="edited"/> is placed, removed or
+        /// recoloured (story 033 AC-5): the vertex and its edge neighbours, and for an edit at level 0 also the neighbours of
+        /// those neighbours, because a gate reads whether its neighbours are walls and a wall reads its own neighbours.
+        /// Story 034 re-tints the dual cells around these vertices. Superset by design; never misses a changed shape.
+        /// </summary>
+        public IReadOnlyList<int> GetAffectedVertices(VertexAddress edited)
+        {
+            var affected = new HashSet<int>();
+            CollectAffected(edited, affected);
+            return new List<int>(affected);
+        }
+
+        private void CollectAffected(VertexAddress edited, HashSet<int> affected)
+        {
+            affected.Add(edited.VertexIndex);
+            foreach (int neighbor in _topology.GetVertexNeighbors(edited.VertexIndex))
+            {
+                affected.Add(neighbor);
+                if (edited.Level != 0) continue;
+                foreach (int far in _topology.GetVertexNeighbors(neighbor)) affected.Add(far);
+            }
+        }
 
         /// <summary>The keep's current vertex address.</summary>
         public VertexAddress KeepVertex => _keepVertex;
@@ -306,8 +343,10 @@ namespace CastleArchitect.Building
         private void Apply(Command command, bool forward)
         {
             var cells = new HashSet<DualCellAddress>();
+            var vertices = new HashSet<int>();
             foreach (Change change in command.Changes)
             {
+                CollectAffected(change.Vertex, vertices);
                 BlockRecord? desired = forward ? change.After : change.Before;
                 if (desired.HasValue)
                 {
@@ -325,8 +364,10 @@ namespace CastleArchitect.Building
             if (_deferEvents)
             {
                 _deferredCells.UnionWith(cells);
+                _deferredVertices.UnionWith(vertices);
                 return;
             }
+            ShapesAffected?.Invoke(new List<int>(vertices));
             CellsChanged?.Invoke(new List<DualCellAddress>(cells));
             StateChanged?.Invoke();
         }
@@ -335,7 +376,10 @@ namespace CastleArchitect.Building
         {
             if (_deferredCells.Count == 0) return;
             var cells = new List<DualCellAddress>(_deferredCells);
+            var vertices = new List<int>(_deferredVertices);
             _deferredCells.Clear();
+            _deferredVertices.Clear();
+            ShapesAffected?.Invoke(vertices);
             CellsChanged?.Invoke(cells);
             StateChanged?.Invoke();
         }

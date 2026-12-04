@@ -51,7 +51,7 @@ The MVP items of the brief, in its build order (stories 001–013), then the bri
 | 030 | Automatic decor: banners, torches, trees | Visual/Feel | Ready | N/A |
 | 031 | Dual-grid vertex placement (sandbox) | Integration | Complete | N/A |
 | 032 | Vertex castle model | Logic | Complete | N/A |
-| 033 | Shape classification on grid points | Logic | Draft | N/A |
+| 033 | Shape classification on grid points | Logic | Complete | N/A |
 | 034 | Main build scene uses the dual grid | Integration | Draft | N/A |
 | 035 | Save format for vertex castles | Integration | Draft | N/A |
 | 036 | Enemy pathfinding on the point graph | Logic | Draft | N/A |
