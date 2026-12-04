@@ -300,7 +300,9 @@ namespace CastleArchitect.Building.Editor
             AssetDatabase.ImportAsset(BuildToolsPath);
             var buildTools = AssetDatabase.LoadAssetAtPath<TextAsset>(BuildToolsPath);
             if (buildTools == null) throw new InvalidOperationException("Missing build tools data: " + BuildToolsPath);
-            controller.Configure(gridRenderer, palette, view, true, reasons, buildTools);
+            // Story 034: the castle is a VertexCastleState (created by the controller) drawn by a DualCastleView.
+            var castleView = new GameObject("Dual Castle").AddComponent<CastleArchitect.DualGrid.DualCastleView>();
+            controller.Configure(gridRenderer, palette, view, true, reasons, buildTools, castleView);
 
             if (!EditorSceneManager.SaveScene(scene, ScenePath))
                 throw new InvalidOperationException("Could not save placement preview scene: " + ScenePath);
