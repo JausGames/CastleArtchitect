@@ -4,7 +4,9 @@ using System.Globalization;
 using System.Linq;
 using System.Reflection;
 using System.Text;
+using System.Text.RegularExpressions;
 using CastleArchitect.Building;
+using CastleArchitect.DualGrid;
 using CastleArchitect.Grid;
 using NUnit.Framework;
 using UnityEngine;
@@ -14,38 +16,56 @@ using UnityEngine;
 namespace CastleArchitect.Tests.Building
 {
     /// <summary>
-    /// Story 027: save/load and blueprints (<see cref="CastleSaveFile"/>). Every test runs on an in-memory file store, so
-    /// nothing touches the disk.
+    /// Stories 027 and 035: save/load of dual-grid castles and blueprints (<see cref="CastleSaveFile"/>, format 2). Every
+    /// test runs on an in-memory file store or on JSON text, so nothing touches the disk.
     /// </summary>
     public class SaveLoadTests
     {
-        // A regular square grid keeps every layout exact. Quad index = y * Size + x.
+        // A regular square grid keeps every layout exact. Vertex index = y * Side + x, with Side = Size + 1.
         private const int Size = 13;
-        private const int Centre = Size / 2;
-        private const int RingMin = Centre - 2;
-        private const int RingMax = Centre + 2;
+        private const int Side = Size + 1;
+        private const int VertexCount = Side * Side;
+        private const int Centre = Size / 2 + 1;
         private const string KeepId = "keep";
         private const string BlockId = "wall";
         private const int Seed = 173;
         private const int OtherSeed = 174;
         private static readonly DateTime SavedAt = new DateTime(2026, 12, 2, 10, 30, 0, DateTimeKind.Utc);
 
-        private static int Quad(int x, int y) => y * Size + x;
+        // A castle file as the story 027 writer (format 1, cell grid) produced it: the previous major version. The board
+        // checksum is filled in per test, so the version is the only reason for a refusal.
+        private const string PreviousMajorCastle =
+            "{\"format_major\":1,\"format_minor\":0,\"kind\":\"castle\",\"name\":\"Old court\"," +
+            "\"saved_utc\":\"2026-12-02T10:30:00.0000000Z\",\"block_count\":2," +
+            "\"grid\":{\"has_settings\":true,\"seed\":173,\"radius\":5,\"hex_spacing\":1.0,\"irregularity\":0.12," +
+            "\"relaxation_strength\":0.35,\"relaxation_iterations\":5,\"region_x\":0,\"region_y\":0," +
+            "\"quad_count\":169,\"checksum\":\"{CHECKSUM}\"}," +
+            "\"keep_quad\":84,\"keep_level\":0,\"blocks\":[" +
+            "{\"quad\":30,\"level\":0,\"type\":\"wall\",\"colour\":0}," +
+            "{\"quad\":31,\"level\":0,\"type\":\"wall\",\"colour\":1}]}";
+
+        // A blueprint as the story 027 writer produced it (format 1).
+        private const string PreviousMajorBlueprint =
+            "{\"format_major\":1,\"format_minor\":0,\"kind\":\"blueprint\",\"name\":\"Old gate\"," +
+            "\"saved_utc\":\"2026-12-02T10:30:00.0000000Z\",\"block_count\":1," +
+            "\"entries\":[{\"x\":0.0,\"z\":0.0,\"level\":0,\"type\":\"wall\",\"colour\":0}]}";
+
+        private static int V(int x, int y) => y * Side + x;
 
         /// <summary>Square grid with canonical counter-clockwise quads starting at the lowest corner.</summary>
         private static GridData CreateSquareGrid()
         {
-            var vertices = new Vector2[(Size + 1) * (Size + 1)];
+            var vertices = new Vector2[VertexCount];
             for (int y = 0; y <= Size; y++)
                 for (int x = 0; x <= Size; x++)
-                    vertices[y * (Size + 1) + x] = new Vector2(x, y);
+                    vertices[V(x, y)] = new Vector2(x, y);
 
             var quads = new int[Size * Size][];
             for (int y = 0; y < Size; y++)
                 for (int x = 0; x < Size; x++)
                 {
-                    int v = y * (Size + 1) + x;
-                    quads[Quad(x, y)] = new[] { v, v + 1, v + Size + 2, v + Size + 1 };
+                    int v = V(x, y);
+                    quads[y * Size + x] = new[] { v, v + 1, v + Side + 1, v + Side };
                 }
 
             ConstructorInfo ctor = typeof(GridData).GetConstructor(
@@ -54,143 +74,172 @@ namespace CastleArchitect.Tests.Building
             return (GridData)ctor.Invoke(new object[] { vertices, quads });
         }
 
+        // A generated irregular board with terrain and rocks (mixed valences, ground levels and rock vertices).
+        private static GridSettings GeneratedSettings() => new GridSettings { Seed = Seed, TerrainEnabled = true };
+
         private static GridIdentity Board(GridData grid, int seed) =>
             GridIdentity.From(grid, new GridSettings { Seed = seed }, Vector2Int.zero);
 
-        private static SaveLoadRules RulesFor(CastleState castle, GridIdentity board) =>
-            SaveLoadRules.For(castle, board, id => id == BlockId);
+        private static VertexCastleState NewCastle(GridData grid, int keepVertex) =>
+            new VertexCastleState(grid, new QuadTopology(grid), new BuildSettings(), KeepId, keepVertex);
 
-        private static void Place(CastleState castle, int x, int y, int level, int colour = 0) =>
-            Assert.IsTrue(castle.TryPlace(new CellAddress(Quad(x, y), level), BlockId, colour),
-                $"could not place a block at ({x},{y}) level {level}");
+        private static SaveLoadRules RulesFor(VertexCastleState castle, GridData grid, GridIdentity board) =>
+            SaveLoadRules.For(castle, grid.Vertices.Count, board, id => id == BlockId);
 
-        // ---- The three castles ----
+        private static void Place(VertexCastleState castle, int vertex, int level, int colour = 0) =>
+            Assert.IsTrue(castle.TryPlace(new VertexAddress(vertex, level), BlockId, colour),
+                $"could not place a block at vertex {vertex} level {level}");
 
-        /// <summary>A ring wall with a one-cell gap (an implied gate), a corner tower and a few colours.</summary>
-        private static CastleState WalledCourt(GridData grid)
+        // ---- The story 031 layouts, on the square grid, the keep at the centre vertex ----
+
+        private static VertexCastleState Fixture(GridData grid, string layout, bool reverseOrder = false)
         {
-            var castle = new CastleState(grid, KeepId, Quad(Centre, Centre));
-            for (int y = RingMin; y <= RingMax; y++)
-                for (int x = RingMin; x <= RingMax; x++)
-                {
-                    bool onRing = x == RingMin || x == RingMax || y == RingMin || y == RingMax;
-                    if (onRing && !(x == Centre && y == RingMin)) Place(castle, x, y, 0, (x + y) % 4);
-                }
-            for (int level = 1; level <= 3; level++) Place(castle, RingMax, RingMax, level, 2);
-            Assert.IsTrue(castle.IsGate(new CellAddress(Quad(Centre, RingMin), 0)), "the ring gap should be a gate");
-            return castle;
-        }
-
-        /// <summary>A two-level tower with a long arm in the air on level 1: the reach rule adds columns under it.</summary>
-        private static CastleState LongOverhang(GridData grid)
-        {
-            var castle = new CastleState(grid, KeepId, Quad(1, 1));
-            Place(castle, 2, 8, 0);
-            for (int x = 2; x <= 9; x++) Place(castle, x, 8, 1, x % 4);
-            Assert.IsNotEmpty(castle.Columns, "the long arm should need columns");
-            return castle;
-        }
-
-        /// <summary>
-        /// The 3-tier aqueduct (story 013): two towers up to the top level and decks on levels 1, 3 and 5 between them.
-        /// Each deck's piers stand on the deck below, or on the ground for the lowest one.
-        /// </summary>
-        private static CastleState Aqueduct(GridData grid)
-        {
-            var castle = new CastleState(grid, KeepId, Quad(Centre, 1));
-            int top = castle.MaximumHeightSteps - 1;
-            const int left = 1, right = 11, row = 9;
-            for (int level = 0; level <= top; level++)
+            VertexCastleState castle = NewCastle(grid, V(Centre, Centre));
+            var placements = new List<(int vertex, int level, int colour)>();
+            switch (layout)
             {
-                Place(castle, left, row, level, 1);
-                Place(castle, right, row, level, 1);
+                case "wall-l":
+                    for (int x = 2; x <= 6; x++) placements.Add((V(x, 3), 0, x % 4));
+                    for (int y = 8; y <= 10; y++) placements.Add((V(10, y), 0, 1));
+                    for (int x = 11; x <= 12; x++) placements.Add((V(x, 10), 0, 2));
+                    break;
+                case "courtyard":
+                    for (int level = 0; level <= 1; level++)
+                        for (int y = Centre - 2; y <= Centre + 2; y++)
+                            for (int x = Centre - 2; x <= Centre + 2; x++)
+                                if (Math.Max(Math.Abs(x - Centre), Math.Abs(y - Centre)) == 2)
+                                    placements.Add((V(x, y), level, (x + y + level) % 4));
+                    break;
+                case "diagonal":
+                    placements.Add((V(3, 9), 0, 0));
+                    placements.Add((V(4, 10), 0, 3));
+                    placements.Add((V(3, 9), 1, 1));
+                    placements.Add((V(4, 10), 1, 2));
+                    break;
+                case "border":
+                    placements.Add((V(0, 5), 0, 0));
+                    placements.Add((V(0, 5), 1, 1));
+                    placements.Add((V(0, 4), 0, 2));
+                    placements.Add((V(0, 6), 0, 3));
+                    break;
+                case "stepped":
+                    for (int level = 0; level < 3; level++) placements.Add((V(9, 3), level, 1));
+                    for (int level = 0; level < 2; level++) placements.Add((V(10, 3), level, 2));
+                    placements.Add((V(11, 3), 0, 3));
+                    break;
+                case "floating":
+                    for (int level = 0; level < 3; level++) placements.Add((V(2, 11), level, level));
+                    break;
+                default:
+                    throw new ArgumentException("Unknown layout " + layout, nameof(layout));
             }
-            for (int deck = 1; deck <= top; deck += 2)
-                for (int x = left + 1; x < right; x++) Place(castle, x, row, deck, deck % 4);
-            Assert.IsNotEmpty(castle.Columns, "the aqueduct decks should need piers");
-            Assert.IsTrue(castle.Columns.Any(column => column.HeightStep > 0), "upper piers should stand on a deck");
+            // Reverse the vertex order but keep levels rising, so every block still has its support when placed.
+            IEnumerable<(int vertex, int level, int colour)> order = reverseOrder
+                ? placements.OrderBy(p => p.level).ThenByDescending(p => p.vertex)
+                : placements;
+            foreach ((int vertex, int level, int colour) in order) Place(castle, vertex, level, colour);
+            if (layout == "floating")
+                Assert.IsTrue(castle.TryRemove(new VertexAddress(V(2, 11), 1)), "the middle of the stack should go");
             return castle;
+        }
+
+        /// <summary>Blocks on every fifth non-rock vertex of a generated board, one to three levels high.</summary>
+        private static VertexCastleState GeneratedCastle(GridData grid)
+        {
+            int keep = FirstBuildableVertex(grid, grid.Vertices.Count / 2);
+            VertexCastleState castle = NewCastle(grid, keep);
+            for (int v = 0; v < grid.Vertices.Count; v += 5)
+            {
+                if (v == keep || castle.IsRock(v)) continue;
+                for (int level = 0; level <= v % 3; level++) Place(castle, v, level, (v / 5 + level) % 4);
+            }
+            return castle;
+        }
+
+        private static int FirstBuildableVertex(GridData grid, int from)
+        {
+            VertexCastleState probe = NewCastle(grid, 0);
+            for (int v = from; v < grid.Vertices.Count; v++)
+                if (!probe.IsRock(v)) return v;
+            throw new InvalidOperationException("The generated board has no buildable vertex.");
         }
 
         // ---- Comparison ----
 
-        private static void AssertSameCastle(CastleState expected, CastleState actual, string label)
+        private static void AssertSameCastle(VertexCastleState expected, VertexCastleState actual, int vertexCount,
+            string label)
         {
-            Dictionary<CellAddress, BlockRecord> want = expected.Blocks.ToDictionary(pair => pair.Key, pair => pair.Value);
-            Dictionary<CellAddress, BlockRecord> got = actual.Blocks.ToDictionary(pair => pair.Key, pair => pair.Value);
+            Dictionary<VertexAddress, BlockRecord> want = expected.Blocks.ToDictionary(pair => pair.Key, pair => pair.Value);
+            Dictionary<VertexAddress, BlockRecord> got = actual.Blocks.ToDictionary(pair => pair.Key, pair => pair.Value);
             Assert.AreEqual(want.Count, got.Count, label + ": block count");
-            foreach (KeyValuePair<CellAddress, BlockRecord> block in want)
+            foreach (KeyValuePair<VertexAddress, BlockRecord> block in want)
             {
-                Assert.IsTrue(got.TryGetValue(block.Key, out BlockRecord record),
-                    $"{label}: missing block at {block.Key.QuadIndex}:{block.Key.HeightStep}");
+                Assert.IsTrue(got.TryGetValue(block.Key, out BlockRecord record), $"{label}: missing block at {block.Key}");
                 Assert.AreEqual(block.Value.TypeId, record.TypeId, label + ": block type");
                 Assert.AreEqual(block.Value.ColorIndex, record.ColorIndex, label + ": block colour");
             }
-            Assert.AreEqual(expected.KeepCell, actual.KeepCell, label + ": keep cell");
+            Assert.AreEqual(expected.KeepVertex, actual.KeepVertex, label + ": keep vertex");
 
-            // Derived state is not saved: it must come back identical from the blocks alone.
-            CollectionAssert.AreEquivalent(expected.Columns.ToList(), actual.Columns.ToList(), label + ": columns");
-            for (int quad = 0; quad < Size * Size; quad++)
-            {
-                var ground = new CellAddress(quad, 0);
-                Assert.AreEqual(expected.IsGate(ground), actual.IsGate(ground), $"{label}: gate at quad {quad}");
-            }
+            // Shapes are not saved: they must come back identical from the blocks alone.
+            for (int vertex = 0; vertex < vertexCount; vertex++)
+                for (int level = 0; level < expected.LevelCap; level++)
+                {
+                    var address = new VertexAddress(vertex, level);
+                    Assert.AreEqual(expected.Classify(address), actual.Classify(address), $"{label}: shape at {address}");
+                }
         }
 
         // Save through the in-memory store, then load onto a fresh castle (its keep elsewhere) and restore.
-        private static CastleState RoundTrip(CastleState original, GridData grid, string name, out MemoryStore store)
+        private static VertexCastleState RoundTrip(VertexCastleState original, GridData grid, GridIdentity board,
+            int freshKeep, string name)
         {
-            store = new MemoryStore();
-            string fileName = CastleSaveFile.SaveCastle(store, original, Board(grid, Seed), name, SavedAt, new byte[] { 1, 2, 3 });
-            var loaded = new CastleState(grid, KeepId, Quad(0, 0));
-            CastleLoadResult result = CastleSaveFile.LoadCastle(store, fileName, RulesFor(loaded, Board(grid, Seed)));
+            var store = new MemoryStore();
+            string fileName = CastleSaveFile.SaveCastle(store, original, board, name, SavedAt, new byte[] { 1, 2, 3 });
+            VertexCastleState loaded = NewCastle(grid, freshKeep);
+            CastleLoadResult result = CastleSaveFile.LoadCastle(store, fileName, RulesFor(loaded, grid, board));
             Assert.IsTrue(result.Success, "load refused: " + result.Message);
             Assert.AreEqual(string.Empty, result.Message, "a clean file loads with no notes");
             Assert.AreEqual(0, result.SkippedBlocks);
+            Assert.AreEqual(original.KeepVertex, result.KeepVertex);
             Assert.IsTrue(loaded.Restore(result.Snapshot), "restoring should change the fresh castle");
             return loaded;
         }
 
-        [Test]
-        public void RoundTrip_WalledCourtWithGate_KeepsEveryBlockColumnAndGate()
+        // ---- AC-1: round trips ----
+
+        [TestCase("wall-l")]
+        [TestCase("courtyard")]
+        [TestCase("diagonal")]
+        [TestCase("border")]
+        [TestCase("stepped")]
+        [TestCase("floating")]
+        public void RoundTrip_Story031Layout_KeepsBlocksKeepTypesAndColours(string layout)
         {
             // Arrange
             GridData grid = CreateSquareGrid();
-            CastleState original = WalledCourt(grid);
+            VertexCastleState original = Fixture(grid, layout);
 
             // Act
-            CastleState loaded = RoundTrip(original, grid, "Walled court", out _);
+            VertexCastleState loaded = RoundTrip(original, grid, Board(grid, Seed), V(0, 0), layout);
 
             // Assert
-            AssertSameCastle(original, loaded, "walled court");
+            AssertSameCastle(original, loaded, VertexCount, layout);
         }
 
         [Test]
-        public void RoundTrip_LongOverhang_RederivesTheSameColumns()
+        public void RoundTrip_GeneratedBoard_KeepsBlocksKeepTypesAndColours()
         {
             // Arrange
-            GridData grid = CreateSquareGrid();
-            CastleState original = LongOverhang(grid);
+            GridSettings settings = GeneratedSettings();
+            GridData grid = GridGenerator.Generate(settings, Vector2Int.zero);
+            VertexCastleState original = GeneratedCastle(grid);
+            GridIdentity board = GridIdentity.From(grid, settings, Vector2Int.zero);
 
             // Act
-            CastleState loaded = RoundTrip(original, grid, "Long overhang", out _);
+            VertexCastleState loaded = RoundTrip(original, grid, board, FirstBuildableVertex(grid, 0), "Generated");
 
             // Assert
-            AssertSameCastle(original, loaded, "long overhang");
-        }
-
-        [Test]
-        public void RoundTrip_ThreeTierAqueduct_RederivesTheSamePiers()
-        {
-            // Arrange
-            GridData grid = CreateSquareGrid();
-            CastleState original = Aqueduct(grid);
-
-            // Act
-            CastleState loaded = RoundTrip(original, grid, "Aqueduct", out _);
-
-            // Assert
-            AssertSameCastle(original, loaded, "aqueduct");
+            AssertSameCastle(original, loaded, grid.Vertices.Count, "generated board");
         }
 
         [Test]
@@ -198,13 +247,13 @@ namespace CastleArchitect.Tests.Building
         {
             // Arrange
             GridData grid = CreateSquareGrid();
-            CastleState original = WalledCourt(grid);
+            VertexCastleState original = Fixture(grid, "courtyard");
             var store = new MemoryStore();
             string fileName = CastleSaveFile.SaveCastle(store, original, Board(grid, Seed), "Court", SavedAt, null);
-            var target = new CastleState(grid, KeepId, Quad(0, 0));
-            Place(target, 3, 3, 0);
-            CastleSnapshot before = target.Capture();
-            CastleLoadResult result = CastleSaveFile.LoadCastle(store, fileName, RulesFor(target, Board(grid, Seed)));
+            VertexCastleState target = NewCastle(grid, V(0, 0));
+            Place(target, V(3, 3), 0);
+            VertexCastleSnapshot before = target.Capture();
+            CastleLoadResult result = CastleSaveFile.LoadCastle(store, fileName, RulesFor(target, grid, Board(grid, Seed)));
 
             // Act
             target.Restore(result.Snapshot);
@@ -213,29 +262,57 @@ namespace CastleArchitect.Tests.Building
             // Assert
             Assert.IsTrue(undone);
             Assert.AreEqual(before.Count, target.Blocks.Count(), "one undo returns to the castle before the load");
-            foreach (KeyValuePair<CellAddress, BlockRecord> block in before.Blocks)
+            foreach (KeyValuePair<VertexAddress, BlockRecord> block in before.Blocks)
                 Assert.IsTrue(target.TryGetBlock(block.Key, out _), "block lost by undoing the load");
-            Assert.AreEqual(new CellAddress(Quad(0, 0), 0), target.KeepCell);
+            Assert.AreEqual(new VertexAddress(V(0, 0), 0), target.KeepVertex);
         }
 
+        // ---- AC-2: same castle, same bytes ----
+
         [Test]
-        public void Save_WritesFormatVersionBoardKeepAndBlocksButNoDerivedState()
+        public void Save_SameCastleBuiltInAnotherOrder_WritesTheSameBytes()
         {
             // Arrange
             GridData grid = CreateSquareGrid();
-            CastleState castle = Aqueduct(grid);
+            VertexCastleState forward = Fixture(grid, "courtyard");
+            VertexCastleState backward = Fixture(grid, "courtyard", true);
+            var first = new MemoryStore();
+            var second = new MemoryStore();
 
             // Act
-            string json = CastleSaveFile.WriteCastleJson(castle, Board(grid, Seed), "Aqueduct", SavedAt);
+            string fileName = CastleSaveFile.SaveCastle(first, forward, Board(grid, Seed), "Court", SavedAt, null);
+            CastleSaveFile.SaveCastle(second, backward, Board(grid, Seed), "Court", SavedAt, null);
 
             // Assert
-            StringAssert.Contains("\"format_major\"", json);
-            StringAssert.Contains("\"format_minor\"", json);
+            string path = CastleSaveFile.CastleFolder + "/" + fileName;
+            CollectionAssert.AreEqual(first.ReadBytes(path), second.ReadBytes(path));
+        }
+
+        [Test]
+        public void Save_WritesVersionBoardKeepVertexAndBlocksSortedByVertexThenLevel()
+        {
+            // Arrange
+            GridData grid = CreateSquareGrid();
+            VertexCastleState castle = Fixture(grid, "stepped", true);
+
+            // Act
+            string json = CastleSaveFile.WriteCastleJson(castle, Board(grid, Seed), "Stepped", SavedAt);
+
+            // Assert
+            StringAssert.IsMatch("\"format_major\":\\s*" +CastleSaveFile.FormatMajor + ",", json);
             StringAssert.Contains("\"seed\"", json);
-            StringAssert.Contains("\"keep_quad\"", json);
+            StringAssert.Contains("\"keep_vertex\"", json);
+            StringAssert.DoesNotContain("\"keep_quad\"", json);
+            StringAssert.DoesNotContain("\"quad\"", json);
             StringAssert.Contains(grid.ComputeChecksum().ToString("X16", CultureInfo.InvariantCulture), json);
-            StringAssert.DoesNotContain("column", json.ToLowerInvariant());
             StringAssert.DoesNotContain("gate", json.ToLowerInvariant());
+            List<(int vertex, int level)> written = Regex.Matches(json, "\"vertex\":\\s*(\\d+),\\s*\"level\":\\s*(\\d+)")
+                .Cast<Match>()
+                .Select(m => (int.Parse(m.Groups[1].Value, CultureInfo.InvariantCulture),
+                    int.Parse(m.Groups[2].Value, CultureInfo.InvariantCulture)))
+                .ToList();
+            Assert.AreEqual(castle.Blocks.Count() - 1, written.Count, "every block but the keep");
+            CollectionAssert.AreEqual(written.OrderBy(b => b.vertex).ThenBy(b => b.level).ToList(), written);
         }
 
         [Test]
@@ -243,7 +320,7 @@ namespace CastleArchitect.Tests.Building
         {
             // Arrange
             GridData grid = CreateSquareGrid();
-            CastleState castle = WalledCourt(grid);
+            VertexCastleState castle = Fixture(grid, "courtyard");
             var store = new MemoryStore();
 
             // Act
@@ -260,19 +337,62 @@ namespace CastleArchitect.Tests.Building
             Assert.IsTrue(store.Paths.All(path => path.StartsWith(CastleSaveFile.CastleFolder + "/", StringComparison.Ordinal)));
         }
 
-        // ---- Refusals and partial loads ----
+        // ---- AC-3: previous major version ----
+
+        [Test]
+        public void Load_PreviousMajorVersion_IsRefusedWithTheDualGridMessage()
+        {
+            // Arrange
+            GridData grid = CreateSquareGrid();
+            VertexCastleState target = Fixture(grid, "wall-l");
+            VertexCastleSnapshot before = target.Capture();
+            var store = new MemoryStore();
+            store.WriteText(CastleSaveFile.CastleFolder + "/Old court.json",
+                PreviousMajorCastle.Replace("{CHECKSUM}", Checksum(grid)));
+
+            // Act
+            CastleLoadResult result = CastleSaveFile.LoadCastle(store, "Old court.json",
+                RulesFor(target, grid, Board(grid, Seed)));
+
+            // Assert
+            Assert.IsFalse(result.Success);
+            Assert.IsNull(result.Snapshot);
+            Assert.AreEqual("This castle was saved before the dual-grid update and can't be opened.", result.Message);
+            Assert.AreEqual(before.Count, target.Blocks.Count(), "a refused load changes nothing");
+            foreach (KeyValuePair<VertexAddress, BlockRecord> block in before.Blocks)
+                Assert.IsTrue(target.TryGetBlock(block.Key, out _));
+        }
+
+        [Test]
+        public void Load_NewerMajorVersion_IsRefused()
+        {
+            // Arrange
+            GridData grid = CreateSquareGrid();
+            VertexCastleState target = NewCastle(grid, V(0, 0));
+            string json = HandMadeCastle(CastleSaveFile.FormatMajor + 1, 0, Seed, Checksum(grid), Size * Size,
+                V(1, 1), 0, Block(V(2, 2), 0, BlockId, 0));
+
+            // Act
+            CastleLoadResult result = CastleSaveFile.ReadCastleJson(json, RulesFor(target, grid, Board(grid, Seed)));
+
+            // Assert
+            Assert.IsFalse(result.Success);
+            StringAssert.Contains("version", result.Message);
+        }
+
+        // ---- AC-4: another board ----
 
         [Test]
         public void Load_DifferentGridSeed_IsRefused()
         {
             // Arrange
             GridData grid = CreateSquareGrid();
-            CastleState castle = WalledCourt(grid);
+            VertexCastleState castle = Fixture(grid, "courtyard");
             string json = CastleSaveFile.WriteCastleJson(castle, Board(grid, OtherSeed), "Court", SavedAt);
-            var target = new CastleState(grid, KeepId, Quad(0, 0));
+            VertexCastleState target = NewCastle(grid, V(0, 0));
 
             // Act
-            CastleLoadResult result = CastleSaveFile.ReadCastleJson(json, RulesFor(target, Board(grid, Seed)));
+            CastleLoadResult result = CastleSaveFile.ReadCastleJson(json, RulesFor(target, grid, Board(grid, Seed)));
 
             // Assert
             Assert.IsFalse(result.Success);
@@ -285,83 +405,72 @@ namespace CastleArchitect.Tests.Building
         {
             // Arrange
             GridData grid = CreateSquareGrid();
-            var target = new CastleState(grid, KeepId, Quad(0, 0));
-            string json = HandMadeCastle(1, 0, Seed, "0000000000000001", Size * Size, Quad(1, 1), 0, "");
+            VertexCastleState target = NewCastle(grid, V(0, 0));
+            string json = HandMadeCastle(CastleSaveFile.FormatMajor, 0, Seed, "0000000000000001", Size * Size, V(1, 1),
+                0, "");
 
             // Act
-            CastleLoadResult result = CastleSaveFile.ReadCastleJson(json, RulesFor(target, Board(grid, Seed)));
+            CastleLoadResult result = CastleSaveFile.ReadCastleJson(json, RulesFor(target, grid, Board(grid, Seed)));
 
             // Assert
             Assert.IsFalse(result.Success);
             StringAssert.Contains("shape", result.Message);
         }
 
-        [Test]
-        public void Load_UnknownMajorVersion_IsRefused()
-        {
-            // Arrange
-            GridData grid = CreateSquareGrid();
-            var target = new CastleState(grid, KeepId, Quad(0, 0));
-            string json = HandMadeCastle(CastleSaveFile.FormatMajor + 1, 0, Seed, Checksum(grid), Size * Size,
-                Quad(1, 1), 0, Block(Quad(2, 2), 0, BlockId, 0));
-
-            // Act
-            CastleLoadResult result = CastleSaveFile.ReadCastleJson(json, RulesFor(target, Board(grid, Seed)));
-
-            // Assert
-            Assert.IsFalse(result.Success);
-            StringAssert.Contains("version", result.Message);
-        }
+        // ---- AC-5: newer minor version ----
 
         [Test]
         public void Load_NewerMinorVersion_LoadsWhatItCan()
         {
             // Arrange: a newer minor version with a field this version does not know.
             GridData grid = CreateSquareGrid();
-            var target = new CastleState(grid, KeepId, Quad(0, 0));
+            VertexCastleState target = NewCastle(grid, V(0, 0));
             string json = HandMadeCastle(CastleSaveFile.FormatMajor, CastleSaveFile.FormatMinor + 1, Seed,
-                Checksum(grid), Size * Size, Quad(1, 1), 0,
-                Block(Quad(2, 2), 0, BlockId, 1) + "," + Block(Quad(3, 2), 0, BlockId, 2),
+                Checksum(grid), Size * Size, V(1, 1), 0,
+                Block(V(2, 2), 0, BlockId, 1) + "," + Block(V(3, 2), 0, BlockId, 2),
                 ",\"weather\":\"rain\"");
 
             // Act
-            CastleLoadResult result = CastleSaveFile.ReadCastleJson(json, RulesFor(target, Board(grid, Seed)));
+            CastleLoadResult result = CastleSaveFile.ReadCastleJson(json, RulesFor(target, grid, Board(grid, Seed)));
 
             // Assert
             Assert.IsTrue(result.Success, result.Message);
             Assert.IsTrue(result.NewerVersion);
             Assert.IsNotEmpty(result.Message, "the player is told the file is newer");
             Assert.AreEqual(3, result.Snapshot.Count, "two blocks and the keep");
-            Assert.AreEqual(new CellAddress(Quad(1, 1), 0), result.KeepCell);
+            Assert.AreEqual(new VertexAddress(V(1, 1), 0), result.KeepVertex);
         }
+
+        // ---- File input validation ----
 
         [Test]
         public void Load_InvalidBlocks_AreLeftOutAndCounted()
         {
             // Arrange: off the board, above the level cap, unknown type, keep type, bad colour, duplicate, on the keep.
             GridData grid = CreateSquareGrid();
-            var target = new CastleState(grid, KeepId, Quad(0, 0));
+            VertexCastleState target = NewCastle(grid, V(0, 0));
             string blocks = string.Join(",",
-                Block(Quad(2, 2), 0, BlockId, 0),
-                Block(Size * Size, 0, BlockId, 0),
-                Block(Quad(3, 3), target.MaximumHeightSteps, BlockId, 0),
-                Block(Quad(4, 4), 0, "catapult", 0),
-                Block(Quad(5, 5), 0, KeepId, 0),
-                Block(Quad(6, 6), 0, BlockId, 9),
-                Block(Quad(2, 2), 0, BlockId, 1),
-                Block(Quad(1, 1), 0, BlockId, 0),
+                Block(V(2, 2), 0, BlockId, 0),
+                Block(VertexCount, 0, BlockId, 0),
+                Block(V(3, 3), target.LevelCap, BlockId, 0),
+                Block(V(4, 4), 0, "catapult", 0),
+                Block(V(5, 5), 0, KeepId, 0),
+                Block(V(6, 6), 0, BlockId, 9),
+                Block(V(2, 2), 0, BlockId, 1),
+                Block(V(1, 1), 0, BlockId, 0),
                 Block(-1, 0, BlockId, 0));
-            string json = HandMadeCastle(1, 0, Seed, Checksum(grid), Size * Size, Quad(1, 1), 0, blocks);
+            string json = HandMadeCastle(CastleSaveFile.FormatMajor, 0, Seed, Checksum(grid), Size * Size, V(1, 1), 0,
+                blocks);
 
             // Act
-            CastleLoadResult result = CastleSaveFile.ReadCastleJson(json, RulesFor(target, Board(grid, Seed)));
+            CastleLoadResult result = CastleSaveFile.ReadCastleJson(json, RulesFor(target, grid, Board(grid, Seed)));
 
             // Assert
             Assert.IsTrue(result.Success, result.Message);
             Assert.AreEqual(8, result.SkippedBlocks);
             Assert.AreEqual(2, result.Snapshot.Count, "the one valid block and the keep");
-            Assert.IsTrue(result.Snapshot.TryGet(new CellAddress(Quad(2, 2), 0), out BlockRecord kept));
-            Assert.AreEqual(0, kept.ColorIndex, "the first entry for a cell wins");
+            Assert.IsTrue(result.Snapshot.TryGet(new VertexAddress(V(2, 2), 0), out BlockRecord kept));
+            Assert.AreEqual(0, kept.ColorIndex, "the first entry for a vertex wins");
             StringAssert.Contains("8 blocks", result.Message);
         }
 
@@ -370,11 +479,12 @@ namespace CastleArchitect.Tests.Building
         {
             // Arrange
             GridData grid = CreateSquareGrid();
-            var target = new CastleState(grid, KeepId, Quad(0, 0));
-            string json = HandMadeCastle(1, 0, Seed, Checksum(grid), Size * Size, Size * Size + 5, 0, "");
+            VertexCastleState target = NewCastle(grid, V(0, 0));
+            string json = HandMadeCastle(CastleSaveFile.FormatMajor, 0, Seed, Checksum(grid), Size * Size,
+                VertexCount + 5, 0, "");
 
             // Act
-            CastleLoadResult result = CastleSaveFile.ReadCastleJson(json, RulesFor(target, Board(grid, Seed)));
+            CastleLoadResult result = CastleSaveFile.ReadCastleJson(json, RulesFor(target, grid, Board(grid, Seed)));
 
             // Assert
             Assert.IsFalse(result.Success);
@@ -385,8 +495,8 @@ namespace CastleArchitect.Tests.Building
         {
             // Arrange
             GridData grid = CreateSquareGrid();
-            var target = new CastleState(grid, KeepId, Quad(0, 0));
-            SaveLoadRules rules = RulesFor(target, Board(grid, Seed));
+            VertexCastleState target = NewCastle(grid, V(0, 0));
+            SaveLoadRules rules = RulesFor(target, grid, Board(grid, Seed));
             string blueprint = CastleSaveFile.WriteBlueprintJson("Gate",
                 new[] { new BuildClipboard.Entry(Vector2.zero, 0, BlockId, 0) }, SavedAt);
 
@@ -402,18 +512,19 @@ namespace CastleArchitect.Tests.Building
         {
             // Arrange
             GridData grid = CreateSquareGrid();
-            var target = new CastleState(grid, KeepId, Quad(0, 0));
-            int capacity = Size * Size * target.MaximumHeightSteps;
+            VertexCastleState target = NewCastle(grid, V(0, 0));
+            int capacity = VertexCount * target.LevelCap;
             var blocks = new StringBuilder();
             for (int i = 0; i <= capacity; i++)
             {
                 if (i > 0) blocks.Append(',');
-                blocks.Append(Block(i % (Size * Size), 0, BlockId, 0));
+                blocks.Append(Block(i % VertexCount, 0, BlockId, 0));
             }
-            string json = HandMadeCastle(1, 0, Seed, Checksum(grid), Size * Size, Quad(1, 1), 0, blocks.ToString());
+            string json = HandMadeCastle(CastleSaveFile.FormatMajor, 0, Seed, Checksum(grid), Size * Size, V(1, 1), 0,
+                blocks.ToString());
 
             // Act
-            CastleLoadResult result = CastleSaveFile.ReadCastleJson(json, RulesFor(target, Board(grid, Seed)));
+            CastleLoadResult result = CastleSaveFile.ReadCastleJson(json, RulesFor(target, grid, Board(grid, Seed)));
 
             // Assert
             Assert.IsFalse(result.Success);
@@ -424,9 +535,9 @@ namespace CastleArchitect.Tests.Building
         {
             // Arrange
             GridData grid = CreateSquareGrid();
-            var target = new CastleState(grid, KeepId, Quad(0, 0));
+            VertexCastleState target = NewCastle(grid, V(0, 0));
             var store = new MemoryStore();
-            SaveLoadRules rules = RulesFor(target, Board(grid, Seed));
+            SaveLoadRules rules = RulesFor(target, grid, Board(grid, Seed));
 
             // Act / Assert
             Assert.IsFalse(CastleSaveFile.LoadCastle(store, "../secrets.json", rules).Success);
@@ -445,42 +556,39 @@ namespace CastleArchitect.Tests.Building
             Assert.AreEqual(CastleSaveFile.MaxNameLength, CastleSaveFile.SanitizeName(new string('a', 200)).Length);
         }
 
-        // ---- Blueprints ----
+        // ---- Blueprints (clipboard form until story 038) ----
 
         [Test]
         public void Blueprint_RoundTrip_KeepsEveryEntry()
         {
-            // Arrange: copy the walled court's gate side as a blueprint.
+            // Arrange
             GridData grid = CreateSquareGrid();
-            CastleState castle = WalledCourt(grid);
-            var geometry = new BuildToolGeometry(grid, castle.Topology);
-            var selection = new List<CellAddress>();
-            for (int x = RingMin; x <= RingMax; x++) selection.Add(new CellAddress(Quad(x, RingMin), 0));
-            var clipboard = new BuildClipboard();
-            int copied = clipboard.Copy(castle, selection, geometry, BuildToolSettings.DefaultClipboardMaxCells);
-            Assert.AreEqual(4, copied, "the gate side has four wall blocks");
+            VertexCastleState castle = NewCastle(grid, V(0, 0));
+            var entries = new List<BuildClipboard.Entry>
+            {
+                new BuildClipboard.Entry(new Vector2(-1.5f, 0f), 0, BlockId, 0),
+                new BuildClipboard.Entry(new Vector2(-0.5f, 0f), 0, BlockId, 1),
+                new BuildClipboard.Entry(new Vector2(0.5f, 0f), 1, BlockId, 2),
+                new BuildClipboard.Entry(new Vector2(1.5f, 0.25f), 2, BlockId, 3)
+            };
             var store = new MemoryStore();
 
             // Act
-            string fileName = CastleSaveFile.SaveBlueprint(store, "Gate side", clipboard.Entries, SavedAt);
-            BlueprintLoadResult result = CastleSaveFile.LoadBlueprint(store, fileName, RulesFor(castle, null),
+            string fileName = CastleSaveFile.SaveBlueprint(store, "Gate side", entries, SavedAt);
+            BlueprintLoadResult result = CastleSaveFile.LoadBlueprint(store, fileName, RulesFor(castle, grid, null),
                 BuildToolSettings.DefaultClipboardMaxCells);
-            var pasted = new BuildClipboard();
-            pasted.Load(result.Entries, BuildToolSettings.DefaultClipboardMaxCells);
 
             // Assert
             Assert.IsTrue(result.Success, result.Message);
             Assert.AreEqual("Gate side", result.Name);
-            Assert.AreEqual(clipboard.Entries.Count, pasted.Entries.Count);
-            // The clipboard's sort leaves equally near entries in any order, so compare in a fixed order.
-            List<BuildClipboard.Entry> want = Ordered(clipboard.Entries), got = Ordered(pasted.Entries);
-            for (int i = 0; i < want.Count; i++)
+            Assert.AreEqual(entries.Count, result.Entries.Count);
+            for (int i = 0; i < entries.Count; i++)
             {
-                Assert.AreEqual(want[i].Offset.x, got[i].Offset.x, 1e-5f);
-                Assert.AreEqual(want[i].Offset.y, got[i].Offset.y, 1e-5f);
-                Assert.AreEqual(want[i].LevelOffset, got[i].LevelOffset);
-                Assert.AreEqual(want[i].TypeId, got[i].TypeId);
-                Assert.AreEqual(want[i].ColorIndex, got[i].ColorIndex);
+                Assert.AreEqual(entries[i].Offset.x, result.Entries[i].Offset.x, 1e-5f);
+                Assert.AreEqual(entries[i].Offset.y, result.Entries[i].Offset.y, 1e-5f);
+                Assert.AreEqual(entries[i].LevelOffset, result.Entries[i].LevelOffset);
+                Assert.AreEqual(entries[i].TypeId, result.Entries[i].TypeId);
+                Assert.AreEqual(entries[i].ColorIndex, result.Entries[i].ColorIndex);
             }
             IReadOnlyList<SavedFileInfo> listed = CastleSaveFile.ListBlueprints(store);
             Assert.AreEqual(1, listed.Count);
@@ -488,17 +596,33 @@ namespace CastleArchitect.Tests.Building
         }
 
         [Test]
+        public void Blueprint_PreviousMajorVersion_IsRefused()
+        {
+            // Arrange
+            GridData grid = CreateSquareGrid();
+            VertexCastleState castle = NewCastle(grid, V(0, 0));
+
+            // Act
+            BlueprintLoadResult result = CastleSaveFile.ReadBlueprintJson(PreviousMajorBlueprint,
+                RulesFor(castle, grid, null), 400);
+
+            // Assert
+            Assert.IsFalse(result.Success);
+            Assert.AreEqual(CastleSaveFile.OlderBlueprintMessage, result.Message);
+        }
+
+        [Test]
         public void Blueprint_LargerThanOnePaste_IsRefused()
         {
             // Arrange
             GridData grid = CreateSquareGrid();
-            var castle = new CastleState(grid, KeepId, Quad(0, 0));
+            VertexCastleState castle = NewCastle(grid, V(0, 0));
             var entries = new List<BuildClipboard.Entry>();
             for (int i = 0; i < 5; i++) entries.Add(new BuildClipboard.Entry(new Vector2(i, 0f), 0, BlockId, 0));
             string json = CastleSaveFile.WriteBlueprintJson("Row", entries, SavedAt);
 
             // Act
-            BlueprintLoadResult result = CastleSaveFile.ReadBlueprintJson(json, RulesFor(castle, null), 4);
+            BlueprintLoadResult result = CastleSaveFile.ReadBlueprintJson(json, RulesFor(castle, grid, null), 4);
 
             // Assert
             Assert.IsFalse(result.Success);
@@ -509,11 +633,11 @@ namespace CastleArchitect.Tests.Building
         {
             // Arrange
             GridData grid = CreateSquareGrid();
-            CastleState castle = WalledCourt(grid);
+            VertexCastleState castle = Fixture(grid, "courtyard");
             string json = CastleSaveFile.WriteCastleJson(castle, Board(grid, Seed), "Court", SavedAt);
 
             // Act
-            BlueprintLoadResult result = CastleSaveFile.ReadBlueprintJson(json, RulesFor(castle, null), 400);
+            BlueprintLoadResult result = CastleSaveFile.ReadBlueprintJson(json, RulesFor(castle, grid, null), 400);
 
             // Assert
             Assert.IsFalse(result.Success);
@@ -521,24 +645,20 @@ namespace CastleArchitect.Tests.Building
 
         // ---- Fixtures ----
 
-        private static List<BuildClipboard.Entry> Ordered(IEnumerable<BuildClipboard.Entry> entries) =>
-            entries.OrderBy(entry => entry.LevelOffset).ThenBy(entry => entry.Offset.x).ThenBy(entry => entry.Offset.y)
-                .ToList();
-
         private static string Checksum(GridData grid) =>
             grid.ComputeChecksum().ToString("X16", CultureInfo.InvariantCulture);
 
-        private static string Block(int quad, int level, string type, int colour) =>
-            "{\"quad\":" + quad + ",\"level\":" + level + ",\"type\":\"" + type + "\",\"colour\":" + colour + "}";
+        private static string Block(int vertex, int level, string type, int colour) =>
+            "{\"vertex\":" + vertex + ",\"level\":" + level + ",\"type\":\"" + type + "\",\"colour\":" + colour + "}";
 
         // A castle file written by hand, to reach versions and contents the writer never produces.
         private static string HandMadeCastle(int major, int minor, int seed, string checksum, int quadCount,
-            int keepQuad, int keepLevel, string blocks, string extra = "") =>
+            int keepVertex, int keepLevel, string blocks, string extra = "") =>
             "{\"format_major\":" + major + ",\"format_minor\":" + minor + ",\"kind\":\"castle\",\"name\":\"Hand made\"," +
             "\"saved_utc\":\"2026-12-02T10:30:00.0000000Z\",\"block_count\":0," +
             "\"grid\":{\"has_settings\":true,\"seed\":" + seed + ",\"quad_count\":" + quadCount +
             ",\"checksum\":\"" + checksum + "\"}," +
-            "\"keep_quad\":" + keepQuad + ",\"keep_level\":" + keepLevel + ",\"blocks\":[" + blocks + "]" + extra + "}";
+            "\"keep_vertex\":" + keepVertex + ",\"keep_level\":" + keepLevel + ",\"blocks\":[" + blocks + "]" + extra + "}";
 
         /// <summary>An in-memory <see cref="ISaveFileStore"/>: no test touches the disk.</summary>
         private sealed class MemoryStore : ISaveFileStore

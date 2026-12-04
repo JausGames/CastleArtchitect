@@ -1,0 +1,3 @@
+Reviewed-Content-Hash: Assets/Scripts/Building/CastleSaveFile.cs 4233775f3e1db9a98c14b4a62791080f59716aad
+Reviewed-Content-Hash: Assets/Scripts/UI/SaveLoadPanel.cs e2ace390fbd366802223cff01894738a23439813
+Reviewed-Content-Hash: Assets/Tests/EditMode/Building/Editor/SaveLoadTests.cs 8cc8fc5eb82052bda5cbcd01247dd928b610f59d

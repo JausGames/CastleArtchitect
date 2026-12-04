@@ -18,7 +18,8 @@ namespace CastleArchitect.UI
     /// (story 024) as a named blueprint. Loading a castle replaces the current one as one undo step; choosing a blueprint
     /// starts a paste, exactly like Ctrl+V. A centred clay-tile modal (art bible 3.5, 4.5, 7.1): while it is up, building
     /// is paused and the phase panel ignores Enter. Only opens while building is allowed (Build or Review, no end screen).
-    /// Files live under <c>Application.persistentDataPath</c> (<see cref="CastleSaveFile"/>).
+    /// Files live under <c>Application.persistentDataPath</c> (<see cref="CastleSaveFile"/>). Story 035: saves and loads
+    /// the dual-grid <see cref="BlockPlacementController.VertexState"/>; blueprints stay idle until story 038.
     /// </summary>
     public sealed class SaveLoadPanel : MonoBehaviour
     {
@@ -149,7 +150,7 @@ namespace CastleArchitect.UI
                 _pendingAction = null;
                 action();
             }
-            if (_placement == null || _placement.State == null || _ui == null) return;
+            if (_placement == null || _placement.VertexState == null || _ui == null) return;
             Keyboard keyboard = Keyboard.current;
             bool control = keyboard != null && (keyboard.leftCtrlKey.isPressed || keyboard.rightCtrlKey.isPressed);
 
@@ -300,14 +301,17 @@ namespace CastleArchitect.UI
         private GridIdentity CurrentBoard()
         {
             if (_gridRenderer == null || _gridRenderer.Data == null) return null;
-            if (_gridRenderer.Data.Quads.Count != _placement.State.Topology.QuadCount) return null;
+            if (_gridRenderer.Data.Quads.Count != _placement.VertexState.Topology.QuadCount) return null;
             var settings = GridSettingsField?.GetValue(_gridRenderer) as GridSettings;
             Vector2Int region = GridRegionField?.GetValue(_gridRenderer) is Vector2Int value ? value : Vector2Int.zero;
             return GridIdentity.From(_gridRenderer.Data, settings, region);
         }
 
+        // The grid's vertex count comes from the board the castle stands on (CurrentBoard checks they match); a blueprint
+        // (no board) is not checked against vertices.
         private SaveLoadRules Rules(GridIdentity board) =>
-            SaveLoadRules.For(_placement.State, board, id => _placement.Palette != null && _placement.Palette.Find(id) != null);
+            SaveLoadRules.For(_placement.VertexState, board != null ? _gridRenderer.Data.Vertices.Count : 0, board,
+                id => _placement.Palette != null && _placement.Palette.Find(id) != null);
 
         private void ConfirmSaveCastle()
         {
@@ -320,7 +324,7 @@ namespace CastleArchitect.UI
             string name = CastleSaveFile.SanitizeName(_name);
             try
             {
-                CastleSaveFile.SaveCastle(_store, _placement.State, board, name, DateTime.UtcNow, CaptureThumbnail());
+                CastleSaveFile.SaveCastle(_store, _placement.VertexState, board, name, DateTime.UtcNow, CaptureThumbnail());
             }
             catch (Exception exception) when (IsFileError(exception))
             {
@@ -365,10 +369,10 @@ namespace CastleArchitect.UI
             CastleLoadResult result = CastleSaveFile.LoadCastle(_store, info.FileName, Rules(board));
             if (!result.Success)
             {
-                _message = result.Message; // refused: the panel stays up and says why
+                _message = result.Message; // refused (older format, other board...): the panel says why, the castle is untouched
                 return;
             }
-            bool changed = _placement.State.Restore(result.Snapshot); // one undo step; columns and gates re-derive
+            bool changed = _placement.VertexState.Restore(result.Snapshot); // one undo step; the view redraws the changed cells
             _lastCastleName = result.Name;
             Close();
             string text = changed ? "Loaded \"" + result.Name + "\"  •  Ctrl+Z undoes" : "\"" + result.Name + "\" is already built";

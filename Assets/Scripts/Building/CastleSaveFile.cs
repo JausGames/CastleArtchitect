@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Text;
+using CastleArchitect.DualGrid;
 using CastleArchitect.Grid;
 using UnityEngine;
 
@@ -111,7 +112,7 @@ namespace CastleArchitect.Building
 
     /// <summary>
     /// Which board a castle was built on (story 027): the grid settings with the seed, and a checksum of the generated
-    /// grid. Quad indices only mean the same cells on the same board, so a castle from another board is refused.
+    /// grid. Vertex indices only mean the same grid points on the same board, so a castle from another board is refused.
     /// </summary>
     public sealed class GridIdentity
     {
@@ -170,8 +171,8 @@ namespace CastleArchitect.Building
         public GridIdentity Grid { get; }
         /// <summary>The castle's keep type, which a block entry may not use.</summary>
         public string KeepTypeId { get; }
-        /// <summary>Number of quads on the board.</summary>
-        public int QuadCount { get; }
+        /// <summary>Number of grid vertices on the board; a block's vertex index must be below it.</summary>
+        public int VertexCount { get; }
         /// <summary>Number of buildable levels.</summary>
         public int MaximumHeightSteps { get; }
         /// <summary>Number of façade colours; a colour index must be below it.</summary>
@@ -180,25 +181,27 @@ namespace CastleArchitect.Building
         public Func<string, bool> IsKnownType { get; }
 
         /// <summary>Rules for an explicit board and castle.</summary>
-        public SaveLoadRules(GridIdentity grid, string keepTypeId, int quadCount, int maximumHeightSteps,
+        public SaveLoadRules(GridIdentity grid, string keepTypeId, int vertexCount, int maximumHeightSteps,
             Func<string, bool> isKnownType, int colourCount = CastleSaveFile.DefaultColourCount)
         {
             Grid = grid;
             KeepTypeId = string.IsNullOrWhiteSpace(keepTypeId)
                 ? throw new ArgumentException("A keep type identifier is required.", nameof(keepTypeId)) : keepTypeId;
-            QuadCount = Math.Max(0, quadCount);
+            VertexCount = Math.Max(0, vertexCount);
             MaximumHeightSteps = Math.Max(1, maximumHeightSteps);
             ColourCount = Math.Max(1, colourCount);
             IsKnownType = isKnownType;
         }
 
-        /// <summary>Rules for loading onto <paramref name="state"/>, built on the board <paramref name="grid"/>.</summary>
-        public static SaveLoadRules For(CastleState state, GridIdentity grid, Func<string, bool> isKnownType,
-            int colourCount = CastleSaveFile.DefaultColourCount)
+        /// <summary>
+        /// Rules for loading onto <paramref name="state"/>, whose grid has <paramref name="vertexCount"/> vertices, built on
+        /// the board <paramref name="grid"/>.
+        /// </summary>
+        public static SaveLoadRules For(VertexCastleState state, int vertexCount, GridIdentity grid,
+            Func<string, bool> isKnownType, int colourCount = CastleSaveFile.DefaultColourCount)
         {
             if (state == null) throw new ArgumentNullException(nameof(state));
-            return new SaveLoadRules(grid, state.KeepTypeId, state.Topology.QuadCount, state.MaximumHeightSteps,
-                isKnownType, colourCount);
+            return new SaveLoadRules(grid, state.KeepTypeId, vertexCount, state.LevelCap, isKnownType, colourCount);
         }
     }
 
@@ -213,10 +216,10 @@ namespace CastleArchitect.Building
         public string Name { get; internal set; } = string.Empty;
         /// <summary>When the castle was saved (UTC), or <see cref="DateTime.MinValue"/> when unknown.</summary>
         public DateTime SavedUtc { get; internal set; }
-        /// <summary>Every loaded block, the keep included; null when refused.</summary>
-        public CastleSnapshot Snapshot { get; internal set; }
-        /// <summary>The keep's cell.</summary>
-        public CellAddress KeepCell { get; internal set; }
+        /// <summary>Every loaded block, the keep included, for <see cref="VertexCastleState.Restore"/>; null when refused.</summary>
+        public VertexCastleSnapshot Snapshot { get; internal set; }
+        /// <summary>The keep's vertex and level.</summary>
+        public VertexAddress KeepVertex { get; internal set; }
         /// <summary>How many block entries were invalid or unknown and left out.</summary>
         public int SkippedBlocks { get; internal set; }
         /// <summary>Whether the file came from a newer minor format version (loaded as far as this version reads it).</summary>
@@ -263,17 +266,25 @@ namespace CastleArchitect.Building
 
     /// <summary>
     /// Save and load of whole castles and of blueprints (story 027, brief building-tool item 25), as JSON under
-    /// <c>Application.persistentDataPath</c>: <c>castles/</c> and <c>blueprints/</c>. A castle file holds the format
-    /// version, the board identity (grid seed, settings and checksum), the keep cell and every block (quad, level, type,
-    /// colour). Derived state (columns, gates, stairs, keep storeys) is never saved: the castle recomputes it on restore.
+    /// <c>Application.persistentDataPath</c>: <c>castles/</c> and <c>blueprints/</c>. Format 2 (story 035, dual grid): a
+    /// castle file holds the format version, the board identity (grid seed, settings and checksum), the keep vertex and
+    /// every block (vertex, level, type, colour), sorted by vertex then level so the same castle writes the same bytes. It
+    /// loads into a <see cref="VertexCastleState"/> through <see cref="VertexCastleState.Restore"/>. Derived state (shapes,
+    /// gates) is never saved: the castle recomputes it. Format 1 (cell-based, story 027) files are refused, not converted.
     /// A blueprint holds the copied blocks of a box selection in clipboard form, so it pastes onto any board.
     /// </summary>
     public static class CastleSaveFile
     {
-        /// <summary>Format major version: a file with another major version is refused.</summary>
-        public const int FormatMajor = 1;
+        /// <summary>Format major version: a file with another major version is refused. 2 = dual grid (story 035).</summary>
+        public const int FormatMajor = 2;
         /// <summary>Format minor version: a newer minor loads what this version reads; unknown fields are ignored.</summary>
         public const int FormatMinor = 0;
+        /// <summary>Why a castle file from an older major version (the cell grid, story 027) is refused.</summary>
+        public const string OlderCastleMessage =
+            "This castle was saved before the dual-grid update and can't be opened.";
+        /// <summary>Why a blueprint file from an older major version (the cell grid, story 027) is refused.</summary>
+        public const string OlderBlueprintMessage =
+            "This blueprint was saved before the dual-grid update and can't be opened.";
         /// <summary>Folder of saved castles, under the save root.</summary>
         public const string CastleFolder = "castles";
         /// <summary>Folder of blueprints, under the save root.</summary>
@@ -336,7 +347,7 @@ namespace CastleArchitect.Building
         [Serializable]
         private sealed class BlockDto
         {
-            public int quad;
+            public int vertex;
             public int level;
             public string type;
             public int colour;
@@ -352,7 +363,7 @@ namespace CastleArchitect.Building
             public string saved_utc;
             public int block_count;
             public GridDto grid;
-            public int keep_quad;
+            public int keep_vertex;
             public int keep_level;
             public BlockDto[] blocks;
         }
@@ -425,26 +436,27 @@ namespace CastleArchitect.Building
         // ---- Castles ----
 
         /// <summary>
-        /// The JSON text of a castle file: format version, board identity, keep cell and every block but the keep, in
-        /// level then quad order. Derived state is not written.
+        /// The JSON text of a castle file: format version, board identity, keep vertex and every block but the keep, in
+        /// vertex then level order, so the same castle (same name and time) always gives the same text. Derived state is
+        /// not written.
         /// </summary>
-        public static string WriteCastleJson(CastleState state, GridIdentity grid, string name, DateTime savedUtc)
+        public static string WriteCastleJson(VertexCastleState state, GridIdentity grid, string name, DateTime savedUtc)
         {
             if (state == null) throw new ArgumentNullException(nameof(state));
             if (grid == null) throw new ArgumentNullException(nameof(grid));
             var blocks = new List<BlockDto>();
-            foreach (KeyValuePair<CellAddress, BlockRecord> block in state.Blocks)
+            foreach (KeyValuePair<VertexAddress, BlockRecord> block in state.Blocks)
             {
-                if (block.Key.Equals(state.KeepCell)) continue;
+                if (block.Key.Equals(state.KeepVertex)) continue;
                 blocks.Add(new BlockDto
                 {
-                    quad = block.Key.QuadIndex,
-                    level = block.Key.HeightStep,
+                    vertex = block.Key.VertexIndex,
+                    level = block.Key.Level,
                     type = block.Value.TypeId,
                     colour = block.Value.ColorIndex
                 });
             }
-            blocks.Sort((a, b) => a.level != b.level ? a.level.CompareTo(b.level) : a.quad.CompareTo(b.quad));
+            blocks.Sort((a, b) => a.vertex != b.vertex ? a.vertex.CompareTo(b.vertex) : a.level.CompareTo(b.level));
             var file = new CastleDto
             {
                 format_major = FormatMajor,
@@ -467,8 +479,8 @@ namespace CastleArchitect.Building
                     quad_count = grid.QuadCount,
                     checksum = grid.Checksum.ToString("X16", CultureInfo.InvariantCulture)
                 },
-                keep_quad = state.KeepCell.QuadIndex,
-                keep_level = state.KeepCell.HeightStep,
+                keep_vertex = state.KeepVertex.VertexIndex,
+                keep_level = state.KeepVertex.Level,
                 blocks = blocks.ToArray()
             };
             return JsonUtility.ToJson(file, true);
@@ -476,9 +488,10 @@ namespace CastleArchitect.Building
 
         /// <summary>
         /// Read and validate the JSON text of a castle file against <paramref name="rules"/>. A file from another board
-        /// (grid seed or shape), with another major format version, with too many entries or a keep off the board is
-        /// refused. Individual blocks that are invalid (off the board, above the level cap, unknown type, bad colour,
-        /// duplicate) are left out and counted; a newer minor version loads what this version reads.
+        /// (grid seed or shape), with an older major format version (<see cref="OlderCastleMessage"/>) or a newer one, with
+        /// too many entries or a keep off the board is refused. Individual blocks that are invalid (off the board, above
+        /// the level cap, unknown type, bad colour, duplicate) are left out and counted; a newer minor version loads what
+        /// this version reads.
         /// </summary>
         public static CastleLoadResult ReadCastleJson(string json, SaveLoadRules rules)
         {
@@ -491,30 +504,30 @@ namespace CastleArchitect.Building
             if (file == null) return CastleLoadResult.Refuse("The castle file is damaged and cannot be read.");
             if (file.kind == BlueprintKind) return CastleLoadResult.Refuse("This is a blueprint, not a castle.");
             if (file.kind != CastleKind) return CastleLoadResult.Refuse("This is not a castle file.");
-            string versionRefusal = CheckVersion(file.format_major, file.format_minor, out bool newer);
+            string versionRefusal = CheckVersion(file.format_major, file.format_minor, OlderCastleMessage, out bool newer);
             if (versionRefusal != null) return CastleLoadResult.Refuse(versionRefusal);
 
             string boardRefusal = CheckBoard(file.grid, rules.Grid);
             if (boardRefusal != null) return CastleLoadResult.Refuse(boardRefusal);
 
-            var keep = new CellAddress(file.keep_quad, file.keep_level);
+            var keep = new VertexAddress(file.keep_vertex, file.keep_level);
             if (!OnBoard(keep, rules)) return CastleLoadResult.Refuse("The castle's keep is off this board.");
             BlockDto[] entries = file.blocks ?? Array.Empty<BlockDto>();
-            if (entries.Length > MaxEntries || entries.Length > (long)rules.QuadCount * rules.MaximumHeightSteps)
+            if (entries.Length > MaxEntries || entries.Length > (long)rules.VertexCount * rules.MaximumHeightSteps)
                 return CastleLoadResult.Refuse("The castle file lists more blocks than the board can hold.");
 
-            var blocks = new Dictionary<CellAddress, BlockRecord> { { keep, new BlockRecord(rules.KeepTypeId) } };
+            var blocks = new Dictionary<VertexAddress, BlockRecord> { { keep, new BlockRecord(rules.KeepTypeId) } };
             int skipped = 0;
             foreach (BlockDto entry in entries)
             {
-                var cell = new CellAddress(entry?.quad ?? -1, entry?.level ?? -1);
-                if (entry == null || !OnBoard(cell, rules) || !IsUsableType(entry.type, rules) ||
-                    entry.colour < 0 || entry.colour >= rules.ColourCount || blocks.ContainsKey(cell))
+                var vertex = new VertexAddress(entry?.vertex ?? -1, entry?.level ?? -1);
+                if (entry == null || !OnBoard(vertex, rules) || !IsUsableType(entry.type, rules) ||
+                    entry.colour < 0 || entry.colour >= rules.ColourCount || blocks.ContainsKey(vertex))
                 {
                     skipped++;
                     continue;
                 }
-                blocks.Add(cell, new BlockRecord(entry.type, entry.colour));
+                blocks.Add(vertex, new BlockRecord(entry.type, entry.colour));
             }
 
             return new CastleLoadResult
@@ -523,8 +536,8 @@ namespace CastleArchitect.Building
                 Message = Notes(skipped, newer, "block"),
                 Name = SanitizeName(file.name, DefaultCastleName),
                 SavedUtc = ParseUtc(file.saved_utc),
-                Snapshot = new CastleSnapshot(blocks),
-                KeepCell = keep,
+                Snapshot = new VertexCastleSnapshot(blocks),
+                KeepVertex = keep,
                 SkippedBlocks = skipped,
                 NewerVersion = newer
             };
@@ -534,7 +547,7 @@ namespace CastleArchitect.Building
         /// Save a castle as <c>castles/NAME.json</c> and, when given, its thumbnail as <c>castles/NAME.png</c>. A castle of
         /// the same name is replaced. Returns the file name written.
         /// </summary>
-        public static string SaveCastle(ISaveFileStore store, CastleState state, GridIdentity grid, string name,
+        public static string SaveCastle(ISaveFileStore store, VertexCastleState state, GridIdentity grid, string name,
             DateTime savedUtc, byte[] thumbnailPng)
         {
             if (store == null) throw new ArgumentNullException(nameof(store));
@@ -626,7 +639,8 @@ namespace CastleArchitect.Building
             if (file == null) return BlueprintLoadResult.Refuse("The blueprint file is damaged and cannot be read.");
             if (file.kind == CastleKind) return BlueprintLoadResult.Refuse("This is a castle, not a blueprint.");
             if (file.kind != BlueprintKind) return BlueprintLoadResult.Refuse("This is not a blueprint file.");
-            string versionRefusal = CheckVersion(file.format_major, file.format_minor, out bool newer);
+            string versionRefusal = CheckVersion(file.format_major, file.format_minor, OlderBlueprintMessage,
+                out bool newer);
             if (versionRefusal != null) return BlueprintLoadResult.Refuse(versionRefusal);
             EntryDto[] entries = file.entries ?? Array.Empty<EntryDto>();
             if (entries.Length > MaxEntries || entries.Length > Math.Max(0, maxEntries))
@@ -695,9 +709,11 @@ namespace CastleArchitect.Building
 
         // ---- Shared checks ----
 
-        private static string CheckVersion(int major, int minor, out bool newer)
+        // Null when this version reads the file; otherwise the refusal. An older major is a pre-dual-grid (cell) file.
+        private static string CheckVersion(int major, int minor, string olderMessage, out bool newer)
         {
             newer = false;
+            if (major < FormatMajor) return olderMessage;
             if (major != FormatMajor)
                 return "Saved in format version " + major + "." + minor + "; this game reads version " + FormatMajor +
                     ".x only.";
@@ -720,9 +736,9 @@ namespace CastleArchitect.Building
             return null;
         }
 
-        private static bool OnBoard(CellAddress cell, SaveLoadRules rules) =>
-            cell.QuadIndex >= 0 && cell.QuadIndex < rules.QuadCount &&
-            cell.HeightStep >= 0 && cell.HeightStep < rules.MaximumHeightSteps;
+        private static bool OnBoard(VertexAddress vertex, SaveLoadRules rules) =>
+            vertex.VertexIndex >= 0 && vertex.VertexIndex < rules.VertexCount &&
+            vertex.Level >= 0 && vertex.Level < rules.MaximumHeightSteps;
 
         private static bool IsUsableType(string type, SaveLoadRules rules) =>
             !string.IsNullOrWhiteSpace(type) && type.Length <= MaxTypeIdLength && type != rules.KeepTypeId &&
