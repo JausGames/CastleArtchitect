@@ -1,0 +1,343 @@
+using System;
+using System.Collections.Generic;
+using CastleArchitect.DualGrid;
+using CastleArchitect.Grid;
+
+namespace CastleArchitect.Building
+{
+    /// <summary>
+    /// The main-game castle on the dual grid (story 032, <c>design/game-brief.md</c>): a block sits on a grid vertex at a
+    /// level, with a type and colour, and each quad draws itself from which of its corners are filled. Combines what
+    /// <see cref="DualGridState"/> (story 031) does with what <see cref="CastleState"/> offers: keep, edit batches,
+    /// strokes, undo/redo, capture/restore. Pure C#; <see cref="CastleState"/> is untouched. A vertex's level 0 is its
+    /// own ground (<see cref="GroundLevel"/>), so levels are relative to the terrain under the vertex.
+    /// </summary>
+    public sealed class VertexCastleState
+    {
+        private readonly struct Change
+        {
+            public readonly VertexAddress Vertex;
+            public readonly BlockRecord? Before;
+            public readonly BlockRecord? After;
+
+            public Change(VertexAddress vertex, BlockRecord? before, BlockRecord? after)
+            {
+                Vertex = vertex;
+                Before = before;
+                After = after;
+            }
+        }
+
+        private sealed class Command
+        {
+            public readonly Change[] Changes;
+            public Command(Change[] changes) => Changes = changes;
+        }
+
+        private readonly GridData _grid;
+        private readonly QuadTopology _topology;
+        private readonly BuildSettings _settings;
+        private readonly string _keepTypeId;
+        private readonly Dictionary<VertexAddress, BlockRecord> _blocks = new Dictionary<VertexAddress, BlockRecord>();
+        private readonly Stack<Command> _undo = new Stack<Command>();
+        private readonly Stack<Command> _redo = new Stack<Command>();
+        private readonly HashSet<DualCellAddress> _deferredCells = new HashSet<DualCellAddress>();
+        private Dictionary<VertexAddress, Change> _strokeChanges;
+        private VertexAddress _keepVertex;
+        private bool _deferEvents;
+
+        /// <summary>Raised after a placement, removal, undo, redo or restore changes blocks (pathfinding, UI).</summary>
+        public event Action StateChanged;
+
+        /// <summary>
+        /// Raised with exactly the dual cells that must be redrawn (the 031 rule): the cells around each edited vertex, one
+        /// level either side. Once per batch. The list is the handler's to keep.
+        /// </summary>
+        public event Action<IReadOnlyList<DualCellAddress>> CellsChanged;
+
+        /// <summary>
+        /// Create a castle on a quad grid and seed its mandatory keep at level 0 of <paramref name="keepVertex"/>. Level cap
+        /// comes from <paramref name="settings"/>.
+        /// </summary>
+        public VertexCastleState(GridData grid, QuadTopology topology, BuildSettings settings, string keepTypeId,
+            int keepVertex)
+        {
+            _grid = grid ?? throw new ArgumentNullException(nameof(grid));
+            _topology = topology ?? throw new ArgumentNullException(nameof(topology));
+            _settings = settings ?? throw new ArgumentNullException(nameof(settings));
+            _keepTypeId = string.IsNullOrWhiteSpace(keepTypeId)
+                ? throw new ArgumentException("A keep type identifier is required.", nameof(keepTypeId)) : keepTypeId;
+            if (keepVertex < 0 || keepVertex >= grid.Vertices.Count) throw new ArgumentOutOfRangeException(nameof(keepVertex));
+            _keepVertex = new VertexAddress(keepVertex, 0);
+            _blocks.Add(_keepVertex, new BlockRecord(_keepTypeId));
+        }
+
+        /// <summary>Number of levels: levels 0 to <c>LevelCap - 1</c> can hold blocks.</summary>
+        public int LevelCap => _settings.HeightStepCount;
+
+        /// <summary>All placed blocks, keyed by vertex and level.</summary>
+        public IEnumerable<KeyValuePair<VertexAddress, BlockRecord>> Blocks => _blocks;
+
+        /// <summary>The keep's current vertex address.</summary>
+        public VertexAddress KeepVertex => _keepVertex;
+
+        /// <summary>Stable type identifier of the singular keep.</summary>
+        public string KeepTypeId => _keepTypeId;
+
+        /// <summary>Whether a block stands at the address.</summary>
+        public bool Contains(VertexAddress vertex) => _blocks.ContainsKey(vertex);
+
+        /// <summary>Read one block, if present.</summary>
+        public bool TryGetBlock(VertexAddress vertex, out BlockRecord block) => _blocks.TryGetValue(vertex, out block);
+
+        /// <summary>
+        /// The vertex's ground level (story 028): the lowest <c>TerrainLevel</c> of the quads around it. Level 0 of a block
+        /// on this vertex is this ground level.
+        /// </summary>
+        public int GroundLevel(int vertex)
+        {
+            int lowest = int.MaxValue;
+            foreach (int quad in _topology.GetVertexQuads(vertex)) lowest = Math.Min(lowest, _topology.GroundLevel(quad));
+            return lowest == int.MaxValue ? 0 : lowest;
+        }
+
+        /// <summary>Whether the vertex is rock (story 028): any quad around it is a rock outcrop, so nothing can be built on it.</summary>
+        public bool IsRock(int vertex)
+        {
+            foreach (int quad in _topology.GetVertexQuads(vertex))
+                if (_topology.IsRock(quad)) return true;
+            return false;
+        }
+
+        /// <summary>The corner nibbles of one cell: its own level, the level above and the level below.</summary>
+        public DualCellMask GetMask(DualCellAddress cell)
+        {
+            int[] corners = _grid.Quads[cell.QuadIndex];
+            int here = 0, above = 0, below = 0;
+            for (int corner = 0; corner < 4; corner++)
+            {
+                int vertex = corners[corner];
+                if (_blocks.ContainsKey(new VertexAddress(vertex, cell.Level))) here |= 1 << corner;
+                if (_blocks.ContainsKey(new VertexAddress(vertex, cell.Level + 1))) above |= 1 << corner;
+                if (_blocks.ContainsKey(new VertexAddress(vertex, cell.Level - 1))) below |= 1 << corner;
+            }
+            return new DualCellMask((byte)here, (byte)above, (byte)below);
+        }
+
+        /// <summary>Check a placement without changing anything, and say why it is refused (<see cref="PlacementRefusal.None"/> when allowed).</summary>
+        public bool CanPlace(VertexAddress vertex, string typeId, int colorIndex, out PlacementRefusal refusal)
+        {
+            refusal = CheckPlacement(vertex, typeId, colorIndex);
+            return refusal == PlacementRefusal.None;
+        }
+
+        private PlacementRefusal CheckPlacement(VertexAddress vertex, string typeId, int colorIndex)
+        {
+            if (vertex.VertexIndex < 0 || vertex.VertexIndex >= _grid.Vertices.Count || vertex.Level < 0)
+                return PlacementRefusal.OutsideGrid;
+            if (IsRock(vertex.VertexIndex)) return PlacementRefusal.Rock;
+            if (vertex.Level >= LevelCap) return PlacementRefusal.AboveHeightLimit;
+            if (string.IsNullOrWhiteSpace(typeId)) return PlacementRefusal.NoBlockType;
+            if (_blocks.TryGetValue(vertex, out BlockRecord existing) && existing.TypeId == _keepTypeId)
+                return PlacementRefusal.KeepCannotBeRemoved;
+            if (typeId == _keepTypeId) return PlacementRefusal.KeepAlreadyHere;
+            if (vertex.Level > 0 && !_blocks.ContainsKey(new VertexAddress(vertex.VertexIndex, vertex.Level - 1)))
+                return PlacementRefusal.NothingToHoldIt;
+            if (_blocks.ContainsKey(vertex) && existing.TypeId == typeId && existing.ColorIndex == colorIndex)
+                return PlacementRefusal.AlreadyBuilt;
+            return PlacementRefusal.None;
+        }
+
+        /// <summary>Place a block, replacing a different type or colour already there. Returns false, changing nothing, when refused.</summary>
+        public bool TryPlace(VertexAddress vertex, string typeId, int colorIndex = 0)
+        {
+            if (!CanPlace(vertex, typeId, colorIndex, out _)) return false;
+            BlockRecord? before = _blocks.TryGetValue(vertex, out BlockRecord existing) ? existing : (BlockRecord?)null;
+            ApplyAndRecord(new Command(new[] { new Change(vertex, before, new BlockRecord(typeId, colorIndex)) }));
+            return true;
+        }
+
+        /// <summary>
+        /// Remove a block; the keep is protected. Blocks above stay (no collapse, as in story 031). Returns false when
+        /// there is nothing to remove.
+        /// </summary>
+        public bool TryRemove(VertexAddress vertex)
+        {
+            Command command = BuildRemoveCommand(vertex);
+            if (command == null) return false;
+            ApplyAndRecord(command);
+            return true;
+        }
+
+        /// <summary>Remove a block exactly as <see cref="TryRemove"/> does, but leave the undo and redo history alone (the siege destroys it).</summary>
+        public bool TryDemolish(VertexAddress vertex)
+        {
+            Command command = BuildRemoveCommand(vertex);
+            if (command == null) return false;
+            Apply(command, true);
+            return true;
+        }
+
+        private Command BuildRemoveCommand(VertexAddress vertex)
+        {
+            if (!_blocks.TryGetValue(vertex, out BlockRecord existing) || existing.TypeId == _keepTypeId) return null;
+            return new Command(new[] { new Change(vertex, existing, null) });
+        }
+
+        /// <summary>
+        /// Apply a multi-vertex action as one undo step. Each edit goes through <see cref="TryPlace"/> or
+        /// <see cref="TryRemove"/> in order, so later edits may lean on earlier ones; refused edits are skipped. Events are
+        /// raised once, after the last edit. Returns how many edits changed the castle.
+        /// </summary>
+        public int ApplyEdits(IEnumerable<VertexEdit> edits)
+        {
+            if (edits == null) throw new ArgumentNullException(nameof(edits));
+            BeginStroke();
+            _deferEvents = true;
+            int changed = 0;
+            try
+            {
+                foreach (VertexEdit edit in edits)
+                    if (edit.IsRemoval ? TryRemove(edit.Vertex) : TryPlace(edit.Vertex, edit.TypeId, edit.ColorIndex))
+                        changed++;
+            }
+            finally
+            {
+                _deferEvents = false;
+                EndStroke();
+                FlushDeferredEvents();
+            }
+            return changed;
+        }
+
+        /// <summary>Group live placement or removal edits into one undoable stroke.</summary>
+        public void BeginStroke()
+        {
+            EndStroke();
+            _strokeChanges = new Dictionary<VertexAddress, Change>();
+        }
+
+        /// <summary>Finish the current stroke. An empty stroke leaves undo and redo untouched.</summary>
+        public void EndStroke()
+        {
+            if (_strokeChanges == null) return;
+            var changes = new List<Change>(_strokeChanges.Count);
+            foreach (Change change in _strokeChanges.Values)
+                if (!SameRecord(change.Before, change.After)) changes.Add(change);
+            _strokeChanges = null;
+            if (changes.Count == 0) return;
+            _undo.Push(new Command(changes.ToArray()));
+            _redo.Clear();
+        }
+
+        /// <summary>Undo the latest placement, removal or stroke.</summary>
+        public bool Undo()
+        {
+            EndStroke();
+            if (_undo.Count == 0) return false;
+            Command command = _undo.Pop();
+            Apply(command, false);
+            _redo.Push(command);
+            return true;
+        }
+
+        /// <summary>Redo the latest undone change.</summary>
+        public bool Redo()
+        {
+            EndStroke();
+            if (_redo.Count == 0) return false;
+            Command command = _redo.Pop();
+            Apply(command, true);
+            _undo.Push(command);
+            return true;
+        }
+
+        /// <summary>Record every block, the keep included, to restore later with <see cref="Restore"/>.</summary>
+        public VertexCastleSnapshot Capture() => new VertexCastleSnapshot(_blocks);
+
+        /// <summary>
+        /// Put the castle back to <paramref name="snapshot"/>: every block and the keep position. The changes are one
+        /// undoable step. Returns false when nothing needed to change.
+        /// </summary>
+        public bool Restore(VertexCastleSnapshot snapshot)
+        {
+            if (snapshot == null) throw new ArgumentNullException(nameof(snapshot));
+            EndStroke();
+            var changes = new List<Change>();
+            foreach (KeyValuePair<VertexAddress, BlockRecord> now in _blocks)
+            {
+                BlockRecord? wanted = snapshot.TryGet(now.Key, out BlockRecord record) ? record : (BlockRecord?)null;
+                if (!SameRecord(now.Value, wanted)) changes.Add(new Change(now.Key, now.Value, wanted));
+            }
+            foreach (KeyValuePair<VertexAddress, BlockRecord> wanted in snapshot.Blocks)
+                if (!_blocks.ContainsKey(wanted.Key)) changes.Add(new Change(wanted.Key, null, wanted.Value));
+            if (changes.Count == 0) return false;
+
+            var command = new Command(changes.ToArray());
+            Apply(command, true);
+            _undo.Push(command);
+            _redo.Clear();
+            return true;
+        }
+
+        private static bool SameRecord(BlockRecord? a, BlockRecord? b) =>
+            a.HasValue == b.HasValue && (!a.HasValue ||
+                (a.Value.TypeId == b.Value.TypeId && a.Value.ColorIndex == b.Value.ColorIndex));
+
+        private void ApplyAndRecord(Command command)
+        {
+            Apply(command, true);
+            if (_strokeChanges != null)
+            {
+                foreach (Change change in command.Changes)
+                {
+                    if (_strokeChanges.TryGetValue(change.Vertex, out Change earlier))
+                        _strokeChanges[change.Vertex] = new Change(change.Vertex, earlier.Before, change.After);
+                    else _strokeChanges.Add(change.Vertex, change);
+                }
+            }
+            else
+            {
+                _undo.Push(command);
+                _redo.Clear();
+            }
+        }
+
+        private void Apply(Command command, bool forward)
+        {
+            var cells = new HashSet<DualCellAddress>();
+            foreach (Change change in command.Changes)
+            {
+                BlockRecord? desired = forward ? change.After : change.Before;
+                if (desired.HasValue)
+                {
+                    _blocks[change.Vertex] = desired.Value;
+                    if (desired.Value.TypeId == _keepTypeId) _keepVertex = change.Vertex;
+                }
+                else _blocks.Remove(change.Vertex);
+
+                // Level h of this vertex is Here of (q, h), Above of (q, h - 1) and Below of (q, h + 1).
+                foreach (int quad in _topology.GetVertexQuads(change.Vertex.VertexIndex))
+                    for (int level = change.Vertex.Level - 1; level <= change.Vertex.Level + 1; level++)
+                        if (level >= 0 && level < LevelCap) cells.Add(new DualCellAddress(quad, level));
+            }
+
+            if (_deferEvents)
+            {
+                _deferredCells.UnionWith(cells);
+                return;
+            }
+            CellsChanged?.Invoke(new List<DualCellAddress>(cells));
+            StateChanged?.Invoke();
+        }
+
+        private void FlushDeferredEvents()
+        {
+            if (_deferredCells.Count == 0) return;
+            var cells = new List<DualCellAddress>(_deferredCells);
+            _deferredCells.Clear();
+            CellsChanged?.Invoke(cells);
+            StateChanged?.Invoke();
+        }
+    }
+}

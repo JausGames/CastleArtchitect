@@ -9,7 +9,7 @@ Paint a castle onto an organic, irregular grid, watch it assemble itself into wa
 
 ## Scope
 
-The MVP items of the brief, in its build order (stories 001–013), then the brief's building-tool expansion, items 12–28 (stories 014–030, added 2026-12-02). Out of scope is whatever the brief's "Out of scope" list names.
+The MVP items of the brief, in its build order (stories 001–013), then the brief's building-tool expansion, items 12–28 (stories 014–030, added 2026-12-02), then the dual-grid sandbox (031) and the main-game migration to it (stories 032–039, added 2026-12-03). Out of scope is whatever the brief's "Out of scope" list names.
 
 ## Stories
 
@@ -50,3 +50,11 @@ The MVP items of the brief, in its build order (stories 001–013), then the bri
 | 029 | Moat and drawbridge | Integration | Ready | N/A |
 | 030 | Automatic decor: banners, torches, trees | Visual/Feel | Ready | N/A |
 | 031 | Dual-grid vertex placement (sandbox) | Integration | Complete | N/A |
+| 032 | Vertex castle model | Logic | Complete | N/A |
+| 033 | Shape classification on grid points | Logic | Draft | N/A |
+| 034 | Main build scene uses the dual grid | Integration | Draft | N/A |
+| 035 | Save format for vertex castles | Integration | Draft | N/A |
+| 036 | Enemy pathfinding on the point graph | Logic | Draft | N/A |
+| 037 | Siege on grid points | Integration | Draft | N/A |
+| 038 | Painting tools on grid points | Integration | Draft | N/A |
+| 039 | Remove the cell model and re-plan cell-based stories | Config/Data | Draft | N/A |
