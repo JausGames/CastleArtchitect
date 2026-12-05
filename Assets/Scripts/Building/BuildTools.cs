@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using CastleArchitect.DualGrid;
 using CastleArchitect.Grid;
 using UnityEngine;
 
@@ -65,7 +66,8 @@ namespace CastleArchitect.Building
 
         /// <summary>
         /// How far, in mean cell edge lengths, a mirrored or pasted cell centre may be from the nearest quad centre before
-        /// it is dropped as off the board.
+        /// it is dropped as off the board. On grid points (story 038) it is how far a pasted block may land from the nearest
+        /// grid point, in mean edge lengths.
         /// </summary>
         public float SnapDistance { get; private set; } = DefaultSnapDistance;
 
@@ -296,6 +298,302 @@ namespace CastleArchitect.Building
     }
 
     /// <summary>
+    /// The painting tools on grid points (story 038, <c>design/game-brief.md</c>): line, box, fill, mirror, eyedropper and
+    /// paste mapped onto the vertex graph of a <see cref="VertexCastleState"/>. The geometry queries are pure; the
+    /// <c>...Edits</c> builders return <see cref="VertexEdit"/> lists that the caller applies through one
+    /// <see cref="VertexCastleState.ApplyEdits"/> call, so every tool use is a single undo step. Limits and the paste snap
+    /// distance come from <see cref="BuildToolSettings"/> (<c>BuildTools.json</c>).
+    /// </summary>
+    public sealed class VertexBuildTools
+    {
+        // Slack, as a fraction of the mean edge length, so a vertex lying exactly on a box side (the drag's own corners)
+        // counts as inside despite float rounding. Geometry tolerance, not a tuning value.
+        private const float BoxEdgeTolerance = 0.01f;
+
+        private readonly GridData _grid;
+        private readonly VertexCastleState _state;
+        private readonly BuildToolSettings _settings;
+        private readonly int[][] _neighbours;
+        private readonly float[] _shortestEdge;
+        private readonly Vector2[] _corners = new Vector2[4];
+        private int[] _lineDistances;
+        private int _lineTarget = -1;
+
+        /// <summary>Mean length of the grid's edges, the unit of <see cref="BuildToolSettings.SnapDistance"/>.</summary>
+        public float MeanEdge { get; }
+
+        /// <summary>Build the tools for one grid, its castle and the tuning.</summary>
+        public VertexBuildTools(GridData grid, VertexCastleState state, BuildToolSettings settings)
+        {
+            _grid = grid ?? throw new ArgumentNullException(nameof(grid));
+            _state = state ?? throw new ArgumentNullException(nameof(state));
+            _settings = settings ?? throw new ArgumentNullException(nameof(settings));
+            int count = grid.Vertices.Count;
+            _neighbours = new int[count][];
+            _shortestEdge = new float[count];
+            float total = 0f;
+            int edges = 0;
+            for (int v = 0; v < count; v++)
+            {
+                int[] ring = (int[])state.Topology.GetVertexNeighbors(v).Clone();
+                Array.Sort(ring); // ascending vertex index: the deterministic tie-break of the line tool
+                _neighbours[v] = ring;
+                float shortest = float.PositiveInfinity;
+                foreach (int neighbour in ring)
+                {
+                    float length = Vector2.Distance(grid.Vertices[v], grid.Vertices[neighbour]);
+                    shortest = Mathf.Min(shortest, length);
+                    total += length;
+                    edges++;
+                }
+                _shortestEdge[v] = shortest;
+            }
+            MeanEdge = edges > 0 ? total / edges : 1f;
+        }
+
+        /// <summary>Position of a grid point in grid-local XZ (returned as x, y).</summary>
+        public Vector2 Position(int vertex) => _grid.Vertices[vertex];
+
+        /// <summary>
+        /// The four corners of the board-aligned rectangle spanned by two points, counter-clockwise from the lowest corner.
+        /// </summary>
+        public static Vector2[] AlignedCorners(Vector2 a, Vector2 b)
+        {
+            Vector2 min = Vector2.Min(a, b), max = Vector2.Max(a, b);
+            return new[] { min, new Vector2(max.x, min.y), max, new Vector2(min.x, max.y) };
+        }
+
+        /// <summary>
+        /// The shortest run of grid points joined by grid edges from <paramref name="from"/> to <paramref name="to"/>, both
+        /// included, so consecutive points always share an edge. Among equally short runs each step takes the neighbour with
+        /// the lowest vertex index. Only the start when the two are not connected.
+        /// </summary>
+        public List<int> Line(int from, int to)
+        {
+            var path = new List<int> { from };
+            if (from == to) return path;
+            int[] distance = DistancesTo(to);
+            if (distance[from] < 0) return path;
+            int current = from;
+            while (current != to)
+            {
+                int next = -1;
+                foreach (int neighbour in _neighbours[current])
+                    if (distance[neighbour] == distance[current] - 1) { next = neighbour; break; }
+                path.Add(next);
+                current = next;
+            }
+            return path;
+        }
+
+        // Breadth-first edge counts from `target`; cached while the target stays the same (a drag).
+        private int[] DistancesTo(int target)
+        {
+            if (_lineTarget == target && _lineDistances != null) return _lineDistances;
+            if (_lineDistances == null) _lineDistances = new int[_neighbours.Length];
+            for (int i = 0; i < _lineDistances.Length; i++) _lineDistances[i] = -1;
+            var queue = new Queue<int>();
+            _lineDistances[target] = 0;
+            queue.Enqueue(target);
+            while (queue.Count > 0)
+            {
+                int vertex = queue.Dequeue();
+                foreach (int neighbour in _neighbours[vertex])
+                {
+                    if (_lineDistances[neighbour] >= 0) continue;
+                    _lineDistances[neighbour] = _lineDistances[vertex] + 1;
+                    queue.Enqueue(neighbour);
+                }
+            }
+            _lineTarget = target;
+            return _lineDistances;
+        }
+
+        /// <summary>
+        /// Grid points whose position lies inside the convex quadrilateral <paramref name="corners"/> (four points, either
+        /// winding; a point on a side counts as inside), in ascending vertex index. Unless <paramref name="filled"/>, only the
+        /// outline: points on the board border or with an edge neighbour outside the box. Null when the filled box would
+        /// exceed <see cref="BuildToolSettings.BoxMaxCells"/>.
+        /// </summary>
+        public List<int> Box(IReadOnlyList<Vector2> corners, bool filled)
+        {
+            if (corners == null || corners.Count != 4) throw new ArgumentException("A box has four corners.", nameof(corners));
+            float twiceArea = 0f;
+            for (int i = 0; i < 4; i++) twiceArea += Cross(corners[i], corners[(i + 1) % 4]);
+            float side = twiceArea >= 0f ? 1f : -1f;
+            float tolerance = MeanEdge * BoxEdgeTolerance;
+
+            var inside = new List<int>();
+            var insideSet = new HashSet<int>();
+            for (int v = 0; v < _grid.Vertices.Count; v++)
+            {
+                if (!IsInside(corners, side, tolerance, _grid.Vertices[v])) continue;
+                inside.Add(v);
+                insideSet.Add(v);
+                if (inside.Count > _settings.BoxMaxCells) return null;
+            }
+            if (filled) return inside;
+
+            var outline = new List<int>();
+            foreach (int v in inside)
+            {
+                bool edge = _state.Topology.IsBorderVertex(v);
+                foreach (int neighbour in _neighbours[v]) edge |= !insideSet.Contains(neighbour);
+                if (edge) outline.Add(v);
+            }
+            return outline;
+        }
+
+        private static bool IsInside(IReadOnlyList<Vector2> corners, float side, float tolerance, Vector2 point)
+        {
+            for (int i = 0; i < 4; i++)
+            {
+                Vector2 a = corners[i], edge = corners[(i + 1) % 4] - a;
+                float length = edge.magnitude;
+                if (length <= 0f) continue; // a collapsed side (a one-point-wide drag) constrains nothing
+                if (side * Cross(edge, point - a) / length < -tolerance) return false;
+            }
+            return true;
+        }
+
+        /// <summary>
+        /// Flood the grid points edge-connected to <paramref name="start"/> on its level that have the same occupancy as
+        /// the start (all filled, or all empty), in breadth-first order into <paramref name="region"/>. Returns false, with
+        /// <paramref name="region"/> holding the first <see cref="BuildToolSettings.FillMaxCells"/> + 1 points, when the
+        /// region is larger than that (not enclosed). The flood stops at occupancy changes and at the board border.
+        /// </summary>
+        public bool TryFlood(VertexAddress start, List<int> region)
+        {
+            if (region == null) throw new ArgumentNullException(nameof(region));
+            region.Clear();
+            bool wanted = _state.Contains(start);
+            var seen = new HashSet<int> { start.VertexIndex };
+            var queue = new Queue<int>();
+            queue.Enqueue(start.VertexIndex);
+            while (queue.Count > 0)
+            {
+                int vertex = queue.Dequeue();
+                region.Add(vertex);
+                if (region.Count > _settings.FillMaxCells) return false;
+                foreach (int neighbour in _neighbours[vertex])
+                    if (seen.Add(neighbour) && _state.Contains(new VertexAddress(neighbour, start.Level)) == wanted)
+                        queue.Enqueue(neighbour);
+            }
+            return true;
+        }
+
+        /// <summary>
+        /// The grid point a block at <paramref name="vertex"/> mirrors to: its position reflected across the axis through
+        /// the keep, snapped to the nearest corner of the quad that contains the reflection. -1 (skip) when mirroring is
+        /// off, the reflection leaves the board, the snap lands on the vertex itself, or the snapped point is farther from
+        /// the reflection than half the shortest edge at that point.
+        /// </summary>
+        public int MirrorVertex(int vertex, MirrorAxis axis)
+        {
+            if (axis == MirrorAxis.Off) return -1;
+            Vector2 reflected = BuildToolGeometry.Reflect(Position(vertex), Position(_state.KeepVertex.VertexIndex), axis);
+            for (int quad = 0; quad < _grid.Quads.Count; quad++)
+            {
+                if (!QuadMath.ContainsPoint(_grid, quad, reflected)) continue;
+                int[] corners = _grid.Quads[quad];
+                for (int i = 0; i < 4; i++) _corners[i] = _grid.Vertices[corners[i]];
+                Vector2 unit = QuadMath.InverseBilinear(_corners, reflected);
+                int snapped = corners[QuadMath.NearestCorner(unit.x, unit.y)];
+                if (snapped == vertex) return -1;
+                return Vector2.Distance(Position(snapped), reflected) > 0.5f * _shortestEdge[snapped] ? -1 : snapped;
+            }
+            return -1;
+        }
+
+        /// <summary>
+        /// The grid point nearest <paramref name="point"/> (lowest index on a tie), or -1 when even the nearest is farther
+        /// than <paramref name="maxDistance"/>.
+        /// </summary>
+        public int NearestVertex(Vector2 point, float maxDistance)
+        {
+            int best = -1;
+            float bestDistance = maxDistance * maxDistance;
+            for (int v = 0; v < _grid.Vertices.Count; v++)
+            {
+                float distance = (_grid.Vertices[v] - point).sqrMagnitude;
+                if (distance >= bestDistance && best >= 0 || distance > bestDistance) continue;
+                best = v;
+                bestDistance = distance;
+            }
+            return best;
+        }
+
+        /// <summary>
+        /// Placement edits for <paramref name="vertices"/> on <paramref name="level"/>, each followed by its mirror image
+        /// when <paramref name="mirror"/> is on. A grid point is edited at most once.
+        /// </summary>
+        public List<VertexEdit> PlaceEdits(IEnumerable<int> vertices, int level, string typeId, int colorIndex,
+            MirrorAxis mirror)
+        {
+            if (vertices == null) throw new ArgumentNullException(nameof(vertices));
+            var edits = new List<VertexEdit>();
+            var seen = new HashSet<VertexAddress>();
+            foreach (int vertex in vertices)
+                AddEdit(edits, seen, VertexEdit.Place(new VertexAddress(vertex, level), typeId, colorIndex), mirror);
+            return edits;
+        }
+
+        /// <summary>
+        /// Removal edits for <paramref name="vertices"/> on <paramref name="level"/> and their mirror images; only points
+        /// holding a removable block (not the keep) are kept.
+        /// </summary>
+        public List<VertexEdit> RemoveEdits(IEnumerable<int> vertices, int level, MirrorAxis mirror)
+        {
+            if (vertices == null) throw new ArgumentNullException(nameof(vertices));
+            var edits = new List<VertexEdit>();
+            var seen = new HashSet<VertexAddress>();
+            foreach (int vertex in vertices)
+                AddEdit(edits, seen, VertexEdit.Remove(new VertexAddress(vertex, level)), mirror);
+            edits.RemoveAll(edit => !_state.TryGetBlock(edit.Vertex, out BlockRecord block) ||
+                block.TypeId == _state.KeepTypeId);
+            return edits;
+        }
+
+        /// <summary>
+        /// Placement edits for pasting <paramref name="clipboard"/> with its anchor on <paramref name="target"/>: each
+        /// entry's offset is added to the target's position and snapped to the nearest grid point; an entry that lands
+        /// farther than <see cref="BuildToolSettings.SnapDistance"/> mean edges from any point is dropped. Mirrored when
+        /// <paramref name="mirror"/> is on.
+        /// </summary>
+        public List<VertexEdit> PasteEdits(BuildClipboard clipboard, VertexAddress target, MirrorAxis mirror)
+        {
+            if (clipboard == null) throw new ArgumentNullException(nameof(clipboard));
+            var edits = new List<VertexEdit>();
+            var seen = new HashSet<VertexAddress>();
+            Vector2 origin = Position(target.VertexIndex);
+            float reach = _settings.SnapDistance * MeanEdge;
+            foreach (BuildClipboard.Entry entry in clipboard.Entries)
+            {
+                int vertex = NearestVertex(origin + entry.Offset, reach);
+                if (vertex < 0) continue;
+                var address = new VertexAddress(vertex, target.Level + entry.LevelOffset);
+                AddEdit(edits, seen, VertexEdit.Place(address, entry.TypeId, entry.ColorIndex), mirror);
+            }
+            return edits;
+        }
+
+        /// <summary>Read the type and colour of the block at <paramref name="vertex"/>; false for nothing or the keep.</summary>
+        public bool TryEyedrop(VertexAddress vertex, out BlockRecord block) =>
+            _state.TryGetBlock(vertex, out block) && block.TypeId != _state.KeepTypeId;
+
+        private void AddEdit(List<VertexEdit> edits, HashSet<VertexAddress> seen, VertexEdit edit, MirrorAxis mirror)
+        {
+            if (seen.Add(edit.Vertex)) edits.Add(edit);
+            int mirrored = MirrorVertex(edit.Vertex.VertexIndex, mirror);
+            if (mirrored < 0) return;
+            var address = new VertexAddress(mirrored, edit.Vertex.Level);
+            if (seen.Add(address)) edits.Add(edit.At(address));
+        }
+
+        private static float Cross(Vector2 a, Vector2 b) => a.x * b.y - a.y * b.x;
+    }
+
+    /// <summary>
     /// The copied blocks of a box selection (story 024, Ctrl+C / Ctrl+V). Each entry keeps its offset from the
     /// selection's centre and its level above the selection's lowest level; a paste re-maps them by nearest quad.
     /// </summary>
@@ -361,8 +659,53 @@ namespace CastleArchitect.Building
                     block.Value.TypeId, block.Value.ColorIndex));
             // Nearest the centre first, lowest level first: a paste then grows outward and upward, so air cells lean on
             // cells placed before them.
-            _entries.Sort((p, q) => p.LevelOffset != q.LevelOffset ? p.LevelOffset.CompareTo(q.LevelOffset) :
-                p.Offset.sqrMagnitude.CompareTo(q.Offset.sqrMagnitude));
+            _entries.Sort(PasteOrder);
+            if (_entries.Count > maxCells) _entries.RemoveRange(maxCells, _entries.Count - maxCells);
+            return _entries.Count;
+        }
+
+        // Lowest level first, then nearest the copy's centre.
+        private static int PasteOrder(Entry p, Entry q) => p.LevelOffset != q.LevelOffset
+            ? p.LevelOffset.CompareTo(q.LevelOffset)
+            : p.Offset.sqrMagnitude.CompareTo(q.Offset.sqrMagnitude);
+
+        /// <summary>
+        /// Copy the non-keep blocks standing on <paramref name="vertices"/> at <paramref name="level"/> (story 038), at most
+        /// <paramref name="maxCells"/> of them. Each entry's offset is measured from the copied vertex nearest the copied
+        /// blocks' centre (lowest index on a tie), so pasting at a vertex reproduces the layout exactly on a regular grid;
+        /// its level offset is 0 (the selection is one level). Returns how many were copied; with none, the clipboard keeps
+        /// what it had.
+        /// </summary>
+        public int CopyVertices(VertexCastleState state, IEnumerable<int> vertices, int level, VertexBuildTools tools,
+            int maxCells)
+        {
+            if (state == null) throw new ArgumentNullException(nameof(state));
+            if (vertices == null) throw new ArgumentNullException(nameof(vertices));
+            if (tools == null) throw new ArgumentNullException(nameof(tools));
+            var blocks = new List<KeyValuePair<int, BlockRecord>>();
+            foreach (int vertex in vertices)
+                if (state.TryGetBlock(new VertexAddress(vertex, level), out BlockRecord block) &&
+                    block.TypeId != state.KeepTypeId)
+                    blocks.Add(new KeyValuePair<int, BlockRecord>(vertex, block));
+            if (blocks.Count == 0) return 0;
+
+            Vector2 centre = Vector2.zero;
+            foreach (KeyValuePair<int, BlockRecord> block in blocks) centre += tools.Position(block.Key);
+            centre /= blocks.Count;
+            int anchor = blocks[0].Key;
+            foreach (KeyValuePair<int, BlockRecord> block in blocks)
+            {
+                float distance = (tools.Position(block.Key) - centre).sqrMagnitude;
+                float best = (tools.Position(anchor) - centre).sqrMagnitude;
+                if (distance < best || (distance == best && block.Key < anchor)) anchor = block.Key;
+            }
+
+            _entries.Clear();
+            Vector2 origin = tools.Position(anchor);
+            foreach (KeyValuePair<int, BlockRecord> block in blocks)
+                _entries.Add(new Entry(tools.Position(block.Key) - origin, 0, block.Value.TypeId,
+                    block.Value.ColorIndex));
+            _entries.Sort(PasteOrder);
             if (_entries.Count > maxCells) _entries.RemoveRange(maxCells, _entries.Count - maxCells);
             return _entries.Count;
         }
@@ -377,8 +720,7 @@ namespace CastleArchitect.Building
             if (entries == null) throw new ArgumentNullException(nameof(entries));
             var loaded = new List<Entry>(entries);
             if (loaded.Count == 0) return 0;
-            loaded.Sort((p, q) => p.LevelOffset != q.LevelOffset ? p.LevelOffset.CompareTo(q.LevelOffset) :
-                p.Offset.sqrMagnitude.CompareTo(q.Offset.sqrMagnitude));
+            loaded.Sort(PasteOrder);
             if (loaded.Count > maxCells) loaded.RemoveRange(maxCells, loaded.Count - maxCells);
             _entries.Clear();
             _entries.AddRange(loaded);

@@ -55,6 +55,6 @@ The MVP items of the brief, in its build order (stories 001–013), then the bri
 | 034 | Main build scene uses the dual grid | Integration | Complete | N/A |
 | 035 | Save format for vertex castles | Integration | Complete | N/A |
 | 036 | Enemy pathfinding on the point graph | Logic | Complete | N/A |
-| 037 | Siege on grid points | Integration | Draft | N/A |
-| 038 | Painting tools on grid points | Integration | Draft | N/A |
+| 037 | Siege on grid points | Integration | Complete | N/A |
+| 038 | Painting tools on grid points | Integration | Complete | N/A |
 | 039 | Remove the cell model and re-plan cell-based stories | Config/Data | Draft | N/A |

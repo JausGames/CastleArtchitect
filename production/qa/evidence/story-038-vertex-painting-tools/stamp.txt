@@ -1,0 +1,4 @@
+Reviewed-Content-Hash: Assets/Scripts/Building/BuildTools.cs 5ecb132997f507ea2724a000f7e15003dfc373a2
+Reviewed-Content-Hash: Assets/Scripts/Building/BlockPlacementController.cs 8d3d70d545cbc8842cb56b1befd1063aaa6dfaae
+Reviewed-Content-Hash: Assets/Tests/EditMode/Building/Editor/VertexBuildToolsTests.cs a1317f3739cd28df9477338d608d07f07f2c2137
+Reviewed-Content-Hash: Assets/Data/Building/BuildTools.md e9b5629cf483452c7508d4a4436b522ae9b3146d

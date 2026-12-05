@@ -12,14 +12,10 @@ namespace CastleArchitect.Building
     /// Mouse placement and keyboard selection on the dual grid (story 034, <c>design/game-brief.md</c>). Left click places a
     /// block on the grid point under the cursor (ground, block top or block side), right click removes one, strokes paint a
     /// run on one level, Ctrl+Z / Ctrl+Y undo and redo. Owns the <see cref="VertexCastleState"/> and binds it to the
-    /// <see cref="DualCastleView"/>. The painting tools, siege and pathfinding still use the cell model and are off here
-    /// until stories 036-038; the HUD says so.
+    /// <see cref="DualCastleView"/>. The siege (story 037) runs on this castle.
     /// </summary>
     public sealed class BlockPlacementController : MonoBehaviour
     {
-        /// <summary>Note shown on screen while the cell-model systems are not migrated.</summary>
-        private const string SiegeNote = "Siege not yet migrated";
-
         [SerializeField] private GridRenderer _gridRenderer;
         [SerializeField] private BlockPalette _palette;
         [SerializeField] private UnityEngine.Camera _viewCamera;
@@ -41,10 +37,27 @@ namespace CastleArchitect.Building
 
         private enum StrokeMode { None, Build, Erase }
 
+        // A shape drag (line or box, build or erase) or a Ctrl+drag box selection (story 038).
+        private enum DragMode { None, Shape, Select }
+
         private VertexCastleState _vertexState;
         private PlacementHoverPreview _hoverPreview;
         private BuildToolSettings _toolSettings;
         private BuildToolGeometry _geometry;
+        private VertexBuildTools _vertexTools;
+        private BuildTool _tool = BuildTool.Brush;
+        private MirrorAxis _mirror = MirrorAxis.Off;
+        private DragMode _drag;
+        private bool _dragErase;
+        private bool _dragAlt;
+        private Pick _dragPick;
+        private VertexAddress _dragStart;
+        private int _dragEnd;
+        private readonly List<int> _selection = new List<int>();
+        private int _selectionLevel;
+        private readonly BuildClipboard _clipboard = new BuildClipboard();
+        private bool _pasting;
+        private string _toolNote;
         private int _selectedTypeIndex;
         private int _selectedColorIndex;
         private StrokeMode _strokeMode;
@@ -84,17 +97,32 @@ namespace CastleArchitect.Building
         /// <summary>Stand-in for the box selection (story 038): always empty.</summary>
         public IReadOnlyList<CellAddress> Selection => _noSelection;
 
-        /// <summary>Stand-in for the hover ghost the tower range rings follow (story 037).</summary>
+        /// <summary>The hover outline the tower range rings follow (story 037).</summary>
         internal PlacementHoverPreview HoverPreview => _hoverPreview;
 
-        /// <summary>Stand-in for the block quad under the pointer (story 037): always -1.</summary>
-        internal int HoverHitQuad => -1;
+        /// <summary>Grid point of the block under the pointer (so hovering a tower shows its range), or -1 when none.</summary>
+        internal int HoverSolidVertex { get; private set; } = -1;
 
-        /// <summary>Stand-in for the cell hover pin used by demo stages (retired by story 039): does nothing.</summary>
-        internal void PinHover(CellAddress? cell, int hitQuad = -1, bool repaint = false) { }
+        /// <summary>The painting tool a left drag uses (L line, B box, F fill; the same key again: brush).</summary>
+        public BuildTool CurrentTool => _tool;
 
-        /// <summary>Stand-in for the cell blueprint paste (story 038): changes nothing and returns false.</summary>
-        public bool PasteBlueprint(IEnumerable<BuildClipboard.Entry> entries) => false;
+        /// <summary>The mirror axis through the keep (key M cycles off, left / right, front / back).</summary>
+        public MirrorAxis Mirror => _mirror;
+
+        /// <summary>The painting tools on grid points (story 038); null until the scene starts.</summary>
+        public VertexBuildTools VertexTools => _vertexTools;
+
+        /// <summary>
+        /// Start pasting a blueprint (story 027): its entries replace the clipboard, and the next click places them as one
+        /// undo step, exactly like Ctrl+V. Returns false, changing nothing, when editing is off or there are no entries.
+        /// </summary>
+        public bool PasteBlueprint(IEnumerable<BuildClipboard.Entry> entries)
+        {
+            if (entries == null || _vertexState == null || !_editingAllowed) return false;
+            if (_clipboard.Load(entries, _toolSettings.ClipboardMaxCells) == 0) return false;
+            BeginPaste();
+            return true;
+        }
 
         /// <summary>Stand-in for the tile solver's placeholder switch (retired by story 039): does nothing.</summary>
         public void SetPlaceholderRendering(bool enabled) { }
@@ -105,6 +133,8 @@ namespace CastleArchitect.Building
             _editingAllowed = allowed;
             if (allowed) return;
             EndActiveStroke();
+            CancelDrag();
+            _pasting = false;
             _hoverPreview?.Hide();
         }
 
@@ -149,6 +179,7 @@ namespace CastleArchitect.Building
                 Debug.LogWarning("Block placement has no BuildTools.json: the painting tools use their default tuning.");
             _toolSettings = BuildToolSettings.Parse(_buildTools != null ? _buildTools.text : null);
             _geometry = new BuildToolGeometry(grid, topology);
+            _vertexTools = new VertexBuildTools(grid, _vertexState, _toolSettings);
             if (_seedPreviewBlocks) SeedPreviewBlocks(topology);
         }
 
@@ -171,31 +202,48 @@ namespace CastleArchitect.Building
             if (_vertexState == null || !_editingAllowed) return;
             Keyboard keyboard = Keyboard.current;
             Mouse mouse = Mouse.current;
+            bool control = keyboard != null && (keyboard.leftCtrlKey.isPressed || keyboard.rightCtrlKey.isPressed);
+            bool alt = keyboard != null && (keyboard.leftAltKey.isPressed || keyboard.rightAltKey.isPressed);
             if (keyboard != null)
             {
-                bool control = keyboard.leftCtrlKey.isPressed || keyboard.rightCtrlKey.isPressed;
                 if (control && keyboard.zKey.wasPressedThisFrame)
                 {
                     EndActiveStroke();
+                    CancelDrag();
                     _vertexState.Undo();
                     return;
                 }
                 if (control && keyboard.yKey.wasPressedThisFrame)
                 {
                     EndActiveStroke();
+                    CancelDrag();
                     _vertexState.Redo();
                     return;
                 }
                 if (keyboard.digit1Key.wasPressedThisFrame) SelectType(0);
                 if (keyboard.digit2Key.wasPressedThisFrame) SelectType(1);
-                if (!control && keyboard.cKey.wasPressedThisFrame)
-                    _selectedColorIndex = (_selectedColorIndex + 1) % CastleArchitect.TileSolver.CastleVisualStyle.ColorCount;
+                if (keyboard.cKey.wasPressedThisFrame)
+                {
+                    if (control) CopySelection();
+                    else _selectedColorIndex = (_selectedColorIndex + 1) % CastleArchitect.TileSolver.CastleVisualStyle.ColorCount;
+                }
+                if (control && keyboard.vKey.wasPressedThisFrame) BeginPaste();
+                if (!control)
+                {
+                    if (keyboard.lKey.wasPressedThisFrame) ToggleTool(BuildTool.Line);
+                    if (keyboard.bKey.wasPressedThisFrame) ToggleTool(BuildTool.Box);
+                    if (keyboard.fKey.wasPressedThisFrame) ToggleTool(BuildTool.Fill);
+                    if (keyboard.mKey.wasPressedThisFrame) CycleMirror();
+                }
+                if (keyboard.escapeKey.wasPressedThisFrame) Escape();
                 if (keyboard.gKey.wasPressedThisFrame) _gridRenderer.SetGridVisible(!_gridRenderer.GridVisible);
             }
             if (mouse == null)
             {
                 EndActiveStroke();
+                CancelDrag();
                 _hoverPreview.Hide();
+                HoverSolidVertex = -1;
                 return;
             }
 
@@ -203,12 +251,12 @@ namespace CastleArchitect.Building
             bool overHud = HelpPanel.Contains(new Vector2(screenPosition.x, Screen.height - screenPosition.y)) ||
                 (_additionalHudHitTest != null && _additionalHudHitTest(screenPosition));
             bool startedStroke = false;
-            if (_strokeMode == StrokeMode.None && !overHud && !mouse.middleButton.isPressed)
+            if (_strokeMode == StrokeMode.None && _drag == DragMode.None && !overHud && !mouse.middleButton.isPressed)
             {
                 if (mouse.leftButton.wasPressedThisFrame && !mouse.rightButton.isPressed)
-                    startedStroke = StartStroke(screenPosition, true);
+                    startedStroke = StartLeft(screenPosition, control, alt);
                 else if (mouse.rightButton.wasPressedThisFrame && !mouse.leftButton.isPressed)
-                    startedStroke = StartStroke(screenPosition, false);
+                    startedStroke = StartRight(screenPosition);
             }
             if (_strokeMode != StrokeMode.None)
             {
@@ -220,13 +268,83 @@ namespace CastleArchitect.Building
                     _previousStrokePosition = screenPosition;
                 }
             }
+            if (_drag != DragMode.None) UpdateDrag(mouse, screenPosition, alt);
 
-            if (mouse.middleButton.isPressed || mouse.leftButton.isPressed || mouse.rightButton.isPressed || overHud ||
-                !TryPick(screenPosition, out Pick hovered) || !hovered.HasEmpty)
+            if (_drag != DragMode.None)
+            {
+                _hoverPreview.Hide(); // The drag's own note stands in for the hover.
+                return;
+            }
+            _toolNote = null;
+            HoverSolidVertex = -1;
+            if (_pasting)
+            {
                 _hoverPreview.Hide();
+                _toolNote = "Paste " + _clipboard.Entries.Count + " blocks  •  click to place, Esc cancels";
+            }
+            else if (mouse.middleButton.isPressed || mouse.leftButton.isPressed || mouse.rightButton.isPressed || overHud ||
+                !TryPick(screenPosition, out Pick hovered) || !(hovered.HasSolid || hovered.HasEmpty))
+                _hoverPreview.Hide();
+            else if (!hovered.HasEmpty)
+            {
+                _hoverPreview.Hide();
+                HoverSolidVertex = hovered.Solid.VertexIndex;
+            }
             else
+            {
+                HoverSolidVertex = hovered.HasSolid ? hovered.Solid.VertexIndex : -1;
                 _hoverPreview.Show(hovered.Empty, _palette.Definitions[_selectedTypeIndex].Id, _selectedColorIndex,
                     BlockHeight);
+            }
+        }
+
+        // A left press: paste, select (Ctrl), eyedropper (Alt, except Box where Alt fills), or the current tool. Returns
+        // true when a brush stroke started this frame.
+        private bool StartLeft(Vector2 screenPosition, bool control, bool alt)
+        {
+            if (_pasting)
+            {
+                ApplyPaste(screenPosition);
+                return false;
+            }
+            if (control)
+            {
+                StartDrag(screenPosition, DragMode.Select, false, false);
+                return false;
+            }
+            if (alt && _tool != BuildTool.Box)
+            {
+                Eyedrop(screenPosition);
+                return false;
+            }
+            switch (_tool)
+            {
+                case BuildTool.Line:
+                case BuildTool.Box:
+                    StartDrag(screenPosition, DragMode.Shape, false, alt);
+                    return false;
+                case BuildTool.Fill:
+                    Fill(screenPosition);
+                    return false;
+                default:
+                    return StartStroke(screenPosition, true);
+            }
+        }
+
+        // A right press: cancels a paste; with Line or Box, an erase line or box; otherwise the erase stroke.
+        private bool StartRight(Vector2 screenPosition)
+        {
+            if (_pasting)
+            {
+                _pasting = false;
+                return false;
+            }
+            if (_tool == BuildTool.Line || _tool == BuildTool.Box)
+            {
+                StartDrag(screenPosition, DragMode.Shape, true, false);
+                return false;
+            }
+            return StartStroke(screenPosition, false);
         }
 
         private bool StartStroke(Vector2 screenPosition, bool build)
@@ -256,14 +374,22 @@ namespace CastleArchitect.Building
             }
         }
 
+        // The stroke edits the point and, with the mirror on, its mirrored point (story 038), in the same undo step.
         private void ApplyStrokeVertex(VertexAddress vertex)
+        {
+            ApplyStrokeEdit(vertex, true);
+            int mirrored = _vertexTools.MirrorVertex(vertex.VertexIndex, _mirror);
+            if (mirrored >= 0) ApplyStrokeEdit(new VertexAddress(mirrored, vertex.Level), false);
+        }
+
+        private void ApplyStrokeEdit(VertexAddress vertex, bool reportPause)
         {
             if (_strokeVisited.Contains(vertex)) return;
             bool changed = _strokeMode == StrokeMode.Build
                 ? _vertexState.TryPlace(vertex, _strokeTypeId, _selectedColorIndex)
                 : _vertexState.TryRemove(vertex);
             if (changed) _strokeVisited.Add(vertex);
-            else if (_strokeMode == StrokeMode.Erase) Notify("Stroke paused: no removable block here");
+            else if (_strokeMode == StrokeMode.Erase && reportPause) Notify("Stroke paused: no removable block here");
             // A refused build point says nothing during the stroke: its reason shows when the point is hovered.
         }
 
@@ -279,6 +405,220 @@ namespace CastleArchitect.Building
         private void SelectType(int index)
         {
             if (index < _palette.Definitions.Count) _selectedTypeIndex = index;
+        }
+
+        // ---- Painting tools on grid points (story 038): every use is one ApplyEdits call, so one undo step ----
+
+        private void ToggleTool(BuildTool tool)
+        {
+            CancelDrag();
+            _pasting = false;
+            _tool = _tool == tool ? BuildTool.Brush : tool;
+            Notify("Tool: " + _tool);
+        }
+
+        private void CycleMirror()
+        {
+            _mirror = _mirror == MirrorAxis.Off ? MirrorAxis.LeftRight :
+                _mirror == MirrorAxis.LeftRight ? MirrorAxis.FrontBack : MirrorAxis.Off;
+            Notify(_mirror == MirrorAxis.Off ? "Mirror off" : "Mirror " + _mirror + " through the keep");
+        }
+
+        // Esc backs out one step: a paste, then a drag, then the selection, then the tool (back to the brush).
+        private void Escape()
+        {
+            if (_pasting) _pasting = false;
+            else if (_drag != DragMode.None) CancelDrag();
+            else if (_selection.Count > 0) _selection.Clear();
+            else _tool = BuildTool.Brush;
+        }
+
+        // Pick the grid point under the pointer on the horizontal plane at height `y` (grid-local).
+        private bool TryPickVertexAtHeight(Vector2 screenPosition, float y, out int vertex)
+        {
+            vertex = -1;
+            if (screenPosition.x < 0f || screenPosition.y < 0f ||
+                screenPosition.x >= Screen.width || screenPosition.y >= Screen.height) return false;
+            Transform gridTransform = _gridRenderer.transform;
+            Ray viewRay = _viewCamera.ScreenPointToRay(screenPosition);
+            var ray = new Ray(gridTransform.InverseTransformPoint(viewRay.origin),
+                gridTransform.InverseTransformDirection(viewRay.direction));
+            if (!new Plane(Vector3.up, new Vector3(0f, y, 0f)).Raycast(ray, out float distance)) return false;
+            Vector3 point = ray.GetPoint(distance);
+            var flat = new Vector2(point.x, point.z);
+            GridData grid = _gridRenderer.Data;
+            for (int quad = 0; quad < grid.Quads.Count; quad++)
+            {
+                if (!QuadMath.ContainsPoint(grid, quad, flat)) continue;
+                FillCorners(quad);
+                Vector2 unit = QuadMath.InverseBilinear(_corners, flat);
+                vertex = grid.Quads[quad][QuadMath.NearestCorner(unit.x, unit.y)];
+                return true;
+            }
+            return false;
+        }
+
+        private void StartDrag(Vector2 screenPosition, DragMode mode, bool erase, bool alt)
+        {
+            if (!TryPick(screenPosition, out Pick pick)) return;
+            bool onBlock = erase || mode == DragMode.Select;
+            if (onBlock ? !pick.HasSolid : !pick.HasEmpty) return;
+            _drag = mode;
+            _dragErase = erase;
+            _dragAlt = alt;
+            _dragPick = pick;
+            _dragStart = onBlock ? pick.Solid : pick.Empty;
+            _dragEnd = _dragStart.VertexIndex;
+            if (mode == DragMode.Select) _selection.Clear();
+            RefreshDrag();
+        }
+
+        private void UpdateDrag(Mouse mouse, Vector2 screenPosition, bool alt)
+        {
+            if (mouse.middleButton.isPressed)
+            {
+                CancelDrag();
+                return;
+            }
+            if (!(_dragErase ? mouse.rightButton.isPressed : mouse.leftButton.isPressed))
+            {
+                FinishDrag();
+                return;
+            }
+            bool top = _dragErase || _drag == DragMode.Select;
+            float y = LevelBottom(_dragStart) + (top ? BlockHeight : 0f);
+            if (TryPickVertexAtHeight(screenPosition, y, out int end)) _dragEnd = end;
+            if (_drag == DragMode.Shape && !_dragErase) _dragAlt = alt;
+            RefreshDrag();
+        }
+
+        // The grid points of the current drag: the line, or the box (filled when asked) between start and end.
+        private List<int> DragVertices(bool filled) => _tool == BuildTool.Line && _drag == DragMode.Shape
+            ? _vertexTools.Line(_dragStart.VertexIndex, _dragEnd)
+            : _vertexTools.Box(VertexBuildTools.AlignedCorners(_vertexTools.Position(_dragStart.VertexIndex),
+                _vertexTools.Position(_dragEnd)), filled);
+
+        private string TooLargeNote => "Box too large: at most " + _toolSettings.BoxMaxCells + " points";
+
+        private void RefreshDrag()
+        {
+            List<int> vertices = DragVertices(_drag == DragMode.Select || _dragAlt);
+            if (_drag == DragMode.Select)
+            {
+                _selection.Clear();
+                if (vertices == null) { _toolNote = "Selection too large: at most " + _toolSettings.BoxMaxCells + " points"; return; }
+                _selection.AddRange(vertices);
+                _selectionLevel = _dragStart.Level;
+                _toolNote = "Select " + _selection.Count + " points  •  Ctrl+C copies";
+                return;
+            }
+            if (vertices == null) { _toolNote = TooLargeNote; return; }
+            string shape = _tool == BuildTool.Line ? "Line" : _dragAlt ? "Filled box" : "Box outline";
+            _toolNote = (_dragErase ? "Erase " : "") + shape + "  •  " + vertices.Count + " points";
+        }
+
+        private void FinishDrag()
+        {
+            DragMode mode = _drag;
+            _drag = DragMode.None;
+            _toolNote = null;
+            if (mode == DragMode.Select)
+            {
+                if (_selection.Count > 0) Notify("Selected " + _selection.Count + " points  •  Ctrl+C copies");
+                return;
+            }
+            // In the Box tool Alt fills, so an Alt click that never left its point is the eyedropper.
+            if (_tool == BuildTool.Box && _dragAlt && !_dragErase && _dragEnd == _dragStart.VertexIndex)
+            {
+                Eyedrop(_dragPick);
+                return;
+            }
+            List<int> vertices = DragVertices(_dragAlt);
+            if (vertices == null)
+            {
+                Notify(TooLargeNote);
+                return;
+            }
+            List<VertexEdit> edits = _dragErase
+                ? _vertexTools.RemoveEdits(vertices, _dragStart.Level, _mirror)
+                : _vertexTools.PlaceEdits(vertices, _dragStart.Level, _palette.Definitions[_selectedTypeIndex].Id,
+                    _selectedColorIndex, _mirror);
+            if (edits.Count > 0) _vertexState.ApplyEdits(edits);
+        }
+
+        private void CancelDrag()
+        {
+            if (_drag == DragMode.None) return;
+            if (_drag == DragMode.Select) _selection.Clear();
+            _drag = DragMode.None;
+            _toolNote = null;
+        }
+
+        // Fill: the enclosed region of same-occupancy points around the clicked point, on its level (and mirrored).
+        private void Fill(Vector2 screenPosition)
+        {
+            if (!TryPick(screenPosition, out Pick pick) || !pick.HasEmpty) return;
+            var region = new List<int>();
+            if (!_vertexTools.TryFlood(pick.Empty, region))
+            {
+                Notify("Not enclosed: fill stops at " + _toolSettings.FillMaxCells + " points");
+                return;
+            }
+            _vertexState.ApplyEdits(_vertexTools.PlaceEdits(region, pick.Empty.Level,
+                _palette.Definitions[_selectedTypeIndex].Id, _selectedColorIndex, _mirror));
+        }
+
+        // Eyedropper (Alt+click): take the type and colour of the clicked block.
+        private void Eyedrop(Vector2 screenPosition)
+        {
+            if (TryPick(screenPosition, out Pick pick)) Eyedrop(pick);
+            else Notify("No block to take a colour from");
+        }
+
+        private void Eyedrop(Pick pick)
+        {
+            if (!pick.HasSolid || !_vertexTools.TryEyedrop(pick.Solid, out BlockRecord block))
+            {
+                Notify("No block to take a colour from");
+                return;
+            }
+            for (int i = 0; i < _palette.Definitions.Count; i++)
+                if (_palette.Definitions[i].Id == block.TypeId) _selectedTypeIndex = i;
+            _selectedColorIndex = block.ColorIndex;
+            Notify("Picked " + block.TypeId + ", colour " + (block.ColorIndex + 1));
+        }
+
+        private void CopySelection()
+        {
+            if (_selection.Count == 0)
+            {
+                Notify("Nothing selected: Ctrl+drag a box first");
+                return;
+            }
+            int copied = _clipboard.CopyVertices(_vertexState, _selection, _selectionLevel, _vertexTools,
+                _toolSettings.ClipboardMaxCells);
+            Notify(copied == 0 ? "No blocks in the selection" : "Copied " + copied + " blocks  •  Ctrl+V pastes");
+        }
+
+        private void BeginPaste()
+        {
+            if (_clipboard.IsEmpty)
+            {
+                Notify("Nothing copied yet: Ctrl+C a selection");
+                return;
+            }
+            CancelDrag();
+            _pasting = true;
+        }
+
+        // The copied blocks placed around the clicked point (and mirrored), as one undo step.
+        private void ApplyPaste(Vector2 screenPosition)
+        {
+            if (!TryPick(screenPosition, out Pick pick) || !pick.HasEmpty) return;
+            List<VertexEdit> edits = _vertexTools.PasteEdits(_clipboard, pick.Empty, _mirror);
+            int placed = _vertexState.ApplyEdits(edits);
+            _pasting = false;
+            Notify("Pasted " + placed + " of " + edits.Count + " blocks");
         }
 
         private void Notify(string text)
@@ -433,7 +773,7 @@ namespace CastleArchitect.Building
 
         // The Build help panel in the top-left corner, in IMGUI coordinates (y counts from the top). In 1080p pixels:
         // padding, a heading line, the type chips, then one small line per hint.
-        private const int HelpLines = 6;
+        private const int HelpLines = 8;
         private const float HelpWidth = 340f;
 
         private static Rect HelpPanel
@@ -494,6 +834,8 @@ namespace CastleArchitect.Building
                 "Top: stack  •  Side: beside",
                 "Middle drag: orbit  •  Scroll: zoom",
                 "Ctrl+Z / Ctrl+Y: undo / redo",
+                "L line  B box  F fill  M mirror: " + _tool + ", " + _mirror,
+                "Alt: pick  Ctrl+drag: select  Ctrl+C / V",
                 "C: color " + (_selectedColorIndex + 1) + "/" +
                     CastleArchitect.TileSolver.CastleVisualStyle.ColorCount,
                 "G: grid " + (_gridRenderer.GridVisible ? "on" : "off")
@@ -506,10 +848,13 @@ namespace CastleArchitect.Building
             }
 
             float noteY = panel.yMax + gap;
-            DrawNote(new Vector2(panel.x, noteY), SiegeNote, ClayIcon.Info, ClayUi.Tuning.SiegeIndigo);
-            noteY += chipHeight + gap;
             if (Time.unscaledTime < _feedbackUntil)
+            {
                 DrawNote(new Vector2(panel.x, noteY), _strokeFeedback, ClayIcon.Info, ClayUi.Tuning.InnerLine);
+                noteY += chipHeight + gap;
+            }
+            if (!string.IsNullOrEmpty(_toolNote))
+                DrawNote(new Vector2(panel.x, noteY), _toolNote, ClayIcon.Info, ClayUi.Tuning.InnerLine);
             if (_hoverPreview != null && !string.IsNullOrEmpty(_hoverPreview.Description) && Mouse.current != null)
             {
                 Vector2 mouse = Mouse.current.position.ReadValue();
