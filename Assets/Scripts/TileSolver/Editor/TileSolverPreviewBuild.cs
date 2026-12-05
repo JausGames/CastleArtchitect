@@ -682,35 +682,6 @@ namespace CastleArchitect.TileSolver.Editor
                     "Restore brought back castle and columns as one undoable step");
             });
 
-            // The same through the siege's own path: HealthModel damage breaks the column (the demo layout).
-            List<int> demo = CastleLayouts.FindLine(grid, topology, 3 * n + 5, 0);
-            WithCastle(grid, catalog, (state, solver) =>
-            {
-                Place(state, demo[0], 0);
-                for (int i = 0; i < demo.Count; i++) Place(state, demo[i], 1);
-                int last = demo.Count - 1;
-                Place(state, demo[last], 2);
-                Place(state, demo[last - 1], 2);
-                var column = new CellAddress(demo[3 * n + 3], 0);
-                if (!state.IsColumn(column))
-                    throw new InvalidOperationException("Health siege: no column at 3N+3; columns [" + ColumnList(state) + "]");
-                var health = new CastleArchitect.Siege.HealthModel(state,
-                    new CastleArchitect.Siege.HealthSettings(25f, 60f, 80f, 100f, 150f, 70f, 0.8f, 0.4f));
-                state.FreezeColumns();
-                if (!health.Damage(column, health.MaxHealthOf(column)))
-                    throw new InvalidOperationException("Health siege: full damage did not destroy the column.");
-                var left = new List<string>();
-                for (int i = 3 * n + 3; i <= last; i++)
-                    for (int level = 1; level <= 2; level++)
-                        if (state.TryGetBlock(new CellAddress(demo[i], level), out _)) left.Add(i + ":" + level);
-                health.Dispose();
-                if (left.Count > 0)
-                    throw new InvalidOperationException("Health siege: blocks beyond reach still stand: " +
-                        string.Join(",", left) + "; columns [" + ColumnList(state) + "]");
-                log.Add("PASS siege through HealthModel: destroying the column at 3N+3 dropped every block beyond reach, " +
-                    "including the two stacked on the end");
-            });
-
             // A 100-cell connected stroke on level 1, from one held block: the columns come with it.
             var interior = new HashSet<int>(CastleLayouts.InteriorQuads(grid, topology));
             int start = -1;

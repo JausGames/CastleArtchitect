@@ -1,5 +1,5 @@
 using System.Collections.Generic;
-using CastleArchitect.Building;
+using CastleArchitect.DualGrid;
 using CastleArchitect.Grid;
 using CastleArchitect.TileSolver;
 using UnityEngine;
@@ -11,8 +11,8 @@ namespace CastleArchitect.Siege
     /// breach to a part of the castle in Review. Three tiers (art bible 4.3), each changing the outline as well as exposing
     /// Kiln Core: a chip is two patches and a few chunks spilled at the foot of the attacked face; a crack is a ring of tall
     /// patches, shards that break the top outline and more spilled chunks, with a Test-only emissive rim; a breach is a scar
-    /// and a rubble apron that falls on the side the attack came from (art bible 6). Shown in every phase, because the
-    /// damage is real state until the player rebuilds. All sizes come from <see cref="SiegeLookSettings.DamageLook"/>.
+    /// and a rubble apron that falls on the side the attack came from (art bible 6). Drawn over the vertex region of the damaged grid point
+    /// (story 037). Shown in every phase, because the damage is real state until the player rebuilds. All sizes come from <see cref="SiegeLookSettings.DamageLook"/>.
     /// </summary>
     public sealed class HealthDamageView : MonoBehaviour
     {
@@ -26,15 +26,13 @@ namespace CastleArchitect.Siege
 
         [SerializeField] private SiegeDirector _director;
         [SerializeField] private GridRenderer _grid;
-        [Tooltip("Draws the castle pieces; found in the scene when left empty. Story 021 burns its hoardings.")]
-        [SerializeField] private TileSolverView _solverView;
 
         private HealthModel _health;
         private SiegeLookSettings.DamageLook _look;
         private Transform _root;
         private bool _rimsOn;
         private GameObject _pennant;
-        private readonly Dictionary<CellAddress, GameObject> _marks = new Dictionary<CellAddress, GameObject>();
+        private readonly Dictionary<VertexAddress, GameObject> _marks = new Dictionary<VertexAddress, GameObject>();
 
         /// <summary>Bind scene references when authoring a preview through Unity Editor APIs.</summary>
         public void Configure(SiegeDirector director, GridRenderer grid)
@@ -49,13 +47,12 @@ namespace CastleArchitect.Siege
             _health = _director.Health;
             _look = _director.Look.Damage;
             _rimsOn = _director.Phases.Current == GamePhase.Test;
-            if (_solverView == null) _solverView = FindFirstObjectByType<TileSolverView>();
             _root = new GameObject("Damage Marks").transform;
             _root.SetParent(_grid.transform, false);
             _health.HealthChanged += Refresh;
             _director.Phases.PhaseChanged += OnPhaseChanged;
             // Damage dealt before this view bound (a staged demo, for one) still has to be drawn.
-            foreach (CellAddress cell in new List<CellAddress>(_health.AffectedCells)) Refresh(cell);
+            foreach (VertexAddress vertex in new List<VertexAddress>(_health.AffectedVertices)) Refresh(vertex);
             enabled = false; // bound: events drive the view from here on
         }
 
@@ -77,25 +74,32 @@ namespace CastleArchitect.Siege
             }
         }
 
+        // Position and size of a grid point's region: the point and the shortest grid edge at it (the region reaches half an
+        // edge each way, as the cell it replaces was one edge wide).
+        private void RegionOf(int vertex, out Vector2 centre, out float shortest)
+        {
+            GridData grid = _grid.Data;
+            centre = grid.Vertices[vertex];
+            shortest = float.PositiveInfinity;
+            foreach (int neighbor in _director.Placement.VertexState.Topology.GetVertexNeighbors(vertex))
+                shortest = Mathf.Min(shortest, Vector2.Distance(centre, grid.Vertices[neighbor]));
+        }
+
+        // Height of the bottom of a vertex's level in grid space: its terrain ground plus whole blocks.
+        private float LevelBottom(VertexAddress vertex) =>
+            _director.Placement.VertexState.GroundLevel(vertex.VertexIndex) * _grid.Data.TerrainLevelHeight +
+            vertex.Level * _director.Placement.BlockHeight;
+
         // The diegetic keep health (art bible 7.3): a pennant on a pole above the keep that lowers as its health falls.
-        private void UpdatePennant(CellAddress keep)
+        private void UpdatePennant(VertexAddress keep)
         {
             if (_pennant != null) Destroy(_pennant);
-            GridData grid = _grid.Data;
-            int[] quad = grid.Quads[keep.QuadIndex];
-            Vector2 centre = Vector2.zero;
-            float shortest = float.PositiveInfinity;
-            for (int i = 0; i < 4; i++)
-            {
-                centre += grid.Vertices[quad[i]];
-                shortest = Mathf.Min(shortest, Vector2.Distance(grid.Vertices[quad[i]], grid.Vertices[quad[(i + 1) % 4]]));
-            }
-            centre *= 0.25f;
+            RegionOf(keep.VertexIndex, out Vector2 centre, out float shortest);
             float height = _director.Placement.BlockHeight;
             float fraction = _health.FractionAt(keep);
             _pennant = new GameObject("Keep Pennant");
             _pennant.transform.SetParent(_root, false);
-            _pennant.transform.localPosition = new Vector3(centre.x, (keep.HeightStep + 1) * height, centre.y);
+            _pennant.transform.localPosition = new Vector3(centre.x, LevelBottom(keep) + height, centre.y);
             CastleVisualStyle.Box(_pennant.transform, "Pennant pole", Vector3.up * (height * 0.5f),
                 new Vector3(shortest * PennantPoleWidth, height, shortest * PennantPoleWidth), CastleVisualStyle.Wood);
             CastleVisualStyle.Box(_pennant.transform, "Pennant flag",
@@ -104,52 +108,42 @@ namespace CastleArchitect.Siege
                 CastleVisualStyle.Verdigris);
         }
 
-        private void Refresh(CellAddress cell)
+        private void Refresh(VertexAddress vertex)
         {
-            if (cell.Equals(_director.Placement.State.KeepCell)) UpdatePennant(cell);
-            else UpdateHoarding(cell.QuadIndex);
-            if (_marks.TryGetValue(cell, out GameObject old))
+            if (vertex.Equals(_director.Placement.VertexState.KeepVertex)) UpdatePennant(vertex);
+            if (_marks.TryGetValue(vertex, out GameObject old))
             {
                 Destroy(old);
-                _marks.Remove(cell);
+                _marks.Remove(vertex);
             }
-            DamageTier tier = _health.TierAt(cell);
+            DamageTier tier = _health.TierAt(vertex);
             if (tier == DamageTier.None) return;
 
-            GridData grid = _grid.Data;
-            int[] quad = grid.Quads[cell.QuadIndex];
-            Vector2 centre = Vector2.zero;
-            float shortest = float.PositiveInfinity;
-            for (int i = 0; i < 4; i++)
-            {
-                centre += grid.Vertices[quad[i]];
-                shortest = Mathf.Min(shortest, Vector2.Distance(grid.Vertices[quad[i]], grid.Vertices[quad[(i + 1) % 4]]));
-            }
-            centre *= 0.25f;
+            RegionOf(vertex.VertexIndex, out Vector2 centre, out float shortest);
             float height = _director.Placement.BlockHeight;
 
-            var mark = new GameObject("Damage " + tier + " " + cell.QuadIndex + ":" + cell.HeightStep);
+            var mark = new GameObject("Damage " + tier + " " + vertex.VertexIndex + ":" + vertex.Level);
             mark.transform.SetParent(_root, false);
-            mark.transform.localPosition = new Vector3(centre.x, cell.HeightStep * height, centre.y);
-            _marks.Add(cell, mark);
+            mark.transform.localPosition = new Vector3(centre.x, LevelBottom(vertex), centre.y);
+            _marks.Add(vertex, mark);
 
-            // The side the attack came from; a cell nothing struck (staged damage) gets a stable pseudo-random side.
+            // The side the attack came from; a point nothing struck (staged damage) gets a stable pseudo-random side.
             Vector2 from;
-            if (!_director.TryGetAttackDirection(cell.QuadIndex, out from))
+            if (!_director.TryGetAttackDirection(vertex.VertexIndex, out from))
             {
-                float guess = CastleVisualStyle.EdgeVariant(cell.QuadIndex, 99, cell.HeightStep, 360) * Mathf.Deg2Rad;
+                float guess = CastleVisualStyle.EdgeVariant(vertex.VertexIndex, 99, vertex.Level, 360) * Mathf.Deg2Rad;
                 from = new Vector2(Mathf.Cos(guess), Mathf.Sin(guess));
             }
             float angle = Mathf.Atan2(from.y, from.x) * Mathf.Rad2Deg;
             int face = FaceOf(from);
 
-            if (tier == DamageTier.Breach) DrawBreach(mark.transform, cell, shortest, height, angle);
+            if (tier == DamageTier.Breach) DrawBreach(mark.transform, vertex, shortest, height, angle);
             else if (tier == DamageTier.Chip)
             {
                 // Two patches on opposite faces, the attacked one first.
                 DrawPatch(mark.transform, null, face, shortest, height, _look.chip_patch_height, _look.chip_patch_lift);
                 DrawPatch(mark.transform, null, (face + 2) % 4, shortest, height, _look.chip_patch_height, _look.chip_patch_lift);
-                DrawChunks(mark.transform, cell, angle, _look.chip_chunk_count, shortest, 0);
+                DrawChunks(mark.transform, vertex, angle, _look.chip_chunk_count, shortest, 0);
             }
             else
             {
@@ -159,36 +153,9 @@ namespace CastleArchitect.Siege
                 for (int f = 0; f < 4; f++)
                     DrawPatch(mark.transform, rims.transform, f, shortest, height, _look.crack_patch_height, _look.crack_patch_lift);
                 DrawShards(mark.transform, face, shortest, height);
-                DrawChunks(mark.transform, cell, angle, _look.crack_chunk_count, shortest, 0);
+                DrawChunks(mark.transform, vertex, angle, _look.crack_chunk_count, shortest, 0);
             }
             CastleArchitect.View.GradeExempt.Assign(mark); // damage keeps its colour in Lose (art bible 2.5)
-        }
-
-        // Story 021: a wall's timber hoarding takes the damage tiers one step ahead of the stone, so it burns away first:
-        // a chipped wall has a scorched hoarding, a cracked wall only charred joists, and a breach leaves nothing.
-        // The worst tier anywhere in the column counts, since walkers strike the ground cell under the hoarding.
-        private void UpdateHoarding(int quadIndex)
-        {
-            if (_solverView == null) return;
-            DamageTier worst = DamageTier.None;
-            int levels = _director.Placement.State.MaximumHeightSteps;
-            for (int height = 0; height < levels; height++)
-            {
-                DamageTier tier = _health.TierAt(new CellAddress(quadIndex, height));
-                if (tier > worst) worst = tier;
-            }
-            _solverView.SetHoardingWear(quadIndex, HoardingWearFor(worst));
-        }
-
-        private static HoardingWear HoardingWearFor(DamageTier tier)
-        {
-            switch (tier)
-            {
-                case DamageTier.Chip: return HoardingWear.Scorched;
-                case DamageTier.Crack: return HoardingWear.Burnt;
-                case DamageTier.Breach: return HoardingWear.Gone;
-                default: return HoardingWear.Intact;
-            }
         }
 
         // Faces 0..3 are +x, +z, -x, -z.
@@ -242,14 +209,14 @@ namespace CastleArchitect.Siege
         }
 
         // Kiln Core chunks spilled at the foot of the face the attack came from; `salt` keeps different sets apart.
-        private void DrawChunks(Transform parent, CellAddress cell, float angleDegrees, int count, float shortest, int salt)
+        private void DrawChunks(Transform parent, VertexAddress cell, float angleDegrees, int count, float shortest, int salt)
         {
             Vector3 outward = new Vector3(Mathf.Cos(angleDegrees * Mathf.Deg2Rad), 0f, Mathf.Sin(angleDegrees * Mathf.Deg2Rad));
             Vector3 tangent = new Vector3(-outward.z, 0f, outward.x);
             for (int i = 0; i < count; i++)
             {
-                float along = CastleVisualStyle.EdgeVariant(cell.QuadIndex, salt + i + 48, cell.HeightStep, 100) / 100f;
-                float across = CastleVisualStyle.EdgeVariant(cell.QuadIndex, salt + i + 80, cell.HeightStep, 100) / 100f;
+                float along = CastleVisualStyle.EdgeVariant(cell.VertexIndex, salt + i + 48, cell.Level, 100) / 100f;
+                float across = CastleVisualStyle.EdgeVariant(cell.VertexIndex, salt + i + 80, cell.Level, 100) / 100f;
                 float size = shortest * _look.chunk_size * (0.7f + 0.6f * across);
                 GameObject chunk = CastleVisualStyle.Box(parent, "Kiln Core chunk",
                     outward * (shortest * (0.5f + _look.chunk_reach * along)) + tangent * ((across - 0.5f) * shortest * 0.5f) +
@@ -259,7 +226,7 @@ namespace CastleArchitect.Siege
             }
         }
 
-        private void DrawBreach(Transform parent, CellAddress cell, float shortest, float height, float angleDegrees)
+        private void DrawBreach(Transform parent, VertexAddress cell, float shortest, float height, float angleDegrees)
         {
             float scarThickness = height * _look.scar_thickness;
             CastleVisualStyle.Box(parent, "Kiln Core scar", Vector3.up * (scarThickness * 0.5f),
@@ -267,9 +234,9 @@ namespace CastleArchitect.Siege
                 CastleVisualStyle.Core, true);
             for (int i = 0; i < _look.inner_rubble_chunks; i++)
             {
-                float angle = CastleVisualStyle.EdgeVariant(cell.QuadIndex, i, cell.HeightStep, 360) * Mathf.Deg2Rad;
-                float radius = shortest * (0.10f + 0.05f * CastleVisualStyle.EdgeVariant(cell.QuadIndex, i + 16, cell.HeightStep, 4));
-                float size = shortest * (0.08f + 0.03f * CastleVisualStyle.EdgeVariant(cell.QuadIndex, i + 32, cell.HeightStep, 3));
+                float angle = CastleVisualStyle.EdgeVariant(cell.VertexIndex, i, cell.Level, 360) * Mathf.Deg2Rad;
+                float radius = shortest * (0.10f + 0.05f * CastleVisualStyle.EdgeVariant(cell.VertexIndex, i + 16, cell.Level, 4));
+                float size = shortest * (0.08f + 0.03f * CastleVisualStyle.EdgeVariant(cell.VertexIndex, i + 32, cell.Level, 3));
                 GameObject chunk = CastleVisualStyle.Box(parent, "Rubble",
                     new Vector3(Mathf.Cos(angle) * radius, size * 0.5f + scarThickness, Mathf.Sin(angle) * radius),
                     new Vector3(size, size, size), i % 2 == 0 ? CastleVisualStyle.DarkStone : CastleVisualStyle.Core, true);
@@ -280,8 +247,8 @@ namespace CastleArchitect.Siege
             // the wall and small ones at the far end.
             for (int i = 0; i < _look.apron_chunks; i++)
             {
-                float reach = CastleVisualStyle.EdgeVariant(cell.QuadIndex, i + 64, cell.HeightStep, 100) / 100f;
-                float spread = CastleVisualStyle.EdgeVariant(cell.QuadIndex, i + 96, cell.HeightStep, 100) / 100f;
+                float reach = CastleVisualStyle.EdgeVariant(cell.VertexIndex, i + 64, cell.Level, 100) / 100f;
+                float spread = CastleVisualStyle.EdgeVariant(cell.VertexIndex, i + 96, cell.Level, 100) / 100f;
                 float fan = (angleDegrees + (spread * 2f - 1f) * _look.apron_spread_degrees) * Mathf.Deg2Rad;
                 float distance = shortest * (0.4f + _look.apron_length * reach);
                 float size = shortest * (0.14f - 0.07f * reach);

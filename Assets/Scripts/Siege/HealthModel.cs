@@ -1,46 +1,51 @@
 using System;
 using System.Collections.Generic;
 using CastleArchitect.Building;
+using CastleArchitect.DualGrid;
 
 namespace CastleArchitect.Siege
 {
     /// <summary>
-    /// Health of every block and the keep (Brief MVP feature 6). Plain C#, driven by <see cref="Damage"/>.
-    /// Health is stored as the remaining fraction, so a block that changes shape keeps its proportion of damage.
-    /// A destroyed block, and any block stacked on it, is removed through the same <see cref="CastleState"/> edit path
-    /// as a player edit but without entering the undo history; a destroyed gate is breached. Either way the castle events fire, so the tile solver and the
-    /// enemy path re-resolve. Editing a cell (rebuilding it) restores it to full health and clears its breach, free of
-    /// charge. Nothing else restores health: Review heals nothing.
+    /// Health of every block and the keep on the dual grid (story 037, <c>design/game-brief.md</c> MVP feature 6). Plain C#,
+    /// driven by <see cref="Damage"/>. Health is stored as the remaining fraction, so a block that changes shape keeps its
+    /// proportion of damage. A destroyed block, and any block stacked on it, is removed through the same
+    /// <see cref="VertexCastleState"/> edit path as a siege demolition (<see cref="VertexCastleState.TryDemolish"/>, no undo
+    /// entry). A gate is not a block but an inferred shape, so a destroyed gate takes the walls that frame it with it,
+    /// which dissolves the gate. Either way the castle events fire, so the enemy path re-resolves. Rebuilding a block
+    /// (a different record at its vertex) restores it to full health and clears its breach. Nothing else restores health:
+    /// Review heals nothing, except <see cref="ResetAll"/> after a restore.
     /// </summary>
     public sealed class HealthModel : IDisposable
     {
-        private readonly CastleState _castle;
+        private readonly VertexCastleState _castle;
         private readonly HealthSettings _settings;
-        private readonly Dictionary<CellAddress, float> _remaining = new Dictionary<CellAddress, float>();
-        private readonly HashSet<CellAddress> _breaches = new HashSet<CellAddress>();
-        private CellAddress _keepCell;
+        // The record a damaged block had when it was hurt: a different record later means it was rebuilt.
+        private readonly Dictionary<VertexAddress, (float Fraction, BlockRecord Record)> _remaining =
+            new Dictionary<VertexAddress, (float, BlockRecord)>();
+        private readonly HashSet<VertexAddress> _breaches = new HashSet<VertexAddress>();
+        private VertexAddress _keepVertex;
         private float _keepFraction = 1f;
 
-        /// <summary>Raised when what a cell should look like changed: damaged, destroyed, repaired or cleared.</summary>
-        public event Action<CellAddress> HealthChanged;
+        /// <summary>Raised when what a vertex should look like changed: damaged, destroyed, repaired or cleared.</summary>
+        public event Action<VertexAddress> HealthChanged;
 
         /// <summary>Raised once when damage destroys a block or gate, after the castle was edited.</summary>
-        public event Action<CellAddress> CellDestroyed;
+        public event Action<VertexAddress> VertexDestroyed;
 
         /// <summary>Raised once when the keep's health reaches zero.</summary>
         public event Action KeepDestroyed;
 
-        /// <summary>Ground cells where a block or gate was destroyed and not yet rebuilt. These are the visible breaches.</summary>
-        public IReadOnlyCollection<CellAddress> Breaches => _breaches;
+        /// <summary>Ground-level vertices where a block or gate was destroyed and not yet rebuilt. These are the visible breaches.</summary>
+        public IReadOnlyCollection<VertexAddress> Breaches => _breaches;
 
-        /// <summary>Every cell whose look differs from undamaged: damaged cells, breaches, and the keep cell.</summary>
-        public IEnumerable<CellAddress> AffectedCells
+        /// <summary>Every vertex whose look differs from undamaged: damaged blocks, breaches, and the keep.</summary>
+        public IEnumerable<VertexAddress> AffectedVertices
         {
             get
             {
-                foreach (CellAddress cell in _remaining.Keys) yield return cell;
-                foreach (CellAddress cell in _breaches) yield return cell;
-                yield return _castle.KeepCell;
+                foreach (VertexAddress vertex in _remaining.Keys) yield return vertex;
+                foreach (VertexAddress vertex in _breaches) yield return vertex;
+                yield return _castle.KeepVertex;
             }
         }
 
@@ -51,63 +56,59 @@ namespace CastleArchitect.Siege
         public float KeepMaxHealth => _settings.HealthFor(CellShape.Keep);
 
         /// <summary>Follow <paramref name="castle"/> for edits that reset health.</summary>
-        public HealthModel(CastleState castle, HealthSettings settings)
+        public HealthModel(VertexCastleState castle, HealthSettings settings)
         {
             _castle = castle ?? throw new ArgumentNullException(nameof(castle));
             _settings = settings ?? throw new ArgumentNullException(nameof(settings));
-            _keepCell = castle.KeepCell;
+            _keepVertex = castle.KeepVertex;
             _castle.CellsChanged += OnCellsChanged;
         }
 
         /// <summary>Stop following the castle.</summary>
         public void Dispose() => _castle.CellsChanged -= OnCellsChanged;
 
-        /// <summary>Full health of whatever the cell holds now (shape-dependent, or a support column); zero for empty ground.</summary>
-        public float MaxHealthOf(CellAddress cell)
+        /// <summary>Full health of whatever the vertex holds now (shape-dependent); zero for empty ground.</summary>
+        public float MaxHealthOf(VertexAddress vertex) => _settings.HealthFor(_castle.Classify(vertex));
+
+        /// <summary>Remaining health fraction of a vertex, 1 when undamaged.</summary>
+        public float FractionAt(VertexAddress vertex)
         {
-            CellShape shape = _castle.Classify(cell);
-            if (shape == CellShape.Empty && _castle.IsColumn(cell)) return _settings.ColumnHealth;
-            return _settings.HealthFor(shape);
+            if (vertex.Equals(_castle.KeepVertex)) return _keepFraction;
+            return _remaining.TryGetValue(vertex, out var entry) ? entry.Fraction : 1f;
         }
 
-        /// <summary>Remaining health fraction of a cell, 1 when undamaged.</summary>
-        public float FractionAt(CellAddress cell)
-        {
-            if (cell.Equals(_castle.KeepCell)) return _keepFraction;
-            return _remaining.TryGetValue(cell, out float fraction) ? fraction : 1f;
-        }
+        /// <summary>Current health of whatever the vertex holds.</summary>
+        public float HealthOf(VertexAddress vertex) => FractionAt(vertex) * MaxHealthOf(vertex);
 
-        /// <summary>Current health of whatever the cell holds.</summary>
-        public float HealthOf(CellAddress cell) => FractionAt(cell) * MaxHealthOf(cell);
-
-        /// <summary>The damage look of a cell: a breach if it was destroyed, otherwise by remaining health.</summary>
-        public DamageTier TierAt(CellAddress cell) =>
-            _breaches.Contains(cell) ? DamageTier.Breach : _settings.TierOf(FractionAt(cell));
+        /// <summary>The damage look of a vertex: a breach if it was destroyed, otherwise by remaining health.</summary>
+        public DamageTier TierAt(VertexAddress vertex) =>
+            _breaches.Contains(vertex) ? DamageTier.Breach : _settings.TierOf(FractionAt(vertex));
 
         /// <summary>
-        /// Hit the thing an enemy is attacking in grid quad <paramref name="quadIndex"/>: the keep if it stands there,
-        /// otherwise the ground cell (a block, or a gate) on the quad's terrain. Returns whether it was destroyed.
+        /// Hit the thing an enemy is attacking at grid vertex <paramref name="vertexIndex"/>: the keep if it stands there,
+        /// otherwise the ground-level block (or gate) of the vertex. Returns whether it was destroyed.
         /// </summary>
-        public bool DamageAt(int quadIndex, float amount) =>
-            Damage(quadIndex == _castle.KeepCell.QuadIndex ? _castle.KeepCell
-                : new CellAddress(quadIndex, _castle.GroundLevel(quadIndex)), amount);
+        public bool DamageAt(int vertexIndex, float amount) =>
+            Damage(vertexIndex == _castle.KeepVertex.VertexIndex ? _castle.KeepVertex
+                : new VertexAddress(vertexIndex, 0), amount);
 
-        /// <summary>Deal damage to a cell. Empty cells take none. Returns whether the cell was destroyed.</summary>
-        public bool Damage(CellAddress cell, float amount)
+        /// <summary>Deal damage to a vertex. Empty vertices take none. Returns whether it was destroyed.</summary>
+        public bool Damage(VertexAddress vertex, float amount)
         {
-            if (cell.Equals(_castle.KeepCell)) return DamageKeep(amount);
-            CellShape shape = _castle.Classify(cell);
-            float maxHealth = MaxHealthOf(cell);
+            if (vertex.Equals(_castle.KeepVertex)) return DamageKeep(amount);
+            CellShape shape = _castle.Classify(vertex);
+            float maxHealth = _settings.HealthFor(shape);
             if (maxHealth <= 0f) return false;
 
-            float fraction = FractionAt(cell) - amount / maxHealth;
+            float fraction = FractionAt(vertex) - amount / maxHealth;
             if (fraction > 0f)
             {
-                _remaining[cell] = fraction;
-                HealthChanged?.Invoke(cell);
+                _castle.TryGetBlock(vertex, out BlockRecord record);
+                _remaining[vertex] = (fraction, record);
+                HealthChanged?.Invoke(vertex);
                 return false;
             }
-            Destroy(cell, shape);
+            Destroy(vertex, shape);
             return true;
         }
 
@@ -115,7 +116,7 @@ namespace CastleArchitect.Siege
         public void RestoreKeep()
         {
             _keepFraction = 1f;
-            HealthChanged?.Invoke(_castle.KeepCell);
+            HealthChanged?.Invoke(_castle.KeepVertex);
         }
 
         private bool DamageKeep(float amount)
@@ -124,46 +125,41 @@ namespace CastleArchitect.Siege
             _keepFraction -= amount / KeepMaxHealth;
             if (_keepFraction > 0f)
             {
-                HealthChanged?.Invoke(_keepCell);
+                HealthChanged?.Invoke(_keepVertex);
                 return false;
             }
             _keepFraction = 0f;
-            HealthChanged?.Invoke(_keepCell);
+            HealthChanged?.Invoke(_keepVertex);
             KeepDestroyed?.Invoke();
             return true;
         }
 
-        private void Destroy(CellAddress cell, CellShape shape)
+        private void Destroy(VertexAddress vertex, CellShape shape)
         {
-            _remaining.Remove(cell);
-            if (shape == CellShape.Empty) _castle.TryBreakColumn(cell); // a support column: what it held may fall
-            else if (shape != CellShape.Gate) RemoveColumn(cell);
-            // A wall removed from a line of walls leaves ground that the classifier reads as an implied gate at full
-            // health; open it, so a destroyed block is a real breach.
-            bool ground = _castle.IsGroundLevel(cell); // on the quad's terrain (story 028)
-            if (ground && _castle.IsGate(cell)) _castle.TryBreachGate(cell);
-            // The castle edit above cleared this cell's entries through OnCellsChanged; the breach is recorded after it.
-            if (ground) _breaches.Add(cell);
-            HealthChanged?.Invoke(cell);
-            CellDestroyed?.Invoke(cell);
+            _remaining.Remove(vertex);
+            if (shape == CellShape.Gate)
+            {
+                // A gate is the gap between two walls, not a block: its frame falls and the gap opens.
+                var frame = new List<int>();
+                foreach (int neighbor in _castle.Topology.GetVertexNeighbors(vertex.VertexIndex))
+                    if (_castle.Classify(new VertexAddress(neighbor, 0)) == CellShape.Wall) frame.Add(neighbor);
+                foreach (int wall in frame) RemoveStack(new VertexAddress(wall, 0));
+            }
+            else RemoveStack(vertex);
+            // The castle edits above cleared entries through OnCellsChanged; the breach is recorded after them.
+            if (vertex.Level == 0) _breaches.Add(vertex);
+            HealthChanged?.Invoke(vertex);
+            VertexDestroyed?.Invoke(vertex);
         }
 
-        // A block cannot hold up what stands on it. During the Test phase (columns frozen) the block goes and the reach
-        // rule decides what falls with it (story 013). Otherwise the whole stack comes down, top first. Neither touches the
-        // player's undo history. The keep is protected by CastleState.TryDemolish and stays where it is.
-        private void RemoveColumn(CellAddress cell)
+        // A block cannot hold up what stands on it: the whole stack above comes down, top first, without touching the
+        // player's undo history. The keep is protected by VertexCastleState.TryDemolish and stays where it is.
+        private void RemoveStack(VertexAddress vertex)
         {
-            if (_castle.ColumnsFrozen)
-            {
-                _castle.TryDemolish(cell);
-                _castle.CollapseUnsupported();
-                return;
-            }
-            int top = cell.HeightStep;
-            while (top + 1 < _castle.MaximumHeightSteps &&
-                   _castle.TryGetBlock(new CellAddress(cell.QuadIndex, top + 1), out _)) top++;
-            for (int level = top; level >= cell.HeightStep; level--)
-                _castle.TryDemolish(new CellAddress(cell.QuadIndex, level));
+            int top = vertex.Level;
+            while (top + 1 < _castle.LevelCap && _castle.Contains(new VertexAddress(vertex.VertexIndex, top + 1))) top++;
+            for (int level = top; level >= vertex.Level; level--)
+                _castle.TryDemolish(new VertexAddress(vertex.VertexIndex, level));
         }
 
         /// <summary>
@@ -172,26 +168,44 @@ namespace CastleArchitect.Siege
         /// </summary>
         public void ResetAll()
         {
-            var changed = new List<CellAddress>(_remaining.Keys);
+            var changed = new List<VertexAddress>(_remaining.Keys);
             changed.AddRange(_breaches);
-            changed.Add(_castle.KeepCell);
+            changed.Add(_castle.KeepVertex);
             _remaining.Clear();
             _breaches.Clear();
             _keepFraction = 1f;
-            foreach (CellAddress cell in changed) HealthChanged?.Invoke(cell);
+            foreach (VertexAddress vertex in changed) HealthChanged?.Invoke(vertex);
         }
 
-        private void OnCellsChanged(IReadOnlyList<CellAddress> cells)
+        // Follows the castle through the vertices the changed cells touch: a damaged block whose record changed or went was
+        // rebuilt or removed; a breach is cleared once something stands there again (or the gate re-forms).
+        private void OnCellsChanged(IReadOnlyList<DualCellAddress> cells)
         {
-            foreach (CellAddress cell in cells)
-                if (_remaining.Remove(cell) | _breaches.Remove(cell)) HealthChanged?.Invoke(cell);
-            if (_castle.KeepCell.Equals(_keepCell)) return;
+            var touched = new HashSet<VertexAddress>();
+            foreach (DualCellAddress cell in cells)
+                foreach (int corner in _castle.Topology.GetCorners(cell.QuadIndex))
+                    touched.Add(new VertexAddress(corner, cell.Level));
+            foreach (VertexAddress vertex in touched)
+            {
+                bool cleared = false;
+                if (_remaining.TryGetValue(vertex, out var entry))
+                {
+                    bool same = _castle.TryGetBlock(vertex, out BlockRecord now) &&
+                        now.TypeId == entry.Record.TypeId && now.ColorIndex == entry.Record.ColorIndex;
+                    if (!same) cleared = _remaining.Remove(vertex);
+                }
+                if (_breaches.Contains(vertex) &&
+                    (_castle.Contains(vertex) || _castle.Classify(vertex) == CellShape.Gate))
+                    cleared |= _breaches.Remove(vertex);
+                if (cleared) HealthChanged?.Invoke(vertex);
+            }
+            if (_castle.KeepVertex.Equals(_keepVertex)) return;
             // The keep was moved: it is a fresh keep with full health.
-            CellAddress previous = _keepCell;
-            _keepCell = _castle.KeepCell;
+            VertexAddress previous = _keepVertex;
+            _keepVertex = _castle.KeepVertex;
             _keepFraction = 1f;
             HealthChanged?.Invoke(previous);
-            HealthChanged?.Invoke(_keepCell);
+            HealthChanged?.Invoke(_keepVertex);
         }
     }
 }

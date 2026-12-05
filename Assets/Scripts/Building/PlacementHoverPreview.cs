@@ -38,12 +38,6 @@ namespace CastleArchitect.Building
         /// <summary>The vertex the outline is drawn for, or null when nothing is hovered.</summary>
         internal VertexAddress? HoveredVertex { get; private set; }
 
-        /// <summary>Stand-in for the cell model's hovered cell (retired by story 039): always null.</summary>
-        internal CellAddress? HoveredCell => null;
-
-        /// <summary>Stand-in for the cell model's repaint hover (retired by story 039): always false.</summary>
-        internal bool HoveredRepaint => false;
-
         /// <summary>Block type of the hovered placement (valid while <see cref="HoveredVertex"/> is set).</summary>
         internal string HoveredTypeId => _lastType;
 

@@ -4,7 +4,7 @@ using CastleArchitect.TileSolver;
 namespace CastleArchitect.Siege
 {
     /// <summary>
-    /// The marks one tower has earned (story 012, art bible 4.3 and 6): Ember Gold notches stacking up the shaft, one per
+    /// The marks one tower has earned (story 012, art bible 4.3 and 6; drawn over the tower point's vertex region since story 037): Ember Gold notches stacking up the shaft, one per
     /// kill, a crown band instead once the notch cap is passed, and soot on the crenels facing its first shot. Holds the
     /// state (kills, soot side) and redraws its few boxes whenever either changes. All parts sit on the grade-exempt layer
     /// like the damage marks, so they keep their colour in Lose.
@@ -20,13 +20,13 @@ namespace CastleArchitect.Siege
         private int _kills;
         private float _sootAngle;
 
-        /// <summary>Create the (empty) mark holder for the tower on grid quad <paramref name="quadIndex"/>, under <paramref name="parent"/>.</summary>
-        public TowerMarkView(Transform parent, int quadIndex, SiegeLookSettings.MarkLook look, Material gold, Material soot)
+        /// <summary>Create the (empty) mark holder for the tower on grid point <paramref name="vertexIndex"/>, under <paramref name="parent"/>.</summary>
+        public TowerMarkView(Transform parent, int vertexIndex, SiegeLookSettings.MarkLook look, Material gold, Material soot)
         {
             _look = look;
             _gold = gold;
             _soot = soot;
-            _root = new GameObject("Tower Marks " + quadIndex);
+            _root = new GameObject("Tower Marks " + vertexIndex);
             _root.transform.SetParent(parent, false);
         }
 

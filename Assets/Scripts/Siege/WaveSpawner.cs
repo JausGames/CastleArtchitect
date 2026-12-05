@@ -37,7 +37,7 @@ namespace CastleArchitect.Siege
 
         /// <summary>
         /// Create a spawner. <paramref name="currentPath"/> is asked for the live path at each spawn;
-        /// <paramref name="strike"/> receives (quad index, damage, direction from the cell toward the walker) each time a
+        /// <paramref name="strike"/> receives (grid point index, damage, direction from the point toward the walker) each time a
         /// walker hits what blocks its way.
         /// </summary>
         public WaveSpawner(WalkerStats stats, SiegeLookSettings.WalkerLook look, Material material, Transform parent,

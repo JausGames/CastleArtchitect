@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using CastleArchitect.Building;
+using CastleArchitect.DualGrid;
 using CastleArchitect.Grid;
 using CastleArchitect.TileSolver;
 using UnityEngine;
@@ -8,8 +9,8 @@ using UnityEngine.InputSystem;
 namespace CastleArchitect.Siege
 {
     /// <summary>
-    /// Towers fire on their own during the Test phase (Brief MVP feature 7, Story 007). Every cell the castle classifies
-    /// as a tower fires at the nearest living walker within its range, which grows with the height of its column. A shot
+    /// Towers fire on their own during the Test phase (Brief MVP feature 7, Story 007). Every grid point the castle classifies
+    /// as a tower (story 037: on the dual grid) fires at the nearest living walker within its range, which grows with the height of its column. A shot
     /// is a small glowing sphere that flies from the top of the tower to the walker and damages it on arrival; if the
     /// walker is gone by then the shot fizzles. Nothing fires outside Test, and shots in flight are cleared when Test ends.
     /// The towers are re-derived from the castle whenever it changes, so a destroyed tower stops at once.
@@ -29,7 +30,7 @@ namespace CastleArchitect.Siege
         {
             public int HeightInBlocks;
             public float Cooldown;
-            /// <summary>Quads next to the wall this tower flanks (story 018); empty when it flanks none.</summary>
+            /// <summary>Grid points next to the wall this tower flanks (story 018); empty when it flanks none.</summary>
             public readonly HashSet<int> Approach = new HashSet<int>();
         }
 
@@ -37,12 +38,8 @@ namespace CastleArchitect.Siege
         {
             public Transform Body;
             public Walker Target;
-            public int TowerQuad;
+            public int TowerVertex;
         }
-
-        // Names TileSolverView gives the resolved pieces: the group, and the shaft of a tower cell ("{id} {quad}:{step}").
-        private const string PieceGroupName = "Resolved Castle Pieces";
-        private const string ShaftName = "Faceted stone tower";
 
         [SerializeField] private SiegeDirector _director;
         [SerializeField] private GridRenderer _grid;
@@ -51,11 +48,10 @@ namespace CastleArchitect.Siege
 
         private TowerFireSettings _settings;
         private SiegeLookSettings _look;
-        private CastleState _castle;
+        private VertexCastleState _castle;
         private Transform _shotRoot;
         private Transform _markRoot;
-        private Transform _pieceRoot;
-        private Material _sootMaterial;
+                private Material _sootMaterial;
         private readonly Dictionary<int, TowerMarkView> _marks = new Dictionary<int, TowerMarkView>();
         private bool _towersStale = true;
         private readonly Dictionary<int, Tower> _towers = new Dictionary<int, Tower>();
@@ -96,7 +92,7 @@ namespace CastleArchitect.Siege
                 if (_director.Spawner == null) return; // the director has not built the castle yet
                 _settings = TowerFireSettings.Parse(_towerData.text);
                 _look = _director.Look;
-                _castle = _director.Placement.State;
+                _castle = _director.Placement.VertexState;
                 _castle.StateChanged += MarkStale;
                 _shotRoot = new GameObject("Tower Shots").transform;
                 _shotRoot.SetParent(transform, false);
@@ -115,7 +111,7 @@ namespace CastleArchitect.Siege
                     _director.Placement.BlockHeight);
             Keyboard keyboard = Keyboard.current;
             _ranges.Tick(!testing && _director.EndState == SiegeEndState.None, keyboard != null && keyboard.rKey.isPressed,
-                _director.Placement.HoverPreview, _director.Placement.HoverHitQuad);
+                _director.Placement.HoverPreview, _director.Placement.HoverSolidVertex);
             // Outside Test the towers are only re-derived while marks exist, so a tower edited away in Build loses them.
             if (_towersStale && (testing || _marks.Count > 0)) RefreshTowers();
             if (!testing) return;
@@ -135,33 +131,33 @@ namespace CastleArchitect.Siege
             _shots.Clear();
         }
 
-        // A tower is a column of blocks the castle classifies as tower masonry; its top block gives the column height.
+        // A tower is a column of blocks on one grid point that the castle classifies as tower masonry; its top block gives the height.
         private void RefreshTowers()
         {
             _towersStale = false;
             TowerRangeView.CollectTowerTops(_castle, _tops); // the same towers the range rings show
 
             _gone.Clear();
-            foreach (int quad in _towers.Keys)
-                if (!_tops.ContainsKey(quad)) _gone.Add(quad);
-            foreach (int quad in _gone)
+            foreach (int vertex in _towers.Keys)
+                if (!_tops.ContainsKey(vertex)) _gone.Add(vertex);
+            foreach (int vertex in _gone)
             {
-                _towers.Remove(quad);
-                ClearMarks(quad); // a destroyed tower is clean again
+                _towers.Remove(vertex);
+                ClearMarks(vertex); // a destroyed tower is clean again
             }
 
             foreach (KeyValuePair<int, int> top in _tops)
             {
                 if (!_towers.TryGetValue(top.Key, out Tower tower)) _towers.Add(top.Key, tower = new Tower());
                 if (tower.HeightInBlocks != top.Value + 1) ClearMarks(top.Key); // a rebuilt tower is clean again
-                // Heights are absolute levels, so a tower on a terrace already counts the terrain under it (story 028):
-                // RangeFor(HeightInBlocks) is RangeFor(terrainLevel + height), and its muzzle sits on the real top.
+                // Tops are absolute levels (ground level plus block level), so a tower on a terrace already counts the terrain
+                // under it (story 028): RangeFor(HeightInBlocks) is RangeFor(terrainLevel + height).
                 tower.HeightInBlocks = top.Value + 1;
             }
             RefreshFlanks();
         }
 
-        // Which walls each tower flanks, within its ground reach (the radius of its range ring), and the quads beside them.
+        // Which walls each tower flanks, within its ground reach (the radius of its range ring), and the points beside them.
         private void RefreshFlanks()
         {
             if (_borderDistance == null) _borderDistance = FlankingRule.BorderDistances(_castle.Topology);
@@ -176,19 +172,19 @@ namespace CastleArchitect.Siege
             }
         }
 
-        // Whether the tower on `towerQuad` flanks the wall `walker` stands next to. A tower destroyed in flight gives no bonus.
-        private bool IsFlanked(int towerQuad, Walker walker)
+        // Whether the tower on `towerVertex` flanks the wall `walker` stands next to. A tower destroyed in flight gives no bonus.
+        private bool IsFlanked(int towerVertex, Walker walker)
         {
-            if (!_towers.TryGetValue(towerQuad, out Tower tower) || tower.Approach.Count == 0) return false;
+            if (!_towers.TryGetValue(towerVertex, out Tower tower) || tower.Approach.Count == 0) return false;
             Vector3 local = _grid.transform.InverseTransformPoint(walker.transform.position);
-            return FlankingRule.IsInAny(_grid.Data, tower.Approach, new Vector2(local.x, local.z));
+            return FlankingRule.IsInAny(_grid.Data, _castle.Topology, tower.Approach, new Vector2(local.x, local.z));
         }
 
-        private void ClearMarks(int quad)
+        private void ClearMarks(int vertex)
         {
-            if (!_marks.TryGetValue(quad, out TowerMarkView marks)) return;
+            if (!_marks.TryGetValue(vertex, out TowerMarkView marks)) return;
             marks.Destroy();
-            _marks.Remove(quad);
+            _marks.Remove(vertex);
         }
 
         private void ClearAllMarks()
@@ -198,47 +194,43 @@ namespace CastleArchitect.Siege
         }
 
         /// <summary>
-        /// Give the tower on grid quad <paramref name="quadIndex"/> one kill notch (the same path a shot that kills uses).
+        /// Give the tower on grid point <paramref name="vertexIndex"/> one kill notch (the same path a shot that kills uses).
         /// Does nothing if the tower has not fired (no marks yet) or is gone.
         /// </summary>
-        public void AddKillMark(int quadIndex)
+        public void AddKillMark(int vertexIndex)
         {
-            if (!_marks.TryGetValue(quadIndex, out TowerMarkView marks) || !marks.CanAddKill) return;
+            if (!_marks.TryGetValue(vertexIndex, out TowerMarkView marks) || !marks.CanAddKill) return;
             marks.AddKill();
-            DrawMarks(quadIndex, marks);
+            DrawMarks(vertexIndex, marks);
         }
 
         /// <summary>
-        /// Stain the tower on grid quad <paramref name="quadIndex"/> on the side given by <paramref name="worldToTarget"/>, as
+        /// Stain the tower on grid point <paramref name="vertexIndex"/> on the side given by <paramref name="worldToTarget"/>, as
         /// its first shot does. Does nothing if the tower already has marks (the soot stays where the first shot put it).
         /// </summary>
-        public void MarkFirstShot(int quadIndex, Vector3 worldToTarget)
+        public void MarkFirstShot(int vertexIndex, Vector3 worldToTarget)
         {
-            if (_marks.ContainsKey(quadIndex)) return;
-            if (_towersStale) RefreshTowers(); // outside Test nothing has derived the towers yet (the screenshot demo marks in Review)
+            if (_marks.ContainsKey(vertexIndex)) return;
+            if (_towersStale) RefreshTowers(); // outside Test nothing has derived the towers yet
             Vector3 local = _grid.transform.InverseTransformDirection(worldToTarget);
-            var marks = new TowerMarkView(_markRoot, quadIndex, _look.Marks, _shotMaterial, _sootMaterial);
+            var marks = new TowerMarkView(_markRoot, vertexIndex, _look.Marks, _shotMaterial, _sootMaterial);
             marks.SetSootAngle(Mathf.Atan2(local.z, local.x));
-            _marks.Add(quadIndex, marks);
-            DrawMarks(quadIndex, marks);
+            _marks.Add(vertexIndex, marks);
+            DrawMarks(vertexIndex, marks);
         }
 
-        // The marks sit on the drawn shaft: its diameter is read from the tower's own mesh, so a catalog change cannot detach them.
-        private void DrawMarks(int quadIndex, TowerMarkView marks)
+        // The marks sit on the tower's vertex region (story 037): the shaft is as wide as the shortest grid edge at the
+        // point, since the region reaches half an edge each way.
+        private void DrawMarks(int vertexIndex, TowerMarkView marks)
         {
-            if (!_towers.TryGetValue(quadIndex, out Tower tower)) return;
-            if (_pieceRoot == null) _pieceRoot = _grid.transform.Find(PieceGroupName);
-            if (_pieceRoot == null) return;
-            string suffix = " " + quadIndex + ":" + (tower.HeightInBlocks - 1);
-            foreach (Transform piece in _pieceRoot)
-            {
-                if (!piece.name.EndsWith(suffix)) continue;
-                Transform shaft = piece.Find(ShaftName);
-                if (shaft == null) continue;
-                marks.Redraw(new Vector3(piece.localPosition.x, 0f, piece.localPosition.z), shaft.localScale.x,
-                    tower.HeightInBlocks, _director.Placement.BlockHeight);
-                return;
-            }
+            if (!_towers.TryGetValue(vertexIndex, out Tower tower)) return;
+            GridData data = _grid.Data;
+            Vector2 centre = data.Vertices[vertexIndex];
+            float shortest = float.PositiveInfinity;
+            foreach (int neighbor in _castle.Topology.GetVertexNeighbors(vertexIndex))
+                shortest = Mathf.Min(shortest, Vector2.Distance(centre, data.Vertices[neighbor]));
+            marks.Redraw(new Vector3(centre.x, 0f, centre.y), shortest, tower.HeightInBlocks,
+                _director.Placement.BlockHeight);
         }
 
         private void FireTowers(float deltaTime)
@@ -275,7 +267,7 @@ namespace CastleArchitect.Siege
                 renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                 AddTrail(body);
                 MarkFirstShot(entry.Key, nearest.transform.position - muzzle);
-                _shots.Add(new Shot { Body = body.transform, Target = nearest, TowerQuad = entry.Key });
+                _shots.Add(new Shot { Body = body.transform, Target = nearest, TowerVertex = entry.Key });
             }
         }
 
@@ -297,8 +289,8 @@ namespace CastleArchitect.Siege
                     shot.Body.position += toTarget.normalized * step;
                     continue;
                 }
-                shot.Target.TakeDamage(_settings.DamageAgainst(IsFlanked(shot.TowerQuad, shot.Target)));
-                if (!shot.Target.IsAlive) AddKillMark(shot.TowerQuad); // this shot brought its health to zero: the kill is this tower's
+                shot.Target.TakeDamage(_settings.DamageAgainst(IsFlanked(shot.TowerVertex, shot.Target)));
+                if (!shot.Target.IsAlive) AddKillMark(shot.TowerVertex); // this shot brought its health to zero: the kill is this tower's
                 RetireShot(shot.Body.gameObject);
                 _shots.RemoveAt(i);
             }
@@ -325,14 +317,10 @@ namespace CastleArchitect.Siege
             trail.generateLightingData = true; // the Lit material needs normals to shade the trail
         }
 
-        // World position of the top of the tower's column, above the quad centre.
-        private Vector3 MuzzleOf(int quadIndex, int heightInBlocks)
+        // World position of the top of the tower's column, above its grid point.
+        private Vector3 MuzzleOf(int vertexIndex, int heightInBlocks)
         {
-            GridData data = _grid.Data;
-            int[] quad = data.Quads[quadIndex];
-            Vector2 centre = Vector2.zero;
-            for (int i = 0; i < 4; i++) centre += data.Vertices[quad[i]];
-            centre *= 0.25f;
+            Vector2 centre = _grid.Data.Vertices[vertexIndex];
             return _grid.transform.TransformPoint(
                 new Vector3(centre.x, heightInBlocks * _director.Placement.BlockHeight, centre.y));
         }

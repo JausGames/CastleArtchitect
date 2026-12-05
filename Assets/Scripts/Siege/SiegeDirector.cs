@@ -1,5 +1,6 @@
 using System;
 using CastleArchitect.Building;
+using CastleArchitect.DualGrid;
 using CastleArchitect.Grid;
 using CastleArchitect.Pathfinding;
 using CastleArchitect.View;
@@ -53,7 +54,7 @@ namespace CastleArchitect.Siege
         private HealthModel _health;
         private SiegeLookSettings _look;
         private readonly Dictionary<int, Vector2> _attackFrom = new Dictionary<int, Vector2>();
-        private CastleSnapshot _preWaveSnapshot;
+        private VertexCastleSnapshot _preWaveSnapshot;
         private readonly List<CellShape> _breachShapes = new List<CellShape>();
         private int _piecesLost;
         private int _waveIndex;
@@ -78,13 +79,13 @@ namespace CastleArchitect.Siege
         public SiegeLookSettings Look => _look;
 
         /// <summary>
-        /// The side the walkers struck the cell in grid quad <paramref name="quadIndex"/> from this wave: a unit vector in
-        /// grid XZ pointing from the cell toward the attackers. False when nothing struck it (the rubble apron then has no side).
+        /// The side the walkers struck grid point <paramref name="vertexIndex"/> from this wave: a unit vector in
+        /// grid XZ pointing from the point toward the attackers. False when nothing struck it (the rubble apron then has no side).
         /// </summary>
-        public bool TryGetAttackDirection(int quadIndex, out Vector2 direction)
+        public bool TryGetAttackDirection(int vertexIndex, out Vector2 direction)
         {
             direction = Vector2.zero;
-            if (!_attackFrom.TryGetValue(quadIndex, out Vector2 sum) || sum.sqrMagnitude < 1e-6f) return false;
+            if (!_attackFrom.TryGetValue(vertexIndex, out Vector2 sum) || sum.sqrMagnitude < 1e-6f) return false;
             direction = sum.normalized;
             return true;
         }
@@ -146,8 +147,7 @@ namespace CastleArchitect.Siege
         public bool StartWave()
         {
             if (!_ready || !Phases.TryTransition(GamePhase.Test)) return false;
-            _preWaveSnapshot = _placement.State.Capture();
-            _placement.State.FreezeColumns(); // story 013: no new column while the wave runs; broken ones stay broken
+            _preWaveSnapshot = _placement.VertexState.Capture();
             _piecesLost = 0;
             _breachShapes.Clear();
             _attackFrom.Clear(); // aprons and damaged faces show where this wave attacked from
@@ -162,7 +162,7 @@ namespace CastleArchitect.Siege
         public bool RestoreCastle()
         {
             if (!CanRestoreCastle) return false;
-            _placement.State.Restore(_preWaveSnapshot);
+            _placement.VertexState.Restore(_preWaveSnapshot);
             _health.ResetAll();
             return true;
         }
@@ -208,7 +208,7 @@ namespace CastleArchitect.Siege
         {
             if (!_ready)
             {
-                if (_placement.State == null) return;
+                if (_placement.VertexState == null) return;
                 Initialise();
             }
             if (Phases.Current != GamePhase.Test) return;
@@ -232,7 +232,7 @@ namespace CastleArchitect.Siege
             _look = SiegeLookSettings.Parse(_lookData.text);
             _tracker = new EnemyPathTracker(_placement.VertexState, _pathSettings);
             _tracker.PathChanged += OnPathChanged;
-            _health = new HealthModel(_placement.State, _waves.Health);
+            _health = new HealthModel(_placement.VertexState, _waves.Health);
             _health.KeepDestroyed += NotifyKeepDestroyed;
             _spawner = new WaveSpawner(_waves.Walker, _look.Walker, _walkerMaterial, _grid.transform, _grid.Data,
                 () => _tracker.Current, OnStrike);
@@ -256,7 +256,7 @@ namespace CastleArchitect.Siege
                 case "damage": StageDamagedCastle(); break;
                 case "lose": // the real flow: start the wave, then the keep takes all its health at once
                     StartWave();
-                    _health.Damage(_placement.State.KeepCell, _health.KeepMaxHealth);
+                    _health.Damage(_placement.VertexState.KeepVertex, _health.KeepMaxHealth);
                     break;
                 case "win":
                     EndState = SiegeEndState.RunWon;
@@ -293,10 +293,6 @@ namespace CastleArchitect.Siege
                 case "tower-marks-next": // the same, then the next wave starts and clears them
                     StartCoroutine(TowerMarksDemo(true));
                     break;
-                default: // story 013: overhang-bridge|raised-house|long-overhang|column-fall[-before]|aqueduct
-                    if (System.Array.IndexOf(OverhangDemoStage.Demos, demo) >= 0)
-                        gameObject.AddComponent<OverhangDemoStage>().Begin(this, _grid, demo);
-                    break;
             }
         }
 
@@ -304,116 +300,67 @@ namespace CastleArchitect.Siege
         // from, ends the wave and frames the breach from overhead: the Review view the player reads it in.
         private System.Collections.IEnumerator BreachWhenCastleSettles()
         {
-            int last = -1, stable = 0;
-            while (stable < 30)
-            {
-                int count = 0;
-                foreach (var _ in _placement.State.Blocks) count++;
-                stable = count == last && count > 1 ? stable + 1 : 0;
-                last = count;
-                yield return null;
-            }
+            EnsureDemoWalls();
+            yield return null;
             StartWave();
             IReadOnlyList<PathStep> steps = _tracker.Current.Steps;
-            CastleState castle = _placement.State;
+            VertexCastleState castle = _placement.VertexState;
             for (int i = 1; i < steps.Count; i++)
             {
                 // The wall or gate the path breaks through; on a path through an open gap, the first block beside it.
-                int quad = -1, from = steps[i - 1].VertexIndex;
-                if (steps[i].Kind == PathCellKind.Wall || steps[i].Kind == PathCellKind.Gate) quad = steps[i].VertexIndex;
+                int target = -1, from = steps[i - 1].VertexIndex;
+                if (steps[i].Kind == PathCellKind.Wall || steps[i].Kind == PathCellKind.Gate) target = steps[i].VertexIndex;
                 else
-                    for (int side = 0; side < 4 && quad < 0; side++)
-                    {
-                        int next = castle.Topology.GetNeighbor(steps[i].VertexIndex, side);
-                        if (next >= 0 && next != castle.KeepCell.QuadIndex && !IsFreeGround(castle, next)) quad = next;
-                    }
-                if (quad < 0) continue;
-                if (quad != steps[i].VertexIndex) from = steps[i].VertexIndex;
-                Vector2 fromAttackers = QuadCentre(from) - QuadCentre(quad);
-                OnStrike(quad, _health.MaxHealthOf(new CellAddress(quad, 0)), fromAttackers.normalized);
-                FrameDemo(quad, 9f, 30f, 85f);
+                    foreach (int next in castle.Topology.GetVertexNeighbors(steps[i].VertexIndex))
+                        if (next != castle.KeepVertex.VertexIndex && !IsFreeGround(castle, next)) { target = next; break; }
+                if (target < 0) continue;
+                if (target != steps[i].VertexIndex) from = steps[i].VertexIndex;
+                Vector2 fromAttackers = VertexPoint(from) - VertexPoint(target);
+                OnStrike(target, _health.MaxHealthOf(new VertexAddress(target, 0)), fromAttackers.normalized);
+                FrameDemo(target, 9f, 30f, 85f);
                 break;
             }
             EndWave(WaveOutcome.Cleared);
         }
 
-        // Waits until the block count has not changed for 30 frames (and is above the keep alone), then damages it.
+        // Builds the demo walls, damages them, then moves on to the requested phase.
         private System.Collections.IEnumerator DamageWhenCastleSettles(GamePhase finalPhase)
         {
-            int last = -1, stable = 0;
-            while (stable < 30)
-            {
-                int count = 0;
-                foreach (var _ in _placement.State.Blocks) count++;
-                stable = count == last && count > 1 ? stable + 1 : 0;
-                last = count;
-                yield return null;
-            }
             StageDamagedCastle();
             if (finalPhase == GamePhase.Build) yield break;
             StartWave();
             if (finalPhase == GamePhase.Review) EndWave(WaveOutcome.Cleared);
         }
 
-        // Stacks blocks on an isolated ground quad next to the middle of the current path (isolated, so it is a tower).
+        // Stacks blocks on an isolated ground point next to the middle of the current path (isolated, so it is a tower).
         private void StageFiringTower()
         {
-            CastleState castle = _placement.State;
-            string typeId = null;
-            foreach (BlockDefinition definition in _placement.Palette.Definitions)
-                if (definition.Id != castle.KeepTypeId) { typeId = definition.Id; break; }
-
-            IReadOnlyList<PathStep> steps = _tracker.Current.Steps;
-            var onPath = new HashSet<int>();
-            foreach (PathStep step in steps) onPath.Add(step.VertexIndex);
-            for (int i = 0; i < steps.Count; i++)
+            EnsureDemoWalls();
+            VertexCastleState castle = _placement.VertexState;
+            string typeId = DemoBlockType(castle);
+            foreach ((int vertex, int _) in FindDemoTowerSites(castle))
             {
-                int along = (steps.Count / 2 + i) % steps.Count;
-                for (int side = 0; side < 4; side++)
-                {
-                    int quad = castle.Topology.GetNeighbor(steps[along].VertexIndex, side);
-                    if (quad < 0 || onPath.Contains(quad) || !IsFreeGround(castle, quad)) continue;
-                    bool isolated = true;
-                    for (int around = 0; around < 4; around++)
-                    {
-                        int next = castle.Topology.GetNeighbor(quad, around);
-                        if (next >= 0 && !IsFreeGround(castle, next)) isolated = false;
-                    }
-                    if (!isolated) continue;
-                    for (int level = 0; level < castle.MaximumHeightSteps - 1; level++)
-                        castle.TryPlace(new CellAddress(quad, level), typeId);
-                    FrameDemo(quad, 7f, 30f);
-                    return;
-                }
+                for (int level = 0; level < castle.LevelCap - 1; level++)
+                    castle.TryPlace(new VertexAddress(vertex, level), typeId);
+                FrameDemo(vertex, 7f, 30f);
+                return;
             }
         }
 
         // Screenshot aid for story 012: every few frames of the castle settling and of the towers being drawn.
+        private const float DemoDamageDistance = 10f;
         private const int DemoSettleFrames = 5;
         private const int DemoTowerBlocks = 3;
         private const float DemoMarksDistance = 7f, DemoMarksYaw = 30f, DemoMarksPitch = 60f;
         // Kills given to each staged tower, in order along the path; -1 is a tower that never fired.
         private static readonly int[] DemoMarkKills = { -1, 0, 2, 7 };
 
-        // Waits until the block count has not changed for 30 frames (and is above the keep alone).
-        private System.Collections.IEnumerator WaitForSettledCastle()
-        {
-            int last = -1, stable = 0;
-            while (stable < 30)
-            {
-                int count = CountBlocks();
-                stable = count == last && count > 1 ? stable + 1 : 0;
-                last = count;
-                yield return null;
-            }
-        }
-
         // "tower-marks": towers with no marks, soot only, 2 kills and a capped count, shown in Review.
         // "tower-marks-next": the same, then the next wave starts, which clears them. Marks go on through the controller's public path.
         private System.Collections.IEnumerator TowerMarksDemo(bool thenNextWave)
         {
-            yield return WaitForSettledCastle();
-            List<(int Quad, int PathQuad)> towers = StageDemoTowers();
+            EnsureDemoWalls();
+            List<(int Vertex, int PathVertex)> towers = StageDemoTowers();
             if (towers.Count == 0) yield break;
             for (int i = 0; i < DemoSettleFrames; i++) yield return null; // the tower pieces are drawn after the castle changes
             StartWave(); // starting a wave clears marks, so mark after it
@@ -421,66 +368,101 @@ namespace CastleArchitect.Siege
             Vector2 centre = Vector2.zero;
             for (int i = 0; i < towers.Count; i++)
             {
-                centre += QuadCentre(towers[i].Quad);
+                centre += VertexPoint(towers[i].Vertex);
                 if (DemoMarkKills[i] < 0) continue;
-                Vector2 towardPath = QuadCentre(towers[i].PathQuad) - QuadCentre(towers[i].Quad);
-                fire.MarkFirstShot(towers[i].Quad, _grid.transform.TransformDirection(new Vector3(towardPath.x, 0f, towardPath.y)));
-                for (int kill = 0; kill < DemoMarkKills[i]; kill++) fire.AddKillMark(towers[i].Quad);
+                Vector2 towardPath = VertexPoint(towers[i].PathVertex) - VertexPoint(towers[i].Vertex);
+                fire.MarkFirstShot(towers[i].Vertex, _grid.transform.TransformDirection(new Vector3(towardPath.x, 0f, towardPath.y)));
+                for (int kill = 0; kill < DemoMarkKills[i]; kill++) fire.AddKillMark(towers[i].Vertex);
             }
             FrameDemoAt(centre / towers.Count, DemoMarksDistance, DemoMarksYaw, DemoMarksPitch);
             EndWave(WaveOutcome.Cleared);
+            if (fire.Ranges != null) fire.Ranges.ShowAll = true; // rings show outside Test: this is the range look
             if (!thenNextWave) yield break;
             for (int i = 0; i < DemoSettleFrames; i++) yield return null;
             Continue();
             StartWave();
         }
 
-        // Builds isolated towers on free ground beside the middle of the path, as StageFiringTower does, one per entry of DemoMarkKills.
-        private List<(int Quad, int PathQuad)> StageDemoTowers()
+        // Builds isolated towers on free ground beside the middle of the path, one per entry of DemoMarkKills.
+        private List<(int Vertex, int PathVertex)> StageDemoTowers()
         {
-            CastleState castle = _placement.State;
-            string typeId = null;
-            foreach (BlockDefinition definition in _placement.Palette.Definitions)
-                if (definition.Id != castle.KeepTypeId) { typeId = definition.Id; break; }
+            VertexCastleState castle = _placement.VertexState;
+            string typeId = DemoBlockType(castle);
+            var towers = new List<(int Vertex, int PathVertex)>();
+            foreach ((int vertex, int pathVertex) in FindDemoTowerSites(castle))
+            {
+                for (int level = 0; level < DemoTowerBlocks; level++)
+                    castle.TryPlace(new VertexAddress(vertex, level), typeId);
+                towers.Add((vertex, pathVertex));
+                if (towers.Count == DemoMarkKills.Length) break;
+            }
+            return towers;
+        }
 
-            var towers = new List<(int Quad, int PathQuad)>();
+        // The demo board starts with the keep and one lone block, so the staged looks need a castle: when there is no ground
+        // wall yet, a band of walls two points thick goes up around the keep (the grid points DemoRingDistance and one more
+        // edge steps away, skipping the map border). Each band point has two neighbours in the band, so it classifies as wall.
+        private const int DemoRingDistance = 3;
+        private void EnsureDemoWalls()
+        {
+            VertexCastleState castle = _placement.VertexState;
+            foreach (KeyValuePair<VertexAddress, BlockRecord> block in castle.Blocks)
+                if (block.Key.Level == 0 && castle.Classify(block.Key) == CellShape.Wall) return;
+            string typeId = DemoBlockType(castle);
+            int keep = castle.KeepVertex.VertexIndex;
+            var distance = new Dictionary<int, int> { { keep, 0 } };
+            var frontier = new Queue<int>();
+            frontier.Enqueue(keep);
+            var edits = new List<VertexEdit>();
+            while (frontier.Count > 0)
+            {
+                int vertex = frontier.Dequeue();
+                if (distance[vertex] >= DemoRingDistance + 1) continue;
+                foreach (int next in castle.Topology.GetVertexNeighbors(vertex))
+                {
+                    if (distance.ContainsKey(next)) continue;
+                    distance[next] = distance[vertex] + 1;
+                    frontier.Enqueue(next);
+                    if (distance[next] >= DemoRingDistance && !castle.Topology.IsBorderVertex(next))
+                        edits.Add(VertexEdit.Place(new VertexAddress(next, 0), typeId, 0));
+                }
+            }
+            castle.ApplyEdits(edits);
+        }
+
+        private string DemoBlockType(VertexCastleState castle)
+        {
+            foreach (BlockDefinition definition in _placement.Palette.Definitions)
+                if (definition.Id != castle.KeepTypeId) return definition.Id;
+            return null;
+        }
+
+        // Free ground points beside the path, outward from its middle, whose every grid neighbour is free too (so a block
+        // there is an isolated tower), with the path point they stand beside.
+        private IEnumerable<(int Vertex, int PathVertex)> FindDemoTowerSites(VertexCastleState castle)
+        {
             IReadOnlyList<PathStep> steps = _tracker.Current.Steps;
             var onPath = new HashSet<int>();
             foreach (PathStep step in steps) onPath.Add(step.VertexIndex);
             for (int i = 0; i < steps.Count; i++)
             {
                 int along = (steps.Count / 2 + i) % steps.Count;
-                for (int side = 0; side < 4; side++)
+                foreach (int vertex in castle.Topology.GetVertexNeighbors(steps[along].VertexIndex))
                 {
-                    int quad = castle.Topology.GetNeighbor(steps[along].VertexIndex, side);
-                    if (quad < 0 || onPath.Contains(quad) || !IsFreeGround(castle, quad)) continue;
+                    if (onPath.Contains(vertex) || !IsFreeGround(castle, vertex)) continue;
                     bool isolated = true;
-                    for (int around = 0; around < 4; around++)
-                    {
-                        int next = castle.Topology.GetNeighbor(quad, around);
-                        if (next >= 0 && !IsFreeGround(castle, next)) isolated = false;
-                    }
-                    if (!isolated) continue;
-                    for (int level = 0; level < DemoTowerBlocks; level++)
-                        castle.TryPlace(new CellAddress(quad, level), typeId);
-                    towers.Add((quad, steps[along].VertexIndex));
-                    if (towers.Count == DemoMarkKills.Length) return towers;
+                    foreach (int next in castle.Topology.GetVertexNeighbors(vertex))
+                        if (!IsFreeGround(castle, next)) isolated = false;
+                    if (isolated) yield return (vertex, steps[along].VertexIndex);
                 }
             }
-            return towers;
         }
 
-        private Vector2 QuadCentre(int quadIndex)
-        {
-            int[] quad = _grid.Data.Quads[quadIndex];
-            Vector2 centre = Vector2.zero;
-            for (int i = 0; i < 4; i++) centre += _grid.Data.Vertices[quad[i]];
-            return centre * 0.25f;
-        }
+        private Vector2 VertexPoint(int vertexIndex) => _grid.Data.Vertices[vertexIndex];
 
-        // Screenshot framing for the demos: orbit the camera around a quad at the given distance.
-        private void FrameDemo(int quadIndex, float distance, float yaw, float pitch = 50f) =>
-            FrameDemoAt(QuadCentre(quadIndex), distance, yaw, pitch);
+        // Screenshot framing for the demos: orbit the camera around a grid point at the given distance.
+        private void FrameDemo(int vertexIndex, float distance, float yaw, float pitch = 50f) =>
+            FrameDemoAt(VertexPoint(vertexIndex), distance, yaw, pitch);
 
         private void FrameDemoAt(Vector2 centre, float distance, float yaw, float pitch)
         {
@@ -493,22 +475,24 @@ namespace CastleArchitect.Siege
             orbit.SetView(yaw, pitch, distance);
         }
 
-        private static bool IsFreeGround(CastleState castle, int quad) =>
-            !castle.TryGetBlock(new CellAddress(quad, 0), out _);
+        private static bool IsFreeGround(VertexCastleState castle, int vertex) =>
+            !castle.Contains(new VertexAddress(vertex, 0));
 
         // Cycles the ground blocks through a chip, a crack and a breach, after taking the pre-wave snapshot.
         private void StageDamagedCastle()
         {
-            CastleState castle = _placement.State;
+            EnsureDemoWalls();
+            VertexCastleState castle = _placement.VertexState;
+            FrameDemo(castle.KeepVertex.VertexIndex, DemoDamageDistance, 30f, 55f);
             _preWaveSnapshot = castle.Capture();
-            var ground = new List<CellAddress>();
-            foreach (KeyValuePair<CellAddress, BlockRecord> block in castle.Blocks)
-                if (block.Key.HeightStep == 0 && block.Value.TypeId != castle.KeepTypeId) ground.Add(block.Key);
-            Vector2 keep = QuadCentre(castle.KeepCell.QuadIndex);
+            var ground = new List<VertexAddress>();
+            foreach (KeyValuePair<VertexAddress, BlockRecord> block in castle.Blocks)
+                if (block.Key.Level == 0 && block.Value.TypeId != castle.KeepTypeId) ground.Add(block.Key);
+            Vector2 keep = VertexPoint(castle.KeepVertex.VertexIndex);
             for (int i = 0; i < ground.Count; i++)
             {
                 // No walker struck these, so the staged attack comes from outside, away from the keep.
-                _attackFrom[ground[i].QuadIndex] = (QuadCentre(ground[i].QuadIndex) - keep).normalized;
+                _attackFrom[ground[i].VertexIndex] = (VertexPoint(ground[i].VertexIndex) - keep).normalized;
                 float chipMid = (_waves.Health.ChipBelowFraction + _waves.Health.CrackBelowFraction) * 0.5f;
                 float crackMid = _waves.Health.CrackBelowFraction * 0.5f;
                 float remaining = i % 3 == 0 ? chipMid : i % 3 == 1 ? crackMid : 0f;
@@ -517,21 +501,19 @@ namespace CastleArchitect.Siege
         }
 
         // Records the side of the strike before the damage, because a breach redraws its view as it happens.
-        private void OnStrike(int quadIndex, float damage, Vector2 fromDirection)
+        private void OnStrike(int vertexIndex, float damage, Vector2 fromDirection)
         {
-            _attackFrom.TryGetValue(quadIndex, out Vector2 sum);
-            _attackFrom[quadIndex] = sum + fromDirection;
-            if (quadIndex == _placement.State.KeepCell.QuadIndex)
+            _attackFrom.TryGetValue(vertexIndex, out Vector2 sum);
+            _attackFrom[vertexIndex] = sum + fromDirection;
+            if (vertexIndex == _placement.VertexState.KeepVertex.VertexIndex)
             {
-                _health.DamageAt(quadIndex, damage);
+                _health.DamageAt(vertexIndex, damage);
                 return;
             }
-            // A destroyed block takes the blocks stacked on it down too; the report counts all of them.
-            var ground = new CellAddress(quadIndex, 0);
-            CellShape shape = _placement.State.Classify(ground);
-            if (shape == CellShape.Empty && _placement.State.IsColumn(ground)) shape = CellShape.Wall; // a support column
+            // A destroyed block takes the blocks stacked on it down too (and a gate its frame); the report counts all of them.
+            CellShape shape = _placement.VertexState.Classify(new VertexAddress(vertexIndex, 0));
             int before = CountBlocks();
-            if (!_health.DamageAt(quadIndex, damage)) return;
+            if (!_health.DamageAt(vertexIndex, damage)) return;
             _piecesLost += Mathf.Max(1, before - CountBlocks());
             _breachShapes.Add(shape);
         }
@@ -539,7 +521,7 @@ namespace CastleArchitect.Siege
         private int CountBlocks()
         {
             int count = 0;
-            foreach (var _ in _placement.State.Blocks) count++;
+            foreach (var _ in _placement.VertexState.Blocks) count++;
             return count;
         }
 
@@ -564,7 +546,6 @@ namespace CastleArchitect.Siege
         private void OnPhaseChanged(GamePhase previous, GamePhase next)
         {
             RefreshEditingLock();
-            if (previous == GamePhase.Test) _placement.State.ThawColumns(); // columns follow occupancy again
             if (next == GamePhase.Review && _spawner != null) _spawner.ClearFallen(); // defeated walkers stay down until Review
         }
     }
