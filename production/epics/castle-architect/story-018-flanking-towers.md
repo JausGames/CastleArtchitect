@@ -1,12 +1,12 @@
 # Story 018: Flanking towers cover the wall
 
 > **Epic**: castle-architect
-> **Status**: In Review (code complete, untested)
+> **Status**: Complete
 > **Layer**: Core
 > **Type**: Logic
 > **Estimate**: M
 > **Manifest Version**: N/A (minimal — no control manifest)
-> **Last Updated**: 2026-12-02
+> **Last Updated**: 2026-12-05
 
 ## Context
 
@@ -140,3 +140,19 @@ Nothing has been compiled or run (owner's rule for this wave: code only).
 2. Is 0.75 cell depths the right projection threshold, and 50% the right bonus?
 3. Should holding R also show every tower's flanked walls, or only the hover? Built: hover only.
 4. Should "next to the wall" include walkers inside the castle at the wall's inner foot? Built: yes (any side of a flanked cell).
+
+## Completion Notes
+**Completed**: 2026-12-05
+**Criteria**: 6/6 passing (rule, bonus, in-line, ring highlight and unit tests by your yes; screenshot retained)
+**Deviations**: Advisory: the "Testing still needed" frame-time check (many towers, walls being destroyed) was never done. The retained screenshot `01-flank-hover.png` (2026-12-02) was captured on the old quad code and predates story 037's vertex rewrite of the flanking rule; no evidence stamp exists.
+**Test Evidence**: waived at qa.level minimal; screenshot `production/qa/evidence/story-018-flanking-towers/01-flank-hover.png`
+**Reviewed by**: self, no independent review
+
+## Calls beyond the design (as kept on close)
+- Bonus is multiplicative on the shot, +50% (`flank_damage_bonus` 0.5, `Assets/Data/Towers/TowerData.json`) · kept 2026-12-05
+- Projection threshold 0.75 (`flank_min_projection`, `TowerData.json`) · kept 2026-12-05
+- Only ground-level walls are flanked; upper levels and gates are not (`FlankingRule.cs`) · kept 2026-12-05
+- A walker counts as next to the wall when judged at the moment the shot lands (`TowerFireController.cs`) · kept 2026-12-05
+- Flanked-wall highlight reuses the range ring's Chalk rim and keyline, on hover only, not with R held (`TowerRangeView.cs`) · kept 2026-12-05
+- Tests live at `Assets/Tests/EditMode/Siege/Editor/FlankingRuleTests.cs` (only an Editor folder compiles against NUnit here) · kept 2026-12-05
+- "Touches" and "outer face" follow story 037's vertex versions (`FlankingRule.cs`) · kept 2026-12-05

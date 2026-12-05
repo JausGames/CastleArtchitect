@@ -32,23 +32,23 @@ The MVP items of the brief, in its build order (stories 001–013), then the bri
 | 011 | Art pass — clay-tile UI/HUD | UI | Complete | N/A |
 | 012 | Tower marks — kill notches and crown soot | Visual/Feel | Complete | N/A |
 | 013 | Overhangs and automatic support columns | Integration | Complete | N/A |
-| 014 | Enemy path preview during Build | Integration | Ready | N/A |
+| 014 | Enemy path preview during Build | Integration | Ready (retarget) | N/A |
 | 015 | Tower range rings on hover | UI | Complete | N/A |
 | 016 | Reasons shown for a refused placement | UI | Complete | N/A |
-| 017 | Gatehouses: a gate between two towers | Integration | Ready | N/A |
-| 018 | Flanking towers cover the wall | Logic | In Review | N/A |
-| 019 | Battered bases: tall walls need a wider footing | Logic | Ready | N/A |
-| 020 | Wall-walk access: stairs and tower doors | Integration | Ready | N/A |
-| 021 | Wall-top defences: arrow slits, hoardings, machicolations | Visual/Feel | In Review | N/A |
-| 022 | House and roof variety | Visual/Feel | In Review | N/A |
-| 023 | A keep that grows with the castle | Integration | Ready | N/A |
-| 024 | Painting tools: line, box, fill, mirror, eyedropper, copy/paste | Integration | In Review | N/A |
-| 025 | Cutaway view by level | UI | Ready | N/A |
-| 026 | Castle stats panel | UI | Ready | N/A |
-| 027 | Save/load and blueprints | Integration | In Review | N/A |
+| 017 | Gatehouses: a gate between two towers | Integration | Ready (retarget) | N/A |
+| 018 | Flanking towers cover the wall | Logic | Complete | N/A |
+| 019 | Battered bases: tall walls need a wider footing | Logic | Draft (re-plan) | N/A |
+| 020 | Wall-walk access: stairs and tower doors | Integration | Draft (re-plan) | N/A |
+| 021 | Wall-top defences: arrow slits, hoardings, machicolations | Visual/Feel | Superseded (re-plan) | N/A |
+| 022 | House and roof variety | Visual/Feel | Draft (re-plan) | N/A |
+| 023 | A keep that grows with the castle | Integration | Ready (retarget) | N/A |
+| 024 | Painting tools: line, box, fill, mirror, eyedropper, copy/paste | Integration | Superseded by story 038 | N/A |
+| 025 | Cutaway view by level | UI | Ready (retarget) | N/A |
+| 026 | Castle stats panel | UI | Ready (retarget) | N/A |
+| 027 | Save/load and blueprints | Integration | Superseded by story 035 | N/A |
 | 028 | Terrain: elevation and rocks | Integration | In Review | N/A |
-| 029 | Moat and drawbridge | Integration | Ready | N/A |
-| 030 | Automatic decor: banners, torches, trees | Visual/Feel | Ready | N/A |
+| 029 | Moat and drawbridge | Integration | Draft (re-plan) | N/A |
+| 030 | Automatic decor: banners, torches, trees | Visual/Feel | Draft (re-plan) | N/A |
 | 031 | Dual-grid vertex placement (sandbox) | Integration | Complete | N/A |
 | 032 | Vertex castle model | Logic | Complete | N/A |
 | 033 | Shape classification on grid points | Logic | Complete | N/A |
@@ -57,4 +57,11 @@ The MVP items of the brief, in its build order (stories 001–013), then the bri
 | 036 | Enemy pathfinding on the point graph | Logic | Complete | N/A |
 | 037 | Siege on grid points | Integration | Complete | N/A |
 | 038 | Painting tools on grid points | Integration | Complete | N/A |
-| 039 | Remove the cell model and re-plan cell-based stories | Config/Data | Draft | N/A |
+| 039 | Remove the cell model and re-plan cell-based stories | Config/Data | In Progress | N/A |
+| 040 | Overhangs and support columns on grid points | Integration | Draft | N/A |
+| 041 | Authored meshes per dual-grid case | Visual/Feel | Draft | N/A |
+
+
+## Re-plan decisions (story 039, 2026-12-05)
+
+Decided by the owner: every row of story 039 Part B accepted as written. Each decision is recorded in the affected story file under 'Re-plan decision'. New stories: 040 (overhangs and columns on points, replaces 013's cell logic) and 041 (authored meshes per dual case).
