@@ -230,7 +230,7 @@ namespace CastleArchitect.Siege
         {
             _waves = WaveSet.Parse(_waveData.text);
             _look = SiegeLookSettings.Parse(_lookData.text);
-            _tracker = new EnemyPathTracker(_placement.State, _pathSettings);
+            _tracker = new EnemyPathTracker(_placement.VertexState, _pathSettings);
             _tracker.PathChanged += OnPathChanged;
             _health = new HealthModel(_placement.State, _waves.Health);
             _health.KeepDestroyed += NotifyKeepDestroyed;
@@ -278,7 +278,7 @@ namespace CastleArchitect.Siege
                     break;
                 case "far": // the wave, with the camera at the far distance (~6 units) on the middle of the path
                     StartWave();
-                    FrameDemo(_tracker.Current.Steps[_tracker.Current.Steps.Count / 2].QuadIndex, FarCameraDistance, 50f);
+                    FrameDemo(_tracker.Current.Steps[_tracker.Current.Steps.Count / 2].VertexIndex, FarCameraDistance, 50f);
                     break;
                 case "fire": // a tower three blocks tall beside the enemy path, then the wave: towers firing
                     StageFiringTower();
@@ -319,16 +319,16 @@ namespace CastleArchitect.Siege
             for (int i = 1; i < steps.Count; i++)
             {
                 // The wall or gate the path breaks through; on a path through an open gap, the first block beside it.
-                int quad = -1, from = steps[i - 1].QuadIndex;
-                if (steps[i].Kind == PathCellKind.Wall || steps[i].Kind == PathCellKind.Gate) quad = steps[i].QuadIndex;
+                int quad = -1, from = steps[i - 1].VertexIndex;
+                if (steps[i].Kind == PathCellKind.Wall || steps[i].Kind == PathCellKind.Gate) quad = steps[i].VertexIndex;
                 else
                     for (int side = 0; side < 4 && quad < 0; side++)
                     {
-                        int next = castle.Topology.GetNeighbor(steps[i].QuadIndex, side);
+                        int next = castle.Topology.GetNeighbor(steps[i].VertexIndex, side);
                         if (next >= 0 && next != castle.KeepCell.QuadIndex && !IsFreeGround(castle, next)) quad = next;
                     }
                 if (quad < 0) continue;
-                if (quad != steps[i].QuadIndex) from = steps[i].QuadIndex;
+                if (quad != steps[i].VertexIndex) from = steps[i].VertexIndex;
                 Vector2 fromAttackers = QuadCentre(from) - QuadCentre(quad);
                 OnStrike(quad, _health.MaxHealthOf(new CellAddress(quad, 0)), fromAttackers.normalized);
                 FrameDemo(quad, 9f, 30f, 85f);
@@ -365,13 +365,13 @@ namespace CastleArchitect.Siege
 
             IReadOnlyList<PathStep> steps = _tracker.Current.Steps;
             var onPath = new HashSet<int>();
-            foreach (PathStep step in steps) onPath.Add(step.QuadIndex);
+            foreach (PathStep step in steps) onPath.Add(step.VertexIndex);
             for (int i = 0; i < steps.Count; i++)
             {
                 int along = (steps.Count / 2 + i) % steps.Count;
                 for (int side = 0; side < 4; side++)
                 {
-                    int quad = castle.Topology.GetNeighbor(steps[along].QuadIndex, side);
+                    int quad = castle.Topology.GetNeighbor(steps[along].VertexIndex, side);
                     if (quad < 0 || onPath.Contains(quad) || !IsFreeGround(castle, quad)) continue;
                     bool isolated = true;
                     for (int around = 0; around < 4; around++)
@@ -446,13 +446,13 @@ namespace CastleArchitect.Siege
             var towers = new List<(int Quad, int PathQuad)>();
             IReadOnlyList<PathStep> steps = _tracker.Current.Steps;
             var onPath = new HashSet<int>();
-            foreach (PathStep step in steps) onPath.Add(step.QuadIndex);
+            foreach (PathStep step in steps) onPath.Add(step.VertexIndex);
             for (int i = 0; i < steps.Count; i++)
             {
                 int along = (steps.Count / 2 + i) % steps.Count;
                 for (int side = 0; side < 4; side++)
                 {
-                    int quad = castle.Topology.GetNeighbor(steps[along].QuadIndex, side);
+                    int quad = castle.Topology.GetNeighbor(steps[along].VertexIndex, side);
                     if (quad < 0 || onPath.Contains(quad) || !IsFreeGround(castle, quad)) continue;
                     bool isolated = true;
                     for (int around = 0; around < 4; around++)
@@ -463,7 +463,7 @@ namespace CastleArchitect.Siege
                     if (!isolated) continue;
                     for (int level = 0; level < DemoTowerBlocks; level++)
                         castle.TryPlace(new CellAddress(quad, level), typeId);
-                    towers.Add((quad, steps[along].QuadIndex));
+                    towers.Add((quad, steps[along].VertexIndex));
                     if (towers.Count == DemoMarkKills.Length) return towers;
                 }
             }

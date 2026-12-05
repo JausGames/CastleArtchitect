@@ -35,6 +35,9 @@ namespace CastleArchitect.Building
         /// <summary>Number of quads in the source grid.</summary>
         public int QuadCount => _grid.Quads.Count;
 
+        /// <summary>Number of vertices (grid points) in the source grid.</summary>
+        public int VertexCount => _border.Length;
+
         /// <summary>Build adjacency for a grid. An edge used by one quad is a border edge.</summary>
         public QuadTopology(GridData grid)
         {

@@ -19,30 +19,34 @@ namespace CastleArchitect.Pathfinding
         Keep
     }
 
-    /// <summary>One ground cell on a path.</summary>
+    /// <summary>One ground-level grid point on a path.</summary>
     public readonly struct PathStep
     {
-        /// <summary>Index into the grid's quad list.</summary>
-        public int QuadIndex { get; }
+        /// <summary>Index into the grid's vertex list.</summary>
+        public int VertexIndex { get; }
 
-        /// <summary>What the enemy meets in this cell.</summary>
+        /// <summary>What the enemy meets at this point.</summary>
         public PathCellKind Kind { get; }
 
+        /// <summary>Terrain level of the point (<c>VertexCastleState.GroundLevel</c>), which the walker stands on.</summary>
+        public int GroundLevel { get; }
+
         /// <summary>Create a path step.</summary>
-        public PathStep(int quadIndex, PathCellKind kind)
+        public PathStep(int vertexIndex, PathCellKind kind, int groundLevel)
         {
-            QuadIndex = quadIndex;
+            VertexIndex = vertexIndex;
             Kind = kind;
+            GroundLevel = groundLevel;
         }
 
-        /// <summary>Whether the enemy has to break something to enter this cell.</summary>
+        /// <summary>Whether the enemy has to break something to enter this point.</summary>
         public bool MustBreak => Kind != PathCellKind.Open && Kind != PathCellKind.Keep;
     }
 
     /// <summary>The cheapest route from the map edge to the keep.</summary>
     public sealed class EnemyPath
     {
-        /// <summary>Cells from the map edge (first) to the keep (last).</summary>
+        /// <summary>Grid points from the map border (first) to the keep (last), joined by grid edges.</summary>
         public IReadOnlyList<PathStep> Steps { get; }
 
         /// <summary>Sum of the entry costs of all steps.</summary>

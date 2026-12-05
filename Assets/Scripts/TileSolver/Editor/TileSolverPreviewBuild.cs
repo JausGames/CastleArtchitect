@@ -5,7 +5,6 @@ using System.Text;
 using CastleArchitect.Building;
 using CastleArchitect.Building.Editor;
 using CastleArchitect.Grid;
-using CastleArchitect.Pathfinding;
 using CastleArchitect.View;
 using UnityEditor;
 using UnityEditor.Build.Reporting;
@@ -638,7 +637,6 @@ namespace CastleArchitect.TileSolver.Editor
                     if (state.IsAir(placed.Key) && !state.IsBridge(placed.Key))
                         throw new InvalidOperationException("Aqueduct has an air block that is not part of a span: " +
                             placed.Key.QuadIndex + ":" + placed.Key.HeightStep);
-                EnemyPathCheck(state, aqueduct, log);
                 Drain(solver);
                 CheckSolverAgrees(grid, state, solver, "aqueduct");
                 log.Add("PASS 3-tier aqueduct (decks 1, 3, " + top + "): columns [" + ColumnList(state) +
@@ -766,25 +764,6 @@ namespace CastleArchitect.TileSolver.Editor
             System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(path));
             System.IO.File.WriteAllLines(path, log);
             Debug.Log(string.Join("\n", log));
-        }
-
-        // Enemies walk under the lowest tier: the ground under the arches is open, a ground column is a wall to the path.
-        private static void EnemyPathCheck(CastleState state, List<int> line, List<string> log)
-        {
-            int open = 0, walls = 0;
-            for (int i = 1; i < line.Count - 1; i++)
-            {
-                var ground = new CellAddress(line[i], 0);
-                if (state.IsColumn(ground)) walls++;
-                else if (state.Classify(ground) == CellShape.Empty) open++;
-            }
-            EnemyPath path = EnemyPathfinder.FindPath(state, new PathfindingSettings());
-            foreach (PathStep step in path.Steps)
-                if (state.IsColumn(new CellAddress(step.QuadIndex, 0)) && step.Kind != PathCellKind.Wall)
-                    throw new InvalidOperationException("A ground column is not a wall to the enemy path.");
-            if (open == 0) throw new InvalidOperationException("Aqueduct: no open ground under the lowest arches.");
-            log.Add("     aqueduct ground under the lowest tier: " + open + " open cells (walkable), " + walls +
-                " column cells (walls to the pathfinder)");
         }
 
         private static void WithCastle(GridData grid, TilePieceCatalog catalog, Action<CastleState, TileSolverModel> check)

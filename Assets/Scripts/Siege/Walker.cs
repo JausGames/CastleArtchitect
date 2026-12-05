@@ -16,7 +16,7 @@ namespace CastleArchitect.Siege
     }
 
     /// <summary>
-    /// The one enemy type. Walks the current <see cref="EnemyPath"/> quad centre by quad centre. When the next cell
+    /// The one enemy type. Walks the current <see cref="EnemyPath"/> grid point by grid point, at each point's ground height. When the next cell
     /// must be broken, or is the keep, it stops at attack range and strikes it at the data-defined rate (Story 006).
     /// Its look is a <see cref="WalkerVisual"/> (story 010). A killed walker leaves the count at once but tips over and
     /// stays down until <see cref="Dismiss"/>; a despawned one is destroyed.
@@ -41,8 +41,8 @@ namespace CastleArchitect.Siege
         public bool IsAlive => !_removed;
 
         /// <summary>
-        /// Create a walker standing on the first cell of <paramref name="path"/> (a map-edge quad).
-        /// <paramref name="strike"/> receives (quad index, damage, direction from the struck cell toward the walker, in grid XZ).
+        /// Create a walker standing on the first cell of <paramref name="path"/> (a border vertex).
+        /// <paramref name="strike"/> receives (vertex index, damage, direction from the struck cell toward the walker, in grid XZ).
         /// </summary>
         public static Walker Create(WalkerStats stats, SiegeLookSettings.WalkerLook look, Material material, Transform parent,
             GridData grid, EnemyPath path, Action<int, float, Vector2> strike)
@@ -56,7 +56,7 @@ namespace CastleArchitect.Siege
             walker._strike = strike;
             walker._steps = path.Steps;
             walker._clearDelay = look.fallen_clear_delay;
-            walker.transform.localPosition = walker.CentreOf(path.Steps[0].QuadIndex);
+            walker.transform.localPosition = walker.PositionOf(path.Steps[0]);
             walker._target = 0;
             // The body is two body-scales tall; the walker's position is its centre.
             walker._visual = WalkerVisual.Build(root.transform, stats.BodyScale * 2f, look, material);
@@ -72,7 +72,7 @@ namespace CastleArchitect.Siege
             float best = float.PositiveInfinity;
             for (int i = 0; i < _steps.Count; i++)
             {
-                float distance = (CentreOf(_steps[i].QuadIndex) - here).sqrMagnitude;
+                float distance = (PositionOf(_steps[i]) - here).sqrMagnitude;
                 if (distance >= best) continue;
                 best = distance;
                 _target = i;
@@ -108,7 +108,7 @@ namespace CastleArchitect.Siege
                 bool attacks = step.MustBreak || step.Kind == PathCellKind.Keep;
                 float stopAt = attacks ? _stats.AttackRange : 0f;
                 Vector3 position = transform.localPosition;
-                Vector3 toGoal = CentreOf(step.QuadIndex) - position;
+                Vector3 toGoal = PositionOf(step) - position;
                 float distance = toGoal.magnitude;
                 float walk = Mathf.Max(0f, distance - stopAt);
                 if (walk <= budget)
@@ -141,7 +141,7 @@ namespace CastleArchitect.Siege
             _cooldown -= Time.deltaTime;
             if (_cooldown > 0f) return;
             _cooldown = _stats.AttackInterval;
-            _strike(step.QuadIndex, _stats.Damage, new Vector2(-toGoal.x, -toGoal.z).normalized);
+            _strike(step.VertexIndex, _stats.Damage, new Vector2(-toGoal.x, -toGoal.z).normalized);
         }
 
         private void Remove(WalkerRemoval reason)
@@ -153,15 +153,12 @@ namespace CastleArchitect.Siege
             else Destroy(gameObject);
         }
 
-        private Vector3 CentreOf(int quadIndex)
+        private Vector3 PositionOf(PathStep step)
         {
-            int[] quad = _grid.Quads[quadIndex];
-            Vector2 centre = Vector2.zero;
-            for (int i = 0; i < 4; i++) centre += _grid.Vertices[quad[i]];
-            centre *= 0.25f;
-            // The body is two body-scales tall, so lifting by one scale stands it on the ground: the top of the quad's
-            // terrain (story 028; zero on a flat map). Between two terraces the walker moves straight up the step.
-            return new Vector3(centre.x, _grid.TerrainHeight(quadIndex) + _stats.BodyScale, centre.y);
+            Vector2 point = _grid.Vertices[step.VertexIndex];
+            // The body is two body-scales tall, so lifting by one scale stands it on the ground: the vertex's terrain
+            // level (story 028; zero on a flat map). Between two terraces the walker moves straight up the step.
+            return new Vector3(point.x, step.GroundLevel * _grid.TerrainLevelHeight + _stats.BodyScale, point.y);
         }
     }
 }

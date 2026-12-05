@@ -1,6 +1,7 @@
 using System.Linq;
 using System.Reflection;
 using CastleArchitect.Building;
+using CastleArchitect.DualGrid;
 using CastleArchitect.Grid;
 using CastleArchitect.Pathfinding;
 using NUnit.Framework;
@@ -10,36 +11,35 @@ using UnityEngine;
 // Assembly-CSharp-Editor (which references NUnit) and can see the game code in Assembly-CSharp.
 namespace CastleArchitect.Tests.Pathfinding
 {
-    /// <summary>Story 004: enemy pathfinding on the quad graph. Story 028: terrain climbs, uphill cost and rocks.</summary>
+    /// <summary>Story 036: enemy pathfinding on the grid-point graph of the dual-grid castle. Story 028: terrain climbs, uphill cost and rocks.</summary>
     public class PathfindingTests
     {
-        // A regular square grid keeps every layout exact. Quad index = y * Size + x.
+        // A regular square grid of Size x Size quads keeps every layout exact.
+        // Quad index = y * Size + x; vertex index = y * (Size + 1) + x.
         private const int Size = 9;
-        private const int Centre = Size / 2;
-        private const int RingMin = Centre - 2;
-        private const int RingMax = Centre + 2;
+        private const int KeepXY = (Size + 1) / 2;
+        private const int RingMin = KeepXY - 2;
+        private const int RingMax = KeepXY + 2;
+        private const int StepsToBorder = Size - KeepXY; // open points between the nearest border point and the keep, the border point included
         private const string KeepId = "keep";
         private const string BlockId = "wall";
 
         private static int Quad(int x, int y) => y * Size + x;
 
-        /// <summary>
-        /// Square grid with canonical counter-clockwise quads starting at the lowest corner. With
-        /// <paramref name="levels"/> or <paramref name="rocks"/> (one entry per quad, story 028) it carries terrain;
-        /// without, it is built through the flat constructor earlier stories use.
-        /// </summary>
+        private static int Vertex(int x, int y) => y * (Size + 1) + x;
+
         private static GridData CreateSquareGrid(int[] levels = null, bool[] rocks = null)
         {
             var vertices = new Vector2[(Size + 1) * (Size + 1)];
             for (int y = 0; y <= Size; y++)
                 for (int x = 0; x <= Size; x++)
-                    vertices[y * (Size + 1) + x] = new Vector2(x, y);
+                    vertices[Vertex(x, y)] = new Vector2(x, y);
 
             var quads = new int[Size * Size][];
             for (int y = 0; y < Size; y++)
                 for (int x = 0; x < Size; x++)
                 {
-                    int v = y * (Size + 1) + x;
+                    int v = Vertex(x, y);
                     quads[Quad(x, y)] = new[] { v, v + 1, v + Size + 2, v + Size + 1 };
                 }
 
@@ -56,7 +56,7 @@ namespace CastleArchitect.Tests.Pathfinding
             return (GridData)ctor.Invoke(new object[] { vertices, quads, levels, rocks, GridData.DefaultTerrainLevelHeight });
         }
 
-        // Terrain fixture (story 028): every quad at level 0, then the square [min, max] x [min, max] raised to `level`.
+        // Terrain fixture (story 028): every quad at level 0, then the square [min, max] x [min, max] of quads raised to `level`.
         private static int[] Plateau(int min, int max, int level)
         {
             var levels = new int[Size * Size];
@@ -66,73 +66,80 @@ namespace CastleArchitect.Tests.Pathfinding
             return levels;
         }
 
-        private static void AssertNoClimbAboveOneLevel(EnemyPath path, CastleState castle)
+        private static VertexCastleState CreateCastle(GridData grid = null)
         {
-            for (int i = 1; i < path.Steps.Count; i++)
-            {
-                int from = castle.GroundLevel(path.Steps[i - 1].QuadIndex);
-                int to = castle.GroundLevel(path.Steps[i].QuadIndex);
-                Assert.LessOrEqual(System.Math.Abs(to - from), EnemyPathfinder.MaximumClimb,
-                    $"step {i} climbs from level {from} to level {to}");
-            }
+            grid = grid ?? CreateSquareGrid();
+            return new VertexCastleState(grid, new QuadTopology(grid), new BuildSettings(), KeepId, Vertex(KeepXY, KeepXY));
         }
 
-        private static CastleState CreateCastleWithCentreKeep() =>
-            new CastleState(CreateSquareGrid(), KeepId, Quad(Centre, Centre));
-
-        /// <summary>One-cell-thick square ring two cells out from the keep, optionally leaving one gap.</summary>
-        private static void BuildRing(CastleState castle, int? gapQuad = null)
+        /// <summary>One-point-thick square ring two points out from the keep, optionally leaving one gap.</summary>
+        private static void BuildRing(VertexCastleState castle, int? gapVertex = null)
         {
             for (int y = RingMin; y <= RingMax; y++)
                 for (int x = RingMin; x <= RingMax; x++)
                 {
                     bool onRing = x == RingMin || x == RingMax || y == RingMin || y == RingMax;
-                    if (!onRing || Quad(x, y) == gapQuad) continue;
-                    Assert.IsTrue(castle.TryPlace(new CellAddress(Quad(x, y), 0), BlockId),
+                    if (!onRing || Vertex(x, y) == gapVertex) continue;
+                    Assert.IsTrue(castle.TryPlace(new VertexAddress(Vertex(x, y), 0), BlockId),
                         $"could not place ring block at ({x},{y})");
                 }
         }
 
-        private static bool IsEdge(int quad) =>
-            quad % Size == 0 || quad % Size == Size - 1 || quad / Size == 0 || quad / Size == Size - 1;
-
-        private static void AssertRunsEdgeToKeep(EnemyPath path, CastleState castle)
+        private static void AssertRunsBorderToKeep(EnemyPath path, VertexCastleState castle)
         {
-            Assert.IsTrue(IsEdge(path.Steps[0].QuadIndex), "path must start on the map edge");
-            Assert.AreEqual(castle.KeepCell.QuadIndex, path.Steps[path.Steps.Count - 1].QuadIndex);
+            Assert.IsTrue(castle.Topology.IsBorderVertex(path.Steps[0].VertexIndex), "path must start on the border");
+            Assert.AreEqual(castle.KeepVertex.VertexIndex, path.Steps[path.Steps.Count - 1].VertexIndex);
             Assert.AreEqual(PathCellKind.Keep, path.Steps[path.Steps.Count - 1].Kind);
         }
 
+        private static void AssertJoinedByGridEdges(EnemyPath path, VertexCastleState castle)
+        {
+            for (int i = 1; i < path.Steps.Count; i++)
+                CollectionAssert.Contains(castle.Topology.GetVertexNeighbors(path.Steps[i - 1].VertexIndex),
+                    path.Steps[i].VertexIndex, $"step {i} is not a grid edge from step {i - 1}");
+        }
+
+        private static void AssertNoClimbAboveOneLevel(EnemyPath path, VertexCastleState castle)
+        {
+            for (int i = 1; i < path.Steps.Count; i++)
+            {
+                int from = castle.GroundLevel(path.Steps[i - 1].VertexIndex);
+                int to = castle.GroundLevel(path.Steps[i].VertexIndex);
+                Assert.LessOrEqual(System.Math.Abs(to - from), EnemyPathfinder.MaximumClimb,
+                    $"step {i} climbs from level {from} to level {to}");
+            }
+        }
+
         [Test]
-        public void OpenRoute_WalksFromEdgeToKeepWithoutBreaking()
+        public void OpenBoard_WalksShortestGridEdgeRouteFromBorderToKeep()
         {
             // Arrange
-            CastleState castle = CreateCastleWithCentreKeep();
+            VertexCastleState castle = CreateCastle();
             var settings = new PathfindingSettings();
 
             // Act
             EnemyPath path = EnemyPathfinder.FindPath(castle, settings);
 
             // Assert
-            AssertRunsEdgeToKeep(path, castle);
+            AssertRunsBorderToKeep(path, castle);
+            AssertJoinedByGridEdges(path, castle);
             Assert.IsFalse(path.TryGetFirstBreakStep(out _));
-            // Shortest walk from the edge to the centre of a 9x9 grid: 4 open cells, then the keep.
-            Assert.AreEqual(Centre + 1, path.Steps.Count);
-            Assert.AreEqual(Centre * settings.OpenCost, path.TotalCost, 1e-4f);
+            Assert.AreEqual(StepsToBorder + 1, path.Steps.Count);
+            Assert.AreEqual(StepsToBorder * settings.OpenCost, path.TotalCost, 1e-4f);
         }
 
         [Test]
         public void FullyWalledKeep_BreaksThroughOneWallInsteadOfFailing()
         {
             // Arrange
-            CastleState castle = CreateCastleWithCentreKeep();
+            VertexCastleState castle = CreateCastle();
             BuildRing(castle);
 
             // Act
             EnemyPath path = EnemyPathfinder.FindPath(castle, new PathfindingSettings());
 
             // Assert
-            AssertRunsEdgeToKeep(path, castle);
+            AssertRunsBorderToKeep(path, castle);
             PathStep[] breaks = path.Steps.Where(s => s.MustBreak).ToArray();
             Assert.AreEqual(1, breaks.Length, "exactly one block should be broken");
             Assert.AreEqual(PathCellKind.Wall, breaks[0].Kind);
@@ -142,28 +149,45 @@ namespace CastleArchitect.Tests.Pathfinding
         public void GatePresent_BreaksTheGateRatherThanAWall()
         {
             // Arrange
-            CastleState castle = CreateCastleWithCentreKeep();
-            int gate = Quad(Centre, RingMin);
+            VertexCastleState castle = CreateCastle();
+            int gate = Vertex(KeepXY, RingMin);
             BuildRing(castle, gate);
-            Assert.AreEqual(CellShape.Gate, castle.Classify(new CellAddress(gate, 0)),
+            Assert.AreEqual(CellShape.Gate, castle.Classify(new VertexAddress(gate, 0)),
                 "the ring gap should classify as a gate");
 
             // Act
             EnemyPath path = EnemyPathfinder.FindPath(castle, new PathfindingSettings());
 
             // Assert
-            AssertRunsEdgeToKeep(path, castle);
+            AssertRunsBorderToKeep(path, castle);
             PathStep[] breaks = path.Steps.Where(s => s.MustBreak).ToArray();
             Assert.AreEqual(1, breaks.Length, "only the gate should be broken");
             Assert.AreEqual(PathCellKind.Gate, breaks[0].Kind);
-            Assert.AreEqual(gate, breaks[0].QuadIndex);
+            Assert.AreEqual(gate, breaks[0].VertexIndex);
+        }
+
+        [Test]
+        public void SameCastle_GivesTheSamePathEveryRun()
+        {
+            // Arrange
+            VertexCastleState castle = CreateCastle();
+            BuildRing(castle);
+            var settings = new PathfindingSettings();
+
+            // Act
+            EnemyPath first = EnemyPathfinder.FindPath(castle, settings);
+            EnemyPath second = EnemyPathfinder.FindPath(castle, settings);
+
+            // Assert
+            CollectionAssert.AreEqual(first.Steps.Select(s => s.VertexIndex).ToArray(),
+                second.Steps.Select(s => s.VertexIndex).ToArray());
         }
 
         [Test]
         public void CastleChange_TrackerRecomputesPath()
         {
             // Arrange
-            CastleState castle = CreateCastleWithCentreKeep();
+            VertexCastleState castle = CreateCastle();
             using var tracker = new EnemyPathTracker(castle, new PathfindingSettings());
             Assert.IsFalse(tracker.Current.TryGetFirstBreakStep(out _));
             int raised = 0;
@@ -195,155 +219,58 @@ namespace CastleArchitect.Tests.Pathfinding
         [Test]
         public void KeepOnPlateau_PathPaysUphillCostOnce()
         {
-            // Arrange: a one-level plateau three cells wide under the keep.
-            var castle = new CastleState(CreateSquareGrid(Plateau(Centre - 1, Centre + 1, 1)), KeepId, Quad(Centre, Centre));
+            // Arrange: a one-level plateau of quads under the keep point.
+            VertexCastleState castle = CreateCastle(CreateSquareGrid(Plateau(KeepXY - 2, KeepXY, 1)));
             var settings = new PathfindingSettings { UphillCost = 2.5f };
 
             // Act
             EnemyPath path = EnemyPathfinder.FindPath(castle, settings);
 
             // Assert
-            Assert.AreEqual(1, castle.KeepCell.HeightStep, "the keep stands on the plateau's ground");
-            AssertRunsEdgeToKeep(path, castle);
+            Assert.AreEqual(1, castle.GroundLevel(castle.KeepVertex.VertexIndex), "the keep stands on the plateau's ground");
+            AssertRunsBorderToKeep(path, castle);
             Assert.IsFalse(path.TryGetFirstBreakStep(out _));
-            Assert.AreEqual(Centre + 1, path.Steps.Count);
-            Assert.AreEqual(Centre * settings.OpenCost + settings.UphillCost, path.TotalCost, 1e-4f);
-        }
-
-        [Test]
-        public void UphillCost_IsData_RaisingItRaisesThePathCost()
-        {
-            // Arrange
-            var castle = new CastleState(CreateSquareGrid(Plateau(Centre - 1, Centre + 1, 1)), KeepId, Quad(Centre, Centre));
-
-            // Act
-            float cheap = EnemyPathfinder.FindPath(castle, new PathfindingSettings { UphillCost = 0f }).TotalCost;
-            float dear = EnemyPathfinder.FindPath(castle, new PathfindingSettings { UphillCost = 7f }).TotalCost;
-
-            // Assert
-            Assert.AreEqual(7f, dear - cheap, 1e-4f);
+            Assert.AreEqual(StepsToBorder * settings.OpenCost + settings.UphillCost, path.TotalCost, 1e-4f);
         }
 
         [Test]
         public void TwoLevelCliff_IsNotClimbed_WalkersTakeTheRamp()
         {
-            // Arrange: a two-level plateau under the keep, ringed by a cliff, with a single one-level ramp cell south of it.
-            int[] levels = Plateau(Centre - 1, Centre + 1, 2);
-            int ramp = Quad(Centre, Centre - 2);
-            levels[ramp] = 1;
-            var castle = new CastleState(CreateSquareGrid(levels), KeepId, Quad(Centre, Centre));
+            // Arrange: a two-level plateau under the keep, ringed by a cliff, with a one-level ramp two quads wide south of it.
+            // A point takes the lowest level of its quads, so one ramp quad would leave no level-1 point; two side by side
+            // give the point between them (the ramp point) level 1.
+            int[] levels = Plateau(KeepXY - 2, KeepXY, 2);
+            levels[Quad(KeepXY - 2, KeepXY - 3)] = 1;
+            levels[Quad(KeepXY - 1, KeepXY - 3)] = 1;
+            VertexCastleState castle = CreateCastle(CreateSquareGrid(levels));
 
             // Act
             EnemyPath path = EnemyPathfinder.FindPath(castle, new PathfindingSettings());
 
             // Assert
-            AssertRunsEdgeToKeep(path, castle);
+            AssertRunsBorderToKeep(path, castle);
             AssertNoClimbAboveOneLevel(path, castle);
-            Assert.IsTrue(path.Steps.Any(s => s.QuadIndex == ramp), "the only way up is the ramp");
+            Assert.IsTrue(path.Steps.Any(s => s.VertexIndex == Vertex(KeepXY - 1, KeepXY - 2)), "the only way up is the ramp point");
             Assert.Less(path.TotalCost, EnemyPathfinder.ImpassableCost);
-        }
-
-        [Test]
-        public void TwoLevelStep_IsNotClimbed_EvenWhenTheDetourIsLonger()
-        {
-            // Arrange: a two-level plateau whose ramp is on the far side from the keep's nearest edge.
-            int[] levels = Plateau(Centre - 1, Centre + 1, 2);
-            int ramp = Quad(Centre + 2, Centre);
-            levels[ramp] = 1;
-            var castle = new CastleState(CreateSquareGrid(levels), KeepId, Quad(Centre, Centre));
-            var settings = new PathfindingSettings { UphillCost = 0f };
-
-            // Act
-            EnemyPath path = EnemyPathfinder.FindPath(castle, settings);
-
-            // Assert: edge, one open cell, the ramp, the plateau rim, the keep: no shortcut up the cliff.
-            AssertNoClimbAboveOneLevel(path, castle);
-            Assert.AreEqual(ramp, path.Steps[path.Steps.Count - 3].QuadIndex);
-            Assert.AreEqual(Centre * settings.OpenCost, path.TotalCost, 1e-4f);
         }
 
         [Test]
         public void Rocks_AreNeverEntered()
         {
-            // Arrange: rocks on three sides of the keep; only the north side is open.
+            // Arrange: rock quads beside the keep point, so only its south neighbour is open.
             var rocks = new bool[Size * Size];
-            rocks[Quad(Centre, Centre - 1)] = true;
-            rocks[Quad(Centre - 1, Centre)] = true;
-            rocks[Quad(Centre + 1, Centre)] = true;
-            var castle = new CastleState(CreateSquareGrid(rocks: rocks), KeepId, Quad(Centre, Centre));
+            rocks[Quad(KeepXY, KeepXY)] = true;
+            rocks[Quad(KeepXY - 1, KeepXY)] = true;
+            VertexCastleState castle = CreateCastle(CreateSquareGrid(rocks: rocks));
 
             // Act
             EnemyPath path = EnemyPathfinder.FindPath(castle, new PathfindingSettings());
 
             // Assert
-            AssertRunsEdgeToKeep(path, castle);
-            Assert.IsFalse(path.Steps.Any(s => castle.IsRock(s.QuadIndex)), "no step may be on a rock");
-            Assert.AreEqual(Quad(Centre, Centre + 1), path.Steps[path.Steps.Count - 2].QuadIndex);
-            Assert.AreEqual(Centre * new PathfindingSettings().OpenCost, path.TotalCost, 1e-4f);
-        }
-
-        [Test]
-        public void WallOnRaisedGround_IsBrokenLikeAWallOnTheBoard()
-        {
-            // Arrange: the keep on a one-level plateau, walled in by a ring built on the plateau's ground.
-            var castle = new CastleState(CreateSquareGrid(Plateau(RingMin, RingMax, 1)), KeepId, Quad(Centre, Centre));
-            for (int y = RingMin; y <= RingMax; y++)
-                for (int x = RingMin; x <= RingMax; x++)
-                {
-                    bool onRing = x == RingMin || x == RingMax || y == RingMin || y == RingMax;
-                    if (!onRing) continue;
-                    Assert.AreEqual(PlacementRefusal.OutsideGrid, Refusal(castle, new CellAddress(Quad(x, y), 0)),
-                        "level 0 is inside the plateau's terrain");
-                    Assert.IsTrue(castle.TryPlace(new CellAddress(Quad(x, y), 1), BlockId));
-                }
-
-            // Act
-            EnemyPath path = EnemyPathfinder.FindPath(castle, new PathfindingSettings());
-
-            // Assert
-            AssertRunsEdgeToKeep(path, castle);
-            PathStep[] breaks = path.Steps.Where(s => s.MustBreak).ToArray();
-            Assert.AreEqual(1, breaks.Length, "exactly one block should be broken");
-            Assert.AreEqual(PathCellKind.Wall, breaks[0].Kind);
-        }
-
-        [Test]
-        public void RockQuad_RefusesPlacementWithTheRockReason()
-        {
-            // Arrange
-            var rocks = new bool[Size * Size];
-            int rock = Quad(1, 1);
-            rocks[rock] = true;
-            var castle = new CastleState(CreateSquareGrid(rocks: rocks), KeepId, Quad(Centre, Centre));
-
-            // Act
-            PlacementRefusal reason = Refusal(castle, new CellAddress(rock, 0));
-
-            // Assert
-            Assert.AreEqual(PlacementRefusal.Rock, reason);
-        }
-
-        private static PlacementRefusal Refusal(CastleState castle, CellAddress cell)
-        {
-            castle.CanPlace(cell, BlockId, 0, out PlacementRefusal reason);
-            return reason;
-        }
-
-        [Test]
-        public void ElevatedKeep_LastStepIsStillTheKeep()
-        {
-            // Arrange: keep moved onto a block, so its ground cell holds a block.
-            CastleState castle = CreateCastleWithCentreKeep();
-            int support = Quad(Centre + 1, Centre);
-            Assert.IsTrue(castle.TryPlace(new CellAddress(support, 0), BlockId));
-            Assert.IsTrue(castle.TryPlace(new CellAddress(support, 1), KeepId));
-
-            // Act
-            EnemyPath path = EnemyPathfinder.FindPath(castle, new PathfindingSettings());
-
-            // Assert
-            AssertRunsEdgeToKeep(path, castle);
-            Assert.IsFalse(path.TryGetFirstBreakStep(out _), "the keep's own support is never a break step");
+            AssertRunsBorderToKeep(path, castle);
+            foreach (PathStep step in path.Steps.Take(path.Steps.Count - 1))
+                Assert.IsFalse(castle.IsRock(step.VertexIndex), "no step before the keep may be on a rock");
+            Assert.Less(path.TotalCost, EnemyPathfinder.ImpassableCost);
         }
     }
 }

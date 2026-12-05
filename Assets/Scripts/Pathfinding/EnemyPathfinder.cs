@@ -1,16 +1,18 @@
 using System;
 using System.Collections.Generic;
 using CastleArchitect.Building;
+using CastleArchitect.DualGrid;
 using UnityEngine;
 
 namespace CastleArchitect.Pathfinding
 {
     /// <summary>
-    /// Dijkstra over the ground-level quad graph. Blocks are traversable at their break cost, so a
-    /// single search finds either a walkable route or the cheapest place to break through.
-    /// With terrain (story 028) each quad's ground cell sits on its terrain level: a step up one level adds
+    /// Dijkstra over the grid-point graph of the dual-grid castle (story 036): nodes are grid vertices, edges are grid
+    /// edges (<see cref="QuadTopology.GetVertexNeighbors"/>). Blocks are traversable at their break cost, so a single
+    /// search finds either a walkable route or the cheapest place to break through. A vertex's kind is the shape of its
+    /// ground-level block (<see cref="VertexClassifier"/>). With terrain (story 028) a step up one level adds
     /// <see cref="PathfindingSettings.UphillCost"/>, while a step of two or more levels (up or down) and a step onto a
-    /// rock are impassable.
+    /// rock are impassable. Ties resolve by (cost, vertex index), so the same castle always gives the same path.
     /// </summary>
     public static class EnemyPathfinder
     {
@@ -20,83 +22,81 @@ namespace CastleArchitect.Pathfinding
         /// <summary>
         /// Cost of an impassable step (a rock, or a climb of more than <see cref="MaximumClimb"/> levels). It is
         /// <see cref="PathfindingSettings.MaximumCost"/>, like an infinite block cost, so it is taken only when no other
-        /// route reaches the keep at all and a path is still always found. Generated maps never need it: rocks stand apart
-        /// and neighbouring quads differ by at most one level.
+        /// route reaches the keep at all and a path is still always found.
         /// </summary>
         public const float ImpassableCost = PathfindingSettings.MaximumCost;
 
         /// <summary>
-        /// Find the cheapest route from any map-edge quad to the keep's quad. Costs are paid when
-        /// entering a cell, including the starting edge cell. The keep's quad is always the
-        /// destination and costs nothing, whatever height the keep stands at. Serialized costs
-        /// are clamped to [<see cref="PathfindingSettings.MinimumCost"/>,
-        /// <see cref="PathfindingSettings.MaximumCost"/>] (NaN becomes the minimum), so an
-        /// infinite cost acts as a near-impassable block and a path is always found.
+        /// Find the cheapest route from any border vertex to the keep's vertex. Costs are paid when entering a vertex,
+        /// including the starting border vertex. The keep's vertex is always the destination and costs nothing, whatever
+        /// height it stands at. Serialized costs are clamped to [<see cref="PathfindingSettings.MinimumCost"/>,
+        /// <see cref="PathfindingSettings.MaximumCost"/>] (NaN becomes the minimum), so an infinite cost acts as a
+        /// near-impassable block and a path is always found.
         /// </summary>
-        public static EnemyPath FindPath(CastleState castle, PathfindingSettings settings)
+        public static EnemyPath FindPath(VertexCastleState castle, PathfindingSettings settings)
         {
             if (castle == null) throw new ArgumentNullException(nameof(castle));
             if (settings == null) throw new ArgumentNullException(nameof(settings));
 
             QuadTopology topology = castle.Topology;
-            int count = topology.QuadCount;
-            int keepQuad = castle.KeepCell.QuadIndex;
+            int count = topology.VertexCount;
+            int keep = castle.KeepVertex.VertexIndex;
 
             var kinds = new PathCellKind[count];
             var costs = new float[count];
             var ground = new int[count];
-            for (int q = 0; q < count; q++)
+            var neighbors = new int[count][];
+            for (int v = 0; v < count; v++)
             {
-                ground[q] = castle.GroundLevel(q);
-                kinds[q] = KindOf(castle, q, keepQuad, ground[q]);
-                costs[q] = castle.IsRock(q) && q != keepQuad ? ImpassableCost : CostOf(kinds[q], settings);
+                ground[v] = castle.GroundLevel(v);
+                kinds[v] = KindOf(castle, v, keep);
+                costs[v] = castle.IsRock(v) && v != keep ? ImpassableCost : CostOf(kinds[v], settings);
+                neighbors[v] = topology.GetVertexNeighbors(v);
             }
             float uphill = float.IsNaN(settings.UphillCost) ? 0f
                 : Mathf.Clamp(settings.UphillCost, 0f, PathfindingSettings.MaximumCost);
 
             var distance = new float[count];
             var previous = new int[count];
-            for (int q = 0; q < count; q++)
+            for (int v = 0; v < count; v++)
             {
-                distance[q] = float.PositiveInfinity;
-                previous[q] = -1;
+                distance[v] = float.PositiveInfinity;
+                previous[v] = -1;
             }
 
-            // Ordered by cost, then quad index, so equal-cost routes resolve the same way every run.
-            var open = new SortedSet<(float cost, int quad)>();
-            for (int q = 0; q < count; q++)
+            // Ordered by cost, then vertex index, so equal-cost routes resolve the same way every run.
+            var open = new SortedSet<(float cost, int vertex)>();
+            for (int v = 0; v < count; v++)
             {
-                if (!IsEdge(topology, q)) continue;
-                distance[q] = costs[q];
-                open.Add((distance[q], q));
+                if (!topology.IsBorderVertex(v)) continue;
+                distance[v] = costs[v];
+                open.Add((distance[v], v));
             }
 
             while (open.Count > 0)
             {
-                (float cost, int quad) = open.Min;
+                (float cost, int vertex) = open.Min;
                 open.Remove(open.Min);
-                if (quad == keepQuad) break;
-                for (int side = 0; side < 4; side++)
+                if (vertex == keep) break;
+                foreach (int next in neighbors[vertex])
                 {
-                    int next = topology.GetNeighbor(quad, side);
-                    if (next < 0) continue;
-                    float candidate = cost + costs[next] + StepCost(ground[quad], ground[next], uphill);
+                    float candidate = cost + costs[next] + StepCost(ground[vertex], ground[next], uphill);
                     if (candidate >= distance[next]) continue;
                     if (!float.IsPositiveInfinity(distance[next])) open.Remove((distance[next], next));
                     distance[next] = candidate;
-                    previous[next] = quad;
+                    previous[next] = vertex;
                     open.Add((candidate, next));
                 }
             }
 
             var steps = new List<PathStep>();
-            for (int q = keepQuad; q >= 0; q = previous[q]) steps.Add(new PathStep(q, kinds[q]));
+            for (int v = keep; v >= 0; v = previous[v]) steps.Add(new PathStep(v, kinds[v], ground[v]));
             steps.Reverse();
-            return new EnemyPath(steps, distance[keepQuad]);
+            return new EnemyPath(steps, distance[keep]);
         }
 
         /// <summary>
-        /// Extra cost of stepping from a quad at terrain level <paramref name="fromLevel"/> to one at
+        /// Extra cost of stepping from a vertex at terrain level <paramref name="fromLevel"/> to one at
         /// <paramref name="toLevel"/>: nothing on the level or one level down, <paramref name="uphillCost"/> one level up,
         /// and <see cref="ImpassableCost"/> for a step of more than <see cref="MaximumClimb"/> levels either way.
         /// </summary>
@@ -107,22 +107,10 @@ namespace CastleArchitect.Pathfinding
             return rise > 0 ? uphillCost * rise : 0f;
         }
 
-        private static bool IsEdge(QuadTopology topology, int quad)
+        private static PathCellKind KindOf(VertexCastleState castle, int vertex, int keep)
         {
-            for (int side = 0; side < 4; side++)
-                if (topology.GetNeighbor(quad, side) < 0) return true;
-            return false;
-        }
-
-        private static PathCellKind KindOf(CastleState castle, int quad, int keepQuad, int groundLevel)
-        {
-            if (quad == keepQuad) return PathCellKind.Keep;
-            // A support column standing on the ground blocks enemies and breaks like a wall (story 013); the ground under
-            // a span with no column stays open, so enemies walk under bridges. The ground cell is the one on the quad's
-            // terrain (story 028).
-            var cell = new CellAddress(quad, groundLevel);
-            if (castle.IsColumn(cell)) return PathCellKind.Wall;
-            switch (castle.Classify(cell))
+            if (vertex == keep) return PathCellKind.Keep;
+            switch (castle.Classify(new VertexAddress(vertex, 0)))
             {
                 case CellShape.Gate: return PathCellKind.Gate;
                 case CellShape.Wall: return PathCellKind.Wall;

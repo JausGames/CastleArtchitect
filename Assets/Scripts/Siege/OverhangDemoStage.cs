@@ -89,8 +89,8 @@ namespace CastleArchitect.Siege
             _castle.TryPlace(new CellAddress(middle, 0), _castle.KeepTypeId);
             IReadOnlyList<PathStep> steps = _director.CurrentPath.Steps;
             int at = Mathf.Min(4, steps.Count / 3);
-            int gap = steps[at].QuadIndex;
-            Vector2 along = Centre(gap) - Centre(steps[at - 1].QuadIndex);
+            int gap = steps[at].VertexIndex;
+            Vector2 along = Centre(gap) - Centre(steps[at - 1].VertexIndex);
             int side = MostAligned(gap, new Vector2(-along.y, along.x));
             List<int> left = Walk(gap, side, 6), right = Walk(gap, (side + 2) % 4, 6);
             var line = new List<int>();
