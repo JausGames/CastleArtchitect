@@ -1,12 +1,12 @@
 # Story 028: Terrain: elevation and rocks
 
 > **Epic**: castle-architect
-> **Status**: In Review (code complete, untested)
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Integration
 > **Estimate**: XL
 > **Manifest Version**: N/A (minimal — no control manifest)
-> **Last Updated**: 2026-12-02
+> **Last Updated**: 2026-12-05
 
 ## Re-plan decision (story 039, 2026-12-05)
 
@@ -179,3 +179,20 @@ Nothing here has been compiled, run or looked at (the owner asked for code only)
 
 - Depends on: `production/epics/castle-architect/story-001-irregular-quad-grid.md`, `production/epics/castle-architect/story-004-enemy-pathfinding.md`, `production/epics/castle-architect/story-013-overhangs-auto-columns.md`, `production/epics/castle-architect/story-016-placement-refusal-reasons.md`
 - Unlocks: `production/epics/castle-architect/story-029-moat-drawbridge.md`
+
+## Completion Notes
+**Completed**: 2026-12-05
+**Criteria**: 8/8 closed (AC-1 to AC-3 and AC-5 to AC-6 on the owner's yes on the dual-grid build; AC-4 by four passing pathfinding tests and the owner's yes; AC-7 by `_terrainEnabled: 0` in the preview scenes)
+**Deviations**: ADVISORY — AC-8 screenshots (`production/qa/evidence/story-028-terrain-elevation/`) were captured 2026-12-02 on the removed tile-piece castle, have no stamp, and were accepted by the owner as they are. ADVISORY — AC-5 (tower range on terrain) and walkers on the slope have no test or retained image in the dual-grid build. The five open questions above stay as notes.
+**Test Evidence**: waived at qa.level minimal; EditMode suite 73/73 passed (2026-12-05, from story 039's results) including the terrain pathfinding tests; screenshots as above
+**Reviewed by**: self, no independent review
+
+## Calls beyond the design
+- Heights are absolute levels: a block on a terrace sits at that level (`VertexCastleState.GroundLevel`, `DualCastleView`) · kept 2026-12-05
+- The build level cap stays absolute (`BuildSettings.HeightStepCount`, 6); `max_terrain_levels` capped at 3 · kept 2026-12-05
+- Terrain tuning lives in `GridSettings` / `PathfindingSettings` fields, not a JSON file; hill radius 3.2, terrain level height 0.36 · kept 2026-12-05
+- Terrain level height must equal `BuildSettings.BlockHeight` by hand; nothing enforces it · kept 2026-12-05
+- Walkers cannot drop two levels either (`EnemyPathfinder.StepCost`) · kept 2026-12-05
+- Rocks and cliffs cost a huge amount rather than being a hard block (`EnemyPathfinder.ImpassableCost`) · kept 2026-12-05
+- Rocks keep a terrain level and are never a gate · kept 2026-12-05
+- Demo stages stay on flat maps · kept 2026-12-05

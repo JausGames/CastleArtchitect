@@ -46,7 +46,7 @@ The MVP items of the brief, in its build order (stories 001–013), then the bri
 | 025 | Cutaway view by level | UI | Ready (retarget) | N/A |
 | 026 | Castle stats panel | UI | Ready (retarget) | N/A |
 | 027 | Save/load and blueprints | Integration | Superseded by story 035 | N/A |
-| 028 | Terrain: elevation and rocks | Integration | In Review | N/A |
+| 028 | Terrain: elevation and rocks | Integration | Complete | N/A |
 | 029 | Moat and drawbridge | Integration | Draft (re-plan) | N/A |
 | 030 | Automatic decor: banners, torches, trees | Visual/Feel | Draft (re-plan) | N/A |
 | 031 | Dual-grid vertex placement (sandbox) | Integration | Complete | N/A |
@@ -59,7 +59,7 @@ The MVP items of the brief, in its build order (stories 001–013), then the bri
 | 038 | Painting tools on grid points | Integration | Complete | N/A |
 | 039 | Remove the cell model and re-plan cell-based stories | Config/Data | Complete | N/A |
 | 040 | Overhangs and support columns on grid points | Integration | Draft | N/A |
-| 041 | Authored meshes per dual-grid case | Visual/Feel | Draft | N/A |
+| 041 | Authored meshes per dual-grid case (first slice: wall modules) | Visual/Feel | Ready (waits on 039) | N/A |
 
 
 ## Re-plan decisions (story 039, 2026-12-05)
