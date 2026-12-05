@@ -1,9 +1,9 @@
 # Game Brief: Castle Architect
 
-**One-sentence pitch:** Paint one kind of building onto an organic, irregular grid and watch it assemble itself into walls, houses, towers and gates from the shape you paint, then press *Test* and see whether it survives the siege.
+**One-sentence pitch:** Paint one kind of building onto the points of an organic, irregular grid and watch it assemble itself into walls, houses, towers and gates from the shape you paint, then press *Test* and see whether it survives the siege.
 
 ## Core loop
-- **Build:** paint and stack blocks of a single building type (plus the one keep); the tile solver decides from the shape what each cell becomes
+- **Build:** paint and stack blocks of a single building type (plus the one keep); blocks sit on grid points, and the shape you paint decides what each part of the castle becomes
 - **Test:** a wave spawns at the map edge, paths toward the keep, attacks whatever blocks the way; towers fire automatically
 - **Review:** damaged blocks show where it broke; reshape and run the next wave
 
@@ -15,14 +15,14 @@
 ## MVP — what must exist to be the game
 1. Deterministic irregular quad grid (hex → triangles → quads → subdivide → relax) with ground mesh
 2. Click to add/remove one building block (plus the single keep) on the ground or on top of other blocks, with undo/redo and an orbit camera
-3. Tile solver that picks each cell's piece from context at its level:
-   - **Tower:** no neighbour at that level.
-   - **Wall:** a thin line with no fully surrounded vertex.
-   - **House:** a cell touching a fully surrounded vertex.
-   - **Gate:** an empty ground-level cell between walls on two opposite sides (a closed door; cells above may be built over it).
+3. Shape classification on grid points (the dual grid): each cell's geometry comes from which of its corner points are occupied, and each point's role is read from its neighbours at its level:
+   - **Tower:** a point with no neighbour at that level.
+   - **Wall:** a thin line of points with no fully surrounded point.
+   - **House:** a point that is fully surrounded.
+   - **Gate:** an empty ground point with exactly two non-adjacent wall neighbours (a closed door; points above may be built over it).
    - **Roof/cap/walkway:** the top of a house gets a roof, a tower gets a cap, a wall top is a walkway.
-   - Mechanics: corner-occupancy lookup, side matching, cheapest valid piece, incremental.
-4. Enemy pathfinding on the quad graph; walls, houses and towers block, gates are breakable weak points
+   - Mechanics: corner-occupancy lookup per dual cell, procedural dual mesh tinted by shape, incremental.
+4. Enemy pathfinding on the point graph; walls, houses and towers block, gates are breakable weak points
 5. Build → Test → Review phases with a wave spawner (one walker enemy type)
 6. Block and keep health, breaches, and win/lose
 7. Towers (isolated at their level) shoot automatically, with range that grows with height
@@ -59,8 +59,8 @@ Stories 014–030 in `production/epics/castle-architect/`. Each one ties the bui
 
 ## Out of scope — not building this
 - Separate tower, wall or gate block types: the shape is always inferred
-- Corner-driven partial cells like Townscaper in the main game (a sandbox experiment exists, see below); a roof/walkway toggle
-- Walkable thick ramparts (a wall two cells wide becomes a house); furnished interiors
+- A roof/walkway toggle
+- Walkable thick ramparts (a wall two points wide becomes a house); furnished interiors
 - Climber and ram enemy types; gates that open for the player
 - Resources, repair costs, economy (building is free in the MVP)
 - Player control during a siege (watch only)
@@ -68,12 +68,12 @@ Stories 014–030 in `production/epics/castle-architect/`. Each one ties the bui
 - Final audio; player-placed decor (decor is automatic, see item 28); the "sticky" anti-flicker module selection
 - Any decompiled Townscaper code or assets
 
-**Sandbox experiment (story 031):** dual-grid vertex placement is built in isolation under `Assets/Scripts/DualGrid/` with its own scene. It touches no shipped system; if rejected, deleting that folder removes it. Migrating the main game to it is a separate future decision.
+**The dual grid is the build model (migration done, stories 032–039; decided 2026-12-03).** Blocks sit on grid points and each cell's geometry comes from its occupied corners. The earlier cell and tile-piece model has been removed. Decisions: old cell-based saves are not converted (new major save version); the castle uses the procedural dual mesh tinted by shape until authored meshes are built (story 041). Story 039 re-planned the tile-piece features (items 12–28) for the dual grid: retargeted (014, 017, 023, 025, 026), re-planned (019, 020, 022, 029, 030), superseded (021 cell version, 024 by 038, 027 by 035), kept (028), plus new stories 040 (overhangs and columns on points) and 041 (authored meshes per dual case).
 
 ## Build order
 1. Grid generation and relaxation (done)
 2. Block placement and stacking (done)
-3. The context-driven tile solver, the riskiest step: does painting produce a castle?
+3. The context-driven shape classifier, the riskiest step: does painting produce a castle? (Built first on cells, now on grid points.)
 4. Pathfinding with walls as obstacles
 5. Phases, wave spawner, health and breaches
 6. Towers

@@ -8,6 +8,10 @@
 > **Manifest Version**: N/A (minimal — no control manifest)
 > **Last Updated**: 2026-12-02
 
+## Re-plan decision (story 039, 2026-12-05)
+
+**Decision**: Retarget. Retarget to the vertex path from story 036. Build the preview on the point graph, not the quad path.
+
 ## Context
 
 **GDD**: `design/game-brief.md`

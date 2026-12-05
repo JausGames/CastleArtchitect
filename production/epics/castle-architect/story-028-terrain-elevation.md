@@ -8,6 +8,10 @@
 > **Manifest Version**: N/A (minimal — no control manifest)
 > **Last Updated**: 2026-12-02
 
+## Re-plan decision (story 039, 2026-12-05)
+
+**Decision**: Kept. Kept as built. Terrain vertex rules come from story 032.
+
 ## Context
 
 **GDD**: `design/game-brief.md`

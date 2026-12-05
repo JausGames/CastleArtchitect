@@ -4,7 +4,7 @@ using CastleArchitect.DualGrid;
 namespace CastleArchitect.Building
 {
     /// <summary>
-    /// One vertex of a multi-vertex action (story 032, mirrors <see cref="BlockEdit"/>): place a block type and colour,
+    /// One vertex of a multi-vertex action (story 032): place a block type and colour,
     /// or remove the block. A repaint is a placement of the block's own type in the new colour.
     /// </summary>
     public readonly struct VertexEdit

@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using CastleArchitect.Building;
 using CastleArchitect.Grid;
-using CastleArchitect.TileSolver;
+using CastleArchitect.View;
 using UnityEngine;
 
 namespace CastleArchitect.DualGrid

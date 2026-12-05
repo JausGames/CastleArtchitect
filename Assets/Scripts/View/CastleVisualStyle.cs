@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace CastleArchitect.TileSolver
+namespace CastleArchitect.View
 {
     /// <summary>Shared miniature palette and reusable low-poly meshes for resolved pieces.</summary>
     internal static class CastleVisualStyle

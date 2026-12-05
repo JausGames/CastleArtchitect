@@ -251,14 +251,13 @@ namespace CastleArchitect.UI
 
         private void OpenSaveBlueprint()
         {
-            if (_placement.Selection.Count == 0)
+            if (_placement.SelectionCount == 0)
             {
                 ShowNote("Nothing selected: Ctrl+drag a box first", ClayIcon.Refused);
                 return;
             }
             var copy = new BuildClipboard();
-            int copied = copy.Copy(_placement.State, _placement.Selection, _placement.ToolGeometry,
-                _placement.ToolSettings.ClipboardMaxCells);
+            int copied = _placement.CopySelectionTo(copy);
             if (copied == 0)
             {
                 ShowNote("No blocks in the selection", ClayIcon.Refused);

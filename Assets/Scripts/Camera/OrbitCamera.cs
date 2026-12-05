@@ -13,9 +13,9 @@ namespace CastleArchitect.View
         [Range(10f, 89f)] [SerializeField] private float _pitch = 55f;
         [Min(1f)] [SerializeField] private float _distance = 26f;
         [Min(0.01f)] [SerializeField] private float _orbitSensitivity = 0.16f;
-        [Min(0.01f)] [SerializeField] private float _zoomSensitivity = 0.05f;
-        [Min(1f)] [SerializeField] private float _minimumDistance = 8f;
-        [Min(1f)] [SerializeField] private float _maximumDistance = 50f;
+        [Min(0.01f)] [SerializeField] private float _zoomSensitivity = 0.2f;
+        [Min(1f)] [SerializeField] private float _minimumDistance = 4f;
+        [Min(1f)] [SerializeField] private float _maximumDistance = 20f;
 
         /// <summary>Set the scene object around which the view rotates.</summary>
         public void SetTarget(Transform target) => _target = target;

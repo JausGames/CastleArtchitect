@@ -1,8 +1,6 @@
 using System;
 using CastleArchitect.Grid;
-using CastleArchitect.TileSolver.Editor;
 using UnityEditor;
-using UnityEditor.Build.Reporting;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering.Universal;
@@ -11,15 +9,13 @@ namespace CastleArchitect.View.Editor
 {
     /// <summary>
     /// Editor helpers for the per-state lighting (story 009): sets up the URP renderer (SSAO feature, soft shadows),
-    /// adds the <see cref="StateLightingController"/> to a scene, and builds the gallery player.
+    /// adds the <see cref="StateLightingController"/> to a scene.
     /// </summary>
     public static class StateLightingBuild
     {
         private const string DataPath = "Assets/Data/Lighting/LightingProfiles.json";
         private const string RendererPath = "Assets/Settings/URP-Renderer.asset";
         private const string PipelinePath = "Assets/Settings/URP-Pipeline.asset";
-        private const string GalleryScenePath = "Assets/Scripts/TileSolver/BuildingGallery.unity";
-        private const string GalleryPlayerPath = "Builds/BuildingGallery/BuildingGallery.exe";
 
         /// <summary>
         /// Make the URP renderer ready: soft shadows on in the pipeline asset, and one SSAO renderer feature whose
@@ -131,26 +127,6 @@ namespace CastleArchitect.View.Editor
                 throw new InvalidOperationException("Unknown lighting state: " + initialState);
             EditorUtility.SetDirty(controller);
             return controller;
-        }
-
-        /// <summary>Create the building gallery scene (Menu state) and build a Windows player of it for screenshots.</summary>
-        [MenuItem("Castle Architect/Lighting/Build Gallery Player")]
-        public static void BuildGalleryPlayer()
-        {
-            Building.Editor.BlockPlacementPreviewBuild.CreatePreviewScene();
-            TileSolverPreviewBuild.CreatePreviewScene();
-            TileSolverPreviewBuild.CreateBuildingGallery();
-            var options = new BuildPlayerOptions
-            {
-                scenes = new[] { GalleryScenePath },
-                locationPathName = GalleryPlayerPath,
-                target = BuildTarget.StandaloneWindows64,
-                options = BuildOptions.None
-            };
-            BuildReport report = BuildPipeline.BuildPlayer(options);
-            if (report.summary.result != BuildResult.Succeeded)
-                throw new InvalidOperationException("Gallery player build failed: " + report.summary.result);
-            Debug.Log("Gallery player built: " + GalleryPlayerPath);
         }
     }
 }

@@ -68,7 +68,7 @@ Nothing is thinner than 0.05 world units (art bible 3.1), so a very small height
 | `crown_height` | blocks | Height of the crown band, whose top is the top of the shaft (under the platform and crenels). |
 | `crown_radius_over_shaft` | multiple of shaft radius | How far the crown band stands out of the shaft. Keep below the platform's 1.24. |
 | `soot_merlon_count` | crenels | Crenels stained, centred on the one facing the first shot. Odd values stay centred. |
-| `soot_ring_radius` | shaft | Distance of a crenel's centre from the tower axis. Matches the crenels `TileSolverView.DrawTower` builds (0.52). |
+| `soot_ring_radius` | shaft | Distance of a crenel's centre from the tower axis. Matches the crenel ring of an exposed tower top (0.52). |
 | `soot_radial_size`, `soot_tangent_size` | shaft | Crenel size outward and along the ring. Matches `DrawTower` (0.23, 0.16). |
 | `soot_height` | blocks | Crenel height. Matches `DrawTower` (0.22). |
 | `soot_lift` | blocks | Height of the crenel centres above the tower top. Matches `DrawTower` (0.20). |

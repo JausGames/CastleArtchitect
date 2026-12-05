@@ -526,9 +526,9 @@ MonoBehaviour:
   _pitch: 62
   _distance: 25
   _orbitSensitivity: 0.16
-  _zoomSensitivity: 0.05
-  _minimumDistance: 8
-  _maximumDistance: 50
+  _zoomSensitivity: 0.2
+  _minimumDistance: 4
+  _maximumDistance: 20
 --- !u!4 &1632144599
 Transform:
   m_ObjectHideFlags: 0

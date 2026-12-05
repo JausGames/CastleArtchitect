@@ -43,7 +43,6 @@ namespace CastleArchitect.Building
         private VertexCastleState _vertexState;
         private PlacementHoverPreview _hoverPreview;
         private BuildToolSettings _toolSettings;
-        private BuildToolGeometry _geometry;
         private VertexBuildTools _vertexTools;
         private BuildTool _tool = BuildTool.Brush;
         private MirrorAxis _mirror = MirrorAxis.Off;
@@ -65,7 +64,6 @@ namespace CastleArchitect.Building
         private string _strokeTypeId;
         private Vector2 _previousStrokePosition;
         private readonly HashSet<VertexAddress> _strokeVisited = new HashSet<VertexAddress>();
-        private readonly List<CellAddress> _noSelection = new List<CellAddress>();
         private readonly Vector2[] _corners = new Vector2[4];
         private Func<Vector2, bool> _additionalHudHitTest;
         private bool _editingAllowed = true;
@@ -75,9 +73,6 @@ namespace CastleArchitect.Building
 
         /// <summary>The vertex castle being edited; null until the scene starts.</summary>
         public VertexCastleState VertexState => _vertexState;
-
-        /// <summary>Stand-in for the retired cell castle (story 039): always null, so cell-model systems stay idle.</summary>
-        public CastleState State => null;
 
         /// <summary>The block palette in use: one Building type plus the Keep.</summary>
         public BlockPalette Palette => _palette;
@@ -90,12 +85,6 @@ namespace CastleArchitect.Building
 
         /// <summary>Tuning for the painting tools, from <c>BuildTools.json</c> (used again by story 038).</summary>
         public BuildToolSettings ToolSettings => _toolSettings;
-
-        /// <summary>Stand-in for the cell painting tools' geometry (story 038): null.</summary>
-        public BuildToolGeometry ToolGeometry => _geometry;
-
-        /// <summary>Stand-in for the box selection (story 038): always empty.</summary>
-        public IReadOnlyList<CellAddress> Selection => _noSelection;
 
         /// <summary>The hover outline the tower range rings follow (story 037).</summary>
         internal PlacementHoverPreview HoverPreview => _hoverPreview;
@@ -112,6 +101,21 @@ namespace CastleArchitect.Building
         /// <summary>The painting tools on grid points (story 038); null until the scene starts.</summary>
         public VertexBuildTools VertexTools => _vertexTools;
 
+        /// <summary>Number of grid points in the current Ctrl+drag box selection (story 038).</summary>
+        public int SelectionCount => _selection.Count;
+
+        /// <summary>
+        /// Copy the blocks standing on the selected grid points into <paramref name="clipboard"/> (used by the save-blueprint
+        /// panel, story 027 on the vertex model). Returns how many blocks were copied; 0 with no selection or no blocks.
+        /// </summary>
+        public int CopySelectionTo(BuildClipboard clipboard)
+        {
+            if (clipboard == null) throw new ArgumentNullException(nameof(clipboard));
+            if (_vertexState == null || _selection.Count == 0) return 0;
+            return clipboard.CopyVertices(_vertexState, _selection, _selectionLevel, _vertexTools,
+                _toolSettings.ClipboardMaxCells);
+        }
+
         /// <summary>
         /// Start pasting a blueprint (story 027): its entries replace the clipboard, and the next click places them as one
         /// undo step, exactly like Ctrl+V. Returns false, changing nothing, when editing is off or there are no entries.
@@ -124,8 +128,6 @@ namespace CastleArchitect.Building
             return true;
         }
 
-        /// <summary>Stand-in for the tile solver's placeholder switch (retired by story 039): does nothing.</summary>
-        public void SetPlaceholderRendering(bool enabled) { }
 
         /// <summary>Turn all placement, removal, undo and hover off or on (the siege locks building during Test).</summary>
         public void SetEditingAllowed(bool allowed)
@@ -178,7 +180,6 @@ namespace CastleArchitect.Building
             if (_buildTools == null)
                 Debug.LogWarning("Block placement has no BuildTools.json: the painting tools use their default tuning.");
             _toolSettings = BuildToolSettings.Parse(_buildTools != null ? _buildTools.text : null);
-            _geometry = new BuildToolGeometry(grid, topology);
             _vertexTools = new VertexBuildTools(grid, _vertexState, _toolSettings);
             if (_seedPreviewBlocks) SeedPreviewBlocks(topology);
         }
@@ -225,7 +226,7 @@ namespace CastleArchitect.Building
                 if (keyboard.cKey.wasPressedThisFrame)
                 {
                     if (control) CopySelection();
-                    else _selectedColorIndex = (_selectedColorIndex + 1) % CastleArchitect.TileSolver.CastleVisualStyle.ColorCount;
+                    else _selectedColorIndex = (_selectedColorIndex + 1) % CastleArchitect.View.CastleVisualStyle.ColorCount;
                 }
                 if (control && keyboard.vKey.wasPressedThisFrame) BeginPaste();
                 if (!control)
@@ -837,7 +838,7 @@ namespace CastleArchitect.Building
                 "L line  B box  F fill  M mirror: " + _tool + ", " + _mirror,
                 "Alt: pick  Ctrl+drag: select  Ctrl+C / V",
                 "C: color " + (_selectedColorIndex + 1) + "/" +
-                    CastleArchitect.TileSolver.CastleVisualStyle.ColorCount,
+                    CastleArchitect.View.CastleVisualStyle.ColorCount,
                 "G: grid " + (_gridRenderer.GridVisible ? "on" : "off")
             };
             float smallLine = ClayUi.S(ClayUi.Tuning.SmallLine);

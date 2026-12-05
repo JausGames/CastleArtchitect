@@ -8,6 +8,10 @@
 > **Manifest Version**: N/A (minimal — no control manifest)
 > **Last Updated**: 2026-12-02
 
+## Re-plan decision (story 039, 2026-12-05)
+
+**Decision**: Kept as built; follow-up. Cell overhangs and columns are complete history. Overhangs on points are re-planned as new story 040 (a block with no support needs a neighbour at its level; columns under spans).
+
 ## Context
 
 **GDD**: `design/game-brief.md`

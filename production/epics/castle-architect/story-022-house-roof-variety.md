@@ -1,12 +1,16 @@
 # Story 022: House and roof variety
 
 > **Epic**: castle-architect
-> **Status**: In Review (code complete, untested)
+> **Status**: Draft (re-plan needed, story 039)
 > **Layer**: Presentation
 > **Type**: Visual/Feel
 > **Estimate**: L
 > **Manifest Version**: N/A (minimal — no control manifest)
 > **Last Updated**: 2026-12-02
+
+## Re-plan decision (story 039, 2026-12-05)
+
+**Decision**: Re-plan. Re-plan: houses and roofs come from dual roof faces, not tile pieces. The cell version is superseded. Rewrite acceptance criteria before building.
 
 ## Context
 

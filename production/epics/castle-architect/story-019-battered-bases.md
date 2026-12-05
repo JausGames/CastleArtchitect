@@ -1,12 +1,16 @@
 # Story 019: Battered bases: tall walls need a wider footing
 
 > **Epic**: castle-architect
-> **Status**: Ready
+> **Status**: Draft (re-plan needed, story 039)
 > **Layer**: Core
 > **Type**: Logic
 > **Estimate**: M
 > **Manifest Version**: N/A (minimal — no control manifest)
 > **Last Updated**: 2026-12-02
+
+## Re-plan decision (story 039, 2026-12-05)
+
+**Decision**: Re-plan. Re-plan for the dual mesh: wider ground-level quarters. Rewrite acceptance criteria before building. Mesh work may depend on new story 041.
 
 ## Context
 

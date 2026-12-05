@@ -1,5 +1,5 @@
 using UnityEngine;
-using CastleArchitect.TileSolver;
+using CastleArchitect.View;
 
 namespace CastleArchitect.Siege
 {
@@ -11,7 +11,7 @@ namespace CastleArchitect.Siege
     /// </summary>
     internal sealed class TowerMarkView
     {
-        private const int Crenels = 8; // the ring of merlons TileSolverView.DrawTower builds on an exposed tower top
+        private const int Crenels = 8; // the ring of merlons on an exposed tower top
 
         private readonly SiegeLookSettings.MarkLook _look;
         private readonly Material _gold;

@@ -1,12 +1,16 @@
 # Story 027: Save/load and blueprints
 
 > **Epic**: castle-architect
-> **Status**: In Review (code complete, untested)
+> **Status**: Superseded by story 035
 > **Layer**: Feature
 > **Type**: Integration
 > **Estimate**: M
 > **Manifest Version**: N/A (minimal — no control manifest)
 > **Last Updated**: 2026-12-02
+
+## Re-plan decision (story 039, 2026-12-05)
+
+**Decision**: Superseded. The vertex save format (035) replaces the cell format.
 
 ## Context
 

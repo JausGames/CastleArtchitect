@@ -8,6 +8,10 @@
 > **Manifest Version**: N/A (minimal — no control manifest)
 > **Last Updated**: 2026-12-02
 
+## Re-plan decision (story 039, 2026-12-05)
+
+**Decision**: Retarget. Retarget: a gate is a vertex between two tower vertices (the rule decided 2026-12-03: an empty ground point with exactly two non-adjacent wall neighbours).
+
 ## Context
 
 **GDD**: `design/game-brief.md`

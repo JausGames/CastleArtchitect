@@ -1,12 +1,16 @@
 # Story 030: Automatic decor: banners, torches, trees
 
 > **Epic**: castle-architect
-> **Status**: Ready
+> **Status**: Draft (re-plan needed, story 039)
 > **Layer**: Presentation
 > **Type**: Visual/Feel
 > **Estimate**: M
 > **Manifest Version**: N/A (minimal — no control manifest)
 > **Last Updated**: 2026-12-02
+
+## Re-plan decision (story 039, 2026-12-05)
+
+**Decision**: Re-plan. Re-plan automatic decor for the dual mesh. Rewrite acceptance criteria before building.
 
 ## Context
 

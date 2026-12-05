@@ -2,7 +2,6 @@ using System;
 using CastleArchitect.Building;
 using CastleArchitect.Building.Editor;
 using CastleArchitect.Grid;
-using CastleArchitect.TileSolver.Editor;
 using CastleArchitect.UI;
 using UnityEditor;
 using UnityEditor.Build.Reporting;
@@ -31,13 +30,8 @@ namespace CastleArchitect.Siege.Editor
         [MenuItem("Castle Architect/Siege/Create Preview Scene")]
         public static void CreatePreviewScene()
         {
-            // Reuses the placement preview's grid, camera, light, palette and materials, then the tile solver's pieces
-            // (this rewrites TileSolverPreview.unity and its catalog), then saves under a new path.
+            // Reuses the placement preview's grid, camera, light, palette and materials, then saves under a new path.
             BlockPlacementPreviewBuild.CreatePreviewScene();
-            TileSolverPreviewBuild.CreatePreviewScene();
-            // Story 037: the castle is drawn by the DualCastleView; the quad-model tile solver cannot run on a vertex castle.
-            foreach (var solver in UnityEngine.Object.FindObjectsByType<CastleArchitect.TileSolver.TileSolverView>(FindObjectsSortMode.None))
-                UnityEngine.Object.DestroyImmediate(solver.gameObject);
 
             var placement = UnityEngine.Object.FindFirstObjectByType<BlockPlacementController>();
             var grid = UnityEngine.Object.FindFirstObjectByType<GridRenderer>();

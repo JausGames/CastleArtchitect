@@ -8,7 +8,7 @@ namespace CastleArchitect.DualGrid
     /// <summary>
     /// Vertex occupancy for the dual-grid sandbox (story 031, <c>design/game-brief.md</c> sandbox note). A block sits on
     /// a grid vertex at a level; each quad derives its geometry only from which of its corners are occupied. Pure C#:
-    /// separate from <c>CastleState</c>, which stays keyed by cell.
+    /// keyed by dual cell.
     /// </summary>
     public sealed class DualGridState
     {

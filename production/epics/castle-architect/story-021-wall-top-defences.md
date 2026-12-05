@@ -1,12 +1,16 @@
 # Story 021: Wall-top defences: arrow slits, hoardings, machicolations
 
 > **Epic**: castle-architect
-> **Status**: In Review (tested 2026-12-02; hoarding fix applied; criterion 5 and 6 open)
+> **Status**: Superseded by a dual-mesh re-plan (story 039)
 > **Layer**: Presentation
 > **Type**: Visual/Feel
 > **Estimate**: M
 > **Manifest Version**: N/A (minimal — no control manifest)
 > **Last Updated**: 2026-12-02
+
+## Re-plan decision (story 039, 2026-12-05)
+
+**Decision**: Superseded; re-plan. The cell/tile-piece version is closed as superseded. Wall-top defences are re-planned for the dual mesh as a new story once 041 settles the mesh approach.
 
 ## Context
 

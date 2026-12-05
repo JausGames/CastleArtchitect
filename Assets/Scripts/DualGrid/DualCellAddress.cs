@@ -3,8 +3,7 @@ using System;
 namespace CastleArchitect.DualGrid
 {
     /// <summary>
-    /// One quad at one level in the dual-grid sandbox (story 031). Kept apart from <c>CellAddress</c> on purpose, so the
-    /// cell-occupancy model and the vertex-occupancy model cannot be mixed up.
+    /// One quad at one level in the dual-grid sandbox (story 031).
     /// </summary>
     public readonly struct DualCellAddress : IEquatable<DualCellAddress>
     {

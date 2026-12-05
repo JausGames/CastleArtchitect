@@ -7,7 +7,7 @@ localised later.
 | Key | Meaning |
 |---|---|
 | `max_length` | Longest allowed line, in characters (40: one line in the clay tooltip). |
-| `reasons[].id` | A `PlacementRefusal` value name in `CastleState.cs`, exactly. |
+| `reasons[].id` | A `PlacementRefusal` value name in `PlacementRefusal.cs`, exactly. |
 | `reasons[].text` | The line the player reads. Sentence case, no full stop, at most `max_length` characters. |
 
 Every `PlacementRefusal` value except `None` needs a line. `Castle Architect/Building/Validate Placement Reasons` fails on

@@ -8,8 +8,8 @@ namespace CastleArchitect.Building
     /// <summary>
     /// The main-game castle on the dual grid (story 032, <c>design/game-brief.md</c>): a block sits on a grid vertex at a
     /// level, with a type and colour, and each quad draws itself from which of its corners are filled. Combines what
-    /// <see cref="DualGridState"/> (story 031) does with what <see cref="CastleState"/> offers: keep, edit batches,
-    /// strokes, undo/redo, capture/restore. Pure C#; <see cref="CastleState"/> is untouched. A vertex's level 0 is its
+    /// <see cref="DualGridState"/> (story 031) does with what the retired cell castle offered: keep, edit batches,
+    /// strokes, undo/redo, capture/restore. Pure C#. A vertex's level 0 is its
     /// own ground (<see cref="GroundLevel"/>), so levels are relative to the terrain under the vertex.
     /// </summary>
     public sealed class VertexCastleState
@@ -43,6 +43,11 @@ namespace CastleArchitect.Building
         private readonly Stack<Command> _redo = new Stack<Command>();
         private readonly HashSet<DualCellAddress> _deferredCells = new HashSet<DualCellAddress>();
         private readonly HashSet<int> _deferredVertices = new HashSet<int>();
+        // Story 040: columns are derived from the blocks after every change (SupportRule) and never saved or put in undo.
+        // During the Test phase they are frozen: no new ones appear, and a destroyed one stays broken (AC-9).
+        private HashSet<VertexAddress> _columns = new HashSet<VertexAddress>();
+        private HashSet<VertexAddress> _siegeColumns;
+        private readonly HashSet<VertexAddress> _brokenColumns = new HashSet<VertexAddress>();
         private Dictionary<VertexAddress, Change> _strokeChanges;
         private VertexAddress _keepVertex;
         private bool _deferEvents;
@@ -121,6 +126,89 @@ namespace CastleArchitect.Building
         /// <summary>Stable type identifier of the singular keep.</summary>
         public string KeepTypeId => _keepTypeId;
 
+        /// <summary>The derived support columns (story 040): points with no block that hold up the block above them.</summary>
+        public IReadOnlyCollection<VertexAddress> Columns => _columns;
+
+        /// <summary>Whether a derived column stands at the address.</summary>
+        public bool IsColumn(VertexAddress vertex) => _columns.Contains(vertex);
+
+        /// <summary>
+        /// The columns that placing a block at <paramref name="vertex"/> would add (not already standing), for the hover
+        /// preview. Uses the same <see cref="SupportRule.ComputeColumns"/> as the castle itself.
+        /// </summary>
+        public List<VertexAddress> PreviewColumnsAdded(VertexAddress vertex)
+        {
+            var blocks = new HashSet<VertexAddress>(_blocks.Keys) { vertex };
+            HashSet<VertexAddress> after = SupportRule.ComputeColumns(_topology, blocks, _settings.MaxOverhang);
+            after.ExceptWith(_columns);
+            var added = new List<VertexAddress>(after);
+            added.Sort((a, b) => a.Level != b.Level ? a.Level.CompareTo(b.Level) : a.VertexIndex.CompareTo(b.VertexIndex));
+            return added;
+        }
+
+        /// <summary>
+        /// The siege starts (Test phase): the columns standing now are frozen. No new column appears until
+        /// <see cref="EndSiege"/> or <see cref="Restore"/>, and a column destroyed through <see cref="BreakColumn"/> stays broken.
+        /// </summary>
+        public void BeginSiege()
+        {
+            _siegeColumns = new HashSet<VertexAddress>(_columns);
+            _brokenColumns.Clear();
+        }
+
+        /// <summary>The siege ends: forget the frozen and broken columns and derive columns from the blocks again.</summary>
+        public void EndSiege()
+        {
+            if (_siegeColumns == null && _brokenColumns.Count == 0) return;
+            _siegeColumns = null;
+            _brokenColumns.Clear();
+            RefreshColumnsAndRaise();
+        }
+
+        /// <summary>
+        /// A walker destroyed the ground column at <paramref name="vertex"/>: the ground-level run of its column segments is
+        /// broken for the rest of the siege, then every block that no longer meets the reach rule falls
+        /// (<see cref="CollapseUnsupported"/>). Returns false when no ground column stands there.
+        /// </summary>
+        public bool BreakColumn(int vertex)
+        {
+            if (_siegeColumns == null || !_columns.Contains(new VertexAddress(vertex, 0))) return false;
+            for (int level = 0; _columns.Contains(new VertexAddress(vertex, level)); level++)
+                _brokenColumns.Add(new VertexAddress(vertex, level));
+            RefreshColumnsAndRaise();
+            CollapseUnsupported();
+            return true;
+        }
+
+        /// <summary>
+        /// Remove, with <see cref="TryDemolish"/> (no undo history), every block that no longer meets the reach rule given the
+        /// columns standing now, repeating until nothing is unsupported (story 040 AC-9). The keep stays. Events are raised
+        /// once. Returns how many blocks fell.
+        /// </summary>
+        public int CollapseUnsupported()
+        {
+            int fallen = 0;
+            bool wasDeferring = _deferEvents;
+            _deferEvents = true;
+            try
+            {
+                bool progress = true;
+                while (progress)
+                {
+                    progress = false;
+                    foreach (VertexAddress block in SupportRule.FindUnsupported(_topology, _blocks.Keys, _columns,
+                                 _settings.MaxOverhang))
+                        if (TryDemolish(block)) { fallen++; progress = true; }
+                }
+            }
+            finally
+            {
+                _deferEvents = wasDeferring;
+                if (!wasDeferring) FlushDeferredEvents();
+            }
+            return fallen;
+        }
+
         /// <summary>Whether a block stands at the address.</summary>
         public bool Contains(VertexAddress vertex) => _blocks.ContainsKey(vertex);
 
@@ -154,9 +242,10 @@ namespace CastleArchitect.Building
             for (int corner = 0; corner < 4; corner++)
             {
                 int vertex = corners[corner];
-                if (_blocks.ContainsKey(new VertexAddress(vertex, cell.Level))) here |= 1 << corner;
-                if (_blocks.ContainsKey(new VertexAddress(vertex, cell.Level + 1))) above |= 1 << corner;
-                if (_blocks.ContainsKey(new VertexAddress(vertex, cell.Level - 1))) below |= 1 << corner;
+                // A column is solid like a block, so the pier and the deck it holds draw as one closed mass.
+                if (Solid(new VertexAddress(vertex, cell.Level))) here |= 1 << corner;
+                if (Solid(new VertexAddress(vertex, cell.Level + 1))) above |= 1 << corner;
+                if (Solid(new VertexAddress(vertex, cell.Level - 1))) below |= 1 << corner;
             }
             return new DualCellMask((byte)here, (byte)above, (byte)below);
         }
@@ -177,12 +266,30 @@ namespace CastleArchitect.Building
             if (string.IsNullOrWhiteSpace(typeId)) return PlacementRefusal.NoBlockType;
             if (_blocks.TryGetValue(vertex, out BlockRecord existing) && existing.TypeId == _keepTypeId)
                 return PlacementRefusal.KeepCannotBeRemoved;
-            if (typeId == _keepTypeId) return PlacementRefusal.KeepAlreadyHere;
-            if (vertex.Level > 0 && !_blocks.ContainsKey(new VertexAddress(vertex.VertexIndex, vertex.Level - 1)))
+            if (typeId == _keepTypeId)
+            {
+                // AC-10: the keep above level 0 needs a block directly under its point, never a column, never air.
+                if (vertex.Level > 0 && !_blocks.ContainsKey(new VertexAddress(vertex.VertexIndex, vertex.Level - 1)))
+                    return PlacementRefusal.KeepNeedsSolidGround;
+                return PlacementRefusal.KeepAlreadyHere;
+            }
+            // AC-1: a block in the air needs something solid under its point (a block or a column) or a neighbouring point
+            // on its own level that holds a block. How far the air reaches is the support rule's business (SupportRule).
+            if (vertex.Level > 0 && !Solid(new VertexAddress(vertex.VertexIndex, vertex.Level - 1)) &&
+                !HasNeighborOnLevel(vertex))
                 return PlacementRefusal.NothingToHoldIt;
             if (_blocks.ContainsKey(vertex) && existing.TypeId == typeId && existing.ColorIndex == colorIndex)
                 return PlacementRefusal.AlreadyBuilt;
             return PlacementRefusal.None;
+        }
+
+        private bool Solid(VertexAddress vertex) => _blocks.ContainsKey(vertex) || _columns.Contains(vertex);
+
+        private bool HasNeighborOnLevel(VertexAddress vertex)
+        {
+            foreach (int neighbor in _topology.GetVertexNeighbors(vertex.VertexIndex))
+                if (_blocks.ContainsKey(new VertexAddress(neighbor, vertex.Level))) return true;
+            return false;
         }
 
         /// <summary>Place a block, replacing a different type or colour already there. Returns false, changing nothing, when refused.</summary>
@@ -300,6 +407,10 @@ namespace CastleArchitect.Building
         {
             if (snapshot == null) throw new ArgumentNullException(nameof(snapshot));
             EndStroke();
+            // Restoring the snapshot brings the castle and its columns back: the siege's frozen and broken columns are forgotten.
+            bool wasSiege = _siegeColumns != null || _brokenColumns.Count > 0;
+            _siegeColumns = null;
+            _brokenColumns.Clear();
             var changes = new List<Change>();
             foreach (KeyValuePair<VertexAddress, BlockRecord> now in _blocks)
             {
@@ -308,7 +419,11 @@ namespace CastleArchitect.Building
             }
             foreach (KeyValuePair<VertexAddress, BlockRecord> wanted in snapshot.Blocks)
                 if (!_blocks.ContainsKey(wanted.Key)) changes.Add(new Change(wanted.Key, null, wanted.Value));
-            if (changes.Count == 0) return false;
+            if (changes.Count == 0)
+            {
+                if (wasSiege) RefreshColumnsAndRaise();
+                return false;
+            }
 
             var command = new Command(changes.ToArray());
             Apply(command, true);

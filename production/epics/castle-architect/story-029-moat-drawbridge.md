@@ -1,12 +1,16 @@
 # Story 029: Moat and drawbridge
 
 > **Epic**: castle-architect
-> **Status**: Ready
+> **Status**: Draft (re-plan needed, story 039)
 > **Layer**: Feature
 > **Type**: Integration
 > **Estimate**: L
 > **Manifest Version**: N/A (minimal — no control manifest)
 > **Last Updated**: 2026-12-02
+
+## Re-plan decision (story 039, 2026-12-05)
+
+**Decision**: Re-plan. Re-plan moat and drawbridge for the point model. Rewrite acceptance criteria before building.
 
 ## Context
 
