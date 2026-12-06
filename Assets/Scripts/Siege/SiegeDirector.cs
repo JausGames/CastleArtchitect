@@ -41,6 +41,8 @@ namespace CastleArchitect.Siege
         private const string OverhangArgument = "--overhang-demo";
         private const string PathPreviewDemoArgument = "--path-preview-demo";
         private const string PathPreviewValidateArgument = "--path-preview-validate";
+        private const string GatehouseDemoArgument = "--gatehouse-demo";
+        private const string GatehouseValidateArgument = "--gatehouse-validate";
         private const float FarCameraDistance = 6f; // the far camera of art bible 3.3
 
         [SerializeField] private BlockPlacementController _placement;
@@ -68,6 +70,9 @@ namespace CastleArchitect.Siege
 
         /// <summary>The placement controller this director locks during Test.</summary>
         public BlockPlacementController Placement => _placement;
+
+        /// <summary>Damage multiplier of the two towers flanking a gatehouse against walkers attacking it (<c>gatehouse_fire_bonus</c>).</summary>
+        public float GatehouseFireBonus => _waves.GatehouseFireBonus;
 
         /// <summary>The wave spawner; Story 006 reads <see cref="WaveSpawner.Alive"/> and calls <see cref="Walker.Kill"/>.</summary>
         public WaveSpawner Spawner => _spawner;
@@ -174,6 +179,18 @@ namespace CastleArchitect.Siege
             return true;
         }
 
+        /// <summary>
+        /// Screenshot aid (story 017): start a wave, strike grid point <paramref name="vertexIndex"/> with its full health from
+        /// <paramref name="fromDirection"/> (the siege's own strike path, so it breaches and leaves rubble), and end the wave
+        /// into Review.
+        /// </summary>
+        public void BreachForDemo(int vertexIndex, Vector2 fromDirection)
+        {
+            StartWave();
+            OnStrike(vertexIndex, _health.MaxHealthOf(new VertexAddress(vertexIndex, 0)), fromDirection);
+            EndWave(WaveOutcome.Cleared);
+        }
+
         /// <summary>Dismiss the lose screen and go back to Build with the castle as the wave left it.</summary>
         public void AcknowledgeLoss()
         {
@@ -269,6 +286,15 @@ namespace CastleArchitect.Siege
             }
             if (pathDemo != null || pathValidate != null)
                 gameObject.AddComponent<PathPreviewDemoStage>().Begin(this, pathDemo, pathValidate);
+            // "--gatehouse-demo build|review" and "--gatehouse-validate <log path>" (story 017).
+            string gatehouseDemo = null, gatehouseValidate = null;
+            for (int i = 0; i < args.Length - 1; i++)
+            {
+                if (args[i] == GatehouseDemoArgument) gatehouseDemo = args[i + 1];
+                if (args[i] == GatehouseValidateArgument) gatehouseValidate = args[i + 1];
+            }
+            if (gatehouseDemo != null || gatehouseValidate != null)
+                gameObject.AddComponent<GatehouseDemoStage>().Begin(this, gatehouseDemo, gatehouseValidate);
             for (int i = 0; i < args.Length - 1; i++)
             {
                 if (args[i] == PhaseArgument && args[i + 1] == "test" && overhang == null) StartWave();
@@ -336,7 +362,8 @@ namespace CastleArchitect.Siege
             {
                 // The wall or gate the path breaks through; on a path through an open gap, the first block beside it.
                 int target = -1, from = steps[i - 1].VertexIndex;
-                if (steps[i].Kind == PathCellKind.Wall || steps[i].Kind == PathCellKind.Gate) target = steps[i].VertexIndex;
+                if (steps[i].Kind == PathCellKind.Wall || steps[i].Kind == PathCellKind.Gate ||
+                    steps[i].Kind == PathCellKind.Gatehouse) target = steps[i].VertexIndex;
                 else
                     foreach (int next in castle.Topology.GetVertexNeighbors(steps[i].VertexIndex))
                         if (next != castle.KeepVertex.VertexIndex && !IsFreeGround(castle, next)) { target = next; break; }

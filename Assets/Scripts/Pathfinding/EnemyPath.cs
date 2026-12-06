@@ -18,7 +18,9 @@ namespace CastleArchitect.Pathfinding
         /// <summary>The keep, the destination.</summary>
         Keep,
         /// <summary>A support column standing on the ground (story 040): a block of the castle, broken like a wall.</summary>
-        Column
+        Column,
+        /// <summary>A gatehouse (story 017): a gate between two towers, broken like a gate and costed as one.</summary>
+        Gatehouse
     }
 
     /// <summary>One ground-level grid point on a path.</summary>

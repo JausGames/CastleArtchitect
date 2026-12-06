@@ -17,6 +17,8 @@
     "chip_below_fraction": 0.8,
     "crack_below_fraction": 0.4
   },
+  "gatehouse_health": 60,
+  "gatehouse_fire_bonus": 1.5,
   "waves": [
     { "enemy_count": 4,  "spawn_rate": 0.8 },
     { "enemy_count": 7,  "spawn_rate": 1.0 },

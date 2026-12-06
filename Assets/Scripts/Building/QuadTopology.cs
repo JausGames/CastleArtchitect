@@ -20,7 +20,9 @@ namespace CastleArchitect.Building
         /// <summary>The singular keep. It keeps its own piece and is never classified further.</summary>
         Keep,
         /// <summary>A derived support column (story 040): a point with no block that holds up the block above it. Never placed or saved.</summary>
-        Column
+        Column,
+        /// <summary>A gate whose two wall sides each end in a tower within one grid point (story 017). Inferred, never placed.</summary>
+        Gatehouse
     }
 
     /// <summary>Vertex-to-quad and quad-to-quad adjacency of a grid, plus which vertices lie on its border.</summary>

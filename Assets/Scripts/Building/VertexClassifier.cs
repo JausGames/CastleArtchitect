@@ -21,7 +21,9 @@ namespace CastleArchitect.Building
             if (!state.TryGetBlock(vertex, out BlockRecord block))
             {
                 if (state.IsColumn(vertex)) return CellShape.Column; // a ground column is never a gate: it blocks the way
-                return IsGate(state, vertex) ? CellShape.Gate : CellShape.Empty;
+                if (!TryFindGateWalls(state, vertex, out int wallA, out int wallB)) return CellShape.Empty;
+                return HasTowerOnBothSides(state, vertex.VertexIndex, wallA, wallB, out _, out _)
+                    ? CellShape.Gatehouse : CellShape.Gate;
             }
             if (block.TypeId == state.KeepTypeId) return CellShape.Keep;
 
@@ -57,9 +59,43 @@ namespace CastleArchitect.Building
                 ? CellShape.House : CellShape.Wall;
         }
 
-        // Empty, level 0, exactly two Wall neighbours, not adjacent in the cyclic order.
-        private static bool IsGate(VertexCastleState state, VertexAddress vertex)
+        /// <summary>Whether <paramref name="shape"/> is a gate or a gatehouse: an empty point the enemy breaks through.</summary>
+        public static bool IsGateway(CellShape shape) => shape == CellShape.Gate || shape == CellShape.Gatehouse;
+
+        /// <summary>
+        /// The two wall points that frame the gatehouse at <paramref name="vertex"/> and the tower that ends each wall side
+        /// (story 017): the wall point itself when it is tower masonry, otherwise its neighbour along the wall that is. False
+        /// when the vertex is not a gatehouse. Used by the siege for the frame that falls and the towers that fire.
+        /// </summary>
+        public static bool TryGetGatehouse(VertexCastleState state, VertexAddress vertex, out int wallA, out int wallB,
+            out int towerA, out int towerB)
         {
+            wallA = wallB = towerA = towerB = -1;
+            return !state.Contains(vertex) && !state.IsColumn(vertex) &&
+                TryFindGateWalls(state, vertex, out wallA, out wallB) &&
+                HasTowerOnBothSides(state, vertex.VertexIndex, wallA, wallB, out towerA, out towerB);
+        }
+
+        // A wall side ends in a tower: the wall point is tower masonry, or so is a ground block next to it (not the gate).
+        private static bool HasTowerOnBothSides(VertexCastleState state, int gate, int wallA, int wallB, out int towerA,
+            out int towerB) =>
+            (towerA = FindTower(state, gate, wallA)) >= 0 & (towerB = FindTower(state, gate, wallB)) >= 0;
+
+        private static int FindTower(VertexCastleState state, int gate, int wall)
+        {
+            if (Classify(state, new VertexAddress(wall, 0)) == CellShape.Tower) return wall;
+            foreach (int next in state.Topology.GetVertexNeighbors(wall))
+            {
+                var address = new VertexAddress(next, 0);
+                if (next != gate && IsBlock(state, address) && Classify(state, address) == CellShape.Tower) return next;
+            }
+            return -1;
+        }
+
+        // Empty, level 0, exactly two Wall neighbours, not adjacent in the cyclic order.
+        private static bool TryFindGateWalls(VertexCastleState state, VertexAddress vertex, out int wallA, out int wallB)
+        {
+            wallA = wallB = -1;
             if (vertex.Level != 0 || state.IsRock(vertex.VertexIndex)) return false;
             int[] neighbors = state.Topology.GetVertexNeighbors(vertex.VertexIndex);
             int firstWall = -1, secondWall = -1;
@@ -74,7 +110,10 @@ namespace CastleArchitect.Building
             if (secondWall < 0) return false;
             if (secondWall - firstWall == 1) return false;
             bool closedRing = !state.Topology.IsBorderVertex(vertex.VertexIndex);
-            return !(closedRing && firstWall == 0 && secondWall == neighbors.Length - 1);
+            if (closedRing && firstWall == 0 && secondWall == neighbors.Length - 1) return false;
+            wallA = neighbors[firstWall];
+            wallB = neighbors[secondWall];
+            return true;
         }
     }
 }

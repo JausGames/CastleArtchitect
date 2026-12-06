@@ -142,6 +142,13 @@ namespace CastleArchitect.Siege
                 // A column is broken for the rest of the siege, and what it held beyond reach falls (story 040 AC-9).
                 _castle.BreakColumn(vertex.VertexIndex);
             }
+            else if (shape == CellShape.Gatehouse)
+            {
+                // A gatehouse's frame is its two wall points, whatever the shape of their stacks (a tower stack is part of it).
+                VertexClassifier.TryGetGatehouse(_castle, vertex, out int wallA, out int wallB, out _, out _);
+                RemoveStack(new VertexAddress(wallA, 0));
+                RemoveStack(new VertexAddress(wallB, 0));
+            }
             else if (shape == CellShape.Gate)
             {
                 // A gate is the gap between two walls, not a block: its frame falls and the gap opens.
@@ -198,11 +205,14 @@ namespace CastleArchitect.Siege
                 {
                     bool same = _castle.TryGetBlock(vertex, out BlockRecord now)
                         ? now.TypeId == entry.Record.TypeId && now.ColorIndex == entry.Record.ColorIndex
-                        : entry.Record.TypeId == null && _castle.IsColumn(vertex); // a damaged column has no record
+                        // A damaged column or gate has no record; a gate keeps its damage while it stays a gate or gatehouse
+                        // (story 017: a gatehouse that loses a tower is a gate again, with the same damage fraction).
+                        : entry.Record.TypeId == null && (_castle.IsColumn(vertex) ||
+                            VertexClassifier.IsGateway(_castle.Classify(vertex)));
                     if (!same) cleared = _remaining.Remove(vertex);
                 }
                 if (_breaches.Contains(vertex) &&
-                    (_castle.Contains(vertex) || _castle.Classify(vertex) == CellShape.Gate))
+                    (_castle.Contains(vertex) || VertexClassifier.IsGateway(_castle.Classify(vertex))))
                     cleared |= _breaches.Remove(vertex);
                 if (cleared) HealthChanged?.Invoke(vertex);
             }

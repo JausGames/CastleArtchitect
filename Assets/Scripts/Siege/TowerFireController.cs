@@ -180,6 +180,15 @@ namespace CastleArchitect.Siege
             return FlankingRule.IsInAny(_grid.Data, _castle.Topology, tower.Approach, new Vector2(local.x, local.z));
         }
 
+        // Story 017: whether the tower on `towerVertex` is one of the two towers of the gatehouse `walker` is attacking.
+        // Read from the castle as it stands when the shot lands, so a tower removed in flight gives no bonus.
+        private bool FlanksGatehouseUnderAttack(int towerVertex, Walker walker)
+        {
+            if (walker.AttackedVertex < 0) return false;
+            return VertexClassifier.TryGetGatehouse(_castle, new VertexAddress(walker.AttackedVertex, 0), out _, out _,
+                out int towerA, out int towerB) && (towerVertex == towerA || towerVertex == towerB);
+        }
+
         private void ClearMarks(int vertex)
         {
             if (!_marks.TryGetValue(vertex, out TowerMarkView marks)) return;
@@ -289,7 +298,9 @@ namespace CastleArchitect.Siege
                     shot.Body.position += toTarget.normalized * step;
                     continue;
                 }
-                shot.Target.TakeDamage(_settings.DamageAgainst(IsFlanked(shot.TowerVertex, shot.Target)));
+                float damage = _settings.DamageAgainst(IsFlanked(shot.TowerVertex, shot.Target));
+                if (FlanksGatehouseUnderAttack(shot.TowerVertex, shot.Target)) damage *= _director.GatehouseFireBonus;
+                shot.Target.TakeDamage(damage);
                 if (!shot.Target.IsAlive) AddKillMark(shot.TowerVertex); // this shot brought its health to zero: the kill is this tower's
                 RetireShot(shot.Body.gameObject);
                 _shots.RemoveAt(i);

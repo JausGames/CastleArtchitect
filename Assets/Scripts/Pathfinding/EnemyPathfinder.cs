@@ -113,6 +113,7 @@ namespace CastleArchitect.Pathfinding
             switch (castle.Classify(new VertexAddress(vertex, 0)))
             {
                 case CellShape.Gate: return PathCellKind.Gate;
+                case CellShape.Gatehouse: return PathCellKind.Gatehouse;
                 case CellShape.Wall: return PathCellKind.Wall;
                 case CellShape.Tower: return PathCellKind.Tower;
                 case CellShape.House: return PathCellKind.House;
@@ -125,7 +126,8 @@ namespace CastleArchitect.Pathfinding
         {
             switch (kind)
             {
-                case PathCellKind.Gate: return Sanitize(settings.GateBreakCost);
+                case PathCellKind.Gate:
+                case PathCellKind.Gatehouse: return Sanitize(settings.GateBreakCost); // story 017: the gate cost, no data says otherwise
                 case PathCellKind.Wall: return Sanitize(settings.WallBreakCost);
                 case PathCellKind.Tower: return Sanitize(settings.TowerBreakCost);
                 case PathCellKind.House: return Sanitize(settings.HouseBreakCost);

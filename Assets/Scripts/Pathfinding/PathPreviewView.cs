@@ -119,8 +119,9 @@ namespace CastleArchitect.Pathfinding
             int stampIndex = -1;
             for (int i = 0; i < steps.Count; i++)
                 if (steps[i].MustBreak) { stampIndex = i; break; }
-            // A gate is walked through (the wave breaks it on the way); any other block ends the route there.
-            if (stampIndex >= 0 && steps[stampIndex].Kind != PathCellKind.Gate) last = stampIndex;
+            // A gate or gatehouse is walked through (the wave breaks it on the way); any other block ends the route there.
+            if (stampIndex >= 0 && steps[stampIndex].Kind != PathCellKind.Gate &&
+                steps[stampIndex].Kind != PathCellKind.Gatehouse) last = stampIndex;
             DrawnSteps = last + 1;
 
             AddDashedLine(steps, last);

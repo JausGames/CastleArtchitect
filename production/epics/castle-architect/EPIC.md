@@ -35,7 +35,7 @@ The MVP items of the brief, in its build order (stories 001–013), then the bri
 | 014 | Enemy path preview during Build | Integration | Complete | N/A |
 | 015 | Tower range rings on hover | UI | Complete | N/A |
 | 016 | Reasons shown for a refused placement | UI | Complete | N/A |
-| 017 | Gatehouses: a gate between two towers | Integration | Ready (retarget) | N/A |
+| 017 | Gatehouses: a gate between two towers | Integration | Complete | N/A |
 | 018 | Flanking towers cover the wall | Logic | Complete | N/A |
 | 019 | Battered bases: tall walls need a wider footing | Logic | Draft (re-plan) | N/A |
 | 020 | Wall-walk access: stairs and tower doors | Integration | Draft (re-plan) | N/A |

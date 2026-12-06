@@ -100,6 +100,8 @@ namespace CastleArchitect.Building
         /// Every vertex whose shape, at any level, can change when <paramref name="edited"/> is placed, removed or
         /// recoloured (story 033 AC-5): the vertex and its edge neighbours, and for an edit at level 0 also the neighbours of
         /// those neighbours, because a gate reads whether its neighbours are walls and a wall reads its own neighbours.
+        /// A gatehouse reads the towers at the ends of its wall sides (story 017): gate, wall point, the wall point's neighbour
+        /// and that tower's own neighbours at any level, so every edit reaches three points out.
         /// Story 034 re-tints the dual cells around these vertices. Superset by design; never misses a changed shape.
         /// </summary>
         public IReadOnlyList<int> GetAffectedVertices(VertexAddress edited)
@@ -115,9 +117,30 @@ namespace CastleArchitect.Building
             foreach (int neighbor in _topology.GetVertexNeighbors(edited.VertexIndex))
             {
                 affected.Add(neighbor);
-                if (edited.Level != 0) continue;
-                foreach (int far in _topology.GetVertexNeighbors(neighbor)) affected.Add(far);
+                // Story 017: a gatehouse reads the towers up to three points away at any level, so every level reaches three.
+                foreach (int far in _topology.GetVertexNeighbors(neighbor))
+                {
+                    affected.Add(far);
+                    foreach (int farther in _topology.GetVertexNeighbors(far)) affected.Add(farther);
+                }
             }
+        }
+
+        /// <summary>
+        /// Whether placing <paramref name="typeId"/> at <paramref name="vertex"/> would make a gatehouse that is not one now
+        /// (story 017, the hover note). Works on a scratch copy, so this castle, its events and its undo history are untouched.
+        /// </summary>
+        public bool PreviewMakesGatehouse(VertexAddress vertex, string typeId, int colorIndex)
+        {
+            var copy = new VertexCastleState(_grid, _topology, _settings, _keepTypeId, _keepVertex.VertexIndex);
+            copy.Restore(Capture());
+            if (!copy.TryPlace(vertex, typeId, colorIndex)) return false;
+            foreach (int affected in GetAffectedVertices(vertex))
+            {
+                var ground = new VertexAddress(affected, 0);
+                if (copy.Classify(ground) == CellShape.Gatehouse && Classify(ground) != CellShape.Gatehouse) return true;
+            }
+            return false;
         }
 
         /// <summary>The keep's current vertex address.</summary>

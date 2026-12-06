@@ -1,12 +1,12 @@
 # Story 017: Gatehouses: a gate between two towers
 
 > **Epic**: castle-architect
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Core
 > **Type**: Integration
 > **Estimate**: M
 > **Manifest Version**: N/A (minimal — no control manifest)
-> **Last Updated**: 2026-12-02
+> **Last Updated**: 2026-12-06
 
 ## Re-plan decision (story 039, 2026-12-05)
 
@@ -58,14 +58,23 @@
 
 ## Files
 
-- Assets/Scripts/Building/CellClassifier.cs
-- Assets/Scripts/Building/CastleState.cs
-- Assets/Scripts/TileSolver/TilePieceCatalog.cs
-- Assets/Scripts/TileSolver/TileSolverView.cs
-- Assets/Scripts/Siege/HealthModel.cs
-- Assets/Scripts/Siege/TowerFireController.cs
 - Assets/Data/Waves/WaveData.json
 - Assets/Data/Waves/WaveData.md
+- Assets/Scripts/Building/PlacementHoverPreview.cs
+- Assets/Scripts/Building/QuadTopology.cs
+- Assets/Scripts/Building/VertexCastleState.cs
+- Assets/Scripts/Building/VertexClassifier.cs
+- Assets/Scripts/DualGrid/DualCastleView.cs
+- Assets/Scripts/Pathfinding/EnemyPath.cs
+- Assets/Scripts/Pathfinding/EnemyPathfinder.cs
+- Assets/Scripts/Pathfinding/PathPreviewView.cs
+- Assets/Scripts/Siege/HealthModel.cs
+- Assets/Scripts/Siege/HealthSettings.cs
+- Assets/Scripts/Siege/SiegeDirector.cs
+- Assets/Scripts/Siege/TowerFireController.cs
+- Assets/Scripts/Siege/Walker.cs
+- Assets/Scripts/Siege/WaveSet.cs
+- Assets/Scripts/Siege/GatehouseDemoStage.cs
 
 ## QA Test Cases
 
@@ -88,3 +97,18 @@
 
 - Depends on: `production/epics/castle-architect/story-003c-context-driven-buildings.md`, `production/epics/castle-architect/story-006-health-win-lose.md`, `production/epics/castle-architect/story-007-auto-firing-towers.md`
 - Unlocks: `production/epics/castle-architect/story-029-moat-drawbridge.md`
+
+## Completion Notes
+**Completed**: 2026-12-06
+**Criteria**: 8/8 passing (AC-3, AC-4 and AC-5 confirmed by the person; AC-4's fire bonus has no live-shot test, only a check of which two towers qualify)
+**Deviations**: Advisory: the story's file list and "within one cell" wording were stale (cell model removed in story 039), so the work went into the grid-point files. Out of scope: `PathPreviewView.cs` and `EnemyPath*.cs` touched so a gatehouse counts as a breakable gate.
+**Test Evidence**: waived at qa.level minimal; `validation.log` (21 PASS) and `build.png`, `oblique.png`, `walkway.png`, `review.png` in `production/qa/evidence/story-017-gatehouses/`
+**Reviewed by**: self, no independent review
+
+## Calls beyond the design
+- `gatehouse_health` 60 (equal to a wall) and `gatehouse_fire_bonus` 1.5, stacking with the flank bonus and only on hits (`WaveData.json`, `TowerFireController.cs`) · kept 2026-12-06
+- A walkway over the passage needs three-block towers; over two-block towers it reverts to a gate (`VertexClassifier.cs`) · kept 2026-12-06
+- A breach destroys both framing wall stacks, including towers on them (`HealthModel.cs`) · kept 2026-12-06
+- Plain gates now keep their damage across nearby edits (`HealthModel.cs`) · kept 2026-12-06
+- A gatehouse costs the same as a gate for the enemy route (`EnemyPathfinder.cs`) · kept 2026-12-06
+- Hover text appends "makes a gatehouse"; the portcullis faces away from the keep; arch and tower-base look values live in `DualCastleView.cs` · kept 2026-12-06

@@ -41,6 +41,12 @@ namespace CastleArchitect.Siege
         public bool IsAlive => !_removed;
 
         /// <summary>
+        /// The grid point this walker is standing at and striking (story 017, the gatehouse fire bonus); -1 while it walks.
+        /// Cleared when it takes a new path.
+        /// </summary>
+        public int AttackedVertex { get; private set; } = -1;
+
+        /// <summary>
         /// Create a walker standing on the first cell of <paramref name="path"/> (a border vertex).
         /// <paramref name="strike"/> receives (vertex index, damage, direction from the struck cell toward the walker, in grid XZ).
         /// </summary>
@@ -68,6 +74,7 @@ namespace CastleArchitect.Siege
         public void SetPath(EnemyPath path)
         {
             _steps = path.Steps;
+            AttackedVertex = -1;
             Vector3 here = transform.localPosition;
             float best = float.PositiveInfinity;
             for (int i = 0; i < _steps.Count; i++)
@@ -138,6 +145,7 @@ namespace CastleArchitect.Siege
 
         private void Strike(PathStep step, Vector3 toGoal)
         {
+            AttackedVertex = step.VertexIndex;
             _cooldown -= Time.deltaTime;
             if (_cooldown > 0f) return;
             _cooldown = _stats.AttackInterval;

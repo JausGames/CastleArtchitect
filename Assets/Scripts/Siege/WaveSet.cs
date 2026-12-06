@@ -67,7 +67,17 @@ namespace CastleArchitect.Siege
             public float gate; public float wall; public float tower; public float house; public float keep; public float column;
             public float chip_below_fraction; public float crack_below_fraction;
         }
-        [Serializable] private sealed class FileDto { public WalkerDto walker; public HealthDto health; public WaveDto[] waves; }
+        [Serializable] private sealed class FileDto
+        {
+            public WalkerDto walker; public HealthDto health; public WaveDto[] waves;
+            public float gatehouse_health; public float gatehouse_fire_bonus;
+        }
+
+        /// <summary>
+        /// Damage multiplier of a shot from one of the two towers flanking a gatehouse, at a walker attacking it (story 017).
+        /// 1 means no bonus; values below 1 are raised to 1.
+        /// </summary>
+        public float GatehouseFireBonus { get; }
 
         /// <summary>Stats shared by every walker.</summary>
         public WalkerStats Walker { get; }
@@ -78,8 +88,9 @@ namespace CastleArchitect.Siege
         /// <summary>Waves in play order; later entries escalate.</summary>
         public WaveDefinition[] Waves { get; }
 
-        private WaveSet(WalkerStats walker, HealthSettings health, WaveDefinition[] waves)
+        private WaveSet(WalkerStats walker, HealthSettings health, WaveDefinition[] waves, float gatehouseFireBonus)
         {
+            GatehouseFireBonus = Mathf.Max(1f, gatehouseFireBonus);
             Walker = walker;
             Health = health;
             Waves = waves;
@@ -96,7 +107,8 @@ namespace CastleArchitect.Siege
             return new WaveSet(new WalkerStats(file.walker.speed, file.walker.body_scale, file.walker.health, file.walker.damage,
                 file.walker.attack_interval, file.walker.attack_range),
                 new HealthSettings(health.gate, health.wall, health.tower, health.house, health.keep, health.column,
-                    health.chip_below_fraction, health.crack_below_fraction), waves);
+                    health.chip_below_fraction, health.crack_below_fraction, file.gatehouse_health), waves,
+                file.gatehouse_fire_bonus);
         }
     }
 }

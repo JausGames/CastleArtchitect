@@ -112,8 +112,11 @@ namespace CastleArchitect.Building
             List<VertexAddress> added = valid ? _state.PreviewColumnsAdded(vertex) : null;
             string columnNote = added == null || added.Count == 0 ? "" :
                 added.Count == 1 ? "  •  adds a column" : "  •  adds " + added.Count + " columns";
+            // Story 017: the result is named when this placement completes a gatehouse.
+            string gatehouseNote = valid && typeId != _state.KeepTypeId &&
+                _state.PreviewMakesGatehouse(vertex, typeId, colorIndex) ? "  •  makes a gatehouse" : "";
             Description = valid ? "Place " + (typeId == _state.KeepTypeId ? "Keep" : "block") + "  •  level " +
-                (vertex.Level + 1) + columnNote : _reasons != null ? _reasons.Line(refusal) : refusal.ToString();
+                (vertex.Level + 1) + columnNote + gatehouseNote : _reasons != null ? _reasons.Line(refusal) : refusal.ToString();
             HoverVersion++;
 
             float bottom = (_state.GroundLevel(vertex.VertexIndex) * _grid.TerrainLevelHeight) +
