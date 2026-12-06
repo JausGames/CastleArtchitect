@@ -38,6 +38,7 @@ namespace CastleArchitect.Siege
     {
         private const string PhaseArgument = "--siege-phase";
         private const string DemoArgument = "--siege-demo";
+        private const string OverhangArgument = "--overhang-demo";
         private const float FarCameraDistance = 6f; // the far camera of art bible 3.3
 
         [SerializeField] private BlockPlacementController _placement;
@@ -148,6 +149,7 @@ namespace CastleArchitect.Siege
         {
             if (!_ready || !Phases.TryTransition(GamePhase.Test)) return false;
             _preWaveSnapshot = _placement.VertexState.Capture();
+            _placement.VertexState.BeginSiege(); // story 040: columns freeze for the wave, no new ones, destroyed ones stay broken
             _piecesLost = 0;
             _breachShapes.Clear();
             _attackFrom.Clear(); // aprons and damaged faces show where this wave attacked from
@@ -242,9 +244,18 @@ namespace CastleArchitect.Siege
             // Launch arguments for run-and-observe: "--siege-phase test" starts wave 1 immediately;
             // "--siege-demo damage|lose|win|fire|far|late-damage[-test|-review]|damage-review|breach-review|tower-marks[-next]" stages a look for a screenshot.
             string[] args = Environment.GetCommandLineArgs();
+            string overhang = null;
+            bool startTest = false;
             for (int i = 0; i < args.Length - 1; i++)
             {
-                if (args[i] == PhaseArgument && args[i + 1] == "test") StartWave();
+                if (args[i] == OverhangArgument) overhang = args[i + 1];
+                if (args[i] == PhaseArgument && args[i + 1] == "test") startTest = true;
+            }
+            // "--overhang-demo bridge|overhang|aqueduct|collapse" (story 040): the stage builds first, then starts the wave.
+            if (overhang != null) gameObject.AddComponent<OverhangDemoStage>().Begin(this, overhang, startTest);
+            for (int i = 0; i < args.Length - 1; i++)
+            {
+                if (args[i] == PhaseArgument && args[i + 1] == "test" && overhang == null) StartWave();
                 if (args[i] == DemoArgument) StageDemo(args[i + 1]);
             }
         }
@@ -546,6 +557,8 @@ namespace CastleArchitect.Siege
         private void OnPhaseChanged(GamePhase previous, GamePhase next)
         {
             RefreshEditingLock();
+            if (previous == GamePhase.Test && _placement != null && _placement.VertexState != null)
+                _placement.VertexState.EndSiege();
             if (next == GamePhase.Review && _spawner != null) _spawner.ClearFallen(); // defeated walkers stay down until Review
         }
     }

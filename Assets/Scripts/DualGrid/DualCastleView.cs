@@ -108,6 +108,10 @@ namespace CastleArchitect.DualGrid
             foreach (KeyValuePair<VertexAddress, BlockRecord> block in _state.Blocks)
                 foreach (int quad in _state.Topology.GetVertexQuads(block.Key.VertexIndex))
                     _pending.Add(new DualCellAddress(quad, block.Key.Level));
+            foreach (VertexAddress column in _state.Columns)
+                foreach (int quad in _state.Topology.GetVertexQuads(column.VertexIndex))
+                    for (int level = column.Level - 1; level <= column.Level + 1; level++)
+                        if (level >= 0) _pending.Add(new DualCellAddress(quad, level));
             RebuildPending();
         }
 
@@ -197,7 +201,8 @@ namespace CastleArchitect.DualGrid
                 if (_quarterTriangles[quarter].Count == 0) continue;
                 var vertex = new VertexAddress(quad[quarter], address.Level);
                 _state.TryGetBlock(vertex, out BlockRecord block);
-                CellShape shape = _state.Classify(vertex);
+                // A column (story 040) is a stone pier: drawn as wall, from the first solid below up to the block it holds.
+                CellShape shape = _state.IsColumn(vertex) ? CellShape.Wall : _state.Classify(vertex);
                 int key = ((int)shape << 8) | (shape == CellShape.Keep ? 0 : block.ColorIndex);
                 int bucket = _bucketKeys.IndexOf(key);
                 if (bucket < 0)

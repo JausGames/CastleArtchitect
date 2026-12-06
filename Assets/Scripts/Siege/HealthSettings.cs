@@ -65,6 +65,7 @@ namespace CastleArchitect.Siege
                 case CellShape.Tower: return _tower;
                 case CellShape.House: return _house;
                 case CellShape.Keep: return _keep;
+                case CellShape.Column: return _column;
                 default: return 0f;
             }
         }

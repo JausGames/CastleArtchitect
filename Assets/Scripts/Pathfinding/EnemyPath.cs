@@ -16,7 +16,9 @@ namespace CastleArchitect.Pathfinding
         /// <summary>A house block that must be broken.</summary>
         House,
         /// <summary>The keep, the destination.</summary>
-        Keep
+        Keep,
+        /// <summary>A support column standing on the ground (story 040): a block of the castle, broken like a wall.</summary>
+        Column
     }
 
     /// <summary>One ground-level grid point on a path.</summary>

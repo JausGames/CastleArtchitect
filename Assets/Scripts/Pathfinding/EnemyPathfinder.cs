@@ -116,6 +116,7 @@ namespace CastleArchitect.Pathfinding
                 case CellShape.Wall: return PathCellKind.Wall;
                 case CellShape.Tower: return PathCellKind.Tower;
                 case CellShape.House: return PathCellKind.House;
+                case CellShape.Column: return PathCellKind.Column;
                 default: return PathCellKind.Open;
             }
         }
@@ -128,6 +129,7 @@ namespace CastleArchitect.Pathfinding
                 case PathCellKind.Wall: return Sanitize(settings.WallBreakCost);
                 case PathCellKind.Tower: return Sanitize(settings.TowerBreakCost);
                 case PathCellKind.House: return Sanitize(settings.HouseBreakCost);
+                case PathCellKind.Column: return Sanitize(settings.WallBreakCost); // a pier is stone like a wall
                 case PathCellKind.Keep: return 0f;
                 default: return Sanitize(settings.OpenCost);
             }

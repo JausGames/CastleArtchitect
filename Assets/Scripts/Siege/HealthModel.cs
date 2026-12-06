@@ -137,7 +137,12 @@ namespace CastleArchitect.Siege
         private void Destroy(VertexAddress vertex, CellShape shape)
         {
             _remaining.Remove(vertex);
-            if (shape == CellShape.Gate)
+            if (shape == CellShape.Column)
+            {
+                // A column is broken for the rest of the siege, and what it held beyond reach falls (story 040 AC-9).
+                _castle.BreakColumn(vertex.VertexIndex);
+            }
+            else if (shape == CellShape.Gate)
             {
                 // A gate is the gap between two walls, not a block: its frame falls and the gap opens.
                 var frame = new List<int>();
@@ -146,6 +151,7 @@ namespace CastleArchitect.Siege
                 foreach (int wall in frame) RemoveStack(new VertexAddress(wall, 0));
             }
             else RemoveStack(vertex);
+            _castle.CollapseUnsupported(); // blocks that lost what held them up fall too, repeating until stable
             // The castle edits above cleared entries through OnCellsChanged; the breach is recorded after them.
             if (vertex.Level == 0) _breaches.Add(vertex);
             HealthChanged?.Invoke(vertex);
@@ -190,8 +196,9 @@ namespace CastleArchitect.Siege
                 bool cleared = false;
                 if (_remaining.TryGetValue(vertex, out var entry))
                 {
-                    bool same = _castle.TryGetBlock(vertex, out BlockRecord now) &&
-                        now.TypeId == entry.Record.TypeId && now.ColorIndex == entry.Record.ColorIndex;
+                    bool same = _castle.TryGetBlock(vertex, out BlockRecord now)
+                        ? now.TypeId == entry.Record.TypeId && now.ColorIndex == entry.Record.ColorIndex
+                        : entry.Record.TypeId == null && _castle.IsColumn(vertex); // a damaged column has no record
                     if (!same) cleared = _remaining.Remove(vertex);
                 }
                 if (_breaches.Contains(vertex) &&

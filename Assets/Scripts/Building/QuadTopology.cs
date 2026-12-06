@@ -18,7 +18,9 @@ namespace CastleArchitect.Building
         /// <summary>An empty ground-level cell with wall cells on two opposite sides: a closed door.</summary>
         Gate,
         /// <summary>The singular keep. It keeps its own piece and is never classified further.</summary>
-        Keep
+        Keep,
+        /// <summary>A derived support column (story 040): a point with no block that holds up the block above it. Never placed or saved.</summary>
+        Column
     }
 
     /// <summary>Vertex-to-quad and quad-to-quad adjacency of a grid, plus which vertices lie on its border.</summary>

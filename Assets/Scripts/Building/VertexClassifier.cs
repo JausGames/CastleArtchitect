@@ -19,7 +19,10 @@ namespace CastleArchitect.Building
         public static CellShape Classify(VertexCastleState state, VertexAddress vertex)
         {
             if (!state.TryGetBlock(vertex, out BlockRecord block))
+            {
+                if (state.IsColumn(vertex)) return CellShape.Column; // a ground column is never a gate: it blocks the way
                 return IsGate(state, vertex) ? CellShape.Gate : CellShape.Empty;
+            }
             if (block.TypeId == state.KeepTypeId) return CellShape.Keep;
 
             CellShape shape = ClassifyBase(state, vertex);

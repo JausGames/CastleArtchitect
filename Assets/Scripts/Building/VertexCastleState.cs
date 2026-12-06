@@ -126,6 +126,9 @@ namespace CastleArchitect.Building
         /// <summary>Stable type identifier of the singular keep.</summary>
         public string KeepTypeId => _keepTypeId;
 
+        /// <summary>N of the reach rule, from <see cref="BuildSettings.MaxOverhang"/>.</summary>
+        public int MaxOverhang => _settings.MaxOverhang;
+
         /// <summary>The derived support columns (story 040): points with no block that hold up the block above them.</summary>
         public IReadOnlyCollection<VertexAddress> Columns => _columns;
 
@@ -476,6 +479,12 @@ namespace CastleArchitect.Building
                         if (level >= 0 && level < LevelCap) cells.Add(new DualCellAddress(quad, level));
             }
 
+            RefreshColumns(cells);
+            Raise(cells, vertices);
+        }
+
+        private void Raise(HashSet<DualCellAddress> cells, HashSet<int> vertices)
+        {
             if (_deferEvents)
             {
                 _deferredCells.UnionWith(cells);
@@ -485,6 +494,57 @@ namespace CastleArchitect.Building
             ShapesAffected?.Invoke(new List<int>(vertices));
             CellsChanged?.Invoke(new List<DualCellAddress>(cells));
             StateChanged?.Invoke();
+        }
+
+        private void RefreshColumnsAndRaise()
+        {
+            var cells = new HashSet<DualCellAddress>();
+            RefreshColumns(cells);
+            Raise(cells, new HashSet<int>());
+        }
+
+        // Re-derive the columns from the blocks (or, during the siege, keep the frozen ones that still stand and still hold
+        // something) and name the dual cells around every column that appeared or went.
+        private void RefreshColumns(HashSet<DualCellAddress> cells)
+        {
+            HashSet<VertexAddress> next = _siegeColumns == null
+                ? SupportRule.ComputeColumns(_topology, _blocks.Keys, _settings.MaxOverhang)
+                : SurvivingSiegeColumns();
+            foreach (VertexAddress column in next)
+                if (!_columns.Contains(column)) AddColumnCells(column, cells);
+            foreach (VertexAddress column in _columns)
+                if (!next.Contains(column)) AddColumnCells(column, cells);
+            _columns = next;
+        }
+
+        private void AddColumnCells(VertexAddress column, HashSet<DualCellAddress> cells)
+        {
+            foreach (int quad in _topology.GetVertexQuads(column.VertexIndex))
+                for (int level = column.Level - 1; level <= column.Level + 1; level++)
+                    if (level >= 0 && level < LevelCap) cells.Add(new DualCellAddress(quad, level));
+        }
+
+        // A frozen column survives while it is not broken, rests on the ground or a block or a surviving column, and holds a
+        // block (or a surviving column that does).
+        private HashSet<VertexAddress> SurvivingSiegeColumns()
+        {
+            var ordered = new List<VertexAddress>(_siegeColumns);
+            ordered.Sort((a, b) => a.Level != b.Level ? a.Level.CompareTo(b.Level) : a.VertexIndex.CompareTo(b.VertexIndex));
+            var standing = new HashSet<VertexAddress>();
+            foreach (VertexAddress column in ordered)
+            {
+                var under = new VertexAddress(column.VertexIndex, column.Level - 1);
+                if (!_brokenColumns.Contains(column) && (column.Level == 0 || _blocks.ContainsKey(under) || standing.Contains(under)))
+                    standing.Add(column);
+            }
+            var holding = new HashSet<VertexAddress>();
+            for (int i = ordered.Count - 1; i >= 0; i--)
+            {
+                VertexAddress column = ordered[i];
+                var above = new VertexAddress(column.VertexIndex, column.Level + 1);
+                if (standing.Contains(column) && (_blocks.ContainsKey(above) || holding.Contains(above))) holding.Add(column);
+            }
+            return holding;
         }
 
         private void FlushDeferredEvents()

@@ -108,23 +108,38 @@ namespace CastleArchitect.Building
             HoveredRefusal = refusal;
             HoveredValid = valid;
             DescribesInvalid = !valid;
+            // Story 040 AC-4: the columns this placement would add are outlined too, and the text says so.
+            List<VertexAddress> added = valid ? _state.PreviewColumnsAdded(vertex) : null;
+            string columnNote = added == null || added.Count == 0 ? "" :
+                added.Count == 1 ? "  •  adds a column" : "  •  adds " + added.Count + " columns";
             Description = valid ? "Place " + (typeId == _state.KeepTypeId ? "Keep" : "block") + "  •  level " +
-                (vertex.Level + 1) : _reasons != null ? _reasons.Line(refusal) : refusal.ToString();
+                (vertex.Level + 1) + columnNote : _reasons != null ? _reasons.Line(refusal) : refusal.ToString();
             HoverVersion++;
 
             float bottom = (_state.GroundLevel(vertex.VertexIndex) * _grid.TerrainLevelHeight) +
                 vertex.Level * levelHeight;
-            BuildOutline(vertex.VertexIndex, bottom, bottom + levelHeight);
+            _points.Clear();
+            _indices.Clear();
+            AddOutline(vertex.VertexIndex, bottom, bottom + levelHeight);
+            if (added != null)
+                foreach (VertexAddress column in added)
+                {
+                    float columnBottom = (_state.GroundLevel(column.VertexIndex) * _grid.TerrainLevelHeight) +
+                        column.Level * levelHeight;
+                    AddOutline(column.VertexIndex, columnBottom, columnBottom + levelHeight);
+                }
+            _mesh.Clear();
+            _mesh.SetVertices(_points);
+            _mesh.SetIndices(_indices, MeshTopology.Lines, 0);
+            _mesh.RecalculateBounds();
             _renderer.sharedMaterial = valid ? _validMaterial : _invalidMaterial;
             _object.SetActive(true);
         }
 
         // The region's boundary inside each incident quad is its two half-midlines, plus any border half-edge: a loop
         // edge at the bottom and top, and a post at each end (as the story 031 hover).
-        private void BuildOutline(int vertex, float bottom, float top)
+        private void AddOutline(int vertex, float bottom, float top)
         {
-            _points.Clear();
-            _indices.Clear();
             void Segment(Vector2 a, Vector2 b)
             {
                 int start = _points.Count;
@@ -148,10 +163,6 @@ namespace CastleArchitect.Building
                 if (_state.Topology.GetNeighbor(quad, corner) < 0) Segment(cornerPoint, nextMid);
                 if (_state.Topology.GetNeighbor(quad, previous) < 0) Segment(previousMid, cornerPoint);
             }
-            _mesh.Clear();
-            _mesh.SetVertices(_points);
-            _mesh.SetIndices(_indices, MeshTopology.Lines, 0);
-            _mesh.RecalculateBounds();
         }
 
         internal void Dispose()
