@@ -71,5 +71,17 @@
     "dash_fill": 0.55,
     "ground_lift": 0.012,
     "segments": 96
+  },
+  "path_preview": {
+    "line_width": 0.06,
+    "dash_length": 0.1,
+    "dash_gap": 0.1,
+    "line_alpha": 0.6,
+    "stamp_radius": 0.2,
+    "stamp_ring_width": 0.05,
+    "stamp_wedge_size": 0.8,
+    "stamp_alpha": 0.8,
+    "stamp_segments": 32,
+    "ground_lift": 0.02
   }
 }

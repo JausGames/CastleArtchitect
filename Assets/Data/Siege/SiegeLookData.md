@@ -94,3 +94,22 @@ coverage reads darker. Never Ember Gold, which means fire. The radius is not dat
 | `dash_fill` | 0 to 1 | Drawn fraction of each dash period. |
 | `ground_lift` | world units | Height of the rings above the ground, so they do not flicker against it. |
 | `segments` | segments | Segments around a full circle (at least 12). |
+
+## path_preview
+
+Enemy path preview during Build (story 014, art bible 4.3 and 4.4): the route `EnemyPathfinder` returns, drawn on the
+ground as a dotted line in Siege Indigo `#2E3A8F` (`ClayUi.Tuning.SiegeIndigo`) at reduced opacity. A breach stamp (a ring
+with a wedge pointing the way the route arrives) marks the first block the route has to break: a gate, or the wall the line ends at.
+
+| Key | Unit | Meaning |
+|---|---|---|
+| `line_width` | world units | Width of the dotted line. Raised to 0.05 (art bible 3.1) if smaller. |
+| `dash_length` | world units | Length of one dash along the route. Raised to 0.05 if smaller. |
+| `dash_gap` | world units | Gap between dashes. |
+| `line_alpha` | 0 to 1 | Opacity of the line. |
+| `stamp_radius` | world units | Outer radius of the breach stamp's ring. |
+| `stamp_ring_width` | world units | Width of the stamp's ring. |
+| `stamp_wedge_size` | fraction of ring inner radius | Length of the wedge inside the ring. |
+| `stamp_alpha` | 0 to 1 | Opacity of the stamp. |
+| `stamp_segments` | segments | Segments around the stamp's ring (at least 12). |
+| `ground_lift` | world units | Height of the line and stamp above the ground, so they do not flicker against it. |

@@ -39,6 +39,8 @@ namespace CastleArchitect.Siege
         private const string PhaseArgument = "--siege-phase";
         private const string DemoArgument = "--siege-demo";
         private const string OverhangArgument = "--overhang-demo";
+        private const string PathPreviewDemoArgument = "--path-preview-demo";
+        private const string PathPreviewValidateArgument = "--path-preview-validate";
         private const float FarCameraDistance = 6f; // the far camera of art bible 3.3
 
         [SerializeField] private BlockPlacementController _placement;
@@ -78,6 +80,9 @@ namespace CastleArchitect.Siege
 
         /// <summary>The siege art tuning (story 010). Null until the castle exists.</summary>
         public SiegeLookSettings Look => _look;
+
+        /// <summary>The enemy path preview drawn during Build (story 014). Null until the castle exists.</summary>
+        public PathPreviewView PathPreview { get; private set; }
 
         /// <summary>
         /// The side the walkers struck grid point <paramref name="vertexIndex"/> from this wave: a unit vector in
@@ -234,6 +239,8 @@ namespace CastleArchitect.Siege
             _look = SiegeLookSettings.Parse(_lookData.text);
             _tracker = new EnemyPathTracker(_placement.VertexState, _pathSettings);
             _tracker.PathChanged += OnPathChanged;
+            PathPreview = gameObject.AddComponent<PathPreviewView>();
+            PathPreview.Begin(this, _tracker, _grid.transform, _grid.Data, _look.PathPreview);
             _health = new HealthModel(_placement.VertexState, _waves.Health);
             _health.KeepDestroyed += NotifyKeepDestroyed;
             _spawner = new WaveSpawner(_waves.Walker, _look.Walker, _walkerMaterial, _grid.transform, _grid.Data,
@@ -253,6 +260,15 @@ namespace CastleArchitect.Siege
             }
             // "--overhang-demo bridge|overhang|aqueduct|collapse" (story 040): the stage builds first, then starts the wave.
             if (overhang != null) gameObject.AddComponent<OverhangDemoStage>().Begin(this, overhang, startTest);
+            // "--path-preview-demo open|gate|wall" and "--path-preview-validate <log path>" (story 014).
+            string pathDemo = null, pathValidate = null;
+            for (int i = 0; i < args.Length - 1; i++)
+            {
+                if (args[i] == PathPreviewDemoArgument) pathDemo = args[i + 1];
+                if (args[i] == PathPreviewValidateArgument) pathValidate = args[i + 1];
+            }
+            if (pathDemo != null || pathValidate != null)
+                gameObject.AddComponent<PathPreviewDemoStage>().Begin(this, pathDemo, pathValidate);
             for (int i = 0; i < args.Length - 1; i++)
             {
                 if (args[i] == PhaseArgument && args[i + 1] == "test" && overhang == null) StartWave();

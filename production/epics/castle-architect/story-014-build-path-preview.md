@@ -1,12 +1,12 @@
 # Story 014: Enemy path preview during Build
 
 > **Epic**: castle-architect
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Feature
 > **Type**: Integration
 > **Estimate**: M
 > **Manifest Version**: N/A (minimal — no control manifest)
-> **Last Updated**: 2026-12-02
+> **Last Updated**: 2026-12-06
 
 ## Re-plan decision (story 039, 2026-12-05)
 
@@ -58,11 +58,13 @@
 
 ## Files
 
-- Assets/Scripts/Pathfinding/EnemyPathTracker.cs
-- Assets/Scripts/Pathfinding/PathPreviewView.cs (new)
-- Assets/Scripts/UI/PhaseHud.cs
-- Assets/Data/Siege/SiegeLookData.json
-- Assets/Data/Siege/SiegeLookData.md
+Assets/Scripts/Pathfinding/PathPreviewView.cs
+Assets/Scripts/Pathfinding/PathPreviewDemoStage.cs
+Assets/Scripts/Siege/SiegeDirector.cs
+Assets/Scripts/Siege/SiegeLookSettings.cs
+Assets/Scripts/UI/PhaseHud.cs
+Assets/Data/Siege/SiegeLookData.json
+Assets/Data/Siege/SiegeLookData.md
 
 ## QA Test Cases
 
@@ -85,3 +87,18 @@
 
 - Depends on: `production/epics/castle-architect/story-004-enemy-pathfinding.md`, `production/epics/castle-architect/story-005-phases-wave-spawner.md`
 - Unlocks: `production/epics/castle-architect/story-026-stats-panel.md`
+
+## Completion Notes
+**Completed**: 2026-12-06
+**Criteria**: 7/7 passing (AC-2, AC-5 and AC-6 confirmed by the person; AC-6 read as redraw only, 0.066 ms worst case; edit + pathfinding + redraw up to 3.8 ms, timed in the player build)
+**Deviations**: Advisory: breach-stamp wedge proportions are constants in `PathPreviewView.cs`; duplicate `using` in `PathPreviewDemoStage.cs`; gate stamp allocates a small array per redraw. Files outside the original list: `PathPreviewDemoStage.cs`, `SiegeDirector.cs`, `SiegeLookSettings.cs`.
+**Test Evidence**: waived at qa.level minimal; `validation.log` and `open.png`, `gate.png`, `wall.png` in `production/qa/evidence/story-014-build-path-preview/`
+**Reviewed by**: self, no independent review
+
+## Calls beyond the design
+- One route (the game sends all walkers along one), not one per spawn edge (`PathPreviewView.cs`) · kept 2026-12-06
+- Ring-and-wedge breach stamp on top of the broken block; on a gate, at the tallest neighbouring stack (`PathPreviewView.AddStamp`) · kept 2026-12-06
+- The line runs through a gate but stops at a wall (`PathPreviewView.Rebuild`) · kept 2026-12-06
+- Live redraw during a paint stroke, not held until the stroke ends · kept 2026-12-06
+- Look values in `SiegeLookData.json` under `path_preview` (width 0.06, dash 0.1/0.1, opacity 0.6, stamp radius 0.2, stamp opacity 0.8, lift 0.02) · kept 2026-12-06
+- HUD button under the banner; restore button moves down one slot in Build (`PhaseHud.cs`) · kept 2026-12-06

@@ -1,0 +1,276 @@
+using System.Collections.Generic;
+using CastleArchitect.Building;
+using CastleArchitect.DualGrid;
+using CastleArchitect.Grid;
+using CastleArchitect.Siege;
+using CastleArchitect.UI;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+namespace CastleArchitect.Pathfinding
+{
+    /// <summary>
+    /// Enemy path preview during Build (story 014, brief building-tool item 12; art bible 4.3 and 4.4): the route
+    /// <see cref="EnemyPathfinder"/> finds for the current castle, drawn on the ground as a thin dotted Siege Indigo line at
+    /// reduced opacity. The game has one route (every walker follows <see cref="EnemyPathTracker.Current"/>), so this draws
+    /// that route and runs no pathfinding of its own. Where the route has to break something, a breach stamp (a ring with a
+    /// wedge pointing the way the route arrives) marks the first such point: a gate, which the line goes through, or any other
+    /// block (wall, tower, house, column), where the line ends because the wave has to break it.
+    /// Shown only in Build with no end screen up, and only while <see cref="Enabled"/> (on by default; the HUD button and
+    /// <see cref="ToggleKey"/> flip it). The mesh is rebuilt only when the route changed, at most once per frame, so a paint
+    /// stroke (one route change per painted point) draws the current route and never one through a block.
+    /// Look values come from <c>SiegeLookData.json</c>, group <c>path_preview</c>.
+    /// </summary>
+    public sealed class PathPreviewView : MonoBehaviour
+    {
+        /// <summary>The key that shows or hides the preview.</summary>
+        public const UnityEngine.InputSystem.Key ToggleKey = UnityEngine.InputSystem.Key.P;
+
+        private const float WedgeBack = 0.5f, WedgeHalfWidth = 0.6f; // wedge proportions, as fractions of its length
+
+        private SiegeDirector _director;
+        private EnemyPathTracker _tracker;
+        private GridData _grid;
+        private SiegeLookSettings.PathPreviewLook _look;
+        private Transform _root;
+        private Mesh _lineMesh, _stampMesh;
+        private Material _lineMaterial, _stampMaterial;
+        private readonly List<Vector3> _lineVertices = new List<Vector3>();
+        private readonly List<int> _lineTriangles = new List<int>();
+        private readonly List<Vector3> _stampVertices = new List<Vector3>();
+        private readonly List<int> _stampTriangles = new List<int>();
+        private bool _dirty = true;
+        private bool _shown;
+
+        /// <summary>Whether the player wants the preview. On by default; it still hides itself outside Build.</summary>
+        public bool Enabled { get; private set; } = true;
+
+        /// <summary>Whether the line is on screen right now.</summary>
+        public bool IsShown => _shown;
+
+        /// <summary>Where the last redraw put the breach stamp: the grid point of the block the route breaks, or -1 for none.</summary>
+        public int StampVertex { get; private set; } = -1;
+
+        /// <summary>How many route points the last redraw drew (the route up to the stamp when it ends at a wall).</summary>
+        public int DrawnSteps { get; private set; }
+
+        /// <summary>Start following <paramref name="tracker"/> and draw under <paramref name="gridTransform"/>.</summary>
+        public void Begin(SiegeDirector director, EnemyPathTracker tracker, Transform gridTransform, GridData grid,
+            SiegeLookSettings.PathPreviewLook look)
+        {
+            _director = director;
+            _tracker = tracker;
+            _grid = grid;
+            _look = look;
+            _root = new GameObject("Enemy Path Preview").transform;
+            _root.SetParent(gridTransform, false);
+            _lineMesh = NewMesh("Path preview line");
+            _stampMesh = NewMesh("Path preview stamp");
+            _lineMaterial = MakeMaterial("Path preview line", look.line_alpha, (int)RenderQueue.Transparent + 3);
+            _stampMaterial = MakeMaterial("Path preview stamp", look.stamp_alpha, (int)RenderQueue.Transparent + 4);
+            AddPart("Path preview line", _lineMesh, _lineMaterial);
+            AddPart("Path preview stamp", _stampMesh, _stampMaterial);
+            _root.gameObject.SetActive(false);
+            _tracker.PathChanged += OnPathChanged;
+        }
+
+        /// <summary>Flip <see cref="Enabled"/> (the HUD button and the P key).</summary>
+        public void Toggle() => Enabled = !Enabled;
+
+        private void OnPathChanged(EnemyPath path) => _dirty = true;
+
+        private void OnDestroy()
+        {
+            if (_tracker != null) _tracker.PathChanged -= OnPathChanged;
+            if (_lineMesh != null) Destroy(_lineMesh);
+            if (_stampMesh != null) Destroy(_stampMesh);
+            if (_lineMaterial != null) Destroy(_lineMaterial);
+            if (_stampMaterial != null) Destroy(_stampMaterial);
+            if (_root != null) Destroy(_root.gameObject);
+        }
+
+        private void Update()
+        {
+            bool visible = Enabled && _director.Phases.Current == GamePhase.Build && _director.EndState == SiegeEndState.None;
+            if (visible != _shown)
+            {
+                _shown = visible;
+                _root.gameObject.SetActive(visible);
+                if (visible) _dirty = true; // the castle may have changed while the preview was hidden
+            }
+            if (visible && _dirty) Rebuild();
+        }
+
+        /// <summary>
+        /// Rebuild the line and stamp meshes from <see cref="EnemyPathTracker.Current"/>. Called by Update when the route
+        /// changed; public so the validation stage can time it. Allocates nothing once the lists have grown.
+        /// </summary>
+        public void Rebuild()
+        {
+            _dirty = false;
+            _lineVertices.Clear();
+            _lineTriangles.Clear();
+            _stampVertices.Clear();
+            _stampTriangles.Clear();
+            StampVertex = -1;
+
+            IReadOnlyList<PathStep> steps = _tracker.Current.Steps;
+            int last = steps.Count - 1;
+            int stampIndex = -1;
+            for (int i = 0; i < steps.Count; i++)
+                if (steps[i].MustBreak) { stampIndex = i; break; }
+            // A gate is walked through (the wave breaks it on the way); any other block ends the route there.
+            if (stampIndex >= 0 && steps[stampIndex].Kind != PathCellKind.Gate) last = stampIndex;
+            DrawnSteps = last + 1;
+
+            AddDashedLine(steps, last);
+            if (stampIndex >= 0)
+            {
+                StampVertex = steps[stampIndex].VertexIndex;
+                AddStamp(steps, stampIndex);
+            }
+            Upload(_lineMesh, _lineVertices, _lineTriangles);
+            Upload(_stampMesh, _stampVertices, _stampTriangles);
+        }
+
+        private Vector3 PointOf(PathStep step)
+        {
+            Vector2 point = _grid.Vertices[step.VertexIndex];
+            return new Vector3(point.x, step.GroundLevel * _grid.TerrainLevelHeight + _look.ground_lift, point.y);
+        }
+
+        // Dashes along the polyline steps[0..last]; the dash phase carries on across corners.
+        private void AddDashedLine(IReadOnlyList<PathStep> steps, int last)
+        {
+            float period = _look.dash_length + _look.dash_gap;
+            float phase = 0f;
+            float half = _look.line_width * 0.5f;
+            for (int i = 1; i <= last; i++)
+            {
+                Vector3 from = PointOf(steps[i - 1]), to = PointOf(steps[i]);
+                float length = Vector3.Distance(from, to);
+                if (length <= 0f) continue;
+                Vector3 along = (to - from) / length;
+                Vector3 side = new Vector3(-along.z, 0f, along.x).normalized * half;
+                float at = 0f;
+                while (at < length)
+                {
+                    bool dash = phase < _look.dash_length;
+                    float run = Mathf.Min((dash ? _look.dash_length : period) - phase, length - at);
+                    if (dash) AddQuad(from + along * at, from + along * (at + run), side);
+                    at += run;
+                    phase += run;
+                    if (phase >= period - 1e-5f) phase = 0f;
+                }
+            }
+        }
+
+        private void AddQuad(Vector3 a, Vector3 b, Vector3 side)
+        {
+            int start = _lineVertices.Count;
+            _lineVertices.Add(a - side); _lineVertices.Add(a + side);
+            _lineVertices.Add(b - side); _lineVertices.Add(b + side);
+            _lineTriangles.Add(start); _lineTriangles.Add(start + 1); _lineTriangles.Add(start + 2);
+            _lineTriangles.Add(start + 2); _lineTriangles.Add(start + 1); _lineTriangles.Add(start + 3);
+        }
+
+        // A ring round the broken block's point and a wedge inside it pointing the way the route arrives (art bible 4.3:
+        // the wedge is the non-colour backup of threat).
+        private void AddStamp(IReadOnlyList<PathStep> steps, int index)
+        {
+            Vector3 centre = PointOf(steps[index]);
+            centre.y += StackHeight(steps[index].VertexIndex) + _look.ground_lift; // on top of the block, above the line it ends on
+            Vector3 from = index > 0 ? PointOf(steps[index - 1]) : PointOf(steps[Mathf.Min(1, steps.Count - 1)]);
+            Vector3 toward = index > 0 ? centre - from : from - centre;
+            toward.y = 0f;
+            toward = toward.sqrMagnitude > 1e-8f ? toward.normalized : Vector3.forward;
+            Vector3 across = new Vector3(-toward.z, 0f, toward.x);
+
+            float outer = _look.stamp_radius;
+            float inner = Mathf.Max(0f, outer - _look.stamp_ring_width);
+            int segments = _look.stamp_segments;
+            for (int i = 0; i < segments; i++)
+            {
+                float a0 = 2f * Mathf.PI * i / segments, a1 = 2f * Mathf.PI * (i + 1) / segments;
+                var d0 = new Vector3(Mathf.Cos(a0), 0f, Mathf.Sin(a0));
+                var d1 = new Vector3(Mathf.Cos(a1), 0f, Mathf.Sin(a1));
+                int start = _stampVertices.Count;
+                _stampVertices.Add(centre + d0 * inner); _stampVertices.Add(centre + d0 * outer);
+                _stampVertices.Add(centre + d1 * inner); _stampVertices.Add(centre + d1 * outer);
+                _stampTriangles.Add(start); _stampTriangles.Add(start + 1); _stampTriangles.Add(start + 2);
+                _stampTriangles.Add(start + 2); _stampTriangles.Add(start + 1); _stampTriangles.Add(start + 3);
+            }
+            float length = inner * _look.stamp_wedge_size;
+            int wedge = _stampVertices.Count;
+            _stampVertices.Add(centre + toward * length);
+            _stampVertices.Add(centre - toward * length * WedgeBack + across * length * WedgeHalfWidth);
+            _stampVertices.Add(centre - toward * length * WedgeBack - across * length * WedgeHalfWidth);
+            _stampTriangles.Add(wedge); _stampTriangles.Add(wedge + 1); _stampTriangles.Add(wedge + 2);
+        }
+
+        // Height of the blocks standing on a point above its ground. A gate is an empty point between walls, so it takes the
+        // tallest stack among its neighbours: the stamp then sits on top of the wall line it opens.
+        private float StackHeight(int vertex)
+        {
+            VertexCastleState castle = _director.Placement.VertexState;
+            int top = TopLevelCount(castle, vertex);
+            if (top == 0)
+                foreach (int next in castle.Topology.GetVertexNeighbors(vertex))
+                    top = Mathf.Max(top, TopLevelCount(castle, next));
+            return top * _director.Placement.BlockHeight;
+        }
+
+        private static int TopLevelCount(VertexCastleState castle, int vertex)
+        {
+            int count = 0;
+            for (int level = 0; level < castle.LevelCap; level++)
+                if (castle.Contains(new VertexAddress(vertex, level))) count = level + 1;
+            return count;
+        }
+
+        private static void Upload(Mesh mesh, List<Vector3> vertices, List<int> triangles)
+        {
+            mesh.Clear();
+            mesh.SetVertices(vertices);
+            mesh.SetTriangles(triangles, 0);
+            mesh.RecalculateBounds();
+        }
+
+        private static Mesh NewMesh(string name)
+        {
+            var mesh = new Mesh { name = name };
+            mesh.MarkDynamic();
+            return mesh;
+        }
+
+        private void AddPart(string name, Mesh mesh, Material material)
+        {
+            var part = new GameObject(name);
+            part.transform.SetParent(_root, false);
+            part.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var renderer = part.AddComponent<MeshRenderer>();
+            renderer.sharedMaterial = material;
+            renderer.shadowCastingMode = ShadowCastingMode.Off;
+            renderer.receiveShadows = false;
+        }
+
+        // Unlit, transparent Siege Indigo, no depth write, drawn on both sides (as the range rings are).
+        private static Material MakeMaterial(string name, float alpha, int queue)
+        {
+            Shader shader = Shader.Find("Universal Render Pipeline/Unlit");
+            if (shader == null) throw new System.InvalidOperationException("URP Unlit shader is missing from this build.");
+            Color color = ClayUi.Tuning.SiegeIndigo;
+            color.a = Mathf.Clamp01(alpha);
+            var material = new Material(shader) { name = name, color = color };
+            material.SetFloat("_Surface", 1f);
+            material.SetOverrideTag("RenderType", "Transparent");
+            material.SetInt("_SrcBlend", (int)BlendMode.SrcAlpha);
+            material.SetInt("_DstBlend", (int)BlendMode.OneMinusSrcAlpha);
+            material.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            material.SetInt("_ZWrite", 0);
+            material.SetInt("_Cull", (int)CullMode.Off);
+            material.renderQueue = queue;
+            return material;
+        }
+    }
+}

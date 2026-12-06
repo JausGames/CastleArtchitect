@@ -170,7 +170,36 @@ namespace CastleArchitect.Siege
             public int segments;
         }
 
-        [Serializable] private sealed class FileDto { public WalkerLook walker; public ShotLook shot; public DamageLook damage; public MarkLook marks; public RangeLook range; }
+        /// <summary>
+        /// Enemy path preview (story 014, art bible 4.3 and 4.4): a thin dotted Siege Indigo line on the ground at reduced
+        /// opacity, with a breach stamp where the route has to break something. Sizes are world units; alphas are 0 to 1.
+        /// </summary>
+        [Serializable]
+        public sealed class PathPreviewLook
+        {
+            /// <summary>Width of the dotted line, in world units (at least 0.05, art bible 3.1).</summary>
+            public float line_width;
+            /// <summary>Length of one dash along the route.</summary>
+            public float dash_length;
+            /// <summary>Gap between two dashes along the route.</summary>
+            public float dash_gap;
+            /// <summary>Opacity of the line.</summary>
+            public float line_alpha;
+            /// <summary>Outer radius of the breach stamp's ring.</summary>
+            public float stamp_radius;
+            /// <summary>Width of the breach stamp's ring.</summary>
+            public float stamp_ring_width;
+            /// <summary>Length of the stamp's inner wedge (the downward-wedge threat backup of art bible 4.3), as a fraction of the ring's inner radius.</summary>
+            public float stamp_wedge_size;
+            /// <summary>Opacity of the breach stamp.</summary>
+            public float stamp_alpha;
+            /// <summary>Segments around the stamp's ring.</summary>
+            public int stamp_segments;
+            /// <summary>Height of the line and stamp above the ground, in world units, so they do not flicker against it.</summary>
+            public float ground_lift;
+        }
+
+        [Serializable] private sealed class FileDto { public WalkerLook walker; public ShotLook shot; public DamageLook damage; public MarkLook marks; public RangeLook range; public PathPreviewLook path_preview; }
 
         /// <summary>Walker look settings.</summary>
         public WalkerLook Walker { get; }
@@ -187,8 +216,12 @@ namespace CastleArchitect.Siege
         /// <summary>Tower range ring look settings (story 015).</summary>
         public RangeLook Range { get; }
 
+        /// <summary>Enemy path preview look settings (story 014).</summary>
+        public PathPreviewLook PathPreview { get; }
+
         private SiegeLookSettings(FileDto file)
         {
+            PathPreview = file.path_preview;
             Walker = file.walker;
             Shot = file.shot;
             Damage = file.damage;
@@ -200,8 +233,8 @@ namespace CastleArchitect.Siege
         public static SiegeLookSettings Parse(string json)
         {
             FileDto file = string.IsNullOrEmpty(json) ? null : JsonUtility.FromJson<FileDto>(json);
-            if (file == null || file.walker == null || file.shot == null || file.damage == null || file.marks == null || file.range == null)
-                throw new System.FormatException("SiegeLookData.json is empty or is missing the walker, shot, damage, marks or range group.");
+            if (file == null || file.walker == null || file.shot == null || file.damage == null || file.marks == null || file.range == null || file.path_preview == null)
+                throw new System.FormatException("SiegeLookData.json is empty or is missing the walker, shot, damage, marks, range or path_preview group.");
             // Durations divide an age: a missing or zero key would turn the walker's pose into NaN.
             file.walker.fall_duration = Mathf.Max(MinimumDuration, file.walker.fall_duration);
             file.walker.hit_duration = Mathf.Max(MinimumDuration, file.walker.hit_duration);
@@ -209,6 +242,11 @@ namespace CastleArchitect.Siege
             file.range.segments = Mathf.Max(MinimumRingSegments, file.range.segments);
             file.range.dash_count = Mathf.Max(1, file.range.dash_count);
             file.range.ring_width = Mathf.Max(MinimumFeature, file.range.ring_width);
+            // A dash that is not longer than nothing would never advance along the route.
+            file.path_preview.line_width = Mathf.Max(MinimumFeature, file.path_preview.line_width);
+            file.path_preview.dash_length = Mathf.Max(MinimumFeature, file.path_preview.dash_length);
+            file.path_preview.dash_gap = Mathf.Max(0f, file.path_preview.dash_gap);
+            file.path_preview.stamp_segments = Mathf.Max(MinimumRingSegments, file.path_preview.stamp_segments);
             return new SiegeLookSettings(file);
         }
 

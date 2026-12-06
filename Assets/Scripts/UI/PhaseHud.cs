@@ -1,3 +1,4 @@
+using CastleArchitect.Pathfinding;
 using CastleArchitect.Siege;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -42,11 +43,21 @@ namespace CastleArchitect.UI
             return height;
         }
 
-        // Under the banner, offered while a pre-wave snapshot can be restored (Review and Build after a wave).
-        private static Rect RestoreButton(GamePhase phase)
+        // Under the banner in Build: shows or hides the enemy path preview (story 014).
+        private static Rect RouteButton(GamePhase phase)
         {
             Rect banner = Banner(phase);
             return new Rect(banner.x, banner.yMax + ClayUi.S(ClayUi.Tuning.Gap), banner.width,
+                ClayUi.S(ClayUi.Tuning.ButtonHeight));
+        }
+
+        // Under the banner, offered while a pre-wave snapshot can be restored (Review and Build after a wave);
+        // in Build it sits under the route button.
+        private static Rect RestoreButton(GamePhase phase)
+        {
+            Rect banner = Banner(phase);
+            float below = phase == GamePhase.Build ? ClayUi.Tuning.ButtonHeight + ClayUi.Tuning.Gap : 0f;
+            return new Rect(banner.x, banner.yMax + ClayUi.S(ClayUi.Tuning.Gap + below), banner.width,
                 ClayUi.S(ClayUi.Tuning.ButtonHeight));
         }
 
@@ -58,7 +69,8 @@ namespace CastleArchitect.UI
             {
                 var gui = new Vector2(position.x, Screen.height - position.y);
                 GamePhase phase = _director.Phases.Current;
-                return Banner(phase).Contains(gui) || (_director.CanRestoreCastle && RestoreButton(phase).Contains(gui));
+                return Banner(phase).Contains(gui) || (phase == GamePhase.Build && RouteButton(phase).Contains(gui)) ||
+                    (_director.CanRestoreCastle && RestoreButton(phase).Contains(gui));
             });
         }
 
@@ -77,6 +89,7 @@ namespace CastleArchitect.UI
             Keyboard keyboard = Keyboard.current;
             if (keyboard == null) return;
             if (keyboard.enterKey.wasPressedThisFrame) PressPrimary();
+            else if (keyboard[PathPreviewView.ToggleKey].wasPressedThisFrame && _director.PathPreview != null) _director.PathPreview.Toggle();
             // Ctrl+R, because a plain R is held to show every tower's range (story 015).
             else if (keyboard.rKey.wasPressedThisFrame &&
                 (keyboard.leftCtrlKey.isPressed || keyboard.rightCtrlKey.isPressed)) _director.RestoreCastle();
@@ -142,6 +155,14 @@ namespace CastleArchitect.UI
             bool review = phase == GamePhase.Review;
             if (_ui.Button(button, review ? "continue" : "test", review ? "Continue" : "Test", "Enter", true))
                 PressPrimary();
+            if (phase == GamePhase.Build && _director.PathPreview != null)
+            {
+                Rect route = RouteButton(phase);
+                route.position += slid;
+                bool on = _director.PathPreview.Enabled;
+                if (_ui.Button(route, "route", on ? "Hide enemy route" : "Show enemy route", "P", false))
+                    _director.PathPreview.Toggle();
+            }
             if (_director.CanRestoreCastle)
             {
                 Rect restore = RestoreButton(phase);
