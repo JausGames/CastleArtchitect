@@ -46,8 +46,27 @@ namespace CastleArchitect.DualGrid
         /// <param name="groundHeights">World height of level 0 at each corner, or null for zero.</param>
         /// <param name="quarterTriangles">Four lists, indexed by quarter; entries may be the same list.</param>
         public static void Build(Vector2[] corners, DualCellMask mask, int borderSides, float levelHeight, int level,
-            float[] groundHeights, List<Vector3> vertices, List<int>[] quarterTriangles)
+            float[] groundHeights, List<Vector3> vertices, List<int>[] quarterTriangles) =>
+            Build(corners, mask, borderSides, levelHeight, level, groundHeights, vertices, quarterTriangles, null, 0, null);
+
+        /// <summary>
+        /// As the per-quarter overload, but a quarter in <paramref name="wallQuarters"/> takes its roof, underside and
+        /// open side faces from its authored module in <paramref name="modules"/> (story 041, spec
+        /// <c>authored-wall-modules-2026-12-05.md</c>). A quarter whose module is missing, quarters of other shapes, border
+        /// walls and ground-step walls stay procedural. With <paramref name="modules"/> null or
+        /// <see cref="DualWallModuleSet.UseAuthoredWall"/> off the output equals the per-quarter overload's.
+        /// </summary>
+        /// <param name="modules">The module set, or null for the procedural look.</param>
+        /// <param name="wallQuarters">Bit q set when quarter q has the Wall shape.</param>
+        /// <param name="normals">
+        /// When not null, receives one normal per added vertex, parallel to <paramref name="vertices"/>: the rotated authored
+        /// normal for module vertices and <see cref="Vector3.zero"/> for procedural ones (the caller recalculates those).
+        /// </param>
+        public static void Build(Vector2[] corners, DualCellMask mask, int borderSides, float levelHeight, int level,
+            float[] groundHeights, List<Vector3> vertices, List<int>[] quarterTriangles, DualWallModuleSet modules,
+            int wallQuarters, List<Vector3> normals)
         {
+            bool authoredOn = modules != null && modules.UseAuthoredWall;
             float Bottom(int quarter) => (groundHeights != null ? groundHeights[quarter] : 0f) + level * levelHeight;
 
             Vector3 Point(Vector2 unit, float y)
@@ -61,6 +80,7 @@ namespace CastleArchitect.DualGrid
                 List<int> triangles = quarterTriangles[quarter];
                 int start = vertices.Count;
                 vertices.Add(a); vertices.Add(b); vertices.Add(c); vertices.Add(d);
+                if (normals != null) for (int i = 0; i < 4; i++) normals.Add(Vector3.zero);
                 triangles.Add(start); triangles.Add(start + 1); triangles.Add(start + 2);
                 triangles.Add(start); triangles.Add(start + 2); triangles.Add(start + 3);
             }
@@ -70,12 +90,12 @@ namespace CastleArchitect.DualGrid
                 Face(quarter, Point(a, y0), Point(a, y1), Point(b, y1), Point(b, y0));
 
             // The half-midline a -> b between a quarter and its neighbour `other`.
-            void Side(int quarter, int other, Vector2 a, Vector2 b)
+            void Side(int quarter, int other, Vector2 a, Vector2 b, bool authored)
             {
                 float bottom = Bottom(quarter), top = bottom + levelHeight;
                 if (!DualCellMask.Has(mask.Here, other))
                 {
-                    Wall(quarter, a, b, bottom, top);
+                    if (!authored) Wall(quarter, a, b, bottom, top); // an authored module closes this side itself
                     return;
                 }
                 // Both occupied: only a ground step leaves a gap, closed by the quarter that stands higher / lower.
@@ -95,16 +115,55 @@ namespace CastleArchitect.DualGrid
                 Vector2 centre = QuadMath.UnitCentre;
 
                 // The quarter's boundary, counter-clockwise from above: corner, nextMid, centre, previousMid.
-                if (!DualCellMask.Has(mask.Above, quarter))
-                    Face(quarter, Point(corner, top), Point(previousMid, top), Point(centre, top), Point(nextMid, top));
-                if (!DualCellMask.Has(mask.Below, quarter))
-                    Face(quarter, Point(corner, bottom), Point(nextMid, bottom), Point(centre, bottom), Point(previousMid, bottom));
+                WallModule module = authoredOn && (wallQuarters >> quarter & 1) != 0
+                    ? modules.GetModule(DualWallModuleSet.Key(mask, quarter)) : null;
+                if (module != null)
+                    AppendModule(module, corners, quarter, bottom, levelHeight, vertices, quarterTriangles[quarter], normals);
+                else
+                {
+                    if (!DualCellMask.Has(mask.Above, quarter))
+                        Face(quarter, Point(corner, top), Point(previousMid, top), Point(centre, top), Point(nextMid, top));
+                    if (!DualCellMask.Has(mask.Below, quarter))
+                        Face(quarter, Point(corner, bottom), Point(nextMid, bottom), Point(centre, bottom), Point(previousMid, bottom));
+                }
 
-                Side(quarter, next, nextMid, centre);
-                Side(quarter, previous, centre, previousMid);
+                Side(quarter, next, nextMid, centre, module != null);
+                Side(quarter, previous, centre, previousMid, module != null);
                 if (Border(borderSides, quarter)) Wall(quarter, corner, nextMid, bottom, top);
                 if (Border(borderSides, previous)) Wall(quarter, previousMid, corner, bottom, top);
             }
+        }
+
+        // Spec rule 3: module (x, z) runs along corner -> nextMid and corner -> previousMid, y is one level. Normals use the
+        // inverse transpose of the mapping's Jacobian, so they follow the deformation (the y scale is the level height).
+        private static void AppendModule(WallModule module, Vector2[] corners, int quarter, float bottom,
+            float levelHeight, List<Vector3> vertices, List<int> triangles, List<Vector3> normals)
+        {
+            Vector2 corner = QuadMath.UnitCorner(quarter);
+            Vector2 alongNext = QuadMath.UnitEdgeMidpoint(quarter) - corner;
+            Vector2 alongPrevious = QuadMath.UnitEdgeMidpoint((quarter + 3) % 4) - corner;
+            int start = vertices.Count;
+            for (int i = 0; i < module.Vertices.Length; i++)
+            {
+                Vector3 m = module.Vertices[i];
+                Vector2 unit = corner + m.x * alongNext + m.z * alongPrevious;
+                Vector2 flat = QuadMath.Bilinear(corners, unit);
+                vertices.Add(new Vector3(flat.x, bottom + m.y * levelHeight, flat.y));
+                if (normals == null) continue;
+
+                float u = unit.x, w = unit.y;
+                Vector2 du = (1f - w) * (corners[1] - corners[0]) + w * (corners[2] - corners[3]);
+                Vector2 dw = (1f - u) * (corners[3] - corners[0]) + u * (corners[2] - corners[1]);
+                Vector2 jx = du * alongNext.x + dw * alongNext.y;
+                Vector2 jz = du * alongPrevious.x + dw * alongPrevious.y;
+                float det = jx.x * jz.y - jz.x * jx.y;
+                Vector3 n = module.Normals[i];
+                Vector3 world = Mathf.Abs(det) < 1e-12f
+                    ? n
+                    : new Vector3((jz.y * n.x - jx.y * n.z) / det, n.y / levelHeight, (-jz.x * n.x + jx.x * n.z) / det);
+                normals.Add(world.normalized);
+            }
+            for (int i = 0; i < module.Triangles.Length; i++) triangles.Add(start + module.Triangles[i]);
         }
 
         private static bool Border(int borderSides, int side) => (borderSides >> side & 1) != 0;

@@ -59,6 +59,9 @@ namespace CastleArchitect.DualGrid
     {
         [SerializeField] private DualCastleLook _look = new DualCastleLook();
 
+        [Tooltip("Authored wall modules (story 041); null draws every wall procedurally.")]
+        [SerializeField] private DualWallModuleSet _wallModules;
+
         private sealed class CellObject
         {
             public GameObject Object;
@@ -75,6 +78,9 @@ namespace CastleArchitect.DualGrid
         private readonly List<Vector3> _vertices = new List<Vector3>();
         private readonly List<int>[] _quarterTriangles =
             { new List<int>(), new List<int>(), new List<int>(), new List<int>() };
+        private readonly List<int>[] _markerTriangleLists = new List<int>[4];
+        private readonly List<Vector3> _normals = new List<Vector3>();
+        private readonly List<Vector3> _meshNormals = new List<Vector3>();
         private readonly List<int> _markerTriangles = new List<int>();
         private readonly List<int> _markerLists = new List<int>();
         private readonly List<int> _bucketKeys = new List<int>();
@@ -95,6 +101,7 @@ namespace CastleArchitect.DualGrid
         public void Bind(GridData grid, VertexCastleState state, BlockPalette palette, float levelHeight,
             Transform gridTransform)
         {
+            for (int i = 0; i < _markerTriangleLists.Length; i++) _markerTriangleLists[i] = _markerTriangles;
             _grid = grid;
             _state = state;
             _levelHeight = levelHeight;
@@ -169,9 +176,22 @@ namespace CastleArchitect.DualGrid
             _bucketKeys.Clear();
             foreach (List<int> triangles in _quarterTriangles) triangles.Clear();
 
+            _normals.Clear();
+            bool authored = _wallModules != null && _wallModules.UseAuthoredWall;
             if (mask.Here != 0)
+            {
+                int wallQuarters = 0;
+                for (int quarter = 0; quarter < 4 && authored; quarter++)
+                {
+                    var vertex = new VertexAddress(quad[quarter], address.Level);
+                    if (DualCellMask.Has(mask.Here, quarter) &&
+                        (_state.IsColumn(vertex) || _state.Classify(vertex) == CellShape.Wall))
+                        wallQuarters |= 1 << quarter;
+                }
                 DualCellMeshBuilder.Build(_corners, mask, borderSides, _levelHeight, address.Level, _ground, _vertices,
-                    _quarterTriangles);
+                    _quarterTriangles, wallQuarters != 0 ? _wallModules : null, wallQuarters,
+                    wallQuarters != 0 ? _normals : null);
+            }
 
             // A gate is an empty level-0 point: mark its ground quarter in each cell around it.
             if (address.Level == 0)
@@ -182,7 +202,7 @@ namespace CastleArchitect.DualGrid
                     var slab = new DualCellMask((byte)(1 << corner), 0, (byte)(1 << corner));
                     DualCellMeshBuilder.Build(_corners, slab, borderSides, _look.GateMarkerHeight * _levelHeight, 0,
                         _ground, _vertices,
-                        new[] { _markerTriangles, _markerTriangles, _markerTriangles, _markerTriangles });
+                        _markerTriangleLists);
                 }
 
             _cells.TryGetValue(address, out CellObject cell);
@@ -237,9 +257,17 @@ namespace CastleArchitect.DualGrid
             cell.Mesh.Clear();
             cell.Mesh.SetVertices(_vertices);
             cell.Mesh.subMeshCount = count;
-            for (int i = 0; i < _bucketKeys.Count; i++) cell.Mesh.SetTriangles(_bucketTriangles[i], i);
-            if (marker) cell.Mesh.SetTriangles(_markerTriangles, count - 1);
+            for (int i = 0; i < _bucketKeys.Count; i++) cell.Mesh.SetTriangles(_bucketTriangles[i], i, false);
+            if (marker) cell.Mesh.SetTriangles(_markerTriangles, count - 1, false);
             cell.Mesh.RecalculateNormals();
+            if (_normals.Count > 0) // gate-marker vertices come after the cell's own and keep the recalculated normals
+            {
+                // Authored quarters keep their own normals; the recalculated ones stay for procedural faces (zero here).
+                cell.Mesh.GetNormals(_meshNormals);
+                for (int i = 0; i < _normals.Count; i++)
+                    if (_normals[i] != Vector3.zero) _meshNormals[i] = _normals[i];
+                cell.Mesh.SetNormals(_meshNormals);
+            }
             cell.Mesh.RecalculateBounds();
             cell.Renderer.sharedMaterials = materials;
         }

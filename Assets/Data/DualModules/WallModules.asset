@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4827cb45619099b4a832668601a82c87, type: 3}
+  m_Name: WallModules
+  m_EditorClassIdentifier: Assembly-CSharp::CastleArchitect.DualGrid.DualWallModuleSet
+  _modules:
+  - {fileID: 4300000, guid: cad8dfe54e267614abf3f7ced1affc8d, type: 2}
+  - {fileID: 4300000, guid: 75285ccdf5aa8ea47b0fe94e64a536f7, type: 2}
+  - {fileID: 4300000, guid: dd3a309354bd06c459b36e61f0ce9dec, type: 2}
+  - {fileID: 4300000, guid: a9617bac27ad6184aafb41b5dbe44d98, type: 2}
+  - {fileID: 4300000, guid: fcf6e19148f0b7f47b5cdd012299cd25, type: 2}
+  - {fileID: 4300000, guid: 434dc08b4c0bad44a9d38e1ef164637e, type: 2}
+  - {fileID: 4300000, guid: 99ad5bd623627834b8f819cd89c36b38, type: 2}
+  - {fileID: 4300000, guid: 3d033badeb1e6014cbb34f95671677c2, type: 2}
+  - {fileID: 4300000, guid: 0596bdd27524a8445949998da3975a6c, type: 2}
+  - {fileID: 4300000, guid: e41091ae50358fc4fac04ad10bb572fa, type: 2}
+  - {fileID: 4300000, guid: 13f3d769f725dc74681794086ca22c29, type: 2}
+  - {fileID: 4300000, guid: 37dbc4957cbcf0041b61c26e09a2480f, type: 2}
+  - {fileID: 4300000, guid: 234b3f7cf09d15a4cbb78ec50ff7e07c, type: 2}
+  - {fileID: 4300000, guid: 3c32ec8526fab134b8e7eb1e0e123ca4, type: 2}
+  - {fileID: 4300000, guid: a1e65cdba303d10449370f81adc8b86b, type: 2}
+  - {fileID: 4300000, guid: be7d0461ef6d37541bb76fad641ebf64, type: 2}
+  _useAuthoredWall: 1
+  _triangleBudget: 400

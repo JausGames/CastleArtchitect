@@ -119,7 +119,7 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
---- !u!1 &93496812
+--- !u!1 &498848312
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -127,8 +127,109 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 93496814}
-  - component: {fileID: 93496813}
+  - component: {fileID: 498848314}
+  - component: {fileID: 498848313}
+  m_Layer: 0
+  m_Name: Dual Grid Placement
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &498848313
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 498848312}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 64d973837cd29ba4084c0dec3cfc94c2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CastleArchitect.DualGrid.DualGridPlacementController
+  _gridRenderer: {fileID: 1828039076}
+  _viewCamera: {fileID: 1988744536}
+  _view: {fileID: 2059178443}
+  _settings:
+    _heightStepCount: 6
+    _blockHeight: 0.36
+    _footprintFraction: 0.72
+    _maxOverhang: 2
+  _hoverMaterial: {fileID: 2100000, guid: 2b78ee1fcb5343f4f807dfc884cc79c5, type: 2}
+  _hoverColor: {r: 1, g: 0.85, b: 0.25, a: 1}
+--- !u!4 &498848314
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 498848312}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &646421553
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 646421555}
+  - component: {fileID: 646421554}
+  m_Layer: 0
+  m_Name: Wall Module Compare
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &646421554
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 646421553}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c3f60f3e195cf1349b29769bca4ad356, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CastleArchitect.DualGrid.DualWallModuleCompare
+  _modules: {fileID: 11400000, guid: 93ed2ead02ddb6645a3389952db29385, type: 2}
+  _material: {fileID: 2100000, guid: 79fa3c67885780d458b38986669ae83f, type: 2}
+  _levelHeight: 0.36
+--- !u!4 &646421555
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 646421553}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &895548369
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 895548371}
+  - component: {fileID: 895548370}
   m_Layer: 0
   m_Name: Sun
   m_TagString: Untagged
@@ -136,13 +237,13 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!108 &93496813
+--- !u!108 &895548370
 Light:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 93496812}
+  m_GameObject: {fileID: 895548369}
   m_Enabled: 1
   serializedVersion: 12
   m_Type: 1
@@ -201,13 +302,13 @@ Light:
   m_LightUnit: 1
   m_LuxAtDistance: 1
   m_EnableSpotReflector: 1
---- !u!4 &93496814
+--- !u!4 &895548371
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 93496812}
+  m_GameObject: {fileID: 895548369}
   serializedVersion: 2
   m_LocalRotation: {x: 0.40821794, y: -0.23456973, z: 0.10938166, w: 0.8754261}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -216,7 +317,7 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &325018245
+--- !u!1 &1828039075
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -224,109 +325,10 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 325018247}
-  - component: {fileID: 325018246}
-  m_Layer: 0
-  m_Name: Dual Grid View
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &325018246
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 325018245}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: a505a6db52b52414db686cf71b8ff399, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CastleArchitect.DualGrid.DualGridView
-  _material: {fileID: 2100000, guid: 79fa3c67885780d458b38986669ae83f, type: 2}
---- !u!4 &325018247
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 325018245}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &378220084
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 378220086}
-  - component: {fileID: 378220085}
-  m_Layer: 0
-  m_Name: Dual Grid Placement
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &378220085
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 378220084}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 64d973837cd29ba4084c0dec3cfc94c2, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CastleArchitect.DualGrid.DualGridPlacementController
-  _gridRenderer: {fileID: 788395080}
-  _viewCamera: {fileID: 1632144597}
-  _view: {fileID: 325018246}
-  _settings:
-    _heightStepCount: 6
-    _blockHeight: 0.36
-    _footprintFraction: 0.72
-    _maxOverhang: 2
-  _hoverMaterial: {fileID: 2100000, guid: 2b78ee1fcb5343f4f807dfc884cc79c5, type: 2}
-  _hoverColor: {r: 1, g: 0.85, b: 0.25, a: 1}
---- !u!4 &378220086
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 378220084}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &788395079
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 788395081}
-  - component: {fileID: 788395083}
-  - component: {fileID: 788395082}
-  - component: {fileID: 788395080}
+  - component: {fileID: 1828039077}
+  - component: {fileID: 1828039079}
+  - component: {fileID: 1828039078}
+  - component: {fileID: 1828039076}
   m_Layer: 0
   m_Name: Castle Ground
   m_TagString: Untagged
@@ -334,13 +336,13 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &788395080
+--- !u!114 &1828039076
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 788395079}
+  m_GameObject: {fileID: 1828039075}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 64350cd8e34f9ca49b8b9555626f7a5f, type: 3}
@@ -363,13 +365,13 @@ MonoBehaviour:
   _groundMaterialAsset: {fileID: 2100000, guid: fa6abf814b12c2f4187cc77191efcad3, type: 2}
   _lineMaterialAsset: {fileID: 2100000, guid: 9f85ddd9f924c6845a6f49b9097c1732, type: 2}
   _gridVisible: 1
---- !u!4 &788395081
+--- !u!4 &1828039077
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 788395079}
+  m_GameObject: {fileID: 1828039075}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -378,13 +380,13 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!23 &788395082
+--- !u!23 &1828039078
 MeshRenderer:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 788395079}
+  m_GameObject: {fileID: 1828039075}
   m_Enabled: 1
   m_CastShadows: 1
   m_ReceiveShadows: 1
@@ -431,15 +433,15 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!33 &788395083
+--- !u!33 &1828039079
 MeshFilter:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 788395079}
+  m_GameObject: {fileID: 1828039075}
   m_Mesh: {fileID: 0}
---- !u!1 &1632144596
+--- !u!1 &1988744535
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -447,9 +449,9 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 1632144599}
-  - component: {fileID: 1632144597}
-  - component: {fileID: 1632144598}
+  - component: {fileID: 1988744538}
+  - component: {fileID: 1988744536}
+  - component: {fileID: 1988744537}
   m_Layer: 0
   m_Name: Orbit Camera
   m_TagString: MainCamera
@@ -457,13 +459,13 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!20 &1632144597
+--- !u!20 &1988744536
 Camera:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1632144596}
+  m_GameObject: {fileID: 1988744535}
   m_Enabled: 1
   serializedVersion: 2
   m_ClearFlags: 2
@@ -508,37 +510,82 @@ Camera:
   m_OcclusionCulling: 1
   m_StereoConvergence: 10
   m_StereoSeparation: 0.022
---- !u!114 &1632144598
+--- !u!114 &1988744537
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1632144596}
+  m_GameObject: {fileID: 1988744535}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: ddd8b9b7a2d323641889b56f3d3acb65, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CastleArchitect.View.OrbitCamera
-  _target: {fileID: 788395081}
+  _target: {fileID: 1828039077}
   _targetOffset: {x: 0, y: 0, z: 0}
   _yaw: 28
   _pitch: 62
-  _distance: 25
+  _distance: 20
   _orbitSensitivity: 0.16
   _zoomSensitivity: 0.2
   _minimumDistance: 4
   _maximumDistance: 20
---- !u!4 &1632144599
+--- !u!4 &1988744538
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1632144596}
+  m_GameObject: {fileID: 1988744535}
   serializedVersion: 2
   m_LocalRotation: {x: 0.49973926, y: 0.20736754, z: -0.12459899, w: 0.8317058}
-  m_LocalPosition: {x: -5.510089, y: 22.073689, z: -10.36297}
+  m_LocalPosition: {x: -4.408071, y: 17.65895, z: -8.290376}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &2059178442
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2059178444}
+  - component: {fileID: 2059178443}
+  m_Layer: 0
+  m_Name: Dual Grid View
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &2059178443
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2059178442}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a505a6db52b52414db686cf71b8ff399, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CastleArchitect.DualGrid.DualGridView
+  _material: {fileID: 2100000, guid: 79fa3c67885780d458b38986669ae83f, type: 2}
+--- !u!4 &2059178444
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2059178442}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -548,8 +595,9 @@ Transform:
 SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
-  - {fileID: 788395081}
-  - {fileID: 1632144599}
-  - {fileID: 93496814}
-  - {fileID: 325018247}
-  - {fileID: 378220086}
+  - {fileID: 1828039077}
+  - {fileID: 1988744538}
+  - {fileID: 895548371}
+  - {fileID: 2059178444}
+  - {fileID: 646421555}
+  - {fileID: 498848314}

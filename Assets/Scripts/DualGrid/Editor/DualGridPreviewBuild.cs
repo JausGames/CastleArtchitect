@@ -14,6 +14,7 @@ namespace CastleArchitect.DualGrid.Editor
         private const string ScenePath = "Assets/Scripts/DualGrid/DualGridPreview.unity";
         private const string StoneMaterialPath = "Assets/Scripts/DualGrid/DualGridStone.mat";
         private const string HoverMaterialPath = "Assets/Scripts/DualGrid/DualGridHover.mat";
+        private const string WallModulesPath = "Assets/Data/DualModules/WallModules.asset";
         private const string PlayerPath = "Builds/DualGridPreview/DualGridPreview.exe";
 
         /// <summary>
@@ -65,6 +66,13 @@ namespace CastleArchitect.DualGrid.Editor
             var viewObject = new GameObject("Dual Grid View");
             DualGridView view = viewObject.AddComponent<DualGridView>();
             SetReference(view, "_material", stone);
+
+            // Story 041: authored-versus-procedural wall comparison, shown with M or --module-compare.
+            var compareObject = new GameObject("Wall Module Compare");
+            DualWallModuleCompare compare = compareObject.AddComponent<DualWallModuleCompare>();
+            if (AssetDatabase.LoadAssetAtPath<DualWallModuleSet>(WallModulesPath) == null) WallModulePlaceholders.Generate();
+            SetReference(compare, "_modules", AssetDatabase.LoadAssetAtPath<DualWallModuleSet>(WallModulesPath));
+            SetReference(compare, "_material", stone);
 
             var controllerObject = new GameObject("Dual Grid Placement");
             DualGridPlacementController controller = controllerObject.AddComponent<DualGridPlacementController>();
