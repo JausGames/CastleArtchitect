@@ -60,6 +60,8 @@ namespace CastleArchitect.UI
             public static readonly Color KilnCore = Hex("8C2A1C");
             public static readonly Color InnerLine = Hex("6B5E52");
             public static readonly Color InvalidGrey = Hex("8C8580");
+            // Tower fire (art bible 4.1): used as an icon fill only, never as text (about 1.6:1 on cream).
+            public static readonly Color EmberGold = Hex("FFB43C");
 
             // Text (art bible 7.1). Never below MinFontPx, at any resolution.
             public const int HeadingPx = 32;
@@ -85,6 +87,15 @@ namespace CastleArchitect.UI
             public const float TitleRowHeight = 44f;
             public const float BodyLine = 26f;
             public const float SmallLine = 22f;
+
+            // Castle stats panel (story 026), bottom-right. Sizes in 1080p pixels.
+            public const float StatsWidth = 320f;
+            public const float StatsIconSize = 20f;
+            public const float StatsHeaderHeight = 40f;
+            public const bool StatsStartsCollapsed = false;
+            // Eight compass names of the board's own axes, from +X (east) counter-clockwise in 45 degree steps (+Y of the grid is north).
+            public static readonly string[] StatsCompass =
+                { "east", "north-east", "north", "north-west", "west", "south-west", "south", "south-east" };
 
             // Tile texture (pixels of the generated texture, not scaled).
             public const int TileTextureSize = 32;

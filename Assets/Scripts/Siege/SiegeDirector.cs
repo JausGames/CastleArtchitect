@@ -65,6 +65,7 @@ namespace CastleArchitect.Siege
         private VertexCastleSnapshot _preWaveSnapshot;
         private readonly List<CellShape> _breachShapes = new List<CellShape>();
         private int _piecesLost;
+        private int _walkersKilled;
         private int _waveIndex;
         private bool _ready;
 
@@ -109,6 +110,9 @@ namespace CastleArchitect.Siege
 
         /// <summary>Blocks the walkers destroyed during the current or last wave (read by the Review report; reset when a wave starts).</summary>
         public int PiecesLost => _piecesLost;
+
+        /// <summary>Walkers the towers killed during the current or last wave (despawned walkers are not kills; reset when a wave starts).</summary>
+        public int WalkersKilled => _walkersKilled;
 
         /// <summary>What each block or gate destroyed by walkers in the current or last wave was, in order (one entry per breach).</summary>
         public IReadOnlyList<CellShape> BreachShapes => _breachShapes;
@@ -167,6 +171,7 @@ namespace CastleArchitect.Siege
             _preWaveSnapshot = _placement.VertexState.Capture();
             _placement.VertexState.BeginSiege(); // story 040: columns freeze for the wave, no new ones, destroyed ones stay broken
             _piecesLost = 0;
+            _walkersKilled = 0;
             _breachShapes.Clear();
             _attackFrom.Clear(); // aprons and damaged faces show where this wave attacked from
             _spawner.StartWave(_waves.Waves[_waveIndex]);
@@ -270,6 +275,7 @@ namespace CastleArchitect.Siege
             KeepView.Begin(this, _grid);
             _spawner = new WaveSpawner(_waves.Walker, _look.Walker, _walkerMaterial, _grid.transform, _grid.Data,
                 () => _tracker.Current, OnStrike);
+            _spawner.EnemyRemoved += (walker, reason) => { if (reason == WalkerRemoval.Killed) _walkersKilled++; };
             RefreshEditingLock();
             _ready = true;
 

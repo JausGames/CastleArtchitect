@@ -44,7 +44,7 @@ The MVP items of the brief, in its build order (stories 001–013), then the bri
 | 023 | A keep that grows with the castle | Integration | Ready (retarget) | N/A |
 | 024 | Painting tools: line, box, fill, mirror, eyedropper, copy/paste | Integration | Superseded by story 038 | N/A |
 | 025 | Cutaway view by level | UI | Complete | N/A |
-| 026 | Castle stats panel | UI | Ready (retarget) | N/A |
+| 026 | Castle stats panel | UI | Complete | N/A |
 | 027 | Save/load and blueprints | Integration | Superseded by story 035 | N/A |
 | 028 | Terrain: elevation and rocks | Integration | Complete | N/A |
 | 029 | Moat and drawbridge | Integration | Draft (re-plan) | N/A |

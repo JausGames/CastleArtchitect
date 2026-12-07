@@ -70,7 +70,7 @@ namespace CastleArchitect.UI
                 var gui = new Vector2(position.x, Screen.height - position.y);
                 GamePhase phase = _director.Phases.Current;
                 return Banner(phase).Contains(gui) || (phase == GamePhase.Build && RouteButton(phase).Contains(gui)) ||
-                    (_director.CanRestoreCastle && RestoreButton(phase).Contains(gui));
+                    (_director.CanRestoreCastle && RestoreButton(phase).Contains(gui)) || StatsPanel.Covers(gui);
             });
         }
 
