@@ -14,14 +14,17 @@ namespace CastleArchitect.Siege
     /// <c>DualCastleView.AddPlinth</c> uses), scaled about the point by <c>(1 - step_inset)</c> per storey, so each sits fully
     /// inside the one below with an even ledge. The cap is the top storey's footprint scaled by <c>(1 + cap_overhang)</c>, in
     /// Verdigris; the storeys use the keep's own material. One mesh with flat-shaded faces, rebuilt only when the storeys, the keep
-    /// point, its ground or whether the cap is free change. The pennant is drawn by <see cref="HealthDamageView"/> from
+    /// point, its ground, whether the cap is free or the cutaway's plane (story 025, which the mesh stops at) change. The pennant is drawn by <see cref="HealthDamageView"/> from
     /// <see cref="GetPole"/>. Look values: <see cref="SiegeLookSettings.KeepLook"/>.
     /// </summary>
     public sealed class KeepStoreyView : MonoBehaviour
     {
+        private const float CutTolerance = 1e-4f; // rounding slack when a storey ends exactly on the cut plane
+
         private SiegeDirector _director;
         private GridRenderer _grid;
         private VertexCastleState _castle;
+        private CutawayState _cutaway;
         private Mesh _mesh;
         private readonly List<Vector2> _footprint = new List<Vector2>();
         private readonly Vector2[] _corners = new Vector2[4];
@@ -29,11 +32,13 @@ namespace CastleArchitect.Siege
         private readonly List<Vector3> _normals = new List<Vector3>();
         private readonly List<int> _storeyTriangles = new List<int>();
         private readonly List<int> _capTriangles = new List<int>();
+        private readonly List<int> _cutTriangles = new List<int>();
         // What the mesh shows now.
         private int _drawnStoreys;
         private VertexAddress _drawnKeep;
         private float _drawnBottom;
         private bool _drawnCap;
+        private float _drawnPlane;
 
         /// <summary>Start following the castle and draw its keep now.</summary>
         public void Begin(SiegeDirector director, GridRenderer grid)
@@ -46,14 +51,17 @@ namespace CastleArchitect.Siege
             body.transform.SetParent(grid.transform, false);
             body.AddComponent<MeshFilter>().sharedMesh = _mesh;
             body.AddComponent<MeshRenderer>().sharedMaterials =
-                new[] { director.Placement.Palette.Keep.Material, CastleVisualStyle.Verdigris };
+                new[] { director.Placement.Palette.Keep.Material, CastleVisualStyle.Verdigris, director.Placement.CutCapMaterial };
             _castle.StateChanged += Rebuild;
+            _cutaway = director.Placement.Cutaway;
+            _cutaway.Changed += Rebuild;
             Rebuild();
         }
 
         private void OnDestroy()
         {
             if (_castle != null) _castle.StateChanged -= Rebuild;
+            if (_cutaway != null) _cutaway.Changed -= Rebuild;
             if (_mesh != null) Destroy(_mesh);
         }
 
@@ -123,18 +131,22 @@ namespace CastleArchitect.Siege
             int storeys = _director.Health.KeepStoreys;
             bool cap = CapFree(storeys);
             float bottom = KeepBottom();
-            if (_drawnStoreys == storeys && _drawnKeep.Equals(keep) && _drawnCap == cap && Mathf.Approximately(_drawnBottom, bottom))
+            float plane = _director.Placement.CutPlaneHeight(keep.VertexIndex);
+            if (_drawnStoreys == storeys && _drawnKeep.Equals(keep) && _drawnCap == cap &&
+                Mathf.Approximately(_drawnBottom, bottom) && _drawnPlane == plane)
                 return;
             _drawnStoreys = storeys;
             _drawnKeep = keep;
             _drawnCap = cap;
             _drawnBottom = bottom;
+            _drawnPlane = plane;
 
             SiegeLookSettings.KeepLook look = _director.Look.Keep;
             _vertices.Clear();
             _normals.Clear();
             _storeyTriangles.Clear();
             _capTriangles.Clear();
+            _cutTriangles.Clear();
             Vector2 point = _grid.Data.Vertices[keep.VertexIndex];
             BuildFootprint(keep.VertexIndex, point);
             float block = _director.Placement.BlockHeight, storey = look.storey_height * block;
@@ -151,9 +163,10 @@ namespace CastleArchitect.Siege
             _mesh.Clear();
             _mesh.SetVertices(_vertices);
             _mesh.SetNormals(_normals);
-            _mesh.subMeshCount = 2;
+            _mesh.subMeshCount = 3;
             _mesh.SetTriangles(_storeyTriangles, 0);
             _mesh.SetTriangles(_capTriangles, 1);
+            _mesh.SetTriangles(_cutTriangles, 2);
             _mesh.RecalculateBounds();
         }
 
@@ -197,9 +210,14 @@ namespace CastleArchitect.Siege
             _footprint.Add(candidate);
         }
 
-        // A prism of the footprint scaled about the point, from y0 to y1: side faces and a top fanned from the point.
+        // A prism of the footprint scaled about the point, from y0 to y1: side faces and a top fanned from the point. It stops
+        // at the cutaway's plane, where its top is a cut cap.
         private void AddPrism(List<int> triangles, Vector2 point, float scale, float y0, float y1)
         {
+            if (y0 >= _drawnPlane - CutTolerance) return;
+            bool cut = y1 >= _drawnPlane - CutTolerance;
+            if (cut) y1 = _drawnPlane;
+            List<int> top = cut ? _cutTriangles : triangles;
             for (int i = 0; i < _footprint.Count; i++)
             {
                 Vector2 first = point + (_footprint[i] - point) * scale;
@@ -211,7 +229,7 @@ namespace CastleArchitect.Siege
                 Vector3 outward = new Vector3((first.x + second.x) * 0.5f - point.x, 0f, (first.y + second.y) * 0.5f - point.y);
                 AddTriangle(triangles, a, b, c, outward);
                 AddTriangle(triangles, a, c, d, outward);
-                AddTriangle(triangles, new Vector3(point.x, y1, point.y), d, c, Vector3.up);
+                AddTriangle(top, new Vector3(point.x, y1, point.y), d, c, Vector3.up);
             }
         }
 

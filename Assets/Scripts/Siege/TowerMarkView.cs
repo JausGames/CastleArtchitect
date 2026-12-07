@@ -48,6 +48,13 @@ namespace CastleArchitect.Siege
         /// <summary>Remove the marks from the scene.</summary>
         public void Destroy() => Object.Destroy(_root);
 
+        /// <summary>Hide the marks above <paramref name="plane"/> (grid-local height, the cutaway's cut) and show the rest.</summary>
+        public void ApplyCut(float plane)
+        {
+            foreach (Transform child in _root.transform)
+                child.gameObject.SetActive(_root.transform.localPosition.y + child.localPosition.y < plane);
+        }
+
         /// <summary>
         /// Rebuild the marks on a tower whose shaft stands at <paramref name="axis"/> (grid space, ground level) with the
         /// given shaft diameter, <paramref name="blocks"/> blocks tall, each <paramref name="blockHeight"/> high.

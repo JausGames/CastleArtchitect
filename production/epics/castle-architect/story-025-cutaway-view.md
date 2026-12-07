@@ -1,12 +1,12 @@
 # Story 025: Cutaway view by level
 
 > **Epic**: castle-architect
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Presentation
 > **Type**: UI
 > **Estimate**: S
 > **Manifest Version**: N/A (minimal — no control manifest)
-> **Last Updated**: 2026-12-02
+> **Last Updated**: 2026-12-07
 
 ## Re-plan decision (story 039, 2026-12-05)
 
@@ -53,9 +53,15 @@
 
 ## Files
 
+- Assets/Scripts/DualGrid/CutawayState.cs
+- Assets/Scripts/DualGrid/DualCellMeshBuilder.cs
+- Assets/Scripts/DualGrid/DualCastleView.cs
 - Assets/Scripts/Building/BlockPlacementController.cs
-- Assets/Scripts/TileSolver/TileSolverView.cs
-- Assets/Scripts/UI/PhaseHud.cs
+- Assets/Scripts/Siege/SiegeDirector.cs
+- Assets/Scripts/Siege/KeepStoreyView.cs
+- Assets/Scripts/Siege/HealthDamageView.cs
+- Assets/Scripts/Siege/TowerFireController.cs
+- Assets/Scripts/Siege/TowerMarkView.cs
 
 ## QA Test Cases
 
@@ -70,7 +76,7 @@
 **Story Type**: UI
 **Required evidence**: Retained screenshots in `production/qa/evidence/story-025-cutaway-view/`
 
-**Status**: [ ] Not yet created
+**Status**: [x] Retained screenshots in `production/qa/evidence/story-025-cutaway-view/` (01–08)
 
 ---
 
@@ -78,3 +84,20 @@
 
 - Depends on: `production/epics/castle-architect/story-013-overhangs-auto-columns.md`
 - Unlocks: none
+
+## Completion Notes
+**Completed**: 2026-12-07
+**Criteria**: 5/5 passing (X-key toggle passed on the owner's word; no keypress image retained)
+**Deviations**: None. Advisory: the clip-plane alternative the implementation note asked to measure was not measured.
+**Test Evidence**: waived at qa.level minimal; retained screenshots 01–08 in production/qa/evidence/story-025-cutaway-view/
+**Reviewed by**: self, no independent review
+
+## Calls beyond the design
+- Levels count from 1 on the HUD and `--cutaway` (BlockPlacementController.cs, SiegeDirector.cs) · kept 2026-12-07
+- First X cuts at the highest built level (CutawayState.cs) · kept 2026-12-07
+- Cap colour is light kiln stone, `CutCapColor` (DualCastleView.cs) · kept 2026-12-07
+- The cut level is drawn without authored wall modules (DualCastleView.cs) · kept 2026-12-07
+- The keep pennant hides when its pole passes the cut (HealthDamageView.cs) · kept 2026-12-07
+- Help panel merges the C and G lines and adds an X / Q / E line (BlockPlacementController.cs) · kept 2026-12-07
+- Crack shards on cut-level damage poke slightly above the cut (HealthDamageView.cs) · kept 2026-12-07
+- Clicking a cut cap places nothing, silently (BlockPlacementController.cs TestTop) · kept 2026-12-07

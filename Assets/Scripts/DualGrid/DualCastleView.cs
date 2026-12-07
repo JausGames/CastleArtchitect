@@ -94,6 +94,9 @@ namespace CastleArchitect.DualGrid
 
         /// <summary>Height of the plinth as a fraction of one level.</summary>
         [Range(0.05f, 1f)] public float TowerFlareHeight = 0.25f;
+
+        /// <summary>Colour of the flat caps on the cut level of the cutaway view (story 025).</summary>
+        public Color CutCapColor = CastleVisualStyle.Palette.Color(CastleVisualStyle.Palette.KilnStoneLit);
     }
 
     /// <summary>
@@ -102,6 +105,7 @@ namespace CastleArchitect.DualGrid
     /// colour present (tower, house, wall, keep), plus a gate marker on the ground quarters of gate points. Rebuilds only the
     /// cells named by <see cref="VertexCastleState.CellsChanged"/> and the cells re-tinted through
     /// <see cref="VertexCastleState.ShapesAffected"/>. A vertex's level 0 is drawn at its terrain ground level.
+    /// With <see cref="Cutaway"/> active (story 025) the cells above the cut level are hidden and those on it get flat caps.
     /// </summary>
     public sealed class DualCastleView : MonoBehaviour
     {
@@ -121,6 +125,7 @@ namespace CastleArchitect.DualGrid
         private const int GateKey = -1;
         private const int PortcullisKey = -2;
         private const int FlareKey = -3;
+        private const int CutCapKey = -4;
 
         // Story 017: the iron portcullis and flared tower bases of one gatehouse, drawn as a separate mesh around its point.
         private sealed class GatehouseObject
@@ -136,6 +141,7 @@ namespace CastleArchitect.DualGrid
         private readonly List<int> _flareTriangles = new List<int>();
         private readonly List<int> _blockTriangles = new List<int>();
         private readonly List<int> _doorTriangles = new List<int>();
+        private readonly List<int> _gatehouseTopTriangles = new List<int>();
         private readonly List<Vector2> _footprint = new List<Vector2>();
 
         private readonly Dictionary<DualCellAddress, CellObject> _cells = new Dictionary<DualCellAddress, CellObject>();
@@ -149,6 +155,7 @@ namespace CastleArchitect.DualGrid
         private readonly List<Vector3> _meshNormals = new List<Vector3>();
         private readonly List<int> _markerTriangles = new List<int>();
         private readonly List<int> _markerLists = new List<int>();
+        private readonly List<int> _capTriangles = new List<int>();
         private readonly List<int> _bucketKeys = new List<int>();
         private readonly List<List<int>> _bucketTriangles = new List<List<int>>();
         private readonly Vector2[] _corners = new Vector2[4];
@@ -158,6 +165,13 @@ namespace CastleArchitect.DualGrid
         private Material _blockTemplate;
         private Material _keepMaterial;
         private float _levelHeight;
+        private int _drawnCut = int.MaxValue;
+
+        /// <summary>The cutaway view's state (story 025). View only: it never changes the castle.</summary>
+        public CutawayState Cutaway { get; } = new CutawayState();
+
+        /// <summary>The material of the cut level's flat caps; available once bound.</summary>
+        public Material CutCapMaterial => MaterialFor(CutCapKey);
 
         /// <summary>
         /// Start following <paramref name="state"/> and draw what it already holds. The view becomes a child of
@@ -177,6 +191,8 @@ namespace CastleArchitect.DualGrid
             transform.SetParent(gridTransform, false);
             _state.ShapesAffected += OnShapesAffected;
             _state.CellsChanged += OnCellsChanged;
+            Cutaway.Changed += OnCutawayChanged;
+            _drawnCut = Cutaway.HiddenAbove;
 
             foreach (KeyValuePair<VertexAddress, BlockRecord> block in _state.Blocks)
                 foreach (int quad in _state.Topology.GetVertexQuads(block.Key.VertexIndex))
@@ -193,6 +209,7 @@ namespace CastleArchitect.DualGrid
 
         private void OnDestroy()
         {
+            Cutaway.Changed -= OnCutawayChanged;
             if (_state != null)
             {
                 _state.ShapesAffected -= OnShapesAffected;
@@ -227,6 +244,33 @@ namespace CastleArchitect.DualGrid
             RebuildPending();
         }
 
+        // Only the cells on the old and the new cut level change shape (they gain or lose their caps); the rest show or hide.
+        private void OnCutawayChanged()
+        {
+            int cut = Cutaway.HiddenAbove;
+            if (cut == _drawnCut) return;
+            foreach (KeyValuePair<DualCellAddress, CellObject> cell in _cells)
+            {
+                int level = cell.Key.Level;
+                cell.Value.Renderer.enabled = level <= cut;
+                if (level == cut || level == _drawnCut) _pending.Add(cell.Key);
+            }
+            // A cell inside a solid mass has no faces and so no object until the cut gives it a cap: queue it from the castle.
+            foreach (KeyValuePair<VertexAddress, BlockRecord> block in _state.Blocks) AddPendingCap(block.Key, cut);
+            foreach (VertexAddress column in _state.Columns) AddPendingCap(column, cut);
+            if (cut == 0 || _drawnCut == 0) // a gatehouse stands on level 0
+                foreach (int vertex in _gatehouses.Keys) _pendingGatehouses.Add(vertex);
+            _drawnCut = cut;
+            RebuildPending();
+        }
+
+        private void AddPendingCap(VertexAddress solid, int cut)
+        {
+            if (solid.Level != cut) return;
+            foreach (int quad in _state.Topology.GetVertexQuads(solid.VertexIndex))
+                _pending.Add(new DualCellAddress(quad, cut));
+        }
+
         private void RebuildPending()
         {
             foreach (DualCellAddress address in _pending) Rebuild(address);
@@ -255,6 +299,7 @@ namespace CastleArchitect.DualGrid
             _flareTriangles.Clear();
             _blockTriangles.Clear();
             _doorTriangles.Clear();
+            _gatehouseTopTriangles.Clear();
             Vector2 gate = _grid.Vertices[vertex];
             float groundY = _state.GroundLevel(vertex) * _grid.TerrainLevelHeight;
             // The opening: from the middle of the gate-to-wall edge on one side to the same on the other.
@@ -306,7 +351,7 @@ namespace CastleArchitect.DualGrid
                 AddQuad(_doorTriangles, P(x0, doorDepth, spring), P(x1, doorDepth, spring), P(x1, doorDepth, y1), P(x0, doorDepth, y0), n3);
                 AddQuad(_doorTriangles, P(x0, doorDepth, spring), P(x1, doorDepth, spring), P(x1, doorDepth, y1), P(x0, doorDepth, y0), -n3);
             }
-            AddQuad(_blockTriangles, P(-reach, -depth, top), P(reach, -depth, top), P(reach, depth, top), P(-reach, depth, top), Vector3.up);
+            AddQuad(_gatehouseTopTriangles, P(-reach, -depth, top), P(reach, -depth, top), P(reach, depth, top), P(-reach, depth, top), Vector3.up);
 
             // The portcullis stands in the outer mouth, clear of the arch and of the door behind it: its bars stop at the arch.
             float portcullis = depth * _look.PortcullisPosition;
@@ -339,16 +384,18 @@ namespace CastleArchitect.DualGrid
             deco.Object.name = "Gatehouse " + vertex;
             deco.Mesh.Clear();
             deco.Mesh.SetVertices(_decoVertices);
-            deco.Mesh.subMeshCount = 4;
+            deco.Mesh.subMeshCount = 5;
             deco.Mesh.SetTriangles(_ironTriangles, 0, false);
             deco.Mesh.SetTriangles(_flareTriangles, 1, false);
             deco.Mesh.SetTriangles(_blockTriangles, 2, false);
             deco.Mesh.SetTriangles(_doorTriangles, 3, false);
+            deco.Mesh.SetTriangles(_gatehouseTopTriangles, 4, false);
             deco.Mesh.RecalculateNormals();
             deco.Mesh.RecalculateBounds();
             deco.Object.GetComponent<MeshRenderer>().sharedMaterials = new[]
             {
-                MaterialFor(PortcullisKey), MaterialFor(FlareKey), MaterialFor((int)CellShape.Gatehouse << 8), MaterialFor(GateKey)
+                MaterialFor(PortcullisKey), MaterialFor(FlareKey), MaterialFor((int)CellShape.Gatehouse << 8), MaterialFor(GateKey),
+                Cutaway.HiddenAbove == 0 ? CutCapMaterial : MaterialFor((int)CellShape.Gatehouse << 8)
             };
         }
 
@@ -460,6 +507,8 @@ namespace CastleArchitect.DualGrid
         private void Rebuild(DualCellAddress address)
         {
             DualCellMask mask = _state.GetMask(address);
+            bool cutLevel = address.Level == Cutaway.HiddenAbove;
+            if (cutLevel) mask = new DualCellMask(mask.Here, 0, mask.Below); // nothing above is drawn: every top gets a cap
             int[] quad = _grid.Quads[address.QuadIndex];
             int borderSides = 0;
             for (int side = 0; side < 4; side++)
@@ -471,10 +520,12 @@ namespace CastleArchitect.DualGrid
             _vertices.Clear();
             _markerTriangles.Clear();
             _bucketKeys.Clear();
+            _capTriangles.Clear();
             foreach (List<int> triangles in _quarterTriangles) triangles.Clear();
 
             _normals.Clear();
-            bool authored = _wallModules != null && _wallModules.UseAuthoredWall;
+            // Authored modules bring their own tops, so the cut level is drawn procedurally.
+            bool authored = !cutLevel && _wallModules != null && _wallModules.UseAuthoredWall;
             if (mask.Here != 0)
             {
                 int wallQuarters = 0;
@@ -487,7 +538,7 @@ namespace CastleArchitect.DualGrid
                 }
                 DualCellMeshBuilder.Build(_corners, mask, borderSides, _levelHeight, address.Level, _ground, _vertices,
                     _quarterTriangles, wallQuarters != 0 ? _wallModules : null, wallQuarters,
-                    wallQuarters != 0 ? _normals : null);
+                    wallQuarters != 0 ? _normals : null, cutLevel ? _capTriangles : null);
             }
 
             // A gate is an empty level-0 point: mark its ground quarter in each cell around it.
@@ -535,6 +586,13 @@ namespace CastleArchitect.DualGrid
                 }
                 _bucketTriangles[bucket].AddRange(_quarterTriangles[quarter]);
             }
+            if (_capTriangles.Count > 0)
+            {
+                _bucketKeys.Add(CutCapKey);
+                if (_bucketTriangles.Count < _bucketKeys.Count) _bucketTriangles.Add(new List<int>());
+                _bucketTriangles[_bucketKeys.Count - 1].Clear();
+                _bucketTriangles[_bucketKeys.Count - 1].AddRange(_capTriangles);
+            }
             bool marker = _markerTriangles.Count > 0;
             int count = _bucketKeys.Count + (marker ? 1 : 0);
             var materials = new Material[count];
@@ -571,6 +629,7 @@ namespace CastleArchitect.DualGrid
             }
             cell.Mesh.RecalculateBounds();
             cell.Renderer.sharedMaterials = materials;
+            cell.Renderer.enabled = address.Level <= Cutaway.HiddenAbove;
         }
 
         // The material of a (shape, colour index) key, made once from the palette's building material.
@@ -583,6 +642,8 @@ namespace CastleArchitect.DualGrid
                 material = Tinted("Portcullis", _look.PortcullisColor);
             else if (key == FlareKey)
                 material = Tinted("Tower flare", _look.TowerFlareColor);
+            else if (key == CutCapKey)
+                material = Tinted("Cut cap", _look.CutCapColor);
             else
             {
                 var shape = (CellShape)(key >> 8);

@@ -45,6 +45,7 @@ namespace CastleArchitect.Siege
         private const string GatehouseValidateArgument = "--gatehouse-validate";
         private const string KeepDemoArgument = "--keep-demo";
         private const string KeepValidateArgument = "--keep-validate";
+        private const string CutawayArgument = "--cutaway";
         private const float FarCameraDistance = 6f; // the far camera of art bible 3.3
 
         [SerializeField] private BlockPlacementController _placement;
@@ -311,8 +312,10 @@ namespace CastleArchitect.Siege
             }
             if (keepDemo != null || keepValidate != null)
                 gameObject.AddComponent<KeepDemoStage>().Begin(this, keepDemo, keepValidate);
+            // "--cutaway <level>" (story 025): start with the view cut at that level, counted from 1 like the HUD.
             for (int i = 0; i < args.Length - 1; i++)
             {
+                if (args[i] == CutawayArgument && int.TryParse(args[i + 1], out int cut)) _placement.Cutaway.Set(cut - 1);
                 if (args[i] == PhaseArgument && args[i + 1] == "test" && overhang == null) StartWave();
                 if (args[i] == DemoArgument) StageDemo(args[i + 1]);
             }
@@ -616,6 +619,7 @@ namespace CastleArchitect.Siege
         private void OnPhaseChanged(GamePhase previous, GamePhase next)
         {
             RefreshEditingLock();
+            if (_placement != null) _placement.Cutaway.SetSuspended(next == GamePhase.Test); // the whole castle shows in Test
             if (previous == GamePhase.Test && _placement != null && _placement.VertexState != null)
                 _placement.VertexState.EndSiege();
             if (next == GamePhase.Review && _spawner != null) _spawner.ClearFallen(); // defeated walkers stay down until Review

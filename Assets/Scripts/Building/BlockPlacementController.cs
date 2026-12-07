@@ -77,6 +77,19 @@ namespace CastleArchitect.Building
         /// <summary>The block palette in use: one Building type plus the Keep.</summary>
         public BlockPalette Palette => _palette;
 
+        /// <summary>The cutaway view (story 025): Q / E move the cut level, X switches it. View only.</summary>
+        public CutawayState Cutaway => _castleView.Cutaway;
+
+        /// <summary>The material of the cutaway's flat caps; available once the scene has started.</summary>
+        public Material CutCapMaterial => _castleView.CutCapMaterial;
+
+        /// <summary>
+        /// Grid-local height of the cut plane at a grid point: the top of the cut level there, or infinity with no cut.
+        /// </summary>
+        public float CutPlaneHeight(int vertex) => Cutaway.HiddenAbove == int.MaxValue
+            ? float.PositiveInfinity
+            : GroundHeight(vertex) + (Cutaway.HiddenAbove + 1) * BlockHeight;
+
         /// <summary>Height of one build level.</summary>
         public float BlockHeight => _settings.BlockHeight;
 
@@ -235,6 +248,9 @@ namespace CastleArchitect.Building
                     if (keyboard.bKey.wasPressedThisFrame) ToggleTool(BuildTool.Box);
                     if (keyboard.fKey.wasPressedThisFrame) ToggleTool(BuildTool.Fill);
                     if (keyboard.mKey.wasPressedThisFrame) CycleMirror();
+                    if (keyboard.qKey.wasPressedThisFrame) Cutaway.Lower(HighestLevel());
+                    if (keyboard.eKey.wasPressedThisFrame) Cutaway.Raise(HighestLevel());
+                    if (keyboard.xKey.wasPressedThisFrame) Cutaway.Toggle(HighestLevel());
                 }
                 if (keyboard.escapeKey.wasPressedThisFrame) Escape();
                 if (keyboard.gKey.wasPressedThisFrame) _gridRenderer.SetGridVisible(!_gridRenderer.GridVisible);
@@ -634,7 +650,15 @@ namespace CastleArchitect.Building
 
         private float LevelBottom(VertexAddress vertex) => GroundHeight(vertex.VertexIndex) + vertex.Level * BlockHeight;
 
-        // Nearest of: a block top, a wall face of a block, and the ground.
+        private int HighestLevel()
+        {
+            int highest = 0;
+            foreach (KeyValuePair<VertexAddress, BlockRecord> block in _vertexState.Blocks)
+                highest = Mathf.Max(highest, block.Key.Level);
+            return highest;
+        }
+
+        // Nearest of: a block top, a wall face of a block, and the ground. Blocks the cutaway hides are not there to pick.
         private bool TryPick(Vector2 screenPosition, out Pick pick)
         {
             pick = default;
@@ -650,8 +674,10 @@ namespace CastleArchitect.Building
             foreach (KeyValuePair<VertexAddress, BlockRecord> block in _vertexState.Blocks)
             {
                 VertexAddress solid = block.Key;
+                if (solid.Level > Cutaway.HiddenAbove) continue;
                 IReadOnlyList<int> quads = _vertexState.Topology.GetVertexQuads(solid.VertexIndex);
-                if (!_vertexState.Contains(new VertexAddress(solid.VertexIndex, solid.Level + 1)))
+                if (solid.Level == Cutaway.HiddenAbove ||
+                    !_vertexState.Contains(new VertexAddress(solid.VertexIndex, solid.Level + 1)))
                     foreach (int quad in quads) TestTop(ray, quad, solid, ref nearest, ref pick);
                 foreach (int quad in quads) TestWalls(ray, quad, solid, ref nearest, ref pick);
             }
@@ -669,7 +695,7 @@ namespace CastleArchitect.Building
             return pick.HasSolid;
         }
 
-        // The roof of the occupied quarter at `solid` inside `quad`.
+        // The roof of the occupied quarter at `solid` inside `quad`. A cut cap has no empty point: a block there would be hidden.
         private void TestTop(Ray ray, int quad, VertexAddress solid, ref float nearest, ref Pick pick)
         {
             float y = LevelBottom(solid) + BlockHeight;
@@ -685,7 +711,7 @@ namespace CastleArchitect.Building
             pick = new Pick
             {
                 HasSolid = true, Solid = solid,
-                HasEmpty = true, Empty = new VertexAddress(solid.VertexIndex, solid.Level + 1)
+                HasEmpty = solid.Level != Cutaway.HiddenAbove, Empty = new VertexAddress(solid.VertexIndex, solid.Level + 1)
             };
         }
 
@@ -838,8 +864,9 @@ namespace CastleArchitect.Building
                 "L line  B box  F fill  M mirror: " + _tool + ", " + _mirror,
                 "Alt: pick  Ctrl+drag: select  Ctrl+C / V",
                 "C: color " + (_selectedColorIndex + 1) + "/" +
-                    CastleArchitect.View.CastleVisualStyle.ColorCount,
-                "G: grid " + (_gridRenderer.GridVisible ? "on" : "off")
+                    CastleArchitect.View.CastleVisualStyle.ColorCount + "  •  G: grid " + (_gridRenderer.GridVisible ? "on" : "off"),
+                "X: cutaway " + (Cutaway.Enabled ? "on" : "off") + "  •  Q / E: level" +
+                    (Cutaway.CutLevel == int.MaxValue ? "" : " " + (Cutaway.CutLevel + 1))
             };
             float smallLine = ClayUi.S(ClayUi.Tuning.SmallLine);
             foreach (string hint in hints)

@@ -28,6 +28,7 @@ namespace CastleArchitect.Siege
         [SerializeField] private GridRenderer _grid;
 
         private HealthModel _health;
+        private CutawayState _cutaway;
         private SiegeLookSettings.DamageLook _look;
         private Transform _root;
         private bool _rimsOn;
@@ -52,6 +53,8 @@ namespace CastleArchitect.Siege
             _health.HealthChanged += Refresh;
             _director.Placement.VertexState.StateChanged += OnCastleChanged;
             _director.Phases.PhaseChanged += OnPhaseChanged;
+            _cutaway = _director.Placement.Cutaway;
+            _cutaway.Changed += OnCutawayChanged;
             // Damage dealt before this view bound (a staged demo, for one) still has to be drawn.
             foreach (VertexAddress vertex in new List<VertexAddress>(_health.AffectedVertices)) Refresh(vertex);
             enabled = false; // bound: events drive the view from here on
@@ -61,6 +64,7 @@ namespace CastleArchitect.Siege
         {
             if (_health == null) return;
             _health.HealthChanged -= Refresh;
+            _cutaway.Changed -= OnCutawayChanged;
             if (_director == null) return;
             _director.Phases.PhaseChanged -= OnPhaseChanged;
             if (_director.Placement.VertexState != null) _director.Placement.VertexState.StateChanged -= OnCastleChanged;
@@ -68,6 +72,14 @@ namespace CastleArchitect.Siege
 
         // Story 023: the keep's storeys and the towers around it move the pennant pole whatever happened to the keep's health.
         private void OnCastleChanged() => UpdatePennant(_director.Placement.VertexState.KeepVertex);
+
+        // Story 025: marks and the pennant above the cut are hidden with what they stand on.
+        private void OnCutawayChanged()
+        {
+            foreach (KeyValuePair<VertexAddress, GameObject> mark in _marks)
+                mark.Value.SetActive(mark.Key.Level <= _cutaway.HiddenAbove);
+            UpdatePennant(_director.Placement.VertexState.KeepVertex);
+        }
 
         // The crack rim shows during Test only (art bible 4.3, 4.4): off in Build and Review.
         private void OnPhaseChanged(GamePhase previous, GamePhase next)
@@ -115,6 +127,7 @@ namespace CastleArchitect.Siege
                 new Vector3(shortest * PennantFlagLength * 0.5f, pole * Mathf.Lerp(PennantLowest, PennantHighest, fraction), 0f),
                 new Vector3(shortest * PennantFlagLength, height * PennantFlagHeight, shortest * PennantPoleWidth * 0.6f),
                 CastleVisualStyle.Verdigris);
+            _pennant.SetActive(poleTop <= _director.Placement.CutPlaneHeight(keep.VertexIndex));
         }
 
         private void Refresh(VertexAddress vertex)
@@ -165,6 +178,7 @@ namespace CastleArchitect.Siege
                 DrawChunks(mark.transform, vertex, angle, _look.crack_chunk_count, shortest, 0);
             }
             CastleArchitect.View.GradeExempt.Assign(mark); // damage keeps its colour in Lose (art bible 2.5)
+            mark.SetActive(vertex.Level <= _cutaway.HiddenAbove);
         }
 
         // Faces 0..3 are +x, +z, -x, -z.

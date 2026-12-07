@@ -62,9 +62,13 @@ namespace CastleArchitect.DualGrid
         /// When not null, receives one normal per added vertex, parallel to <paramref name="vertices"/>: the rotated authored
         /// normal for module vertices and <see cref="Vector3.zero"/> for procedural ones (the caller recalculates those).
         /// </param>
+        /// <param name="roofTriangles">
+        /// When not null, receives the triangles of the procedural roofs in place of <paramref name="quarterTriangles"/>, so a
+        /// view can give them their own material (the cut cap of story 025).
+        /// </param>
         public static void Build(Vector2[] corners, DualCellMask mask, int borderSides, float levelHeight, int level,
             float[] groundHeights, List<Vector3> vertices, List<int>[] quarterTriangles, DualWallModuleSet modules,
-            int wallQuarters, List<Vector3> normals)
+            int wallQuarters, List<Vector3> normals, List<int> roofTriangles = null)
         {
             bool authoredOn = modules != null && modules.UseAuthoredWall;
             float Bottom(int quarter) => (groundHeights != null ? groundHeights[quarter] : 0f) + level * levelHeight;
@@ -75,9 +79,8 @@ namespace CastleArchitect.DualGrid
                 return new Vector3(flat.x, y, flat.y);
             }
 
-            void Face(int quarter, Vector3 a, Vector3 b, Vector3 c, Vector3 d)
+            void Face(List<int> triangles, Vector3 a, Vector3 b, Vector3 c, Vector3 d)
             {
-                List<int> triangles = quarterTriangles[quarter];
                 int start = vertices.Count;
                 vertices.Add(a); vertices.Add(b); vertices.Add(c); vertices.Add(d);
                 if (normals != null) for (int i = 0; i < 4; i++) normals.Add(Vector3.zero);
@@ -87,7 +90,7 @@ namespace CastleArchitect.DualGrid
 
             // A vertical face along a quarter's counter-clockwise boundary edge a -> b, from y0 up to y1.
             void Wall(int quarter, Vector2 a, Vector2 b, float y0, float y1) =>
-                Face(quarter, Point(a, y0), Point(a, y1), Point(b, y1), Point(b, y0));
+                Face(quarterTriangles[quarter], Point(a, y0), Point(a, y1), Point(b, y1), Point(b, y0));
 
             // The half-midline a -> b between a quarter and its neighbour `other`.
             void Side(int quarter, int other, Vector2 a, Vector2 b, bool authored)
@@ -122,9 +125,10 @@ namespace CastleArchitect.DualGrid
                 else
                 {
                     if (!DualCellMask.Has(mask.Above, quarter))
-                        Face(quarter, Point(corner, top), Point(previousMid, top), Point(centre, top), Point(nextMid, top));
+                        Face(roofTriangles ?? quarterTriangles[quarter], Point(corner, top), Point(previousMid, top),
+                            Point(centre, top), Point(nextMid, top));
                     if (!DualCellMask.Has(mask.Below, quarter))
-                        Face(quarter, Point(corner, bottom), Point(nextMid, bottom), Point(centre, bottom), Point(previousMid, bottom));
+                        Face(quarterTriangles[quarter], Point(corner, bottom), Point(nextMid, bottom), Point(centre, bottom), Point(previousMid, bottom));
                 }
 
                 Side(quarter, next, nextMid, centre, module != null);

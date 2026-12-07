@@ -49,6 +49,7 @@ namespace CastleArchitect.Siege
         private TowerFireSettings _settings;
         private SiegeLookSettings _look;
         private VertexCastleState _castle;
+        private CutawayState _cutaway;
         private Transform _shotRoot;
         private Transform _markRoot;
                 private Material _sootMaterial;
@@ -81,6 +82,7 @@ namespace CastleArchitect.Siege
         {
             if (_director != null) _director.Phases.PhaseChanged -= OnPhaseChanged;
             if (_castle != null) _castle.StateChanged -= MarkStale;
+            if (_cutaway != null) _cutaway.Changed -= ApplyCut;
             if (_sootMaterial != null) Destroy(_sootMaterial);
             _ranges?.Dispose();
         }
@@ -94,6 +96,8 @@ namespace CastleArchitect.Siege
                 _look = _director.Look;
                 _castle = _director.Placement.VertexState;
                 _castle.StateChanged += MarkStale;
+                _cutaway = _director.Placement.Cutaway;
+                _cutaway.Changed += ApplyCut;
                 _shotRoot = new GameObject("Tower Shots").transform;
                 _shotRoot.SetParent(transform, false);
                 _markRoot = new GameObject("Tower Marks").transform;
@@ -121,6 +125,13 @@ namespace CastleArchitect.Siege
         }
 
         private void MarkStale() => _towersStale = true;
+
+        // Story 025: a tower's marks above the cut are hidden with the tower.
+        private void ApplyCut()
+        {
+            foreach (KeyValuePair<int, TowerMarkView> marks in _marks)
+                marks.Value.ApplyCut(_director.Placement.CutPlaneHeight(marks.Key));
+        }
 
         private void OnPhaseChanged(GamePhase previous, GamePhase next)
         {
@@ -240,6 +251,7 @@ namespace CastleArchitect.Siege
                 shortest = Mathf.Min(shortest, Vector2.Distance(centre, data.Vertices[neighbor]));
             marks.Redraw(new Vector3(centre.x, 0f, centre.y), shortest, tower.HeightInBlocks,
                 _director.Placement.BlockHeight);
+            marks.ApplyCut(_director.Placement.CutPlaneHeight(vertexIndex));
         }
 
         private void FireTowers(float deltaTime)

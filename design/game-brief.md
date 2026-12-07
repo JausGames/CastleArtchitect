@@ -50,7 +50,7 @@ Stories 014–030 in `production/epics/castle-architect/`. Each one ties the bui
 
 *Tool completeness*
 22. Line, box, fill, mirror, eyedropper, copy/paste (story 024)
-23. Cutaway view by level (story 025)
+23. [x] Cutaway view by level (story 025)
 24. Castle stats panel (story 026)
 25. Save/load and blueprints (story 027)
 26. Terrain: elevation and rocks (story 028)
