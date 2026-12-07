@@ -25,6 +25,7 @@ namespace CastleArchitect.Siege
         private readonly HashSet<VertexAddress> _breaches = new HashSet<VertexAddress>();
         private VertexAddress _keepVertex;
         private float _keepFraction = 1f;
+        private int _keepStoreys = 1;
 
         /// <summary>Raised when what a vertex should look like changed: damaged, destroyed, repaired or cleared.</summary>
         public event Action<VertexAddress> HealthChanged;
@@ -52,8 +53,17 @@ namespace CastleArchitect.Siege
         /// <summary>The keep's current health, zero to <see cref="KeepMaxHealth"/>.</summary>
         public float KeepHealth => _keepFraction * KeepMaxHealth;
 
-        /// <summary>The keep's full health from data.</summary>
-        public float KeepMaxHealth => _settings.HealthFor(CellShape.Keep);
+        /// <summary>The keep's full health now: <c>health.keep</c> plus <c>keep_health_per_storey</c> for each storey above the first (story 023).</summary>
+        public float KeepMaxHealth => _settings.Keep.MaxHealthFor(_settings.HealthFor(CellShape.Keep), _keepStoreys);
+
+        /// <summary>
+        /// The keep's storeys, derived from the castle (<see cref="KeepSettings.StoreysOf"/>) each time its blocks change, so undo,
+        /// redo and loading follow without history. Already current when <see cref="VertexCastleState.StateChanged"/> is raised.
+        /// </summary>
+        public int KeepStoreys => _keepStoreys;
+
+        /// <summary>The growth rule and its data (<c>keep_storey_blocks</c>, <c>keep_max_storeys</c>, <c>keep_health_per_storey</c>).</summary>
+        public KeepSettings KeepRules => _settings.Keep;
 
         /// <summary>Follow <paramref name="castle"/> for edits that reset health.</summary>
         public HealthModel(VertexCastleState castle, HealthSettings settings)
@@ -61,6 +71,7 @@ namespace CastleArchitect.Siege
             _castle = castle ?? throw new ArgumentNullException(nameof(castle));
             _settings = settings ?? throw new ArgumentNullException(nameof(settings));
             _keepVertex = castle.KeepVertex;
+            _keepStoreys = _settings.Keep.StoreysOf(castle);
             _castle.CellsChanged += OnCellsChanged;
         }
 
@@ -68,7 +79,8 @@ namespace CastleArchitect.Siege
         public void Dispose() => _castle.CellsChanged -= OnCellsChanged;
 
         /// <summary>Full health of whatever the vertex holds now (shape-dependent); zero for empty ground.</summary>
-        public float MaxHealthOf(VertexAddress vertex) => _settings.HealthFor(_castle.Classify(vertex));
+        public float MaxHealthOf(VertexAddress vertex) =>
+            vertex.Equals(_castle.KeepVertex) ? KeepMaxHealth : _settings.HealthFor(_castle.Classify(vertex));
 
         /// <summary>Remaining health fraction of a vertex, 1 when undamaged.</summary>
         public float FractionAt(VertexAddress vertex)
@@ -194,6 +206,8 @@ namespace CastleArchitect.Siege
         // rebuilt or removed; a breach is cleared once something stands there again (or the gate re-forms).
         private void OnCellsChanged(IReadOnlyList<DualCellAddress> cells)
         {
+            // Story 023: the storeys follow the blocks; health is a fraction, so the remaining proportion carries over.
+            _keepStoreys = _settings.Keep.StoreysOf(_castle);
             var touched = new HashSet<VertexAddress>();
             foreach (DualCellAddress cell in cells)
                 foreach (int corner in _castle.Topology.GetCorners(cell.QuadIndex))

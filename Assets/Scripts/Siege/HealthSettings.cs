@@ -36,6 +36,9 @@ namespace CastleArchitect.Siege
         private readonly float _chipBelow;
         private readonly float _crackBelow;
 
+        /// <summary>How the keep grows with the castle and what its storeys add to its health (story 023).</summary>
+        public KeepSettings Keep { get; }
+
         /// <summary>Remaining-health fraction below which a block shows chips.</summary>
         public float ChipBelowFraction => _chipBelow;
 
@@ -44,8 +47,9 @@ namespace CastleArchitect.Siege
 
         /// <summary>Create settings. Health is raised to at least <see cref="MinimumHealth"/>; fractions are clamped to [0, 1].</summary>
         public HealthSettings(float gate, float wall, float tower, float house, float keep, float column,
-            float chipBelowFraction, float crackBelowFraction, float gatehouse)
+            float chipBelowFraction, float crackBelowFraction, float gatehouse, KeepSettings keepGrowth)
         {
+            Keep = keepGrowth;
             _gatehouse = Mathf.Max(MinimumHealth, gatehouse);
             _column = Mathf.Max(MinimumHealth, column);
             _gate = Mathf.Max(MinimumHealth, gate);

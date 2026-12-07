@@ -83,5 +83,12 @@
     "stamp_alpha": 0.8,
     "stamp_segments": 32,
     "ground_lift": 0.02
+  },
+  "keep": {
+    "step_inset": 0.16,
+    "storey_height": 1.0,
+    "cap_height": 0.15,
+    "cap_overhang": 0.1,
+    "pole_margin": 1.0
   }
 }

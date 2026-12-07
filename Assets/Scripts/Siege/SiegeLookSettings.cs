@@ -199,7 +199,29 @@ namespace CastleArchitect.Siege
             public float ground_lift;
         }
 
-        [Serializable] private sealed class FileDto { public WalkerLook walker; public ShotLook shot; public DamageLook damage; public MarkLook marks; public RangeLook range; public PathPreviewLook path_preview; }
+        /// <summary>
+        /// The growing keep's stepped silhouette (story 023, art bible 4.3). Widths are fractions of the keep point's shortest grid
+        /// edge; heights are fractions of one block height.
+        /// </summary>
+        [Serializable]
+        public sealed class KeepLook
+        {
+            /// <summary>How much smaller each storey's footprint is than the one below, scaled about the keep point: each is the one below times (1 - this), the keep block being 1. 0 to 0.5.</summary>
+            public float step_inset;
+            /// <summary>Height of one added storey as a fraction of a block height, 1 being one full level. Clamped to 0.05 to 1 so a storey stays inside its level.</summary>
+            public float storey_height;
+            /// <summary>Height of the Verdigris cap slab on the top storey, in blocks.</summary>
+            public float cap_height;
+            /// <summary>How far the cap's footprint exceeds the top storey's (the keep block on a one-storey keep), as a fraction of that scale.</summary>
+            public float cap_overhang;
+            /// <summary>Height of the pennant pole above the highest of the keep top and the tallest tower top, in blocks.</summary>
+            public float pole_margin;
+        }
+
+        [Serializable] private sealed class FileDto { public WalkerLook walker; public ShotLook shot; public DamageLook damage; public MarkLook marks; public RangeLook range; public PathPreviewLook path_preview; public KeepLook keep; }
+
+        /// <summary>The growing keep's silhouette settings (story 023).</summary>
+        public KeepLook Keep { get; }
 
         /// <summary>Walker look settings.</summary>
         public WalkerLook Walker { get; }
@@ -222,6 +244,7 @@ namespace CastleArchitect.Siege
         private SiegeLookSettings(FileDto file)
         {
             PathPreview = file.path_preview;
+            Keep = file.keep;
             Walker = file.walker;
             Shot = file.shot;
             Damage = file.damage;
@@ -233,8 +256,13 @@ namespace CastleArchitect.Siege
         public static SiegeLookSettings Parse(string json)
         {
             FileDto file = string.IsNullOrEmpty(json) ? null : JsonUtility.FromJson<FileDto>(json);
-            if (file == null || file.walker == null || file.shot == null || file.damage == null || file.marks == null || file.range == null || file.path_preview == null)
-                throw new System.FormatException("SiegeLookData.json is empty or is missing the walker, shot, damage, marks, range or path_preview group.");
+            if (file == null || file.walker == null || file.shot == null || file.damage == null || file.marks == null || file.range == null || file.path_preview == null || file.keep == null)
+                throw new System.FormatException("SiegeLookData.json is empty or is missing the walker, shot, damage, marks, range, path_preview or keep group.");
+            // A storey shorter than nothing or taller than its level, or a step that closes the keep to a point, would break the stack.
+            file.keep.storey_height = Mathf.Clamp(file.keep.storey_height, 0.05f, 1f);
+            file.keep.step_inset = Mathf.Clamp(file.keep.step_inset, 0f, 0.5f);
+            file.keep.cap_height = Mathf.Max(0f, file.keep.cap_height);
+            file.keep.pole_margin = Mathf.Max(0f, file.keep.pole_margin);
             // Durations divide an age: a missing or zero key would turn the walker's pose into NaN.
             file.walker.fall_duration = Mathf.Max(MinimumDuration, file.walker.fall_duration);
             file.walker.hit_duration = Mathf.Max(MinimumDuration, file.walker.hit_duration);

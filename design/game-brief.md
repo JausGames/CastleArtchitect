@@ -46,7 +46,7 @@ Stories 014–030 in `production/epics/castle-architect/`. Each one ties the bui
 18. Wall-walk access: stairs and tower doors reach every walkway (story 020)
 19. Wall-top defences: arrow slits, hoardings, machicolations (story 021)
 20. House and roof variety: hipped/gabled from footprint, chimneys, house styles (story 022)
-21. A keep that grows with the castle (story 023)
+21. [x] A keep that grows with the castle (story 023)
 
 *Tool completeness*
 22. Line, box, fill, mirror, eyedropper, copy/paste (story 024)

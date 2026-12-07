@@ -113,3 +113,15 @@ with a wedge pointing the way the route arrives) marks the first block the route
 | `stamp_alpha` | 0 to 1 | Opacity of the stamp. |
 | `stamp_segments` | segments | Segments around the stamp's ring (at least 12). |
 | `ground_lift` | world units | Height of the line and stamp above the ground, so they do not flicker against it. |
+
+## keep
+
+The growing keep (story 023, art bible 4.3): the keep's own block is drawn by the dual mesh; each added storey (see `keep_storey_blocks` in `WaveData.json`) is a prism of the keep point's own footprint (the dual polygon round it, in the keep's own material) scaled about the point, each smaller than the one below, with a Verdigris cap on the top storey and the pennant above it. The cap is left out where a block or column sits directly on the top storey. Heights are fractions of one block height.
+
+| Key | Unit | Meaning |
+|---|---|---|
+| `step_inset` | 0 to 0.5 | Each storey's footprint is the one below times (1 - this), the keep block being 1, so the keep steps in with an even ledge. Clamped to 0 to 0.5. |
+| `storey_height` | fraction of a block height | Height of one added storey; 1 is one full level, so a 3-storey keep is as tall as a 3-block tower. Clamped to 0.05 to 1 so a storey never reaches into the level above the one it occupies. |
+| `cap_height` | blocks | Height of the Verdigris cap on the top storey. |
+| `cap_overhang` | fraction | The cap's footprint is the top storey's (the keep block on a one-storey keep) times (1 + this). |
+| `pole_margin` | blocks | Height of the pennant pole above the highest of the keep top (cap included), any stack on the keep's point and the tallest tower top. |

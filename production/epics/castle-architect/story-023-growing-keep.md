@@ -1,12 +1,12 @@
 # Story 023: A keep that grows with the castle
 
 > **Epic**: castle-architect
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Feature
 > **Type**: Integration
 > **Estimate**: M
 > **Manifest Version**: N/A (minimal — no control manifest)
-> **Last Updated**: 2026-12-02
+> **Last Updated**: 2026-12-07
 
 ## Re-plan decision (story 039, 2026-12-05)
 
@@ -55,11 +55,19 @@
 
 ## Files
 
-- Assets/Scripts/Building/CastleState.cs
-- Assets/Scripts/TileSolver/TileSolverView.cs
-- Assets/Scripts/Siege/HealthModel.cs
-- Assets/Scripts/UI/PhaseHud.cs
+- Assets/Data/Siege/SiegeLookData.json
+- Assets/Data/Siege/SiegeLookData.md
 - Assets/Data/Waves/WaveData.json
+- Assets/Data/Waves/WaveData.md
+- Assets/Scripts/Siege/HealthDamageView.cs
+- Assets/Scripts/Siege/HealthModel.cs
+- Assets/Scripts/Siege/HealthSettings.cs
+- Assets/Scripts/Siege/KeepDemoStage.cs
+- Assets/Scripts/Siege/KeepSettings.cs
+- Assets/Scripts/Siege/KeepStoreyView.cs
+- Assets/Scripts/Siege/SiegeDirector.cs
+- Assets/Scripts/Siege/SiegeLookSettings.cs
+- Assets/Scripts/Siege/WaveSet.cs
 
 ## QA Test Cases
 
@@ -82,3 +90,15 @@
 
 - Depends on: `production/epics/castle-architect/story-006-health-win-lose.md`, `production/epics/castle-architect/story-011-art-clay-tile-ui.md`
 - Unlocks: none
+
+## Completion Notes
+**Completed**: 2026-12-07
+**Criteria**: 6/6 passing (AC-3 per the 2026-12-06 decision: keep health shown on the pennant only, not the HUD)
+**Deviations**: ADVISORY: AC-3 HUD wording overridden by the owner; playtest note not written (needs a person playing)
+**Test Evidence**: waived at qa.level minimal; screenshots retained in production/qa/evidence/story-023-growing-keep/
+**Reviewed by**: self, no independent review
+
+## Calls beyond the design
+- 12 blocks per storey, max 4 storeys, +75 health per storey on base 150 (`Assets/Data/Waves/WaveData.json`) · kept 2026-12-07
+- Every block counts toward growth, stacked ones included; a support column on the keep's point also stops growth; the keep shrinks mid-wave when blocks are destroyed, keeping its health fraction (`Assets/Scripts/Siege/HealthModel.cs`, `KeepSettings.cs`) · kept 2026-12-07
+- Storeys use the keep's yellow, each 16% narrower; Verdigris cap on every keep, hidden when a block sits on top; the flag travels the whole pole (`KeepStoreyView.cs`, `SiegeLookData.json`) · kept 2026-12-07

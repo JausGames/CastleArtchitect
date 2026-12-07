@@ -71,6 +71,7 @@ namespace CastleArchitect.Siege
         {
             public WalkerDto walker; public HealthDto health; public WaveDto[] waves;
             public float gatehouse_health; public float gatehouse_fire_bonus;
+            public int keep_storey_blocks; public int keep_max_storeys; public float keep_health_per_storey;
         }
 
         /// <summary>
@@ -107,7 +108,8 @@ namespace CastleArchitect.Siege
             return new WaveSet(new WalkerStats(file.walker.speed, file.walker.body_scale, file.walker.health, file.walker.damage,
                 file.walker.attack_interval, file.walker.attack_range),
                 new HealthSettings(health.gate, health.wall, health.tower, health.house, health.keep, health.column,
-                    health.chip_below_fraction, health.crack_below_fraction, file.gatehouse_health), waves,
+                    health.chip_below_fraction, health.crack_below_fraction, file.gatehouse_health,
+                    new KeepSettings(file.keep_storey_blocks, file.keep_max_storeys, file.keep_health_per_storey)), waves,
                 file.gatehouse_fire_bonus);
         }
     }

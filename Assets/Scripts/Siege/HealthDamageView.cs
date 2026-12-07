@@ -50,6 +50,7 @@ namespace CastleArchitect.Siege
             _root = new GameObject("Damage Marks").transform;
             _root.SetParent(_grid.transform, false);
             _health.HealthChanged += Refresh;
+            _director.Placement.VertexState.StateChanged += OnCastleChanged;
             _director.Phases.PhaseChanged += OnPhaseChanged;
             // Damage dealt before this view bound (a staged demo, for one) still has to be drawn.
             foreach (VertexAddress vertex in new List<VertexAddress>(_health.AffectedVertices)) Refresh(vertex);
@@ -60,8 +61,13 @@ namespace CastleArchitect.Siege
         {
             if (_health == null) return;
             _health.HealthChanged -= Refresh;
-            if (_director != null) _director.Phases.PhaseChanged -= OnPhaseChanged;
+            if (_director == null) return;
+            _director.Phases.PhaseChanged -= OnPhaseChanged;
+            if (_director.Placement.VertexState != null) _director.Placement.VertexState.StateChanged -= OnCastleChanged;
         }
+
+        // Story 023: the keep's storeys and the towers around it move the pennant pole whatever happened to the keep's health.
+        private void OnCastleChanged() => UpdatePennant(_director.Placement.VertexState.KeepVertex);
 
         // The crack rim shows during Test only (art bible 4.3, 4.4): off in Build and Review.
         private void OnPhaseChanged(GamePhase previous, GamePhase next)
@@ -97,13 +103,16 @@ namespace CastleArchitect.Siege
             RegionOf(keep.VertexIndex, out Vector2 centre, out float shortest);
             float height = _director.Placement.BlockHeight;
             float fraction = _health.FractionAt(keep);
+            // Story 023: the pole stands on the keep's cap and rises above the keep or the tallest tower, whichever is higher.
+            _director.KeepView.GetPole(out float poleBase, out float poleTop);
+            float pole = poleTop - poleBase;
             _pennant = new GameObject("Keep Pennant");
             _pennant.transform.SetParent(_root, false);
-            _pennant.transform.localPosition = new Vector3(centre.x, LevelBottom(keep) + height, centre.y);
-            CastleVisualStyle.Box(_pennant.transform, "Pennant pole", Vector3.up * (height * 0.5f),
-                new Vector3(shortest * PennantPoleWidth, height, shortest * PennantPoleWidth), CastleVisualStyle.Wood);
+            _pennant.transform.localPosition = new Vector3(centre.x, poleBase, centre.y);
+            CastleVisualStyle.Box(_pennant.transform, "Pennant pole", Vector3.up * (pole * 0.5f),
+                new Vector3(shortest * PennantPoleWidth, pole, shortest * PennantPoleWidth), CastleVisualStyle.Wood);
             CastleVisualStyle.Box(_pennant.transform, "Pennant flag",
-                new Vector3(shortest * PennantFlagLength * 0.5f, height * Mathf.Lerp(PennantLowest, PennantHighest, fraction), 0f),
+                new Vector3(shortest * PennantFlagLength * 0.5f, pole * Mathf.Lerp(PennantLowest, PennantHighest, fraction), 0f),
                 new Vector3(shortest * PennantFlagLength, height * PennantFlagHeight, shortest * PennantPoleWidth * 0.6f),
                 CastleVisualStyle.Verdigris);
         }

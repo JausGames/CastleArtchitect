@@ -19,6 +19,9 @@
   },
   "gatehouse_health": 60,
   "gatehouse_fire_bonus": 1.5,
+  "keep_storey_blocks": 12,
+  "keep_max_storeys": 4,
+  "keep_health_per_storey": 75,
   "waves": [
     { "enemy_count": 4,  "spawn_rate": 0.8 },
     { "enemy_count": 7,  "spawn_rate": 1.0 },

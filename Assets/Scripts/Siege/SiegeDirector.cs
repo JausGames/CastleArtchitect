@@ -43,6 +43,8 @@ namespace CastleArchitect.Siege
         private const string PathPreviewValidateArgument = "--path-preview-validate";
         private const string GatehouseDemoArgument = "--gatehouse-demo";
         private const string GatehouseValidateArgument = "--gatehouse-validate";
+        private const string KeepDemoArgument = "--keep-demo";
+        private const string KeepValidateArgument = "--keep-validate";
         private const float FarCameraDistance = 6f; // the far camera of art bible 3.3
 
         [SerializeField] private BlockPlacementController _placement;
@@ -85,6 +87,9 @@ namespace CastleArchitect.Siege
 
         /// <summary>The siege art tuning (story 010). Null until the castle exists.</summary>
         public SiegeLookSettings Look => _look;
+
+        /// <summary>The growing keep's storeys, cap and pennant pole geometry (story 023). Null until the castle exists.</summary>
+        public KeepStoreyView KeepView { get; private set; }
 
         /// <summary>The enemy path preview drawn during Build (story 014). Null until the castle exists.</summary>
         public PathPreviewView PathPreview { get; private set; }
@@ -260,6 +265,8 @@ namespace CastleArchitect.Siege
             PathPreview.Begin(this, _tracker, _grid.transform, _grid.Data, _look.PathPreview);
             _health = new HealthModel(_placement.VertexState, _waves.Health);
             _health.KeepDestroyed += NotifyKeepDestroyed;
+            KeepView = gameObject.AddComponent<KeepStoreyView>();
+            KeepView.Begin(this, _grid);
             _spawner = new WaveSpawner(_waves.Walker, _look.Walker, _walkerMaterial, _grid.transform, _grid.Data,
                 () => _tracker.Current, OnStrike);
             RefreshEditingLock();
@@ -295,6 +302,15 @@ namespace CastleArchitect.Siege
             }
             if (gatehouseDemo != null || gatehouseValidate != null)
                 gameObject.AddComponent<GatehouseDemoStage>().Begin(this, gatehouseDemo, gatehouseValidate);
+            // "--keep-demo 1|2|max" and "--keep-validate <log path>" (story 023).
+            string keepDemo = null, keepValidate = null;
+            for (int i = 0; i < args.Length - 1; i++)
+            {
+                if (args[i] == KeepDemoArgument) keepDemo = args[i + 1];
+                if (args[i] == KeepValidateArgument) keepValidate = args[i + 1];
+            }
+            if (keepDemo != null || keepValidate != null)
+                gameObject.AddComponent<KeepDemoStage>().Begin(this, keepDemo, keepValidate);
             for (int i = 0; i < args.Length - 1; i++)
             {
                 if (args[i] == PhaseArgument && args[i + 1] == "test" && overhang == null) StartWave();
