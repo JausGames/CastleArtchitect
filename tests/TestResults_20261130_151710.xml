@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="5" result="Passed" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-11-30 14:17:05Z" end-time="2026-11-30 14:17:05Z" duration="0.0760966">
+  <test-suite type="TestSuite" id="1021" name="CastleArchitect" fullname="CastleArchitect" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-11-30 14:17:05Z" end-time="2026-11-30 14:17:05Z" duration="0.076097" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1007" name="Assembly-CSharp-Editor.dll" fullname="C:/Unity/CastleArchitect/Library/ScriptAssemblies/Assembly-CSharp-Editor.dll" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-11-30 14:17:05Z" end-time="2026-11-30 14:17:05Z" duration="0.067873" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="74936" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="1008" name="CastleArchitect" fullname="CastleArchitect" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-11-30 14:17:05Z" end-time="2026-11-30 14:17:05Z" duration="0.064307" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1009" name="Tests" fullname="CastleArchitect.Tests" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-11-30 14:17:05Z" end-time="2026-11-30 14:17:05Z" duration="0.063923" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="1010" name="Pathfinding" fullname="CastleArchitect.Tests.Pathfinding" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-11-30 14:17:05Z" end-time="2026-11-30 14:17:05Z" duration="0.063481" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestFixture" id="1001" name="PathfindingTests" fullname="CastleArchitect.Tests.Pathfinding.PathfindingTests" classname="CastleArchitect.Tests.Pathfinding.PathfindingTests" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-11-30 14:17:05Z" end-time="2026-11-30 14:17:05Z" duration="0.062367" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1005" name="CastleChange_TrackerRecomputesPath" fullname="CastleArchitect.Tests.Pathfinding.PathfindingTests.CastleChange_TrackerRecomputesPath" methodname="CastleChange_TrackerRecomputesPath" classname="CastleArchitect.Tests.Pathfinding.PathfindingTests" runstate="Runnable" seed="97199984" result="Passed" start-time="2026-11-30 14:17:05Z" end-time="2026-11-30 14:17:05Z" duration="0.041774" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1006" name="ElevatedKeep_LastStepIsStillTheKeep" fullname="CastleArchitect.Tests.Pathfinding.PathfindingTests.ElevatedKeep_LastStepIsStillTheKeep" methodname="ElevatedKeep_LastStepIsStillTheKeep" classname="CastleArchitect.Tests.Pathfinding.PathfindingTests" runstate="Runnable" seed="287982023" result="Passed" start-time="2026-11-30 14:17:05Z" end-time="2026-11-30 14:17:05Z" duration="0.001487" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1003" name="FullyWalledKeep_BreaksThroughOneWallInsteadOfFailing" fullname="CastleArchitect.Tests.Pathfinding.PathfindingTests.FullyWalledKeep_BreaksThroughOneWallInsteadOfFailing" methodname="FullyWalledKeep_BreaksThroughOneWallInsteadOfFailing" classname="CastleArchitect.Tests.Pathfinding.PathfindingTests" runstate="Runnable" seed="1051098361" result="Passed" start-time="2026-11-30 14:17:05Z" end-time="2026-11-30 14:17:05Z" duration="0.004588" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1004" name="GatePresent_BreaksTheGateRatherThanAWall" fullname="CastleArchitect.Tests.Pathfinding.PathfindingTests.GatePresent_BreaksTheGateRatherThanAWall" methodname="GatePresent_BreaksTheGateRatherThanAWall" classname="CastleArchitect.Tests.Pathfinding.PathfindingTests" runstate="Runnable" seed="2070922127" result="Passed" start-time="2026-11-30 14:17:05Z" end-time="2026-11-30 14:17:05Z" duration="0.003044" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1002" name="OpenRoute_WalksFromEdgeToKeepWithoutBreaking" fullname="CastleArchitect.Tests.Pathfinding.PathfindingTests.OpenRoute_WalksFromEdgeToKeepWithoutBreaking" methodname="OpenRoute_WalksFromEdgeToKeepWithoutBreaking" classname="CastleArchitect.Tests.Pathfinding.PathfindingTests" runstate="Runnable" seed="1086508309" result="Passed" start-time="2026-11-30 14:17:05Z" end-time="2026-11-30 14:17:05Z" duration="0.001147" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[Saving results to: C:/Users/Fewnz/AppData/LocalLow/DefaultCompany/CastleArchitect\TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>
