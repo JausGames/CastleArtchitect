@@ -93,6 +93,27 @@ namespace CastleArchitect.Building
         /// <summary>The quad topology this castle was built on.</summary>
         public QuadTopology Topology => _topology;
 
+        /// <summary>The battered-base tuning (story 019); null until <see cref="SetBatter"/>, which means no base is battered.</summary>
+        public BatterSettings Batter { get; private set; }
+
+        /// <summary>
+        /// Set the battered-base tuning. Every ground block's shape is raised as affected, so views redraw their flares. Nothing
+        /// is added to the undo history and no block changes, so <see cref="StateChanged"/> (pathfinding) is not raised.
+        /// </summary>
+        public void SetBatter(BatterSettings settings)
+        {
+            if (ReferenceEquals(Batter, settings)) return;
+            Batter = settings;
+            var vertices = new HashSet<int>();
+            foreach (VertexAddress block in _blocks.Keys)
+                if (block.Level == 0) CollectAffected(block, vertices);
+            ShapesAffected?.Invoke(new List<int>(vertices));
+            CellsChanged?.Invoke(new List<DualCellAddress>());
+        }
+
+        /// <summary>Whether the ground point is battered now (<see cref="BatterRule.IsBattered"/> with <see cref="Batter"/>).</summary>
+        public bool IsBattered(int vertex) => BatterRule.IsBattered(this, vertex, Batter);
+
         /// <summary>Classify the block (or gate, or nothing) at a vertex and level; see <see cref="VertexClassifier"/>.</summary>
         public CellShape Classify(VertexAddress vertex) => VertexClassifier.Classify(this, vertex);
 

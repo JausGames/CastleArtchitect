@@ -22,6 +22,9 @@
   "keep_storey_blocks": 12,
   "keep_max_storeys": 4,
   "keep_health_per_storey": 75,
+  "batter_height": 3,
+  "batter_width": 0.35,
+  "batter_health_bonus": 0.5,
   "waves": [
     { "enemy_count": 4,  "spawn_rate": 0.8 },
     { "enemy_count": 7,  "spawn_rate": 1.0 },

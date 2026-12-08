@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using CastleArchitect.Building;
 using CastleArchitect.DualGrid;
 using CastleArchitect.Grid;
 using CastleArchitect.View;
@@ -34,6 +35,8 @@ namespace CastleArchitect.Siege
         private bool _rimsOn;
         private GameObject _pennant;
         private readonly Dictionary<VertexAddress, GameObject> _marks = new Dictionary<VertexAddress, GameObject>();
+        // Whether each mark was drawn on a battered base (story 019).
+        private readonly Dictionary<VertexAddress, bool> _drawnBattered = new Dictionary<VertexAddress, bool>();
 
         /// <summary>Bind scene references when authoring a preview through Unity Editor APIs.</summary>
         public void Configure(SiegeDirector director, GridRenderer grid)
@@ -71,7 +74,18 @@ namespace CastleArchitect.Siege
         }
 
         // Story 023: the keep's storeys and the towers around it move the pennant pole whatever happened to the keep's health.
-        private void OnCastleChanged() => UpdatePennant(_director.Placement.VertexState.KeepVertex);
+        // Story 019: a block that gained or lost its batter keeps its health fraction, so no HealthChanged is raised: redraw
+        // the ground-level marks whose battered state differs from when they were drawn (their chunks sit beyond the flare).
+        private void OnCastleChanged()
+        {
+            UpdatePennant(_director.Placement.VertexState.KeepVertex);
+            foreach (VertexAddress vertex in new List<VertexAddress>(_marks.Keys))
+                if (vertex.Level == 0 && _drawnBattered.TryGetValue(vertex, out bool drawn) && drawn != IsBatteredNow(vertex))
+                    Refresh(vertex);
+        }
+
+        private bool IsBatteredNow(VertexAddress vertex) =>
+            vertex.Level == 0 && _director.Placement.VertexState.IsBattered(vertex.VertexIndex);
 
         // Story 025: marks and the pennant above the cut are hidden with what they stand on.
         private void OnCutawayChanged()
@@ -137,6 +151,7 @@ namespace CastleArchitect.Siege
             {
                 Destroy(old);
                 _marks.Remove(vertex);
+                _drawnBattered.Remove(vertex);
             }
             DamageTier tier = _health.TierAt(vertex);
             if (tier == DamageTier.None) return;
@@ -148,6 +163,7 @@ namespace CastleArchitect.Siege
             mark.transform.SetParent(_root, false);
             mark.transform.localPosition = new Vector3(centre.x, LevelBottom(vertex), centre.y);
             _marks.Add(vertex, mark);
+            _drawnBattered[vertex] = IsBatteredNow(vertex);
 
             // The side the attack came from; a point nothing struck (staged damage) gets a stable pseudo-random side.
             Vector2 from;
@@ -236,13 +252,26 @@ namespace CastleArchitect.Siege
         {
             Vector3 outward = new Vector3(Mathf.Cos(angleDegrees * Mathf.Deg2Rad), 0f, Mathf.Sin(angleDegrees * Mathf.Deg2Rad));
             Vector3 tangent = new Vector3(-outward.z, 0f, outward.x);
+            // Story 019: on a battered base the chunks start beyond the flared foot, so the flare does not bury them. The foot
+            // follows each quad's own edges (the wall face is half an edge out, the foot a further width * half an edge), so
+            // the start is measured on the longest edge at the point, in units of the shortest edge.
+            VertexCastleState castle = _director.Placement.VertexState;
+            float start = 0.5f;
+            if (IsBatteredNow(cell))
+            {
+                GridData grid = _grid.Data;
+                float longest = 0f;
+                foreach (int neighbor in castle.Topology.GetVertexNeighbors(cell.VertexIndex))
+                    longest = Mathf.Max(longest, Vector2.Distance(grid.Vertices[cell.VertexIndex], grid.Vertices[neighbor]));
+                start = 0.5f * (longest / shortest) * (1f + castle.Batter.Width);
+            }
             for (int i = 0; i < count; i++)
             {
                 float along = CastleVisualStyle.EdgeVariant(cell.VertexIndex, salt + i + 48, cell.Level, 100) / 100f;
                 float across = CastleVisualStyle.EdgeVariant(cell.VertexIndex, salt + i + 80, cell.Level, 100) / 100f;
                 float size = shortest * _look.chunk_size * (0.7f + 0.6f * across);
                 GameObject chunk = CastleVisualStyle.Box(parent, "Kiln Core chunk",
-                    outward * (shortest * (0.5f + _look.chunk_reach * along)) + tangent * ((across - 0.5f) * shortest * 0.5f) +
+                    outward * (shortest * (start + _look.chunk_reach * along)) + tangent * ((across - 0.5f) * shortest * 0.5f) +
                     Vector3.up * (size * 0.5f),
                     new Vector3(size, size, size), CastleVisualStyle.Core, true);
                 chunk.transform.localRotation = Quaternion.Euler(0f, across * 360f, 0f);

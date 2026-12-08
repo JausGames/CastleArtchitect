@@ -95,6 +95,9 @@ namespace CastleArchitect.DualGrid
         /// <summary>Height of the plinth as a fraction of one level.</summary>
         [Range(0.05f, 1f)] public float TowerFlareHeight = 0.25f;
 
+        /// <summary>Height of a battered base's flare (story 019) as a fraction of one level; its foot reach is the <c>batter_width</c> datum.</summary>
+        [Range(0.1f, 1f)] public float BatterFlareHeight = 0.5f;
+
         /// <summary>Colour of the flat caps on the cut level of the cutaway view (story 025).</summary>
         public Color CutCapColor = CastleVisualStyle.Palette.Color(CastleVisualStyle.Palette.KilnStoneLit);
     }
@@ -136,6 +139,10 @@ namespace CastleArchitect.DualGrid
 
         private readonly Dictionary<int, GatehouseObject> _gatehouses = new Dictionary<int, GatehouseObject>();
         private readonly HashSet<int> _pendingGatehouses = new HashSet<int>();
+        // Story 019: the sloped flare round the foot of each battered point, one small mesh per point in the point's own material.
+        private readonly Dictionary<int, GatehouseObject> _batters = new Dictionary<int, GatehouseObject>();
+        private readonly HashSet<int> _pendingBatters = new HashSet<int>();
+        private readonly List<int> _batterTriangles = new List<int>();
         private readonly List<Vector3> _decoVertices = new List<Vector3>();
         private readonly List<int> _ironTriangles = new List<int>();
         private readonly List<int> _flareTriangles = new List<int>();
@@ -202,8 +209,11 @@ namespace CastleArchitect.DualGrid
                     for (int level = column.Level - 1; level <= column.Level + 1; level++)
                         if (level >= 0) _pending.Add(new DualCellAddress(quad, level));
             foreach (KeyValuePair<VertexAddress, BlockRecord> block in _state.Blocks)
+            {
+                if (block.Key.Level == 0) _pendingBatters.Add(block.Key.VertexIndex);
                 foreach (int neighbor in _state.Topology.GetVertexNeighbors(block.Key.VertexIndex))
                     _pendingGatehouses.Add(neighbor); // a gatehouse point is next to a wall point
+            }
             RebuildPending();
         }
 
@@ -217,6 +227,7 @@ namespace CastleArchitect.DualGrid
             }
             foreach (CellObject cell in _cells.Values) Destroy(cell.Mesh);
             foreach (GatehouseObject gatehouse in _gatehouses.Values) Destroy(gatehouse.Mesh);
+            foreach (GatehouseObject flare in _batters.Values) Destroy(flare.Mesh);
             foreach (Material material in _materials.Values)
                 if (material != _keepMaterial) Destroy(material); // the keep material is the palette's shared asset
         }
@@ -228,6 +239,7 @@ namespace CastleArchitect.DualGrid
             foreach (int vertex in vertices)
             {
                 _pendingGatehouses.Add(vertex);
+                _pendingBatters.Add(vertex); // a flare reads its point's stack and the emptiness and gates of its neighbours
                 foreach (int quad in _state.Topology.GetVertexQuads(vertex))
                 {
                     _pending.Add(new DualCellAddress(quad, 0));
@@ -240,7 +252,13 @@ namespace CastleArchitect.DualGrid
 
         private void OnCellsChanged(IReadOnlyList<DualCellAddress> cells)
         {
-            foreach (DualCellAddress address in cells) _pending.Add(address);
+            foreach (DualCellAddress address in cells)
+            {
+                _pending.Add(address);
+                // A flare reads its neighbours' columns, and a column change names cells but no affected vertices (story 019).
+                if (address.Level == 0)
+                    foreach (int corner in _grid.Quads[address.QuadIndex]) _pendingBatters.Add(corner);
+            }
             RebuildPending();
         }
 
@@ -277,6 +295,105 @@ namespace CastleArchitect.DualGrid
             _pending.Clear();
             foreach (int vertex in _pendingGatehouses) RefreshGatehouse(vertex);
             _pendingGatehouses.Clear();
+            foreach (int vertex in _pendingBatters) RefreshBatter(vertex);
+            _pendingBatters.Clear();
+        }
+
+        // Draws, updates or removes the flare of the ground point (story 019). Each exposed level-0 side of a battered point
+        // slopes from the wall face at the top of the flare down to a foot reaching `batter_width` into the empty quarter.
+        // Built per quad in unit coordinates: the sides are the half-midlines from an edge midpoint to the quad centre, and a
+        // side's foot is that line moved along the shared grid edge toward the empty neighbour. Two quads sharing an edge give
+        // the same foot on it, so flares join along a run; where a side ends against something else it is closed by a small
+        // end face (hidden inside any flare or wall that continues), an outer corner by a corner cone.
+        private void RefreshBatter(int vertex)
+        {
+            _batters.TryGetValue(vertex, out GatehouseObject flare);
+            _decoVertices.Clear();
+            _batterTriangles.Clear();
+            if (_state.IsBattered(vertex))
+            {
+                BatterSettings batter = _state.Batter;
+                float groundY = _state.GroundLevel(vertex) * _grid.TerrainLevelHeight;
+                float height = _look.BatterFlareHeight * _levelHeight;
+                float reach = batter.Width * 0.5f; // the empty quarter is half a quad wide in unit coordinates
+                foreach (int quad in _state.Topology.GetVertexQuads(vertex))
+                {
+                    int[] corners = _grid.Quads[quad];
+                    int corner = Array.IndexOf(corners, vertex), next = (corner + 1) % 4, previous = (corner + 3) % 4;
+                    for (int i = 0; i < 4; i++) _corners[i] = _grid.Vertices[corners[i]];
+                    bool toNext = BatterRule.FlaresToward(_state, vertex, corners[next], batter);
+                    bool toPrevious = BatterRule.FlaresToward(_state, vertex, corners[previous], batter);
+                    Vector2 stepNext = (QuadMath.UnitCorner(next) - QuadMath.UnitCorner(corner)) * reach;
+                    Vector2 stepPrevious = (QuadMath.UnitCorner(previous) - QuadMath.UnitCorner(corner)) * reach;
+                    if (toNext)
+                        AddBatterSide(QuadMath.UnitEdgeMidpoint(corner), stepNext, groundY, height,
+                            _state.Topology.GetNeighbor(quad, corner) < 0);
+                    if (toPrevious)
+                        AddBatterSide(QuadMath.UnitEdgeMidpoint(previous), stepPrevious, groundY, height,
+                            _state.Topology.GetNeighbor(quad, previous) < 0);
+                    if (!toNext || !toPrevious) continue;
+                    // An outer corner: both sides slope away from the point's corner, so a cone closes the gap between them.
+                    Vector3 apex = BatterPoint(QuadMath.UnitCentre, groundY + height);
+                    Vector3 footNext = BatterPoint(QuadMath.UnitCentre + stepNext, groundY);
+                    Vector3 footPrevious = BatterPoint(QuadMath.UnitCentre + stepPrevious, groundY);
+                    Vector3 tip = BatterPoint(QuadMath.UnitCentre + stepNext + stepPrevious, groundY);
+                    Vector3 outward = tip - BatterPoint(QuadMath.UnitCentre, groundY) + Vector3.up;
+                    AddQuad(_batterTriangles, apex, footNext, tip, tip, outward);
+                    AddQuad(_batterTriangles, apex, tip, footPrevious, footPrevious, outward);
+                }
+            }
+
+            if (_decoVertices.Count == 0)
+            {
+                if (flare == null) return;
+                Destroy(flare.Object);
+                Destroy(flare.Mesh);
+                _batters.Remove(vertex);
+                return;
+            }
+            if (flare == null)
+            {
+                var child = new GameObject();
+                child.transform.SetParent(transform, false);
+                flare = new GatehouseObject { Object = child, Mesh = new Mesh { name = "Battered base" } };
+                child.AddComponent<MeshFilter>().sharedMesh = flare.Mesh;
+                child.AddComponent<MeshRenderer>();
+                _batters.Add(vertex, flare);
+            }
+            flare.Object.name = "Battered base " + vertex;
+            flare.Mesh.Clear();
+            flare.Mesh.SetVertices(_decoVertices);
+            flare.Mesh.subMeshCount = 1;
+            flare.Mesh.SetTriangles(_batterTriangles, 0, false);
+            flare.Mesh.RecalculateNormals();
+            flare.Mesh.RecalculateBounds();
+            var ground = new VertexAddress(vertex, 0);
+            _state.TryGetBlock(ground, out BlockRecord record);
+            flare.Object.GetComponent<MeshRenderer>().sharedMaterial =
+                MaterialFor(((int)_state.Classify(ground) << 8) | record.ColorIndex);
+        }
+
+        // One flared side: the half-midline from edge midpoint `mid` to the quad centre (the wall face, at the top of the
+        // flare), and the slope down to the same line moved by `step` (in unit coordinates) at ground height `groundY`.
+        // The end at the centre is always closed; the end on the edge midpoint only on the grid border (elsewhere the
+        // quad across the edge draws the same side, so the flare runs on).
+        private void AddBatterSide(Vector2 mid, Vector2 step, float groundY, float height, bool closeMidEnd)
+        {
+            float top = groundY + height;
+            Vector3 midTop = BatterPoint(mid, top), centreTop = BatterPoint(QuadMath.UnitCentre, top);
+            Vector3 midBase = BatterPoint(mid, groundY), centreBase = BatterPoint(QuadMath.UnitCentre, groundY);
+            Vector3 midFoot = BatterPoint(mid + step, groundY), centreFoot = BatterPoint(QuadMath.UnitCentre + step, groundY);
+            AddQuad(_batterTriangles, midTop, centreTop, centreFoot, midFoot, midFoot - midBase + Vector3.up);
+            // The end faces are triangles (a quad with its last point repeated), facing along the wall away from the slope.
+            AddQuad(_batterTriangles, centreBase, centreTop, centreFoot, centreFoot, centreBase - midBase);
+            if (closeMidEnd) AddQuad(_batterTriangles, midBase, midTop, midFoot, midFoot, midBase - centreBase);
+        }
+
+        // A unit-square position of the quad held in _corners, at height y.
+        private Vector3 BatterPoint(Vector2 unit, float y)
+        {
+            Vector2 flat = QuadMath.Bilinear(_corners, unit);
+            return new Vector3(flat.x, y, flat.y);
         }
 
         // Draws or removes the iron portcullis and the flared tower bases of the gatehouse at a point (story 017).
@@ -369,8 +486,9 @@ namespace CastleArchitect.DualGrid
                 AddBox(_ironTriangles, P(0f, portcullis, y), u3 * half, Vector3.up * (bar * 0.5f), n3 * (bar * 0.5f));
             }
 
-            AddPlinth(towerA, _state.GroundLevel(towerA) * _grid.TerrainLevelHeight);
-            AddPlinth(towerB, _state.GroundLevel(towerB) * _grid.TerrainLevelHeight);
+            // Story 019: a battered tower shows its own flare (RefreshBatter) instead of the plinth.
+            if (!_state.IsBattered(towerA)) AddPlinth(towerA, _state.GroundLevel(towerA) * _grid.TerrainLevelHeight);
+            if (!_state.IsBattered(towerB)) AddPlinth(towerB, _state.GroundLevel(towerB) * _grid.TerrainLevelHeight);
 
             if (deco == null)
             {

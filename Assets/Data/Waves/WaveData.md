@@ -23,6 +23,9 @@ Read at runtime by `CastleArchitect.Siege.WaveSet.Parse` (Story 005, Brief MVP f
 | `keep_storey_blocks` | blocks | Blocks in the castle (the keep excluded; every block of a stack counts) that add one storey to the keep (story 023): `storeys = clamp(1 + floor(blocks / keep_storey_blocks), 1, keep_max_storeys)`. Values below 1 are raised to 1. The keep stops one storey lower where a block stands above it on its own point; it never removes a block. |
 | `keep_max_storeys` | storeys | Most storeys the keep can have, and the level cap if lower. Values below 1 are raised to 1. |
 | `keep_health_per_storey` | health points | Health the keep gains for each storey above the first, added to `health.keep` (which is the one-storey health). Max health is `health.keep + (storeys - 1) * keep_health_per_storey`; the remaining fraction is kept when the storeys change. Below 0 is raised to 0. |
+| `batter_height` | blocks | Battered bases (story 019): a wall or tower on the ground is battered when MORE than this many blocks stand on it without a gap (support columns do not count). 3 means a 4-high stack is battered, a 3-high one is not. Below 0 is raised to 0. |
+| `batter_width` | fraction 0 to 0.45 | How far a battered base's flared foot reaches into the empty quarter beside it, as a fraction of that quarter. Clamped to 0.45 at most so flares facing each other never meet; below 0 is raised to 0. |
+| `batter_health_bonus` | fraction | Extra maximum health of a battered ground-level block: 0.5 is +50% (a 60-health wall becomes 90). The remaining health fraction is kept when a block gains or loses the batter. Below 0 is raised to 0. |
 | `waves[]` | | Waves in play order; list at least one. Later entries should escalate. |
 | `waves[].enemy_count` | enemies | Walkers spawned during the wave. |
 | `waves[].spawn_rate` | enemies / second | Spawn pace; 0 or less spawns the whole wave at once. |

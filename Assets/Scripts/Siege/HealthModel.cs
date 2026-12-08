@@ -73,14 +73,23 @@ namespace CastleArchitect.Siege
             _keepVertex = castle.KeepVertex;
             _keepStoreys = _settings.Keep.StoreysOf(castle);
             _castle.CellsChanged += OnCellsChanged;
+            _castle.SetBatter(_settings.Batter); // story 019: the castle owns the rule's data, so the view and this model agree
         }
 
         /// <summary>Stop following the castle.</summary>
         public void Dispose() => _castle.CellsChanged -= OnCellsChanged;
 
-        /// <summary>Full health of whatever the vertex holds now (shape-dependent); zero for empty ground.</summary>
+        /// <summary>
+        /// Full health of whatever the vertex holds now (shape-dependent); zero for empty ground. A battered ground-level block
+        /// has <c>batter_health_bonus</c> more (story 019). The remaining health is a fraction, so it keeps its damage when the
+        /// batter comes or goes.
+        /// </summary>
         public float MaxHealthOf(VertexAddress vertex) =>
-            vertex.Equals(_castle.KeepVertex) ? KeepMaxHealth : _settings.HealthFor(_castle.Classify(vertex));
+            vertex.Equals(_castle.KeepVertex) ? KeepMaxHealth : MaxHealthFor(vertex, _castle.Classify(vertex));
+
+        private float MaxHealthFor(VertexAddress vertex, CellShape shape) =>
+            _settings.HealthFor(shape) * (vertex.Level == 0 && _castle.IsBattered(vertex.VertexIndex)
+                ? 1f + _settings.Batter.HealthBonus : 1f);
 
         /// <summary>Remaining health fraction of a vertex, 1 when undamaged.</summary>
         public float FractionAt(VertexAddress vertex)
@@ -109,7 +118,7 @@ namespace CastleArchitect.Siege
         {
             if (vertex.Equals(_castle.KeepVertex)) return DamageKeep(amount);
             CellShape shape = _castle.Classify(vertex);
-            float maxHealth = _settings.HealthFor(shape);
+            float maxHealth = MaxHealthFor(vertex, shape);
             if (maxHealth <= 0f) return false;
 
             float fraction = FractionAt(vertex) - amount / maxHealth;

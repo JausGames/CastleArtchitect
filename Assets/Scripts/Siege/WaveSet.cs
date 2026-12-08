@@ -1,4 +1,5 @@
 using System;
+using CastleArchitect.Building;
 using UnityEngine;
 
 namespace CastleArchitect.Siege
@@ -72,6 +73,7 @@ namespace CastleArchitect.Siege
             public WalkerDto walker; public HealthDto health; public WaveDto[] waves;
             public float gatehouse_health; public float gatehouse_fire_bonus;
             public int keep_storey_blocks; public int keep_max_storeys; public float keep_health_per_storey;
+            public int batter_height; public float batter_width; public float batter_health_bonus;
         }
 
         /// <summary>
@@ -109,7 +111,8 @@ namespace CastleArchitect.Siege
                 file.walker.attack_interval, file.walker.attack_range),
                 new HealthSettings(health.gate, health.wall, health.tower, health.house, health.keep, health.column,
                     health.chip_below_fraction, health.crack_below_fraction, file.gatehouse_health,
-                    new KeepSettings(file.keep_storey_blocks, file.keep_max_storeys, file.keep_health_per_storey)), waves,
+                    new KeepSettings(file.keep_storey_blocks, file.keep_max_storeys, file.keep_health_per_storey),
+                    new BatterSettings(file.batter_height, file.batter_width, file.batter_health_bonus)), waves,
                 file.gatehouse_fire_bonus);
         }
     }

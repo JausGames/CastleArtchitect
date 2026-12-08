@@ -37,7 +37,7 @@ The MVP items of the brief, in its build order (stories 001–013), then the bri
 | 016 | Reasons shown for a refused placement | UI | Complete | N/A |
 | 017 | Gatehouses: a gate between two towers | Integration | Complete | N/A |
 | 018 | Flanking towers cover the wall | Logic | Complete | N/A |
-| 019 | Battered bases: tall walls need a wider footing | Logic | Draft (re-plan) | N/A |
+| 019 | Battered bases: tall walls need a wider footing | Logic | Complete | N/A |
 | 020 | Wall-walk access: stairs and tower doors | Integration | Draft (re-plan) | N/A |
 | 021 | Wall-top defences: arrow slits, hoardings, machicolations | Visual/Feel | Superseded (re-plan) | N/A |
 | 022 | House and roof variety | Visual/Feel | Draft (re-plan) | N/A |
