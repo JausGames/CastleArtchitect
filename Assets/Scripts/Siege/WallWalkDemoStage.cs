@@ -10,7 +10,7 @@ namespace CastleArchitect.Siege
 {
     /// <summary>
     /// Screenshot aid for story 020 (AC-7), started by <see cref="SiegeDirector"/> for
-    /// <c>--wall-walk-demo ring|tower|noroom</c>. Builds a closed wall ring round the keep through the normal edit path
+    /// <c>--wall-walk-demo ring|tower|noroom|ring1|ring1far|ring1low|ring1tower|ring1towerout</c> (story 042: a ring one block high; near, far, low and close, and with one tower for a battered base). Builds a closed wall ring round the keep through the normal edit path
     /// (<see cref="VertexCastleState.ApplyEdits"/>, so the access rule applies) and frames the orbit camera on it.
     /// <c>ring</c> shows the derived stair and <c>tower</c> a taller point of the ring with its doors, both from inside;
     /// <c>noroom</c> shows, from outside, a ring so tight round the keep that no stair fits, so its top is flat.
@@ -22,12 +22,15 @@ namespace CastleArchitect.Siege
         private const int WallBlocks = 2;
         private const int TowerBlocks = 4;
         private const float CameraPitch = 38f, CameraDistance = 3.2f, FocusHeight = 0.5f;
+        private const float FarCameraDistance = 6.5f; // ring1far: the far camera of story 042
+        private const float LowCameraDistance = 1.5f, LowCameraPitch = 12f; // ring1low: a low, close look along a wall face (story 042)
         private const float CameraTurn = -35f; // degrees off the straight view at the wall, so faces show depth
         private const float StairTurn = -75f;  // the stair is seen along the wall, so the keep does not stand in front of it
 
         /// <summary>Build and frame <paramref name="demo"/>.</summary>
         public void Begin(SiegeDirector director, GridRenderer grid, string demo)
         {
+            bool single = demo.StartsWith("ring1"); // story 042: a one-block ring, so the authored wall pieces show
             VertexCastleState castle = director.Placement.VertexState;
             GridData data = grid.Data;
             string typeId = null;
@@ -37,19 +40,19 @@ namespace CastleArchitect.Siege
             List<int> ring = RingAround(castle.Topology, castle.KeepVertex.VertexIndex,
                 demo == "noroom" ? TightRingSteps : RingSteps);
             var edits = new List<VertexEdit>();
-            foreach (int vertex in ring) AddStack(edits, vertex, WallBlocks, typeId);
+            foreach (int vertex in ring) AddStack(edits, vertex, single ? 1 : WallBlocks, typeId);
             int focus = ring[0];
-            if (demo == "tower") AddStack(edits, focus, TowerBlocks, typeId);
+            if (demo == "tower" || demo.StartsWith("ring1tower")) AddStack(edits, focus, TowerBlocks, typeId);
             castle.ApplyEdits(edits);
-            if (demo == "ring" && castle.Access.TryGetRun(focus, out AccessRun run) && run.Stair.HasValue)
+            if ((demo == "ring" || demo == "ring1" || demo == "ring1far" || demo == "ring1low") && castle.Access.TryGetRun(focus, out AccessRun run) && run.Stair.HasValue)
                 focus = run.Stair.Value.Wall;
             int stairs = castle.Stairs.Count, doors = 0;
             foreach (AccessRun each in castle.Access.Runs) doors += each.Doors.Count;
             Debug.Log("[wall-walk-demo] " + demo + ": ring of " + ring.Count + " points, " + castle.Access.Runs.Count + " runs, " +
                 stairs + " stairs, " + doors + " doors, framed point " + focus + " has crenels: " + castle.Access.HasCrenels(focus));
             Vector2 look = data.Vertices[focus] - data.Vertices[castle.KeepVertex.VertexIndex];
-            Frame(grid, data.Vertices[focus], demo == "noroom" ? -look : look,
-                demo == "ring" ? StairTurn : CameraTurn);
+            Frame(grid, data.Vertices[focus], demo == "noroom" || demo == "ring1towerout" ? -look : look,
+                demo == "ring" || (single && !demo.StartsWith("ring1tower")) ? StairTurn : CameraTurn, demo == "ring1far" ? FarCameraDistance : demo == "ring1low" ? LowCameraDistance : CameraDistance, demo == "ring1low" ? LowCameraPitch : CameraPitch);
         }
 
         private static void AddStack(List<VertexEdit> edits, int vertex, int blocks, string typeId)
@@ -85,14 +88,14 @@ namespace CastleArchitect.Siege
         }
 
         // Looks at `point` along `look`, turned by `turn` degrees.
-        private static void Frame(GridRenderer grid, Vector2 point, Vector2 look, float turn)
+        private static void Frame(GridRenderer grid, Vector2 point, Vector2 look, float turn, float distance, float pitch)
         {
             var orbit = FindFirstObjectByType<OrbitCamera>();
             var focus = new GameObject("Wall Walk Demo Focus").transform;
             focus.position = grid.transform.TransformPoint(new Vector3(point.x, FocusHeight, point.y));
             orbit.SetTarget(focus);
             orbit.SetMinimumDistance(1f);
-            orbit.SetView(Mathf.Atan2(look.x, look.y) * Mathf.Rad2Deg + turn, CameraPitch, CameraDistance);
+            orbit.SetView(Mathf.Atan2(look.x, look.y) * Mathf.Rad2Deg + turn, pitch, distance);
         }
     }
 }

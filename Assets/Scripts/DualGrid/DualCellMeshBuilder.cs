@@ -52,8 +52,9 @@ namespace CastleArchitect.DualGrid
         /// <summary>
         /// As the per-quarter overload, but a quarter in <paramref name="wallQuarters"/> takes its roof, underside and
         /// open side faces from its authored module in <paramref name="modules"/> (story 041, spec
-        /// <c>authored-wall-modules-2026-12-05.md</c>). A quarter whose module is missing, quarters of other shapes, border
-        /// walls and ground-step walls stay procedural. With <paramref name="modules"/> null or
+        /// <c>authored-wall-modules-2026-12-05.md</c>) as a bottom and a top half-height piece chosen by
+        /// <see cref="WallPieceSelector"/> (story 042). A quarter with a missing piece or a stacked one, quarters of other shapes,
+        /// border walls and ground-step walls stay procedural. With <paramref name="modules"/> null or
         /// <see cref="DualWallModuleSet.UseAuthoredWall"/> off the output equals the per-quarter overload's.
         /// </summary>
         /// <param name="modules">The module set, or null for the procedural look.</param>
@@ -70,7 +71,7 @@ namespace CastleArchitect.DualGrid
             float[] groundHeights, List<Vector3> vertices, List<int>[] quarterTriangles, DualWallModuleSet modules,
             int wallQuarters, List<Vector3> normals, List<int> roofTriangles = null)
         {
-            bool authoredOn = modules != null && modules.UseAuthoredWall;
+            bool authoredOn = modules != null && modules.IsUsable;
             float Bottom(int quarter) => (groundHeights != null ? groundHeights[quarter] : 0f) + level * levelHeight;
 
             Vector3 Point(Vector2 unit, float y)
@@ -107,6 +108,14 @@ namespace CastleArchitect.DualGrid
                 if (bottom < otherBottom) Wall(quarter, a, b, bottom, otherBottom);
             }
 
+            // Story 042: each wall quarter takes a bottom and a top piece chosen from its neighbours; -1 stays procedural.
+            int[] pieceCodes = null;
+            if (authoredOn && wallQuarters != 0)
+            {
+                pieceCodes = new int[4];
+                WallPieceSelector.Select(mask, wallQuarters, borderSides, groundHeights, pieceCodes);
+            }
+
             for (int quarter = 0; quarter < 4; quarter++)
             {
                 if (!DualCellMask.Has(mask.Here, quarter)) continue;
@@ -118,10 +127,12 @@ namespace CastleArchitect.DualGrid
                 Vector2 centre = QuadMath.UnitCentre;
 
                 // The quarter's boundary, counter-clockwise from above: corner, nextMid, centre, previousMid.
-                WallModule module = authoredOn && (wallQuarters >> quarter & 1) != 0
-                    ? modules.GetModule(DualWallModuleSet.Key(mask, quarter)) : null;
-                if (module != null)
-                    AppendModule(module, corners, quarter, bottom, levelHeight, vertices, quarterTriangles[quarter], normals);
+                bool authored = pieceCodes != null && pieceCodes[quarter] >= 0;
+                if (authored)
+                {
+                    AppendModule(modules.GetPiece(false, pieceCodes[quarter]), corners, quarter, bottom, levelHeight, vertices, quarterTriangles[quarter], normals);
+                    AppendModule(modules.GetPiece(true, pieceCodes[quarter]), corners, quarter, bottom, levelHeight, vertices, quarterTriangles[quarter], normals);
+                }
                 else
                 {
                     if (!DualCellMask.Has(mask.Above, quarter))
@@ -131,8 +142,8 @@ namespace CastleArchitect.DualGrid
                         Face(quarterTriangles[quarter], Point(corner, bottom), Point(nextMid, bottom), Point(centre, bottom), Point(previousMid, bottom));
                 }
 
-                Side(quarter, next, nextMid, centre, module != null);
-                Side(quarter, previous, centre, previousMid, module != null);
+                Side(quarter, next, nextMid, centre, authored);
+                Side(quarter, previous, centre, previousMid, authored);
                 if (Border(borderSides, quarter)) Wall(quarter, corner, nextMid, bottom, top);
                 if (Border(borderSides, previous)) Wall(quarter, previousMid, corner, bottom, top);
             }

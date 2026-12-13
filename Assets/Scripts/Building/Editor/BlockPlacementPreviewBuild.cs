@@ -71,6 +71,13 @@ namespace CastleArchitect.Building.Editor
             if (buildTools == null) throw new InvalidOperationException("Missing build tools data: " + BuildToolsPath);
             // Story 034: the castle is a VertexCastleState (created by the controller) drawn by a DualCastleView.
             var castleView = new GameObject("Dual Castle").AddComponent<CastleArchitect.DualGrid.DualCastleView>();
+            // Story 042: the authored wall pieces; kept here so regenerating the scene does not lose them.
+            const string WallModulesPath = "Assets/Data/DualModules/WallModules.asset";
+            var wallModules = AssetDatabase.LoadAssetAtPath<CastleArchitect.DualGrid.DualWallModuleSet>(WallModulesPath);
+            if (wallModules == null) throw new InvalidOperationException("Missing wall module set: " + WallModulesPath);
+            var castleViewSerialized = new SerializedObject(castleView);
+            castleViewSerialized.FindProperty("_wallModules").objectReferenceValue = wallModules;
+            castleViewSerialized.ApplyModifiedPropertiesWithoutUndo();
             controller.Configure(gridRenderer, palette, view, true, reasons, buildTools, castleView);
 
             if (!EditorSceneManager.SaveScene(scene, ScenePath))

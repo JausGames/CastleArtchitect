@@ -1,0 +1,6 @@
+AC-3: wall_modules.py geometry digests (sha1 of the piece-space vertices and triangles; FBX bytes are not compared)
+pieces: 34
+default run twice: identical geometry for 34 of 34
+--bevel 0.06 vs default 0.05: different for 20 of 34
+unchanged by the bevel: WallPieceBottom_00, WallPieceBottom_01, WallPieceBottom_02, WallPieceBottom_09, WallPieceBottom_11, WallPieceBottom_19, WallPieceBottom_22, WallPieceBottom_42, WallPieceBottom_53, WallPieceBottom_5B, WallPieceBottom_62, WallPieceBottom_73, WallPieceBottom_7B, WallPieceTop_00
+Repeated 2026-12-13 17:15 with the final script: same result (34 of 34 identical, 20 of 34 changed, same 14 unchanged).

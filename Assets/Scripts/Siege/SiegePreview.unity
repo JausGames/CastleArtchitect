@@ -148,6 +148,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: af94f02b859554a4496f78eee2be0f70, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CastleArchitect.DualGrid.DualCastleView
+  _wallModules: {fileID: 11400000, guid: 93ed2ead02ddb6645a3389952db29385, type: 2}
   _look:
     Tower:
       Color: {r: 0.6901961, g: 0.43529412, b: 0.34509805, a: 1}

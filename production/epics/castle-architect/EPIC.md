@@ -60,7 +60,7 @@ The MVP items of the brief, in its build order (stories 001–013), then the bri
 | 039 | Remove the cell model and re-plan cell-based stories | Config/Data | Complete | N/A |
 | 040 | Overhangs and support columns on grid points | Integration | Complete | N/A |
 | 041 | Authored meshes per dual-grid case (first slice: wall modules) | Visual/Feel | Complete | N/A |
-| 042 | Bevelled wall proof (Blender-made wall modules) | Visual/Feel | Ready (after 020) | N/A |
+| 042 | Bevelled wall proof (Blender-made wall modules) | Visual/Feel | Complete | N/A |
 
 
 ## Re-plan decisions (story 039, 2026-12-05)
