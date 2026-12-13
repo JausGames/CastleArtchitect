@@ -117,14 +117,14 @@ namespace CastleArchitect.UI
             }
 
             // Enclosed ground: the free, non-rock ground points the map border cannot reach over free ground. A ground
-            // block, a column, a gate or a gatehouse (a closed door) closes the way, like the walls the enemy must break.
+            // block, a column, a stair, a gate or a gatehouse (a closed door) closes the way, like the walls the enemy must break.
             QuadTopology topology = _castle.Topology;
             int count = topology.VertexCount;
             var closed = new bool[count];
             for (int v = 0; v < count; v++)
             {
                 var ground = new VertexAddress(v, 0);
-                if (_castle.Contains(ground) || _castle.IsColumn(ground)) { closed[v] = true; continue; }
+                if (_castle.Contains(ground) || _castle.IsColumn(ground) || _castle.IsStair(ground)) { closed[v] = true; continue; }
                 if (VertexClassifier.IsGateway(_castle.Classify(ground))) { closed[v] = true; gates++; }
             }
             var reached = new bool[count];

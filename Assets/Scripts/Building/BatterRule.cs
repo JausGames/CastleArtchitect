@@ -51,13 +51,13 @@ namespace CastleArchitect.Building
 
         /// <summary>
         /// Whether the flare of battered point <paramref name="vertex"/> reaches toward its grid neighbour: the neighbour's
-        /// level-0 quarter is empty (no block or column) and is not a gate or gatehouse.
+        /// level-0 quarter is empty (no block, column or stair) and is not a gate or gatehouse.
         /// </summary>
         public static bool FlaresToward(VertexCastleState state, int vertex, int neighbor, BatterSettings settings)
         {
             if (!IsBattered(state, vertex, settings)) return false;
             var other = new VertexAddress(neighbor, 0);
-            return !state.Contains(other) && !state.IsColumn(other) &&
+            return !state.Contains(other) && !state.IsColumn(other) && !state.IsStair(other) &&
                 !VertexClassifier.IsGateway(VertexClassifier.Classify(state, other));
         }
     }

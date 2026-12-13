@@ -8,7 +8,8 @@ namespace CastleArchitect.Building
     /// level (<see cref="QuadTopology.GetVertexNeighbors"/>). Keep: the keep. Tower: no occupied neighbour, or the
     /// supporting column under a tower. House: every existing neighbour occupied, and at least
     /// <see cref="MinimumHouseNeighbors"/>. Wall: any other block. Gate: an empty level-0 vertex with exactly two Wall
-    /// neighbours that are not adjacent in the cyclic order. Levels above a house are houses (story 003c).
+    /// neighbours that are not adjacent in the cyclic order. Levels above a house are houses (story 003c). Column and Stair:
+    /// an empty vertex that holds a derived support column (story 040) or stair (story 020).
     /// </summary>
     public static class VertexClassifier
     {
@@ -21,6 +22,7 @@ namespace CastleArchitect.Building
             if (!state.TryGetBlock(vertex, out BlockRecord block))
             {
                 if (state.IsColumn(vertex)) return CellShape.Column; // a ground column is never a gate: it blocks the way
+                if (state.IsStair(vertex)) return CellShape.Stair; // nor is a stair that still stands when the siege opens a gap
                 if (!TryFindGateWalls(state, vertex, out int wallA, out int wallB)) return CellShape.Empty;
                 return HasTowerOnBothSides(state, vertex.VertexIndex, wallA, wallB, out _, out _)
                     ? CellShape.Gatehouse : CellShape.Gate;
@@ -71,10 +73,17 @@ namespace CastleArchitect.Building
             out int towerA, out int towerB)
         {
             wallA = wallB = towerA = towerB = -1;
-            return !state.Contains(vertex) && !state.IsColumn(vertex) &&
+            return !state.Contains(vertex) && !state.IsColumn(vertex) && !state.IsStair(vertex) &&
                 TryFindGateWalls(state, vertex, out wallA, out wallB) &&
                 HasTowerOnBothSides(state, vertex.VertexIndex, wallA, wallB, out towerA, out towerB);
         }
+
+        /// <summary>
+        /// Whether the ground point <paramref name="vertex"/> has exactly two opposite wall neighbours, so that it is a gate or
+        /// gatehouse while it is empty. Ignores what stands on the point itself.
+        /// </summary>
+        public static bool IsBetweenGateWalls(VertexCastleState state, int vertex) =>
+            TryFindGateWalls(state, new VertexAddress(vertex, 0), out _, out _);
 
         // A wall side ends in a tower: the wall point is tower masonry, or so is a ground block next to it (not the gate).
         private static bool HasTowerOnBothSides(VertexCastleState state, int gate, int wallA, int wallB, out int towerA,

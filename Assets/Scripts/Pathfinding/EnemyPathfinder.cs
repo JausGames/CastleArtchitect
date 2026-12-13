@@ -115,6 +115,7 @@ namespace CastleArchitect.Pathfinding
                 case CellShape.Gate: return PathCellKind.Gate;
                 case CellShape.Gatehouse: return PathCellKind.Gatehouse;
                 case CellShape.Wall: return PathCellKind.Wall;
+                case CellShape.Stair: return PathCellKind.Wall; // story 020: a derived stair blocks like a wall
                 case CellShape.Tower: return PathCellKind.Tower;
                 case CellShape.House: return PathCellKind.House;
                 case CellShape.Column: return PathCellKind.Column;

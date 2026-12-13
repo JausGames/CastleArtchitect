@@ -9,7 +9,7 @@ namespace CastleArchitect.Pathfinding
         Open,
         /// <summary>A gate cell: passable by breaking it, the weakest point of a wall line.</summary>
         Gate,
-        /// <summary>A wall block that must be broken.</summary>
+        /// <summary>A wall block, or the derived stair beside one (story 020), that must be broken.</summary>
         Wall,
         /// <summary>A tower block that must be broken.</summary>
         Tower,

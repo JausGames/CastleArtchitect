@@ -115,8 +115,11 @@ namespace CastleArchitect.Building
             // Story 017: the result is named when this placement completes a gatehouse.
             string gatehouseNote = valid && typeId != _state.KeepTypeId &&
                 _state.PreviewMakesGatehouse(vertex, typeId, colorIndex) ? "  •  makes a gatehouse" : "";
+            // Story 020 AC-3: said when no door, house top or stair could reach the resulting wall top.
+            string accessNote = valid && _state.PreviewCannotBeDefended(vertex, typeId, colorIndex)
+                ? "  •  no room for a stair, cannot be defended" : "";
             Description = valid ? "Place " + (typeId == _state.KeepTypeId ? "Keep" : "block") + "  •  level " +
-                (vertex.Level + 1) + columnNote + gatehouseNote : _reasons != null ? _reasons.Line(refusal) : refusal.ToString();
+                (vertex.Level + 1) + columnNote + gatehouseNote + accessNote : _reasons != null ? _reasons.Line(refusal) : refusal.ToString();
             HoverVersion++;
 
             float bottom = (_state.GroundLevel(vertex.VertexIndex) * _grid.TerrainLevelHeight) +

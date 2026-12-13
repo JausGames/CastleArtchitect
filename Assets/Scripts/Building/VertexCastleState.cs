@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using CastleArchitect.DualGrid;
 using CastleArchitect.Grid;
+using CastleArchitect.Siege;
 
 namespace CastleArchitect.Building
 {
@@ -48,6 +49,14 @@ namespace CastleArchitect.Building
         private HashSet<VertexAddress> _columns = new HashSet<VertexAddress>();
         private HashSet<VertexAddress> _siegeColumns;
         private readonly HashSet<VertexAddress> _brokenColumns = new HashSet<VertexAddress>();
+        // Story 020: doors and stairs are derived from the blocks once per change (AccessRule), with the life of the columns:
+        // never saved or in undo, frozen during the Test phase, and a destroyed stair stays broken.
+        private AccessMap _access;
+        private Dictionary<int, AccessStair> _stairs = new Dictionary<int, AccessStair>();
+        private Dictionary<int, AccessStair> _siegeStairs;
+        private readonly HashSet<int> _brokenStairs = new HashSet<int>();
+        private readonly HashSet<int> _forgottenStairs = new HashSet<int>(); // broken in a siege now over: their landings are to be redrawn
+        private int[] _borderDistances;
         private Dictionary<VertexAddress, Change> _strokeChanges;
         private VertexAddress _keepVertex;
         private bool _deferEvents;
@@ -82,6 +91,7 @@ namespace CastleArchitect.Building
             if (keepVertex < 0 || keepVertex >= grid.Vertices.Count) throw new ArgumentOutOfRangeException(nameof(keepVertex));
             _keepVertex = new VertexAddress(keepVertex, 0);
             _blocks.Add(_keepVertex, new BlockRecord(_keepTypeId));
+            _access = AccessRule.Compute(this);
         }
 
         /// <summary>Number of levels: levels 0 to <c>LevelCap - 1</c> can hold blocks.</summary>
@@ -123,7 +133,8 @@ namespace CastleArchitect.Building
         /// those neighbours, because a gate reads whether its neighbours are walls and a wall reads its own neighbours.
         /// A gatehouse reads the towers at the ends of its wall sides (story 017): gate, wall point, the wall point's neighbour
         /// and that tower's own neighbours at any level, so every edit reaches three points out.
-        /// Story 034 re-tints the dual cells around these vertices. Superset by design; never misses a changed shape.
+        /// Story 034 re-tints the dual cells around these vertices. Superset by design; never misses the changed shape of a block
+        /// or gate. A derived stair (story 020) can come or go anywhere along a run: <see cref="ShapesAffected"/> names those too.
         /// </summary>
         public IReadOnlyList<int> GetAffectedVertices(VertexAddress edited)
         {
@@ -153,15 +164,42 @@ namespace CastleArchitect.Building
         /// </summary>
         public bool PreviewMakesGatehouse(VertexAddress vertex, string typeId, int colorIndex)
         {
-            var copy = new VertexCastleState(_grid, _topology, _settings, _keepTypeId, _keepVertex.VertexIndex);
-            copy.Restore(Capture());
-            if (!copy.TryPlace(vertex, typeId, colorIndex)) return false;
+            VertexCastleState copy = CopyWith(vertex, typeId, colorIndex);
+            if (copy == null) return false;
             foreach (int affected in GetAffectedVertices(vertex))
             {
                 var ground = new VertexAddress(affected, 0);
                 if (copy.Classify(ground) == CellShape.Gatehouse && Classify(ground) != CellShape.Gatehouse) return true;
             }
             return false;
+        }
+
+        /// <summary>
+        /// Whether placing <paramref name="typeId"/> at <paramref name="vertex"/> would leave a walkway that nothing can reach
+        /// (story 020 AC-3, the hover note): the new block's own walkway, or one that can be reached now. Works on a scratch copy.
+        /// </summary>
+        public bool PreviewCannotBeDefended(VertexAddress vertex, string typeId, int colorIndex)
+        {
+            VertexCastleState copy = CopyWith(vertex, typeId, colorIndex);
+            if (copy == null) return false;
+            foreach (AccessRun run in AccessRule.Compute(copy).Runs)
+            {
+                if (run.Reachable) continue;
+                foreach (int walkway in run.Walkways)
+                    if (walkway == vertex.VertexIndex || Access.HasCrenels(walkway)) return true;
+            }
+            return false;
+        }
+
+        // A scratch copy of the castle with one more block; null when the placement is refused. It holds its events back for
+        // good, so no doors or stairs are derived for it: a hover pays for them only when it asks AccessRule.
+        private VertexCastleState CopyWith(VertexAddress vertex, string typeId, int colorIndex)
+        {
+            var copy = new VertexCastleState(_grid, _topology, _settings, _keepTypeId, _keepVertex.VertexIndex);
+            copy._deferEvents = true;
+            copy._borderDistances = _borderDistances;
+            copy.Restore(Capture());
+            return copy.TryPlace(vertex, typeId, colorIndex) ? copy : null;
         }
 
         /// <summary>The keep's current vertex address.</summary>
@@ -180,6 +218,32 @@ namespace CastleArchitect.Building
         public bool IsColumn(VertexAddress vertex) => _columns.Contains(vertex);
 
         /// <summary>
+        /// The runs of walkways and what the access rule gives each (story 020), from the blocks standing now. During the siege
+        /// the stairs that really stand are <see cref="Stairs"/>: no new one is built and a destroyed one is gone.
+        /// </summary>
+        public AccessMap Access => _access;
+
+        /// <summary>The derived stairs standing now (story 020), one per point.</summary>
+        public IReadOnlyCollection<AccessStair> Stairs => _stairs.Values;
+
+        /// <summary>Whether a derived stair stands on the address (always a ground point, level 0).</summary>
+        public bool IsStair(VertexAddress vertex) => vertex.Level == 0 && _stairs.ContainsKey(vertex.VertexIndex);
+
+        /// <summary>Read the derived stair standing on a ground point, if any.</summary>
+        public bool TryGetStair(int vertex, out AccessStair stair) => _stairs.TryGetValue(vertex, out stair);
+
+        /// <summary>
+        /// Whether the stair on <paramref name="point"/> lands on the walkway of <paramref name="wall"/>. Stays true for the rest
+        /// of the siege when that stair is destroyed, so the gap it left in the crenels stays open.
+        /// </summary>
+        public bool IsStairLanding(int wall, int point) =>
+            (_siegeStairs ?? _stairs).TryGetValue(point, out AccessStair stair) && stair.Wall == wall;
+
+        /// <summary>Edge steps from each grid point to the map border (<see cref="FlankingRule.BorderDistances"/>), worked out once.</summary>
+        public IReadOnlyList<int> BorderDistances =>
+            _borderDistances ?? (_borderDistances = FlankingRule.BorderDistances(_topology));
+
+        /// <summary>
         /// The columns that placing a block at <paramref name="vertex"/> would add (not already standing), for the hover
         /// preview. Uses the same <see cref="SupportRule.ComputeColumns"/> as the castle itself.
         /// </summary>
@@ -194,22 +258,45 @@ namespace CastleArchitect.Building
         }
 
         /// <summary>
-        /// The siege starts (Test phase): the columns standing now are frozen. No new column appears until
-        /// <see cref="EndSiege"/> or <see cref="Restore"/>, and a column destroyed through <see cref="BreakColumn"/> stays broken.
+        /// The siege starts (Test phase): the columns and stairs standing now are frozen. No new one appears until
+        /// <see cref="EndSiege"/> or <see cref="Restore"/>, and one destroyed through <see cref="BreakColumn"/> or
+        /// <see cref="BreakStair"/> stays broken.
         /// </summary>
         public void BeginSiege()
         {
             _siegeColumns = new HashSet<VertexAddress>(_columns);
             _brokenColumns.Clear();
+            _siegeStairs = new Dictionary<int, AccessStair>(_stairs);
+            _brokenStairs.Clear();
         }
 
-        /// <summary>The siege ends: forget the frozen and broken columns and derive columns from the blocks again.</summary>
+        /// <summary>The siege ends: forget the frozen and broken columns and stairs and derive both from the blocks again.</summary>
         public void EndSiege()
         {
             if (_siegeColumns == null && _brokenColumns.Count == 0) return;
+            ForgetSiege();
+            RefreshColumnsAndRaise();
+        }
+
+        private void ForgetSiege()
+        {
             _siegeColumns = null;
             _brokenColumns.Clear();
+            _siegeStairs = null;
+            _forgottenStairs.UnionWith(_brokenStairs);
+            _brokenStairs.Clear();
+        }
+
+        /// <summary>
+        /// A walker destroyed the stair on the ground point <paramref name="vertex"/> (story 020): it is broken for the rest of
+        /// the siege. Nothing stands on a stair, so nothing falls. Returns false when no stair stands there or no siege runs.
+        /// </summary>
+        public bool BreakStair(int vertex)
+        {
+            if (_siegeStairs == null || !_stairs.ContainsKey(vertex)) return false;
+            _brokenStairs.Add(vertex);
             RefreshColumnsAndRaise();
+            return true;
         }
 
         /// <summary>
@@ -454,10 +541,9 @@ namespace CastleArchitect.Building
         {
             if (snapshot == null) throw new ArgumentNullException(nameof(snapshot));
             EndStroke();
-            // Restoring the snapshot brings the castle and its columns back: the siege's frozen and broken columns are forgotten.
+            // Restoring the snapshot brings the castle, its columns and its stairs back: the siege's frozen and broken ones are forgotten.
             bool wasSiege = _siegeColumns != null || _brokenColumns.Count > 0;
-            _siegeColumns = null;
-            _brokenColumns.Clear();
+            ForgetSiege();
             var changes = new List<Change>();
             foreach (KeyValuePair<VertexAddress, BlockRecord> now in _blocks)
             {
@@ -535,6 +621,7 @@ namespace CastleArchitect.Building
                 _deferredVertices.UnionWith(vertices);
                 return;
             }
+            RefreshAccess(cells, vertices);
             ShapesAffected?.Invoke(new List<int>(vertices));
             CellsChanged?.Invoke(new List<DualCellAddress>(cells));
             StateChanged?.Invoke();
@@ -559,6 +646,39 @@ namespace CastleArchitect.Building
             foreach (VertexAddress column in _columns)
                 if (!next.Contains(column)) AddColumnCells(column, cells);
             _columns = next;
+        }
+
+        // Re-derive the doors and stairs from the blocks and columns (during the siege, keep the frozen stairs that are not
+        // broken) and name the dual cells and the points around every stair that appeared, went or changed its climb. Once per
+        // batch: no placement depends on it.
+        private void RefreshAccess(HashSet<DualCellAddress> cells, HashSet<int> vertices)
+        {
+            _access = AccessRule.Compute(this);
+            var next = new Dictionary<int, AccessStair>();
+            if (_siegeStairs == null)
+            {
+                foreach (AccessRun run in _access.Runs)
+                    if (run.Stair.HasValue) next.Add(run.Stair.Value.Point, run.Stair.Value);
+            }
+            else
+                foreach (AccessStair stair in _siegeStairs.Values)
+                    if (!_brokenStairs.Contains(stair.Point)) next.Add(stair.Point, stair);
+            foreach (AccessStair stair in next.Values)
+                if (!_stairs.TryGetValue(stair.Point, out AccessStair before) || !before.Equals(stair))
+                    AddStairSurroundings(stair.Point, cells, vertices);
+            foreach (int point in _stairs.Keys)
+                if (!next.ContainsKey(point)) AddStairSurroundings(point, cells, vertices);
+            // A broken stair is gone from _stairs already, but its gap in the crenels lasted until the siege was forgotten.
+            foreach (int point in _forgottenStairs) AddStairSurroundings(point, cells, vertices);
+            _forgottenStairs.Clear();
+            _stairs = next;
+        }
+
+        private void AddStairSurroundings(int point, HashSet<DualCellAddress> cells, HashSet<int> vertices)
+        {
+            vertices.Add(point);
+            vertices.UnionWith(_topology.GetVertexNeighbors(point));
+            foreach (int quad in _topology.GetVertexQuads(point)) cells.Add(new DualCellAddress(quad, 0));
         }
 
         private void AddColumnCells(VertexAddress column, HashSet<DualCellAddress> cells)
@@ -594,13 +714,11 @@ namespace CastleArchitect.Building
         private void FlushDeferredEvents()
         {
             if (_deferredCells.Count == 0) return;
-            var cells = new List<DualCellAddress>(_deferredCells);
-            var vertices = new List<int>(_deferredVertices);
+            var cells = new HashSet<DualCellAddress>(_deferredCells);
+            var vertices = new HashSet<int>(_deferredVertices);
             _deferredCells.Clear();
             _deferredVertices.Clear();
-            ShapesAffected?.Invoke(vertices);
-            CellsChanged?.Invoke(cells);
-            StateChanged?.Invoke();
+            Raise(cells, vertices);
         }
     }
 }

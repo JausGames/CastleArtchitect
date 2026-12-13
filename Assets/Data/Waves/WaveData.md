@@ -26,6 +26,7 @@ Read at runtime by `CastleArchitect.Siege.WaveSet.Parse` (Story 005, Brief MVP f
 | `batter_height` | blocks | Battered bases (story 019): a wall or tower on the ground is battered when MORE than this many blocks stand on it without a gap (support columns do not count). 3 means a 4-high stack is battered, a 3-high one is not. Below 0 is raised to 0. |
 | `batter_width` | fraction 0 to 0.45 | How far a battered base's flared foot reaches into the empty quarter beside it, as a fraction of that quarter. Clamped to 0.45 at most so flares facing each other never meet; below 0 is raised to 0. |
 | `batter_health_bonus` | fraction | Extra maximum health of a battered ground-level block: 0.5 is +50% (a 60-health wall becomes 90). The remaining health fraction is kept when a block gains or loses the batter. Below 0 is raised to 0. |
+| `stair_health` | health points | Full health of a derived wall-walk stair (story 020), struck where it stands on the ground. It blocks the way like a wall (the wall break cost in the path search); when it breaks it stays broken for the Test phase. Between gate and wall. Values below 1 are raised to 1. |
 | `waves[]` | | Waves in play order; list at least one. Later entries should escalate. |
 | `waves[].enemy_count` | enemies | Walkers spawned during the wave. |
 | `waves[].spawn_rate` | enemies / second | Spawn pace; 0 or less spawns the whole wave at once. |

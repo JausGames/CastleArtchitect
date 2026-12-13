@@ -22,7 +22,9 @@ namespace CastleArchitect.Building
         /// <summary>A derived support column (story 040): a point with no block that holds up the block above it. Never placed or saved.</summary>
         Column,
         /// <summary>A gate whose two wall sides each end in a tower within one grid point (story 017). Inferred, never placed.</summary>
-        Gatehouse
+        Gatehouse,
+        /// <summary>A derived stair (story 020): an empty ground point from which a run of walkways is reached. Never placed or saved.</summary>
+        Stair
     }
 
     /// <summary>Vertex-to-quad and quad-to-quad adjacency of a grid, plus which vertices lie on its border.</summary>

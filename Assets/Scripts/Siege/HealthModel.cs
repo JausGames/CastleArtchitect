@@ -19,9 +19,10 @@ namespace CastleArchitect.Siege
     {
         private readonly VertexCastleState _castle;
         private readonly HealthSettings _settings;
-        // The record a damaged block had when it was hurt: a different record later means it was rebuilt.
-        private readonly Dictionary<VertexAddress, (float Fraction, BlockRecord Record)> _remaining =
-            new Dictionary<VertexAddress, (float, BlockRecord)>();
+        // The record a damaged block had when it was hurt: a different record later means it was rebuilt. A stair (story 020)
+        // has no record, so it is marked: a gate or column that takes its point later does not inherit its damage, nor it theirs.
+        private readonly Dictionary<VertexAddress, (float Fraction, BlockRecord Record, bool IsStair)> _remaining =
+            new Dictionary<VertexAddress, (float, BlockRecord, bool)>();
         private readonly HashSet<VertexAddress> _breaches = new HashSet<VertexAddress>();
         private VertexAddress _keepVertex;
         private float _keepFraction = 1f;
@@ -125,7 +126,7 @@ namespace CastleArchitect.Siege
             if (fraction > 0f)
             {
                 _castle.TryGetBlock(vertex, out BlockRecord record);
-                _remaining[vertex] = (fraction, record);
+                _remaining[vertex] = (fraction, record, shape == CellShape.Stair);
                 HealthChanged?.Invoke(vertex);
                 return false;
             }
@@ -163,6 +164,7 @@ namespace CastleArchitect.Siege
                 // A column is broken for the rest of the siege, and what it held beyond reach falls (story 040 AC-9).
                 _castle.BreakColumn(vertex.VertexIndex);
             }
+            else if (shape == CellShape.Stair) _castle.BreakStair(vertex.VertexIndex); // story 020: broken for the rest of the siege
             else if (shape == CellShape.Gatehouse)
             {
                 // A gatehouse's frame is its two wall points, whatever the shape of their stacks (a tower stack is part of it).
@@ -212,7 +214,7 @@ namespace CastleArchitect.Siege
         }
 
         // Follows the castle through the vertices the changed cells touch: a damaged block whose record changed or went was
-        // rebuilt or removed; a breach is cleared once something stands there again (or the gate re-forms).
+        // rebuilt or removed; a breach is cleared once something stands there again (or the gate re-forms, or the stair does after the siege).
         private void OnCellsChanged(IReadOnlyList<DualCellAddress> cells)
         {
             // Story 023: the storeys follow the blocks; health is a fraction, so the remaining proportion carries over.
@@ -230,12 +232,12 @@ namespace CastleArchitect.Siege
                         ? now.TypeId == entry.Record.TypeId && now.ColorIndex == entry.Record.ColorIndex
                         // A damaged column or gate has no record; a gate keeps its damage while it stays a gate or gatehouse
                         // (story 017: a gatehouse that loses a tower is a gate again, with the same damage fraction).
-                        : entry.Record.TypeId == null && (_castle.IsColumn(vertex) ||
-                            VertexClassifier.IsGateway(_castle.Classify(vertex)));
+                        : entry.Record.TypeId == null && entry.IsStair == _castle.IsStair(vertex) && (entry.IsStair ||
+                            _castle.IsColumn(vertex) || VertexClassifier.IsGateway(_castle.Classify(vertex)));
                     if (!same) cleared = _remaining.Remove(vertex);
                 }
                 if (_breaches.Contains(vertex) &&
-                    (_castle.Contains(vertex) || VertexClassifier.IsGateway(_castle.Classify(vertex))))
+                    (_castle.Contains(vertex) || _castle.IsStair(vertex) || VertexClassifier.IsGateway(_castle.Classify(vertex))))
                     cleared |= _breaches.Remove(vertex);
                 if (cleared) HealthChanged?.Invoke(vertex);
             }

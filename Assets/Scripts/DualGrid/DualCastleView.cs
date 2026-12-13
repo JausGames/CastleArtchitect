@@ -98,6 +98,60 @@ namespace CastleArchitect.DualGrid
         /// <summary>Height of a battered base's flare (story 019) as a fraction of one level; its foot reach is the <c>batter_width</c> datum.</summary>
         [Range(0.1f, 1f)] public float BatterFlareHeight = 0.5f;
 
+        /// <summary>Crenels (story 020) on each exposed half side of a walkway point, so a full side shows twice as many.</summary>
+        [Range(1, 4)] public int CrenelsPerHalfSide = 1;
+
+        /// <summary>Length of a crenel along the wall, as a fraction of its share of the side; the rest is the gap.</summary>
+        [Range(0.2f, 0.9f)] public float CrenelWidth = 0.5f;
+
+        /// <summary>Thickness of a crenel from the outer to the inner face, as a fraction of the wall's half depth.</summary>
+        [Range(0.1f, 0.6f)] public float CrenelDepth = 0.3f;
+
+        /// <summary>Height of a crenel above the walkway, as a fraction of one level.</summary>
+        [Range(0.05f, 0.6f)] public float CrenelHeight = 0.28f;
+
+        /// <summary>How far a crenel stands back from the wall face, as a fraction of the wall's half depth.</summary>
+        [Range(0f, 0.3f)] public float CrenelInset = 0.04f;
+
+        /// <summary>How far a crenel reaches down into the wall, as a fraction of one level, so it has no gap under it on an authored top with a recess.</summary>
+        [Range(0f, 0.3f)] public float CrenelSink = 0.1f;
+
+        /// <summary>Stone of the derived stairs and of the frames round the tower doors (story 020).</summary>
+        public Color AccessStoneColor = CastleVisualStyle.Palette.Color(CastleVisualStyle.Palette.KilnStoneLit);
+
+        /// <summary>Timber of the tower doors that open onto a walkway (story 020).</summary>
+        public Color TowerDoorColor = CastleVisualStyle.Palette.Color(CastleVisualStyle.Palette.Timber);
+
+        /// <summary>Width of a tower door, as a fraction of the tower face it stands in.</summary>
+        [Range(0.1f, 0.8f)] public float TowerDoorWidth = 0.35f;
+
+        /// <summary>Height of a tower door above the walkway, as a fraction of one level.</summary>
+        [Range(0.2f, 0.9f)] public float TowerDoorHeight = 0.65f;
+
+        /// <summary>Thickness of the stone round a tower door, as a fraction of one level.</summary>
+        [Range(0.02f, 0.3f)] public float TowerDoorFrame = 0.14f;
+
+        /// <summary>How far the frame stands out from the tower face, as a fraction of one level; the door itself stands out half as far.</summary>
+        [Range(0.02f, 0.3f)] public float TowerDoorReach = 0.12f;
+
+        /// <summary>Width of a stair, as a fraction of the shortest grid edge at its point. A stair of two or more flights puts them side by side in it.</summary>
+        [Range(0.3f, 1f)] public float StairWidth = 0.8f;
+
+        /// <summary>Steps of one flight; a flight climbs one level.</summary>
+        [Range(2, 10)] public int StairSteps = 4;
+
+        /// <summary>Length of the landing at each end of a flight, as a fraction of the stair's length.</summary>
+        [Range(0.05f, 0.4f)] public float StairLanding = 0.2f;
+
+        /// <summary>Depth of the masonry under a step or landing, as a fraction of one level, where the ground is not nearer.</summary>
+        [Range(0.2f, 1f)] public float StairThickness = 1f;
+
+        /// <summary>How far the top landing reaches into the wall, as a fraction of the stair's half length, so no gap shows on a skewed face.</summary>
+        [Range(0f, 0.5f)] public float StairOverlap = 0.15f;
+
+        /// <summary>How far the top landing stands above the walkway, as a fraction of one level, so it does not z-fight the wall top it overlaps.</summary>
+        [Range(0f, 0.1f)] public float StairTopLift = 0.02f;
+
         /// <summary>Colour of the flat caps on the cut level of the cutaway view (story 025).</summary>
         public Color CutCapColor = CastleVisualStyle.Palette.Color(CastleVisualStyle.Palette.KilnStoneLit);
     }
@@ -108,6 +162,7 @@ namespace CastleArchitect.DualGrid
     /// colour present (tower, house, wall, keep), plus a gate marker on the ground quarters of gate points. Rebuilds only the
     /// cells named by <see cref="VertexCastleState.CellsChanged"/> and the cells re-tinted through
     /// <see cref="VertexCastleState.ShapesAffected"/>. A vertex's level 0 is drawn at its terrain ground level.
+    /// Reachable walkways get crenels, and the towers and stairs that reach them their doors and steps (story 020).
     /// With <see cref="Cutaway"/> active (story 025) the cells above the cut level are hidden and those on it get flat caps.
     /// </summary>
     public sealed class DualCastleView : MonoBehaviour
@@ -129,6 +184,8 @@ namespace CastleArchitect.DualGrid
         private const int PortcullisKey = -2;
         private const int FlareKey = -3;
         private const int CutCapKey = -4;
+        private const int AccessStoneKey = -5;
+        private const int TowerDoorKey = -6;
 
         // Story 017: the iron portcullis and flared tower bases of one gatehouse, drawn as a separate mesh around its point.
         private sealed class GatehouseObject
@@ -143,6 +200,15 @@ namespace CastleArchitect.DualGrid
         private readonly Dictionary<int, GatehouseObject> _batters = new Dictionary<int, GatehouseObject>();
         private readonly HashSet<int> _pendingBatters = new HashSet<int>();
         private readonly List<int> _batterTriangles = new List<int>();
+        // Story 020: what the access rule adds at a point, one small mesh each: the crenels of a walkway and the tower doors that
+        // open onto it, or the stair on a ground point.
+        private readonly Dictionary<int, GatehouseObject> _accessObjects = new Dictionary<int, GatehouseObject>();
+        private readonly HashSet<int> _pendingAccess = new HashSet<int>();
+        private readonly List<int> _crenelTriangles = new List<int>();
+        private readonly List<int> _towerDoorTriangles = new List<int>();
+        private readonly List<int> _accessStoneTriangles = new List<int>();
+        private readonly Vector3[] _prism = new Vector3[4];
+        private AccessMap _drawnAccess;
         private readonly List<Vector3> _decoVertices = new List<Vector3>();
         private readonly List<int> _ironTriangles = new List<int>();
         private readonly List<int> _flareTriangles = new List<int>();
@@ -214,6 +280,7 @@ namespace CastleArchitect.DualGrid
                 foreach (int neighbor in _state.Topology.GetVertexNeighbors(block.Key.VertexIndex))
                     _pendingGatehouses.Add(neighbor); // a gatehouse point is next to a wall point
             }
+            AddPendingAccess();
             RebuildPending();
         }
 
@@ -228,6 +295,7 @@ namespace CastleArchitect.DualGrid
             foreach (CellObject cell in _cells.Values) Destroy(cell.Mesh);
             foreach (GatehouseObject gatehouse in _gatehouses.Values) Destroy(gatehouse.Mesh);
             foreach (GatehouseObject flare in _batters.Values) Destroy(flare.Mesh);
+            foreach (GatehouseObject access in _accessObjects.Values) Destroy(access.Mesh);
             foreach (Material material in _materials.Values)
                 if (material != _keepMaterial) Destroy(material); // the keep material is the palette's shared asset
         }
@@ -239,6 +307,7 @@ namespace CastleArchitect.DualGrid
             foreach (int vertex in vertices)
             {
                 _pendingGatehouses.Add(vertex);
+                _pendingAccess.Add(vertex); // crenels and doors read their point's top and the neighbours at its level
                 _pendingBatters.Add(vertex); // a flare reads its point's stack and the emptiness and gates of its neighbours
                 foreach (int quad in _state.Topology.GetVertexQuads(vertex))
                 {
@@ -256,9 +325,17 @@ namespace CastleArchitect.DualGrid
             {
                 _pending.Add(address);
                 // A flare reads its neighbours' columns, and a column change names cells but no affected vertices (story 019).
-                if (address.Level == 0)
-                    foreach (int corner in _grid.Quads[address.QuadIndex]) _pendingBatters.Add(corner);
+                foreach (int corner in _grid.Quads[address.QuadIndex])
+                {
+                    if (address.Level == 0) _pendingBatters.Add(corner);
+                    _pendingAccess.Add(corner); // crenels read their neighbours' columns
+                }
             }
+            // An edit at one end of a run can make all of it reachable or not: its crenels come or go together (story 020).
+            if (_drawnAccess != _state.Access)
+                foreach (AccessRun run in _state.Access.Runs)
+                    foreach (int walkway in run.Walkways)
+                        if (_drawnAccess.HasCrenels(walkway) != run.Reachable) _pendingAccess.Add(walkway);
             RebuildPending();
         }
 
@@ -278,6 +355,7 @@ namespace CastleArchitect.DualGrid
             foreach (VertexAddress column in _state.Columns) AddPendingCap(column, cut);
             if (cut == 0 || _drawnCut == 0) // a gatehouse stands on level 0
                 foreach (int vertex in _gatehouses.Keys) _pendingGatehouses.Add(vertex);
+            AddPendingAccess();
             _drawnCut = cut;
             RebuildPending();
         }
@@ -289,6 +367,13 @@ namespace CastleArchitect.DualGrid
                 _pending.Add(new DualCellAddress(quad, cut));
         }
 
+        // Every point that crenels, a door or a stair can stand on.
+        private void AddPendingAccess()
+        {
+            foreach (AccessRun run in _state.Access.Runs) _pendingAccess.UnionWith(run.Walkways);
+            foreach (AccessStair stair in _state.Stairs) _pendingAccess.Add(stair.Point);
+        }
+
         private void RebuildPending()
         {
             foreach (DualCellAddress address in _pending) Rebuild(address);
@@ -297,6 +382,187 @@ namespace CastleArchitect.DualGrid
             _pendingGatehouses.Clear();
             foreach (int vertex in _pendingBatters) RefreshBatter(vertex);
             _pendingBatters.Clear();
+            foreach (int vertex in _pendingAccess) RefreshAccess(vertex);
+            _pendingAccess.Clear();
+            _drawnAccess = _state.Access;
+        }
+
+        // Draws, updates or removes what the access rule adds at a point (story 020). The cutaway hides crenels from their own
+        // level down, as it does everything above the caps of the cut level; a door goes with the tower block it stands in, and
+        // a stair ends at the cut.
+        private void RefreshAccess(int vertex)
+        {
+            _decoVertices.Clear();
+            _crenelTriangles.Clear();
+            _towerDoorTriangles.Clear();
+            _accessStoneTriangles.Clear();
+            int crenelKey = 0;
+            if (_state.TryGetStair(vertex, out AccessStair stair)) AddStair(stair);
+            else if (_state.Access.TryGetRun(vertex, out AccessRun run))
+            {
+                var top = new VertexAddress(vertex, run.Level);
+                _state.TryGetBlock(top, out BlockRecord record);
+                crenelKey = ((int)DrawnShape(top) << 8) | record.ColorIndex;
+                if (run.Reachable && run.Level < Cutaway.HiddenAbove) AddCrenels(top);
+                foreach (AccessDoor door in run.Doors)
+                    if (door.Walkway == vertex) AddTowerDoor(door, run.Level);
+            }
+
+            _accessObjects.TryGetValue(vertex, out GatehouseObject access);
+            if (_decoVertices.Count == 0)
+            {
+                if (access == null) return;
+                Destroy(access.Object);
+                Destroy(access.Mesh);
+                _accessObjects.Remove(vertex);
+                return;
+            }
+            if (access == null)
+            {
+                var child = new GameObject();
+                child.transform.SetParent(transform, false);
+                access = new GatehouseObject { Object = child, Mesh = new Mesh { name = "Wall-walk access" } };
+                child.AddComponent<MeshFilter>().sharedMesh = access.Mesh;
+                child.AddComponent<MeshRenderer>();
+                _accessObjects.Add(vertex, access);
+            }
+            access.Object.name = "Wall-walk access " + vertex;
+            access.Mesh.Clear();
+            access.Mesh.SetVertices(_decoVertices);
+            access.Mesh.subMeshCount = 3;
+            access.Mesh.SetTriangles(_crenelTriangles, 0, false);
+            access.Mesh.SetTriangles(_towerDoorTriangles, 1, false);
+            access.Mesh.SetTriangles(_accessStoneTriangles, 2, false);
+            access.Mesh.RecalculateNormals();
+            access.Mesh.RecalculateBounds();
+            access.Object.GetComponent<MeshRenderer>().sharedMaterials =
+                new[] { MaterialFor(crenelKey), MaterialFor(TowerDoorKey), MaterialFor(AccessStoneKey) };
+        }
+
+        // Crenels along each exposed edge of a walkway: the half-midlines toward a neighbour with nothing solid at that level,
+        // and the grid border. Built per quad in unit coordinates, so they follow the wall faces on skewed quads.
+        private void AddCrenels(VertexAddress top)
+        {
+            float y = _state.GroundLevel(top.VertexIndex) * _grid.TerrainLevelHeight + (top.Level + 1) * _levelHeight;
+            foreach (int quad in _state.Topology.GetVertexQuads(top.VertexIndex))
+            {
+                int[] corners = _grid.Quads[quad];
+                int corner = Array.IndexOf(corners, top.VertexIndex), next = (corner + 1) % 4, previous = (corner + 3) % 4;
+                for (int i = 0; i < 4; i++) _corners[i] = _grid.Vertices[corners[i]];
+                Vector2 point = QuadMath.UnitCorner(corner);
+                Vector2 midNext = QuadMath.UnitEdgeMidpoint(corner), midPrevious = QuadMath.UnitEdgeMidpoint(previous);
+                if (IsCrenelled(top, corners[next])) AddCrenelLine(midNext, QuadMath.UnitCentre, point - midNext, y);
+                if (IsCrenelled(top, corners[previous])) AddCrenelLine(midPrevious, QuadMath.UnitCentre, point - midPrevious, y);
+                if (_state.Topology.GetNeighbor(quad, corner) < 0) AddCrenelLine(point, midNext, midPrevious - point, y);
+                if (_state.Topology.GetNeighbor(quad, previous) < 0) AddCrenelLine(point, midPrevious, midNext - point, y);
+            }
+        }
+
+        // Nothing solid stands beside the walkway there, and no stair lands on that side. A gatehouse is not a block, but its
+        // flat top carries the walkway on over the passage.
+        private bool IsCrenelled(VertexAddress top, int neighbor)
+        {
+            var beside = new VertexAddress(neighbor, top.Level);
+            return !_state.Contains(beside) && !_state.IsColumn(beside) &&
+                !_state.IsStairLanding(top.VertexIndex, neighbor) && _state.Classify(beside) != CellShape.Gatehouse;
+        }
+
+        // Evenly spaced crenels on the line from `start` to `end`; `inward` reaches from the line across the wall's half depth
+        // (all in unit coordinates of the quad held in _corners). `y` is the height of the walkway.
+        private void AddCrenelLine(Vector2 start, Vector2 end, Vector2 inward, float y)
+        {
+            int count = _look.CrenelsPerHalfSide;
+            Vector2 outer = inward * _look.CrenelInset, inner = inward * (_look.CrenelInset + _look.CrenelDepth);
+            float bottom = y - _look.CrenelSink * _levelHeight, height = (_look.CrenelSink + _look.CrenelHeight) * _levelHeight;
+            for (int i = 0; i < count; i++)
+            {
+                Vector2 from = Vector2.Lerp(start, end, (i + 0.5f - _look.CrenelWidth * 0.5f) / count);
+                Vector2 to = Vector2.Lerp(start, end, (i + 0.5f + _look.CrenelWidth * 0.5f) / count);
+                _prism[0] = BatterPoint(from + outer, bottom);
+                _prism[1] = BatterPoint(to + outer, bottom);
+                _prism[2] = BatterPoint(to + inner, bottom);
+                _prism[3] = BatterPoint(from + inner, bottom);
+                Vector3 centre = (_prism[0] + _prism[1] + _prism[2] + _prism[3]) * 0.25f, up = Vector3.up * height;
+                for (int side = 0; side < 4; side++)
+                {
+                    Vector3 a = _prism[side], b = _prism[(side + 1) % 4];
+                    AddQuad(_crenelTriangles, a, b, b + up, a + up, (a + b) * 0.5f - centre);
+                }
+                AddQuad(_crenelTriangles, _prism[0] + up, _prism[1] + up, _prism[2] + up, _prism[3] + up, Vector3.up);
+            }
+        }
+
+        // A timber door in a stone frame on the tower face toward the walkway, standing on the walkway. On a terrace step the
+        // tower can end level with the walkway: then there is no face to stand in and nothing is drawn.
+        private void AddTowerDoor(AccessDoor door, int level)
+        {
+            int floor = _state.GroundLevel(door.Walkway) + level + 1;
+            var block = new VertexAddress(door.Tower, floor - _state.GroundLevel(door.Tower));
+            if (!_state.Contains(block) || block.Level > Cutaway.HiddenAbove) return;
+
+            // The face runs through the middle of the edge to the centre of the quad on each side of it (one on the grid border).
+            Vector2 tower = _grid.Vertices[door.Tower], walkway = _grid.Vertices[door.Walkway], middle = (tower + walkway) * 0.5f;
+            Vector2 firstEnd = middle, lastEnd = middle;
+            int sides = 0;
+            foreach (int quad in _state.Topology.GetVertexQuads(door.Tower))
+            {
+                int[] corners = _grid.Quads[quad];
+                if (Array.IndexOf(corners, door.Walkway) < 0) continue;
+                for (int i = 0; i < 4; i++) _corners[i] = _grid.Vertices[corners[i]];
+                if (sides++ == 0) firstEnd = QuadMath.Bilinear(_corners, QuadMath.UnitCentre);
+                else lastEnd = QuadMath.Bilinear(_corners, QuadMath.UnitCentre);
+            }
+            if (sides == 1) middle = (firstEnd + lastEnd) * 0.5f;
+            Vector2 face = lastEnd - firstEnd, along = face.normalized;
+            Vector3 u = new Vector3(along.x, 0f, along.y), n = new Vector3(-along.y, 0f, along.x);
+            float half = face.magnitude * _look.TowerDoorWidth * 0.5f, height = _look.TowerDoorHeight * _levelHeight;
+            float frame = _look.TowerDoorFrame * _levelHeight, reach = _look.TowerDoorReach * _levelHeight;
+            var sill = new Vector3(middle.x, _state.GroundLevel(door.Walkway) * _grid.TerrainLevelHeight + (level + 1) * _levelHeight, middle.y);
+            Vector3 up = Vector3.up * (height * 0.5f);
+            AddBox(_towerDoorTriangles, sill + up, u * half, up, n * (reach * 0.5f));
+            for (int side = -1; side <= 1; side += 2)
+                AddBox(_accessStoneTriangles, sill + up + u * (side * (half + frame * 0.5f)), u * (frame * 0.5f), up, n * reach);
+            AddBox(_accessStoneTriangles, sill + Vector3.up * (height + frame * 0.5f), u * (half + frame),
+                Vector3.up * (frame * 0.5f), n * reach);
+        }
+
+        // A stair on its ground point, against the face of the wall point it climbs to: one flight per level between a landing
+        // at the wall and one at the far side. Flights turn back on each other in two lanes, so any height fits on one point; a
+        // single flight takes the full width. The last flight always climbs toward the wall.
+        private void AddStair(AccessStair stair)
+        {
+            Vector2 point = _grid.Vertices[stair.Point], toWall = (_grid.Vertices[stair.Wall] - point) * 0.5f;
+            float half = toWall.magnitude, shortest = float.PositiveInfinity;
+            foreach (int next in _state.Topology.GetVertexNeighbors(stair.Point))
+                shortest = Mathf.Min(shortest, Vector2.Distance(point, _grid.Vertices[next]));
+            float width = shortest * 0.5f * _look.StairWidth, flightEnd = half * (1f - 2f * _look.StairLanding);
+            Vector3 u = new Vector3(toWall.x, 0f, toWall.y) / half, n = new Vector3(-u.z, 0f, u.x);
+            var foot = new Vector3(point.x, _state.GroundLevel(stair.Point) * _grid.TerrainLevelHeight, point.y);
+            float cut = Cutaway.HiddenAbove == int.MaxValue ? float.PositiveInfinity : (Cutaway.HiddenAbove + 1) * _levelHeight;
+
+            // A block of masonry from `from` to `to` along the stair and `left` to `right` across it, its top at height `top`.
+            void Block(float from, float to, float left, float right, float top)
+            {
+                float bottom = Mathf.Max(0f, top - _look.StairThickness * _levelHeight);
+                if (bottom >= cut) return;
+                top = Mathf.Min(top, cut);
+                AddBox(_accessStoneTriangles, foot + u * ((from + to) * 0.5f) + n * ((left + right) * 0.5f) +
+                    Vector3.up * ((bottom + top) * 0.5f), u * (Mathf.Abs(to - from) * 0.5f), Vector3.up * ((top - bottom) * 0.5f),
+                    n * ((right - left) * 0.5f));
+            }
+
+            for (int flight = 0; flight < stair.Rise; flight++)
+            {
+                bool last = flight == stair.Rise - 1;
+                float direction = (stair.Rise - 1 - flight) % 2 == 0 ? 1f : -1f;
+                float left = stair.Rise > 1 && flight % 2 == 1 ? 0f : -width, right = stair.Rise > 1 && flight % 2 == 0 ? 0f : width;
+                for (int step = 0; step < _look.StairSteps; step++)
+                    Block(direction * Mathf.Lerp(-flightEnd, flightEnd, (float)step / _look.StairSteps),
+                        direction * Mathf.Lerp(-flightEnd, flightEnd, (step + 1f) / _look.StairSteps), left, right,
+                        (flight + (step + 1f) / (_look.StairSteps + 1f)) * _levelHeight);
+                Block(direction * flightEnd, direction * half * (last ? 1f + _look.StairOverlap : 1f), -width, width,
+                    (flight + 1f + (last ? _look.StairTopLift : 0f)) * _levelHeight);
+            }
         }
 
         // Draws, updates or removes the flare of the ground point (story 019). Each exposed level-0 side of a battered point
@@ -688,11 +954,7 @@ namespace CastleArchitect.DualGrid
                 if (_quarterTriangles[quarter].Count == 0) continue;
                 var vertex = new VertexAddress(quad[quarter], address.Level);
                 _state.TryGetBlock(vertex, out BlockRecord block);
-                // A column (story 040) is a stone pier: drawn as wall, from the first solid below up to the block it holds.
-                CellShape shape = _state.IsColumn(vertex) ? CellShape.Wall : _state.Classify(vertex);
-                // Story 017: a block over a gatehouse passage joins it as one gate block (a walkway over the passage).
-                if (address.Level > 0 && shape != CellShape.Keep && _state.Classify(new VertexAddress(vertex.VertexIndex, 0)) ==
-                    CellShape.Gatehouse) shape = CellShape.Gatehouse;
+                CellShape shape = DrawnShape(vertex);
                 int key = ((int)shape << 8) | (shape == CellShape.Keep ? 0 : block.ColorIndex);
                 int bucket = _bucketKeys.IndexOf(key);
                 if (bucket < 0)
@@ -750,6 +1012,16 @@ namespace CastleArchitect.DualGrid
             cell.Renderer.enabled = address.Level <= Cutaway.HiddenAbove;
         }
 
+        // The shape whose look a block or column takes.
+        private CellShape DrawnShape(VertexAddress vertex)
+        {
+            // A column (story 040) is a stone pier: drawn as wall, from the first solid below up to the block it holds.
+            CellShape shape = _state.IsColumn(vertex) ? CellShape.Wall : _state.Classify(vertex);
+            // Story 017: a block over a gatehouse passage joins it as one gate block (a walkway over the passage).
+            return vertex.Level > 0 && shape != CellShape.Keep &&
+                _state.Classify(new VertexAddress(vertex.VertexIndex, 0)) == CellShape.Gatehouse ? CellShape.Gatehouse : shape;
+        }
+
         // The material of a (shape, colour index) key, made once from the palette's building material.
         private Material MaterialFor(int key)
         {
@@ -762,6 +1034,10 @@ namespace CastleArchitect.DualGrid
                 material = Tinted("Tower flare", _look.TowerFlareColor);
             else if (key == CutCapKey)
                 material = Tinted("Cut cap", _look.CutCapColor);
+            else if (key == AccessStoneKey)
+                material = Tinted("Access stone", _look.AccessStoneColor);
+            else if (key == TowerDoorKey)
+                material = Tinted("Tower door", _look.TowerDoorColor);
             else
             {
                 var shape = (CellShape)(key >> 8);

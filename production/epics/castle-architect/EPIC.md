@@ -38,7 +38,7 @@ The MVP items of the brief, in its build order (stories 001–013), then the bri
 | 017 | Gatehouses: a gate between two towers | Integration | Complete | N/A |
 | 018 | Flanking towers cover the wall | Logic | Complete | N/A |
 | 019 | Battered bases: tall walls need a wider footing | Logic | Complete | N/A |
-| 020 | Wall-walk access: stairs and tower doors | Integration | Draft (re-plan) | N/A |
+| 020 | Wall-walk access: stairs and tower doors | Integration | Complete | N/A |
 | 021 | Wall-top defences: arrow slits, hoardings, machicolations | Visual/Feel | Superseded (re-plan) | N/A |
 | 022 | House and roof variety | Visual/Feel | Draft (re-plan) | N/A |
 | 023 | A keep that grows with the castle | Integration | Ready (retarget) | N/A |
@@ -60,6 +60,7 @@ The MVP items of the brief, in its build order (stories 001–013), then the bri
 | 039 | Remove the cell model and re-plan cell-based stories | Config/Data | Complete | N/A |
 | 040 | Overhangs and support columns on grid points | Integration | Complete | N/A |
 | 041 | Authored meshes per dual-grid case (first slice: wall modules) | Visual/Feel | Complete | N/A |
+| 042 | Bevelled wall proof (Blender-made wall modules) | Visual/Feel | Ready (after 020) | N/A |
 
 
 ## Re-plan decisions (story 039, 2026-12-05)
