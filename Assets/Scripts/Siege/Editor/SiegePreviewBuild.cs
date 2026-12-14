@@ -24,6 +24,8 @@ namespace CastleArchitect.Siege.Editor
         private const string TowerDataPath = "Assets/Data/Towers/TowerData.json";
         private const string ShotMaterialPath = "Assets/Scripts/Siege/TowerShotPreview.mat";
         private const string WalkerMaterialPath = "Assets/Scripts/Siege/WalkerPreview.mat";
+        internal const string DecorMaterialPath = "Assets/Scripts/Siege/DecorMatte.mat";
+        internal const string DecorGlowMaterialPath = "Assets/Scripts/Siege/DecorGlow.mat";
         private const string PlayerPath = "Builds/SiegePreview/SiegePreview.exe";
 
         /// <summary>Build the placement preview scene, add the siege objects, and save it as the Siege preview.</summary>
@@ -47,7 +49,8 @@ namespace CastleArchitect.Siege.Editor
             AssetDatabase.ImportAsset(LookDataPath);
             var lookData = AssetDatabase.LoadAssetAtPath<TextAsset>(LookDataPath);
             if (lookData == null) throw new InvalidOperationException("Missing siege look data: " + LookDataPath);
-            director.Configure(placement, grid, waveData, EnsureWalkerMaterial(), lookData);
+            director.Configure(placement, grid, waveData, EnsureWalkerMaterial(), lookData,
+                EnsureDecorMaterial(DecorMaterialPath, false), EnsureDecorMaterial(DecorGlowMaterialPath, true));
             // One lighting authority: the data-driven controller, fed by the phase (story 009; replaces PhaseAtmosphere).
             var lighting = CastleArchitect.View.Editor.StateLightingBuild.AddController("build");
             siege.AddComponent<SiegePhaseLighting>().Configure(director, lighting);
@@ -91,6 +94,42 @@ namespace CastleArchitect.Siege.Editor
             material.color = indigo;
             material.SetFloat("_Smoothness", MatteSmoothness); // flat Indigo, matte (art bible 5)
             material.SetFloat("_Metallic", 0f);
+            EditorUtility.SetDirty(material);
+            AssetDatabase.SaveAssets();
+            return material;
+        }
+
+        /// <summary>Create or refresh the two decor material assets (story 030).</summary>
+        [MenuItem("Castle Architect/Siege/Create Decor Materials")]
+        public static void CreateDecorMaterials()
+        {
+            EnsureDecorMaterial(DecorMaterialPath, false);
+            EnsureDecorMaterial(DecorGlowMaterialPath, true);
+        }
+
+        // Matte URP Lit with GPU instancing ticked on the asset, so a player build keeps the instancing shader variants. The glow
+        // one is Ember Gold, emission only.
+        private static Material EnsureDecorMaterial(string path, bool glow)
+        {
+            var material = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (material == null)
+            {
+                Shader shader = Shader.Find("Universal Render Pipeline/Lit");
+                if (shader == null) throw new InvalidOperationException("URP Lit shader is unavailable.");
+                material = new Material(shader);
+                AssetDatabase.CreateAsset(material, path);
+            }
+            material.enableInstancing = true;
+            material.SetFloat("_Smoothness", MatteSmoothness);
+            material.SetFloat("_Metallic", 0f);
+            if (glow)
+            {
+                ColorUtility.TryParseHtmlString(EmberGoldHex, out Color gold);
+                material.color = Color.black; // emission only: the sun on top of it would clip the gold to white
+                material.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;
+                material.EnableKeyword("_EMISSION");
+                material.SetColor("_EmissionColor", gold.linear * ShotEmissionIntensity); // an HDR property: not converted for us
+            }
             EditorUtility.SetDirty(material);
             AssetDatabase.SaveAssets();
             return material;

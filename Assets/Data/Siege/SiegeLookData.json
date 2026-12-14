@@ -90,5 +90,15 @@
     "cap_height": 0.15,
     "cap_overhang": 0.1,
     "pole_margin": 1.0
+  },
+  "decor": {
+    "banner_min_height": 3,
+    "pennant_height": 0.6,
+    "torch_every_points": 4,
+    "tree_clearance": 2,
+    "tree_courtyard_clearance": 1,
+    "tree_clump_chance": 0.15,
+    "tree_max_height": 0.9,
+    "decor_max_draw_calls": 16
   }
 }

@@ -1,0 +1,15 @@
+Reviewed-Content-Hash: Assets/Data/Siege/SiegeLookData.json 9d5e77c6e73bbe147f385d47183b4db47986436a
+Reviewed-Content-Hash: Assets/Data/Siege/SiegeLookData.md a3f1eb3a32248d4293216ed5982d09a4437499ae
+Reviewed-Content-Hash: Assets/Scripts/Building/VertexClassifier.cs 8b261bcc464eeb0dab8b3a477779444a00635e94
+Reviewed-Content-Hash: Assets/Scripts/Siege/Editor/SiegePreviewBuild.cs 8892f5b906e8b469c3360a68b3a9938e6e0fec80
+Reviewed-Content-Hash: Assets/Scripts/Siege/SiegeDirector.cs 69984093510155c433b65ffd25d3af4958f7c112
+Reviewed-Content-Hash: Assets/Scripts/Siege/SiegeLookSettings.cs f9a2186f81b72ff82c5a6c47300c278933e63441
+Reviewed-Content-Hash: Assets/Scripts/Siege/SiegePreview.unity c7abd5af31e3592b2ca11dc524f6b8a60ccc1dc8
+Reviewed-Content-Hash: Assets/Scripts/Siege/WallWalkDemoStage.cs bf095651ddb8884f1bdd580ebdfe79c57ce82d49
+Reviewed-Content-Hash: Assets/Scripts/View/CastleVisualStyle.cs 160bb5f2e249caad05d68666e2e4fb7419801f79
+Reviewed-Content-Hash: Assets/Scripts/Building/DecorRule.cs ba30e4dd3fa6b87c38fa55fd6467a26917c02a2c
+Reviewed-Content-Hash: Assets/Scripts/Siege/DecorDemoStage.cs cd9cdeae942cbaacc22ac87b2e47ec1cbb68634b
+Reviewed-Content-Hash: Assets/Scripts/Siege/DecorGlow.mat 0983172989906f50f0c7ab15d0e9f1d5732a9509
+Reviewed-Content-Hash: Assets/Scripts/Siege/DecorMatte.mat d3091f954138ccdecabcf35e45540b313ca5bd98
+Reviewed-Content-Hash: Assets/Scripts/Siege/DecorView.cs 1b8f9d106e3798ab8a74697c3c75c558cb4dae39
+Reviewed-Content-Hash: Assets/Scripts/Siege/Editor/DecorValidation.cs 119eaf3fa3c62cab8d8a12fde121a503d7ab08fc

@@ -246,7 +246,7 @@ holding its placeholder is incomplete; a later run fills only those.
 - **Prop density by area:**
   - Buildable cells: zero props, except automatic decor that belongs to a piece (banners on towers and gatehouses, torches by doors and on walkways) and toy trees on empty cells away from blocks (story 030).
   - Board rim: sparse — at most a few pebbles or stumps per edge.
-  - Courtyard terraces: paving only.
+  - Courtyard terraces: paving, plus toy trees (story 030).
   - Spawn edges: posts or notches only (§3.4).
 - **Environmental storytelling (no text):**
   - Damage tiers: chip → crack → breach (§4.3).

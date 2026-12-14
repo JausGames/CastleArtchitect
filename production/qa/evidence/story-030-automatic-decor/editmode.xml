@@ -1,0 +1,783 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="119" result="Passed" total="119" passed="119" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-14 10:54:13Z" end-time="2026-12-14 10:54:15Z" duration="1.5575653">
+  <test-suite type="TestSuite" id="1000" name="CastleArchitect" fullname="CastleArchitect" runstate="Runnable" testcasecount="119" result="Passed" start-time="2026-12-14 10:54:13Z" end-time="2026-12-14 10:54:15Z" duration="1.557565" total="119" passed="119" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1132" name="Assembly-CSharp-Editor.dll" fullname="C:/Unity/CastleArchitect/Library/ScriptAssemblies/Assembly-CSharp-Editor.dll" runstate="Runnable" testcasecount="119" result="Passed" start-time="2026-12-14 10:54:13Z" end-time="2026-12-14 10:54:15Z" duration="1.552454" total="119" passed="119" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="23920" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="1133" name="CastleArchitect" fullname="CastleArchitect" runstate="Runnable" testcasecount="119" result="Passed" start-time="2026-12-14 10:54:13Z" end-time="2026-12-14 10:54:15Z" duration="1.551941" total="119" passed="119" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1134" name="Tests" fullname="CastleArchitect.Tests" runstate="Runnable" testcasecount="119" result="Passed" start-time="2026-12-14 10:54:13Z" end-time="2026-12-14 10:54:15Z" duration="1.551557" total="119" passed="119" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="1137" name="Building" fullname="CastleArchitect.Tests.Building" runstate="Runnable" testcasecount="100" result="Passed" start-time="2026-12-14 10:54:13Z" end-time="2026-12-14 10:54:15Z" duration="1.516310" total="100" passed="100" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestFixture" id="1022" name="HouseRoofTests" fullname="CastleArchitect.Tests.Building.HouseRoofTests" classname="CastleArchitect.Tests.Building.HouseRoofTests" runstate="Runnable" testcasecount="46" result="Passed" start-time="2026-12-14 10:54:13Z" end-time="2026-12-14 10:54:14Z" duration="1.038242" total="46" passed="46" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1071" name="Breach_FromTheWallInwardKeepsTheRoofUntilItIsHit" fullname="CastleArchitect.Tests.Building.HouseRoofTests.Breach_FromTheWallInwardKeepsTheRoofUntilItIsHit" methodname="Breach_FromTheWallInwardKeepsTheRoofUntilItIsHit" classname="CastleArchitect.Tests.Building.HouseRoofTests" runstate="Runnable" seed="352280291" result="Passed" start-time="2026-12-14 10:54:13Z" end-time="2026-12-14 10:54:13Z" duration="0.078766" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1072" name="Breach_OfTheWallThenRebuiltLeavesAnOrdinaryRoof" fullname="CastleArchitect.Tests.Building.HouseRoofTests.Breach_OfTheWallThenRebuiltLeavesAnOrdinaryRoof" methodname="Breach_OfTheWallThenRebuiltLeavesAnOrdinaryRoof" classname="CastleArchitect.Tests.Building.HouseRoofTests" runstate="Runnable" seed="1222755628" result="Passed" start-time="2026-12-14 10:54:13Z" end-time="2026-12-14 10:54:13Z" duration="0.012022" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-suite type="ParameterizedMethod" id="1070" name="Breach_OpensTheRoofAndRebuildingClosesIt" fullname="CastleArchitect.Tests.Building.HouseRoofTests.Breach_OpensTheRoofAndRebuildingClosesIt" classname="CastleArchitect.Tests.Building.HouseRoofTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-14 10:54:13Z" end-time="2026-12-14 10:54:13Z" duration="0.054043" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1068" name="Breach_OpensTheRoofAndRebuildingClosesIt(False)" fullname="CastleArchitect.Tests.Building.HouseRoofTests.Breach_OpensTheRoofAndRebuildingClosesIt(False)" methodname="Breach_OpensTheRoofAndRebuildingClosesIt" classname="CastleArchitect.Tests.Building.HouseRoofTests" runstate="Runnable" seed="532315310" result="Passed" start-time="2026-12-14 10:54:13Z" end-time="2026-12-14 10:54:13Z" duration="0.025651" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1069" name="Breach_OpensTheRoofAndRebuildingClosesIt(True)" fullname="CastleArchitect.Tests.Building.HouseRoofTests.Breach_OpensTheRoofAndRebuildingClosesIt(True)" methodname="Breach_OpensTheRoofAndRebuildingClosesIt" classname="CastleArchitect.Tests.Building.HouseRoofTests" runstate="Runnable" seed="1999859930" result="Passed" start-time="2026-12-14 10:54:13Z" end-time="2026-12-14 10:54:13Z" duration="0.026145" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-suite type="ParameterizedMethod" id="1057" name="ChimneyCount_FollowsHousePoints" fullname="CastleArchitect.Tests.Building.HouseRoofTests.ChimneyCount_FollowsHousePoints" classname="CastleArchitect.Tests.Building.HouseRoofTests" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-12-14 10:54:13Z" end-time="2026-12-14 10:54:13Z" duration="0.018820" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1052" name="ChimneyCount_FollowsHousePoints(1,0)" fullname="CastleArchitect.Tests.Building.HouseRoofTests.ChimneyCount_FollowsHousePoints(1,0)" methodname="ChimneyCount_FollowsHousePoints" classname="CastleArchitect.Tests.Building.HouseRoofTests" runstate="Runnable" seed="1643032015" result="Passed" start-time="2026-12-14 10:54:13Z" end-time="2026-12-14 10:54:13Z" duration="0.002522" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1053" name="ChimneyCount_FollowsHousePoints(2,1)" fullname="CastleArchitect.Tests.Building.HouseRoofTests.ChimneyCount_FollowsHousePoints(2,1)" methodname="ChimneyCount_FollowsHousePoints" classname="CastleArchitect.Tests.Building.HouseRoofTests" runstate="Runnable" seed="1588022094" result="Passed" start-time="2026-12-14 10:54:13Z" end-time="2026-12-14 10:54:13Z" duration="0.003196" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1054" name="ChimneyCount_FollowsHousePoints(4,1)" fullname="CastleArchitect.Tests.Building.HouseRoofTests.ChimneyCount_FollowsHousePoints(4,1)" methodname="ChimneyCount_FollowsHousePoints" classname="CastleArchitect.Tests.Building.HouseRoofTests" runstate="Runnable" seed="2050026958" result="Passed" start-time="2026-12-14 10:54:13Z" end-time="2026-12-14 10:54:13Z" duration="0.003230" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1055" name="ChimneyCount_FollowsHousePoints(7,1)" fullname="CastleArchitect.Tests.Building.HouseRoofTests.ChimneyCount_FollowsHousePoints(7,1)" methodname="ChimneyCount_FollowsHousePoints" classname="CastleArchitect.Tests.Building.HouseRoofTests" runstate="Runnable" seed="492055508" result="Passed" start-time="2026-12-14 10:54:13Z" end-time="2026-12-14 10:54:13Z" duration="0.004022" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1056" name="ChimneyCount_FollowsHousePoints(8,2)" fullname="CastleArchitect.Tests.Building.HouseRoofTests.ChimneyCount_FollowsHousePoints(8,2)" methodname="ChimneyCount_FollowsHousePoints" classname="CastleArchitect.Tests.Building.HouseRoofTests" runstate="Runnable" seed="2134748439" result="Passed" start-time="2026-12-14 10:54:13Z" end-time="2026-12-14 10:54:13Z" duration="0.004275" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-suite type="ParameterizedMethod" id="1066" name="Chimneys_ReachBelowTheSurface" fullname="CastleArchitect.Tests.Building.HouseRoofTests.Chimneys_ReachBelowTheSurface" classname="CastleArchitect.Tests.Building.HouseRoofTests" runstate="Runnable" testcasecount="8" result="Passed" start-time="2026-12-14 10:54:13Z" end-time="2026-12-14 10:54:13Z" duration="0.054856" total="8" passed="8" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1058" name="Chimneys_ReachBelowTheSurface(&quot;single&quot;)" fullname="CastleArchitect.Tests.Building.HouseRoofTests.Chimneys_ReachBelowTheSurface(&quot;single&quot;)" methodname="Chimneys_ReachBelowTheSurface" classname="CastleArchitect.Tests.Building.HouseRoofTests" runstate="Runnable" seed="356600618" result="Passed" start-time="2026-12-14 10:54:13Z" end-time="2026-12-14 10:54:13Z" duration="0.005184" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1059" name="Chimneys_ReachBelowTheSurface(&quot;gable&quot;)" fullname="CastleArchitect.Tests.Building.HouseRoofTests.Chimneys_ReachBelowTheSurface(&quot;gable&quot;)" methodname="Chimneys_ReachBelowTheSurface" classname="CastleArchitect.Tests.Building.HouseRoofTests" runstate="Runnable" seed="39332771" result="Passed" start-time="2026-12-14 10:54:13Z" end-time="2026-12-14 10:54:13Z" duration="0.005642" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1060" name="Chimneys_ReachBelowTheSurface(&quot;l&quot;)" fullname="CastleArchitect.Tests.Building.HouseRoofTests.Chimneys_ReachBelowTheSurface(&quot;l&quot;)" methodname="Chimneys_ReachBelowTheSurface" classname="CastleArchitect.Tests.Building.HouseRoofTests" runstate="Runnable" seed="228688120" result="Passed" start-time="2026-12-14 10:54:13Z" end-time="2026-12-14 10:54:13Z" duration="0.006440" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1061" name="Chimneys_ReachBelowTheSurface(&quot;t&quot;)" fullname="CastleArchitect.Tests.Building.HouseRoofTests.Chimneys_ReachBelowTheSurface(&quot;t&quot;)" methodname="Chimneys_ReachBelowTheSurface" classname="CastleArchitect.Tests.Building.HouseRoofTests" runstate="Runnable" seed="187515488" result="Passed" start-time="2026-12-14 10:54:13Z" end-time="2026-12-14 10:54:13Z" duration="0.004305" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1062" name="Chimneys_ReachBelowTheSurface(&quot;hip&quot;)" fullname="CastleArchitect.Tests.Building.HouseRoofTests.Chimneys_ReachBelowTheSurface(&quot;hip&quot;)" methodname="Chimneys_ReachBelowTheSurface" classname="CastleArchitect.Tests.Building.HouseRoofTests" runstate="Runnable" seed="1995999357" result="Passed" start-time="2026-12-14 10:54:13Z" end-time="2026-12-14 10:54:13Z" duration="0.002810" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1063" name="Chimneys_ReachBelowTheSurface(&quot;wide-hip&quot;)" fullname="CastleArchitect.Tests.Building.HouseRoofTests.Chimneys_ReachBelowTheSurface(&quot;wide-hip&quot;)" methodname="Chimneys_ReachBelowTheSurface" classname="CastleArchitect.Tests.Building.HouseRoofTests" runstate="Runnable" seed="1294321861" result="Passed" start-time="2026-12-14 10:54:13Z" end-time="2026-12-14 10:54:13Z" duration="0.006827" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1064" name="Chimneys_ReachBelowTheSurface(&quot;wide-l&quot;)" fullname="CastleArchitect.Tests.Building.HouseRoofTests.Chimneys_ReachBelowTheSurface(&quot;wide-l&quot;)" methodname="Chimneys_ReachBelowTheSurface" classname="CastleArchitect.Tests.Building.HouseRoofTests" runstate="Runnable" seed="1264438169" result="Passed" start-time="2026-12-14 10:54:13Z" end-time="2026-12-14 10:54:13Z" duration="0.010239" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1065" name="Chimneys_ReachBelowTheSurface(&quot;wide-t&quot;)" fullname="CastleArchitect.Tests.Building.HouseRoofTests.Chimneys_ReachBelowTheSurface(&quot;wide-t&quot;)" methodname="Chimneys_ReachBelowTheSurface" classname="CastleArchitect.Tests.Building.HouseRoofTests" runstate="Runnable" seed="2051001364" result="Passed" start-time="2026-12-14 10:54:13Z" end-time="2026-12-14 10:54:13Z" duration="0.011535" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-case id="1067" name="LiveUpdates_MatchAFreshBuildAfterEditsUndoRedoAndRestore" fullname="CastleArchitect.Tests.Building.HouseRoofTests.LiveUpdates_MatchAFreshBuildAfterEditsUndoRedoAndRestore" methodname="LiveUpdates_MatchAFreshBuildAfterEditsUndoRedoAndRestore" classname="CastleArchitect.Tests.Building.HouseRoofTests" runstate="Runnable" seed="1162553119" result="Passed" start-time="2026-12-14 10:54:13Z" end-time="2026-12-14 10:54:14Z" duration="0.523203" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1074" name="PlayerRemoval_LeavesNoRuin" fullname="CastleArchitect.Tests.Building.HouseRoofTests.PlayerRemoval_LeavesNoRuin" methodname="PlayerRemoval_LeavesNoRuin" classname="CastleArchitect.Tests.Building.HouseRoofTests" runstate="Runnable" seed="502558541" result="Passed" start-time="2026-12-14 10:54:14Z" end-time="2026-12-14 10:54:14Z" duration="0.002931" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1073" name="Ruin_EndsWhenThePlayerEditsWhatCarriesIt" fullname="CastleArchitect.Tests.Building.HouseRoofTests.Ruin_EndsWhenThePlayerEditsWhatCarriesIt" methodname="Ruin_EndsWhenThePlayerEditsWhatCarriesIt" classname="CastleArchitect.Tests.Building.HouseRoofTests" runstate="Runnable" seed="1248296096" result="Passed" start-time="2026-12-14 10:54:14Z" end-time="2026-12-14 10:54:14Z" duration="0.009686" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-suite type="ParameterizedMethod" id="1039" name="Surface_HasNoHolesOrFlippedFaces" fullname="CastleArchitect.Tests.Building.HouseRoofTests.Surface_HasNoHolesOrFlippedFaces" classname="CastleArchitect.Tests.Building.HouseRoofTests" runstate="Runnable" testcasecount="16" result="Passed" start-time="2026-12-14 10:54:14Z" end-time="2026-12-14 10:54:14Z" duration="0.199659" total="16" passed="16" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1023" name="Surface_HasNoHolesOrFlippedFaces(&quot;single&quot;,False)" fullname="CastleArchitect.Tests.Building.HouseRoofTests.Surface_HasNoHolesOrFlippedFaces(&quot;single&quot;,False)" methodname="Surface_HasNoHolesOrFlippedFaces" classname="CastleArchitect.Tests.Building.HouseRoofTests" runstate="Runnable" seed="1804501825" result="Passed" start-time="2026-12-14 10:54:14Z" end-time="2026-12-14 10:54:14Z" duration="0.003310" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1024" name="Surface_HasNoHolesOrFlippedFaces(&quot;single&quot;,True)" fullname="CastleArchitect.Tests.Building.HouseRoofTests.Surface_HasNoHolesOrFlippedFaces(&quot;single&quot;,True)" methodname="Surface_HasNoHolesOrFlippedFaces" classname="CastleArchitect.Tests.Building.HouseRoofTests" runstate="Runnable" seed="59530618" result="Passed" start-time="2026-12-14 10:54:14Z" end-time="2026-12-14 10:54:14Z" duration="0.002350" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1025" name="Surface_HasNoHolesOrFlippedFaces(&quot;gable&quot;,False)" fullname="CastleArchitect.Tests.Building.HouseRoofTests.Surface_HasNoHolesOrFlippedFaces(&quot;gable&quot;,False)" methodname="Surface_HasNoHolesOrFlippedFaces" classname="CastleArchitect.Tests.Building.HouseRoofTests" runstate="Runnable" seed="697860531" result="Passed" start-time="2026-12-14 10:54:14Z" end-time="2026-12-14 10:54:14Z" duration="0.004502" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1026" name="Surface_HasNoHolesOrFlippedFaces(&quot;gable&quot;,True)" fullname="CastleArchitect.Tests.Building.HouseRoofTests.Surface_HasNoHolesOrFlippedFaces(&quot;gable&quot;,True)" methodname="Surface_HasNoHolesOrFlippedFaces" classname="CastleArchitect.Tests.Building.HouseRoofTests" runstate="Runnable" seed="374254469" result="Passed" start-time="2026-12-14 10:54:14Z" end-time="2026-12-14 10:54:14Z" duration="0.004511" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1027" name="Surface_HasNoHolesOrFlippedFaces(&quot;l&quot;,False)" fullname="CastleArchitect.Tests.Building.HouseRoofTests.Surface_HasNoHolesOrFlippedFaces(&quot;l&quot;,False)" methodname="Surface_HasNoHolesOrFlippedFaces" classname="CastleArchitect.Tests.Building.HouseRoofTests" runstate="Runnable" seed="303678276" result="Passed" start-time="2026-12-14 10:54:14Z" end-time="2026-12-14 10:54:14Z" duration="0.007069" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1028" name="Surface_HasNoHolesOrFlippedFaces(&quot;l&quot;,True)" fullname="CastleArchitect.Tests.Building.HouseRoofTests.Surface_HasNoHolesOrFlippedFaces(&quot;l&quot;,True)" methodname="Surface_HasNoHolesOrFlippedFaces" classname="CastleArchitect.Tests.Building.HouseRoofTests" runstate="Runnable" seed="1342962722" result="Passed" start-time="2026-12-14 10:54:14Z" end-time="2026-12-14 10:54:14Z" duration="0.006724" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1029" name="Surface_HasNoHolesOrFlippedFaces(&quot;t&quot;,False)" fullname="CastleArchitect.Tests.Building.HouseRoofTests.Surface_HasNoHolesOrFlippedFaces(&quot;t&quot;,False)" methodname="Surface_HasNoHolesOrFlippedFaces" classname="CastleArchitect.Tests.Building.HouseRoofTests" runstate="Runnable" seed="608928345" result="Passed" start-time="2026-12-14 10:54:14Z" end-time="2026-12-14 10:54:14Z" duration="0.009148" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1030" name="Surface_HasNoHolesOrFlippedFaces(&quot;t&quot;,True)" fullname="CastleArchitect.Tests.Building.HouseRoofTests.Surface_HasNoHolesOrFlippedFaces(&quot;t&quot;,True)" methodname="Surface_HasNoHolesOrFlippedFaces" classname="CastleArchitect.Tests.Building.HouseRoofTests" runstate="Runnable" seed="1036103582" result="Passed" start-time="2026-12-14 10:54:14Z" end-time="2026-12-14 10:54:14Z" duration="0.008950" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1031" name="Surface_HasNoHolesOrFlippedFaces(&quot;hip&quot;,False)" fullname="CastleArchitect.Tests.Building.HouseRoofTests.Surface_HasNoHolesOrFlippedFaces(&quot;hip&quot;,False)" methodname="Surface_HasNoHolesOrFlippedFaces" classname="CastleArchitect.Tests.Building.HouseRoofTests" runstate="Runnable" seed="1775798369" result="Passed" start-time="2026-12-14 10:54:14Z" end-time="2026-12-14 10:54:14Z" duration="0.004566" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1032" name="Surface_HasNoHolesOrFlippedFaces(&quot;hip&quot;,True)" fullname="CastleArchitect.Tests.Building.HouseRoofTests.Surface_HasNoHolesOrFlippedFaces(&quot;hip&quot;,True)" methodname="Surface_HasNoHolesOrFlippedFaces" classname="CastleArchitect.Tests.Building.HouseRoofTests" runstate="Runnable" seed="1266878424" result="Passed" start-time="2026-12-14 10:54:14Z" end-time="2026-12-14 10:54:14Z" duration="0.004747" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1033" name="Surface_HasNoHolesOrFlippedFaces(&quot;wide-hip&quot;,False)" fullname="CastleArchitect.Tests.Building.HouseRoofTests.Surface_HasNoHolesOrFlippedFaces(&quot;wide-hip&quot;,False)" methodname="Surface_HasNoHolesOrFlippedFaces" classname="CastleArchitect.Tests.Building.HouseRoofTests" runstate="Runnable" seed="351794236" result="Passed" start-time="2026-12-14 10:54:14Z" end-time="2026-12-14 10:54:14Z" duration="0.008608" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1034" name="Surface_HasNoHolesOrFlippedFaces(&quot;wide-hip&quot;,True)" fullname="CastleArchitect.Tests.Building.HouseRoofTests.Surface_HasNoHolesOrFlippedFaces(&quot;wide-hip&quot;,True)" methodname="Surface_HasNoHolesOrFlippedFaces" classname="CastleArchitect.Tests.Building.HouseRoofTests" runstate="Runnable" seed="511845893" result="Passed" start-time="2026-12-14 10:54:14Z" end-time="2026-12-14 10:54:14Z" duration="0.011915" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1035" name="Surface_HasNoHolesOrFlippedFaces(&quot;wide-l&quot;,False)" fullname="CastleArchitect.Tests.Building.HouseRoofTests.Surface_HasNoHolesOrFlippedFaces(&quot;wide-l&quot;,False)" methodname="Surface_HasNoHolesOrFlippedFaces" classname="CastleArchitect.Tests.Building.HouseRoofTests" runstate="Runnable" seed="164050636" result="Passed" start-time="2026-12-14 10:54:14Z" end-time="2026-12-14 10:54:14Z" duration="0.013113" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1036" name="Surface_HasNoHolesOrFlippedFaces(&quot;wide-l&quot;,True)" fullname="CastleArchitect.Tests.Building.HouseRoofTests.Surface_HasNoHolesOrFlippedFaces(&quot;wide-l&quot;,True)" methodname="Surface_HasNoHolesOrFlippedFaces" classname="CastleArchitect.Tests.Building.HouseRoofTests" runstate="Runnable" seed="1896740362" result="Passed" start-time="2026-12-14 10:54:14Z" end-time="2026-12-14 10:54:14Z" duration="0.014264" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1037" name="Surface_HasNoHolesOrFlippedFaces(&quot;wide-t&quot;,False)" fullname="CastleArchitect.Tests.Building.HouseRoofTests.Surface_HasNoHolesOrFlippedFaces(&quot;wide-t&quot;,False)" methodname="Surface_HasNoHolesOrFlippedFaces" classname="CastleArchitect.Tests.Building.HouseRoofTests" runstate="Runnable" seed="396023712" result="Passed" start-time="2026-12-14 10:54:14Z" end-time="2026-12-14 10:54:14Z" duration="0.034760" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1038" name="Surface_HasNoHolesOrFlippedFaces(&quot;wide-t&quot;,True)" fullname="CastleArchitect.Tests.Building.HouseRoofTests.Surface_HasNoHolesOrFlippedFaces(&quot;wide-t&quot;,True)" methodname="Surface_HasNoHolesOrFlippedFaces" classname="CastleArchitect.Tests.Building.HouseRoofTests" runstate="Runnable" seed="1771164450" result="Passed" start-time="2026-12-14 10:54:14Z" end-time="2026-12-14 10:54:14Z" duration="0.040083" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-suite type="ParameterizedMethod" id="1042" name="TerrainStep_SplitsTheRoofWithoutHoles" fullname="CastleArchitect.Tests.Building.HouseRoofTests.TerrainStep_SplitsTheRoofWithoutHoles" classname="CastleArchitect.Tests.Building.HouseRoofTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-14 10:54:14Z" end-time="2026-12-14 10:54:14Z" duration="0.024481" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1040" name="TerrainStep_SplitsTheRoofWithoutHoles(False)" fullname="CastleArchitect.Tests.Building.HouseRoofTests.TerrainStep_SplitsTheRoofWithoutHoles(False)" methodname="TerrainStep_SplitsTheRoofWithoutHoles" classname="CastleArchitect.Tests.Building.HouseRoofTests" runstate="Runnable" seed="1639253656" result="Passed" start-time="2026-12-14 10:54:14Z" end-time="2026-12-14 10:54:14Z" duration="0.010023" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1041" name="TerrainStep_SplitsTheRoofWithoutHoles(True)" fullname="CastleArchitect.Tests.Building.HouseRoofTests.TerrainStep_SplitsTheRoofWithoutHoles(True)" methodname="TerrainStep_SplitsTheRoofWithoutHoles" classname="CastleArchitect.Tests.Building.HouseRoofTests" runstate="Runnable" seed="2056613237" result="Passed" start-time="2026-12-14 10:54:14Z" end-time="2026-12-14 10:54:14Z" duration="0.009524" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-suite type="ParameterizedMethod" id="1051" name="Valleys_RunFromEachInnerCornerToItsElbow" fullname="CastleArchitect.Tests.Building.HouseRoofTests.Valleys_RunFromEachInnerCornerToItsElbow" classname="CastleArchitect.Tests.Building.HouseRoofTests" runstate="Runnable" testcasecount="8" result="Passed" start-time="2026-12-14 10:54:14Z" end-time="2026-12-14 10:54:14Z" duration="0.049526" total="8" passed="8" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1043" name="Valleys_RunFromEachInnerCornerToItsElbow(&quot;single&quot;,0)" fullname="CastleArchitect.Tests.Building.HouseRoofTests.Valleys_RunFromEachInnerCornerToItsElbow(&quot;single&quot;,0)" methodname="Valleys_RunFromEachInnerCornerToItsElbow" classname="CastleArchitect.Tests.Building.HouseRoofTests" runstate="Runnable" seed="586455057" result="Passed" start-time="2026-12-14 10:54:14Z" end-time="2026-12-14 10:54:14Z" duration="0.004446" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1044" name="Valleys_RunFromEachInnerCornerToItsElbow(&quot;gable&quot;,0)" fullname="CastleArchitect.Tests.Building.HouseRoofTests.Valleys_RunFromEachInnerCornerToItsElbow(&quot;gable&quot;,0)" methodname="Valleys_RunFromEachInnerCornerToItsElbow" classname="CastleArchitect.Tests.Building.HouseRoofTests" runstate="Runnable" seed="1958662178" result="Passed" start-time="2026-12-14 10:54:14Z" end-time="2026-12-14 10:54:14Z" duration="0.004439" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1045" name="Valleys_RunFromEachInnerCornerToItsElbow(&quot;l&quot;,1)" fullname="CastleArchitect.Tests.Building.HouseRoofTests.Valleys_RunFromEachInnerCornerToItsElbow(&quot;l&quot;,1)" methodname="Valleys_RunFromEachInnerCornerToItsElbow" classname="CastleArchitect.Tests.Building.HouseRoofTests" runstate="Runnable" seed="1795491852" result="Passed" start-time="2026-12-14 10:54:14Z" end-time="2026-12-14 10:54:14Z" duration="0.006090" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1046" name="Valleys_RunFromEachInnerCornerToItsElbow(&quot;t&quot;,2)" fullname="CastleArchitect.Tests.Building.HouseRoofTests.Valleys_RunFromEachInnerCornerToItsElbow(&quot;t&quot;,2)" methodname="Valleys_RunFromEachInnerCornerToItsElbow" classname="CastleArchitect.Tests.Building.HouseRoofTests" runstate="Runnable" seed="177744342" result="Passed" start-time="2026-12-14 10:54:14Z" end-time="2026-12-14 10:54:14Z" duration="0.006087" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1047" name="Valleys_RunFromEachInnerCornerToItsElbow(&quot;hip&quot;,0)" fullname="CastleArchitect.Tests.Building.HouseRoofTests.Valleys_RunFromEachInnerCornerToItsElbow(&quot;hip&quot;,0)" methodname="Valleys_RunFromEachInnerCornerToItsElbow" classname="CastleArchitect.Tests.Building.HouseRoofTests" runstate="Runnable" seed="1390402214" result="Passed" start-time="2026-12-14 10:54:14Z" end-time="2026-12-14 10:54:14Z" duration="0.003981" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1048" name="Valleys_RunFromEachInnerCornerToItsElbow(&quot;wide-hip&quot;,0)" fullname="CastleArchitect.Tests.Building.HouseRoofTests.Valleys_RunFromEachInnerCornerToItsElbow(&quot;wide-hip&quot;,0)" methodname="Valleys_RunFromEachInnerCornerToItsElbow" classname="CastleArchitect.Tests.Building.HouseRoofTests" runstate="Runnable" seed="1216218269" result="Passed" start-time="2026-12-14 10:54:14Z" end-time="2026-12-14 10:54:14Z" duration="0.006044" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1049" name="Valleys_RunFromEachInnerCornerToItsElbow(&quot;wide-l&quot;,1)" fullname="CastleArchitect.Tests.Building.HouseRoofTests.Valleys_RunFromEachInnerCornerToItsElbow(&quot;wide-l&quot;,1)" methodname="Valleys_RunFromEachInnerCornerToItsElbow" classname="CastleArchitect.Tests.Building.HouseRoofTests" runstate="Runnable" seed="1452521597" result="Passed" start-time="2026-12-14 10:54:14Z" end-time="2026-12-14 10:54:14Z" duration="0.007755" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1050" name="Valleys_RunFromEachInnerCornerToItsElbow(&quot;wide-t&quot;,2)" fullname="CastleArchitect.Tests.Building.HouseRoofTests.Valleys_RunFromEachInnerCornerToItsElbow(&quot;wide-t&quot;,2)" methodname="Valleys_RunFromEachInnerCornerToItsElbow" classname="CastleArchitect.Tests.Building.HouseRoofTests" runstate="Runnable" seed="320304379" result="Passed" start-time="2026-12-14 10:54:14Z" end-time="2026-12-14 10:54:14Z" duration="0.008808" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+            </test-suite>
+            <test-suite type="TestFixture" id="1075" name="SaveLoadTests" fullname="CastleArchitect.Tests.Building.SaveLoadTests" classname="CastleArchitect.Tests.Building.SaveLoadTests" runstate="Runnable" testcasecount="26" result="Passed" start-time="2026-12-14 10:54:14Z" end-time="2026-12-14 10:54:15Z" duration="0.375759" total="26" passed="26" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1102" name="Blueprint_CastleFile_IsRefused" fullname="CastleArchitect.Tests.Building.SaveLoadTests.Blueprint_CastleFile_IsRefused" methodname="Blueprint_CastleFile_IsRefused" classname="CastleArchitect.Tests.Building.SaveLoadTests" runstate="Runnable" seed="297035433" result="Passed" start-time="2026-12-14 10:54:14Z" end-time="2026-12-14 10:54:14Z" duration="0.007584" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1101" name="Blueprint_LargerThanOnePaste_IsRefused" fullname="CastleArchitect.Tests.Building.SaveLoadTests.Blueprint_LargerThanOnePaste_IsRefused" methodname="Blueprint_LargerThanOnePaste_IsRefused" classname="CastleArchitect.Tests.Building.SaveLoadTests" runstate="Runnable" seed="353799706" result="Passed" start-time="2026-12-14 10:54:14Z" end-time="2026-12-14 10:54:14Z" duration="0.001149" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1100" name="Blueprint_PreviousMajorVersion_IsRefused" fullname="CastleArchitect.Tests.Building.SaveLoadTests.Blueprint_PreviousMajorVersion_IsRefused" methodname="Blueprint_PreviousMajorVersion_IsRefused" classname="CastleArchitect.Tests.Building.SaveLoadTests" runstate="Runnable" seed="1391033270" result="Passed" start-time="2026-12-14 10:54:14Z" end-time="2026-12-14 10:54:14Z" duration="0.000434" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1099" name="Blueprint_RoundTrip_KeepsEveryEntry" fullname="CastleArchitect.Tests.Building.SaveLoadTests.Blueprint_RoundTrip_KeepsEveryEntry" methodname="Blueprint_RoundTrip_KeepsEveryEntry" classname="CastleArchitect.Tests.Building.SaveLoadTests" runstate="Runnable" seed="1983154738" result="Passed" start-time="2026-12-14 10:54:14Z" end-time="2026-12-14 10:54:14Z" duration="0.010521" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1095" name="Load_DamagedOrForeignText_IsRefused" fullname="CastleArchitect.Tests.Building.SaveLoadTests.Load_DamagedOrForeignText_IsRefused" methodname="Load_DamagedOrForeignText_IsRefused" classname="CastleArchitect.Tests.Building.SaveLoadTests" runstate="Runnable" seed="1598226369" result="Passed" start-time="2026-12-14 10:54:14Z" end-time="2026-12-14 10:54:14Z" duration="0.001289" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1091" name="Load_DifferentBoardShape_IsRefused" fullname="CastleArchitect.Tests.Building.SaveLoadTests.Load_DifferentBoardShape_IsRefused" methodname="Load_DifferentBoardShape_IsRefused" classname="CastleArchitect.Tests.Building.SaveLoadTests" runstate="Runnable" seed="232322566" result="Passed" start-time="2026-12-14 10:54:14Z" end-time="2026-12-14 10:54:14Z" duration="0.001272" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1090" name="Load_DifferentGridSeed_IsRefused" fullname="CastleArchitect.Tests.Building.SaveLoadTests.Load_DifferentGridSeed_IsRefused" methodname="Load_DifferentGridSeed_IsRefused" classname="CastleArchitect.Tests.Building.SaveLoadTests" runstate="Runnable" seed="1414880234" result="Passed" start-time="2026-12-14 10:54:14Z" end-time="2026-12-14 10:54:14Z" duration="0.003157" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1093" name="Load_InvalidBlocks_AreLeftOutAndCounted" fullname="CastleArchitect.Tests.Building.SaveLoadTests.Load_InvalidBlocks_AreLeftOutAndCounted" methodname="Load_InvalidBlocks_AreLeftOutAndCounted" classname="CastleArchitect.Tests.Building.SaveLoadTests" runstate="Runnable" seed="1460307027" result="Passed" start-time="2026-12-14 10:54:14Z" end-time="2026-12-14 10:54:14Z" duration="0.001164" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1084" name="Load_IsOneUndoStep" fullname="CastleArchitect.Tests.Building.SaveLoadTests.Load_IsOneUndoStep" methodname="Load_IsOneUndoStep" classname="CastleArchitect.Tests.Building.SaveLoadTests" runstate="Runnable" seed="433797151" result="Passed" start-time="2026-12-14 10:54:14Z" end-time="2026-12-14 10:54:14Z" duration="0.004694" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1094" name="Load_KeepOffTheBoard_IsRefused" fullname="CastleArchitect.Tests.Building.SaveLoadTests.Load_KeepOffTheBoard_IsRefused" methodname="Load_KeepOffTheBoard_IsRefused" classname="CastleArchitect.Tests.Building.SaveLoadTests" runstate="Runnable" seed="446614693" result="Passed" start-time="2026-12-14 10:54:14Z" end-time="2026-12-14 10:54:14Z" duration="0.000405" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1096" name="Load_MoreBlocksThanTheBoardHolds_IsRefused" fullname="CastleArchitect.Tests.Building.SaveLoadTests.Load_MoreBlocksThanTheBoardHolds_IsRefused" methodname="Load_MoreBlocksThanTheBoardHolds_IsRefused" classname="CastleArchitect.Tests.Building.SaveLoadTests" runstate="Runnable" seed="9556161" result="Passed" start-time="2026-12-14 10:54:14Z" end-time="2026-12-14 10:54:14Z" duration="0.002321" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1089" name="Load_NewerMajorVersion_IsRefused" fullname="CastleArchitect.Tests.Building.SaveLoadTests.Load_NewerMajorVersion_IsRefused" methodname="Load_NewerMajorVersion_IsRefused" classname="CastleArchitect.Tests.Building.SaveLoadTests" runstate="Runnable" seed="858687758" result="Passed" start-time="2026-12-14 10:54:14Z" end-time="2026-12-14 10:54:14Z" duration="0.000445" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1092" name="Load_NewerMinorVersion_LoadsWhatItCan" fullname="CastleArchitect.Tests.Building.SaveLoadTests.Load_NewerMinorVersion_LoadsWhatItCan" methodname="Load_NewerMinorVersion_LoadsWhatItCan" classname="CastleArchitect.Tests.Building.SaveLoadTests" runstate="Runnable" seed="877570187" result="Passed" start-time="2026-12-14 10:54:14Z" end-time="2026-12-14 10:54:14Z" duration="0.000714" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1097" name="Load_PathOutsideTheCastleFolder_IsRefused" fullname="CastleArchitect.Tests.Building.SaveLoadTests.Load_PathOutsideTheCastleFolder_IsRefused" methodname="Load_PathOutsideTheCastleFolder_IsRefused" classname="CastleArchitect.Tests.Building.SaveLoadTests" runstate="Runnable" seed="654413988" result="Passed" start-time="2026-12-14 10:54:14Z" end-time="2026-12-14 10:54:14Z" duration="0.000403" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1088" name="Load_PreviousMajorVersion_IsRefusedWithTheDualGridMessage" fullname="CastleArchitect.Tests.Building.SaveLoadTests.Load_PreviousMajorVersion_IsRefusedWithTheDualGridMessage" methodname="Load_PreviousMajorVersion_IsRefusedWithTheDualGridMessage" classname="CastleArchitect.Tests.Building.SaveLoadTests" runstate="Runnable" seed="588853726" result="Passed" start-time="2026-12-14 10:54:14Z" end-time="2026-12-14 10:54:14Z" duration="0.001115" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1083" name="RoundTrip_GeneratedBoard_KeepsBlocksKeepTypesAndColours" fullname="CastleArchitect.Tests.Building.SaveLoadTests.RoundTrip_GeneratedBoard_KeepsBlocksKeepTypesAndColours" methodname="RoundTrip_GeneratedBoard_KeepsBlocksKeepTypesAndColours" classname="CastleArchitect.Tests.Building.SaveLoadTests" runstate="Runnable" seed="1348041583" result="Passed" start-time="2026-12-14 10:54:14Z" end-time="2026-12-14 10:54:15Z" duration="0.271643" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-suite type="ParameterizedMethod" id="1082" name="RoundTrip_Story031Layout_KeepsBlocksKeepTypesAndColours" fullname="CastleArchitect.Tests.Building.SaveLoadTests.RoundTrip_Story031Layout_KeepsBlocksKeepTypesAndColours" classname="CastleArchitect.Tests.Building.SaveLoadTests" runstate="Runnable" testcasecount="6" result="Passed" start-time="2026-12-14 10:54:15Z" end-time="2026-12-14 10:54:15Z" duration="0.041571" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1076" name="RoundTrip_Story031Layout_KeepsBlocksKeepTypesAndColours(&quot;wall-l&quot;)" fullname="CastleArchitect.Tests.Building.SaveLoadTests.RoundTrip_Story031Layout_KeepsBlocksKeepTypesAndColours(&quot;wall-l&quot;)" methodname="RoundTrip_Story031Layout_KeepsBlocksKeepTypesAndColours" classname="CastleArchitect.Tests.Building.SaveLoadTests" runstate="Runnable" seed="1517206322" result="Passed" start-time="2026-12-14 10:54:15Z" end-time="2026-12-14 10:54:15Z" duration="0.006545" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1077" name="RoundTrip_Story031Layout_KeepsBlocksKeepTypesAndColours(&quot;courtyard&quot;)" fullname="CastleArchitect.Tests.Building.SaveLoadTests.RoundTrip_Story031Layout_KeepsBlocksKeepTypesAndColours(&quot;courtyard&quot;)" methodname="RoundTrip_Story031Layout_KeepsBlocksKeepTypesAndColours" classname="CastleArchitect.Tests.Building.SaveLoadTests" runstate="Runnable" seed="204038613" result="Passed" start-time="2026-12-14 10:54:15Z" end-time="2026-12-14 10:54:15Z" duration="0.008609" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1078" name="RoundTrip_Story031Layout_KeepsBlocksKeepTypesAndColours(&quot;diagonal&quot;)" fullname="CastleArchitect.Tests.Building.SaveLoadTests.RoundTrip_Story031Layout_KeepsBlocksKeepTypesAndColours(&quot;diagonal&quot;)" methodname="RoundTrip_Story031Layout_KeepsBlocksKeepTypesAndColours" classname="CastleArchitect.Tests.Building.SaveLoadTests" runstate="Runnable" seed="430957328" result="Passed" start-time="2026-12-14 10:54:15Z" end-time="2026-12-14 10:54:15Z" duration="0.006012" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1079" name="RoundTrip_Story031Layout_KeepsBlocksKeepTypesAndColours(&quot;border&quot;)" fullname="CastleArchitect.Tests.Building.SaveLoadTests.RoundTrip_Story031Layout_KeepsBlocksKeepTypesAndColours(&quot;border&quot;)" methodname="RoundTrip_Story031Layout_KeepsBlocksKeepTypesAndColours" classname="CastleArchitect.Tests.Building.SaveLoadTests" runstate="Runnable" seed="169513513" result="Passed" start-time="2026-12-14 10:54:15Z" end-time="2026-12-14 10:54:15Z" duration="0.006055" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1080" name="RoundTrip_Story031Layout_KeepsBlocksKeepTypesAndColours(&quot;stepped&quot;)" fullname="CastleArchitect.Tests.Building.SaveLoadTests.RoundTrip_Story031Layout_KeepsBlocksKeepTypesAndColours(&quot;stepped&quot;)" methodname="RoundTrip_Story031Layout_KeepsBlocksKeepTypesAndColours" classname="CastleArchitect.Tests.Building.SaveLoadTests" runstate="Runnable" seed="1746975670" result="Passed" start-time="2026-12-14 10:54:15Z" end-time="2026-12-14 10:54:15Z" duration="0.006503" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1081" name="RoundTrip_Story031Layout_KeepsBlocksKeepTypesAndColours(&quot;floating&quot;)" fullname="CastleArchitect.Tests.Building.SaveLoadTests.RoundTrip_Story031Layout_KeepsBlocksKeepTypesAndColours(&quot;floating&quot;)" methodname="RoundTrip_Story031Layout_KeepsBlocksKeepTypesAndColours" classname="CastleArchitect.Tests.Building.SaveLoadTests" runstate="Runnable" seed="1679553271" result="Passed" start-time="2026-12-14 10:54:15Z" end-time="2026-12-14 10:54:15Z" duration="0.006393" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-case id="1098" name="SanitizeName_KeepsOnlySafeCharactersAndLength" fullname="CastleArchitect.Tests.Building.SaveLoadTests.SanitizeName_KeepsOnlySafeCharactersAndLength" methodname="SanitizeName_KeepsOnlySafeCharactersAndLength" classname="CastleArchitect.Tests.Building.SaveLoadTests" runstate="Runnable" seed="1641343300" result="Passed" start-time="2026-12-14 10:54:15Z" end-time="2026-12-14 10:54:15Z" duration="0.000225" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1087" name="Save_ListsTheCastleWithItsThumbnail" fullname="CastleArchitect.Tests.Building.SaveLoadTests.Save_ListsTheCastleWithItsThumbnail" methodname="Save_ListsTheCastleWithItsThumbnail" classname="CastleArchitect.Tests.Building.SaveLoadTests" runstate="Runnable" seed="1251630324" result="Passed" start-time="2026-12-14 10:54:15Z" end-time="2026-12-14 10:54:15Z" duration="0.007245" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1085" name="Save_SameCastleBuiltInAnotherOrder_WritesTheSameBytes" fullname="CastleArchitect.Tests.Building.SaveLoadTests.Save_SameCastleBuiltInAnotherOrder_WritesTheSameBytes" methodname="Save_SameCastleBuiltInAnotherOrder_WritesTheSameBytes" classname="CastleArchitect.Tests.Building.SaveLoadTests" runstate="Runnable" seed="98959721" result="Passed" start-time="2026-12-14 10:54:15Z" end-time="2026-12-14 10:54:15Z" duration="0.009939" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1086" name="Save_WritesVersionBoardKeepVertexAndBlocksSortedByVertexThenLevel" fullname="CastleArchitect.Tests.Building.SaveLoadTests.Save_WritesVersionBoardKeepVertexAndBlocksSortedByVertexThenLevel" methodname="Save_WritesVersionBoardKeepVertexAndBlocksSortedByVertexThenLevel" classname="CastleArchitect.Tests.Building.SaveLoadTests" runstate="Runnable" seed="1762461376" result="Passed" start-time="2026-12-14 10:54:15Z" end-time="2026-12-14 10:54:15Z" duration="0.004056" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1103" name="VertexBuildToolsTests" fullname="CastleArchitect.Tests.Building.VertexBuildToolsTests" classname="CastleArchitect.Tests.Building.VertexBuildToolsTests" runstate="Runnable" testcasecount="28" result="Passed" start-time="2026-12-14 10:54:15Z" end-time="2026-12-14 10:54:15Z" duration="0.100869" total="28" passed="28" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1107" name="Box_Filled_CoversEveryPointInsideTheDraggedRegion" fullname="CastleArchitect.Tests.Building.VertexBuildToolsTests.Box_Filled_CoversEveryPointInsideTheDraggedRegion" methodname="Box_Filled_CoversEveryPointInsideTheDraggedRegion" classname="CastleArchitect.Tests.Building.VertexBuildToolsTests" runstate="Runnable" seed="1760765440" result="Passed" start-time="2026-12-14 10:54:15Z" end-time="2026-12-14 10:54:15Z" duration="0.002690" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1109" name="Box_LargerThanTheConfiguredLimit_IsRefused" fullname="CastleArchitect.Tests.Building.VertexBuildToolsTests.Box_LargerThanTheConfiguredLimit_IsRefused" methodname="Box_LargerThanTheConfiguredLimit_IsRefused" classname="CastleArchitect.Tests.Building.VertexBuildToolsTests" runstate="Runnable" seed="256637493" result="Passed" start-time="2026-12-14 10:54:15Z" end-time="2026-12-14 10:54:15Z" duration="0.000946" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1108" name="Box_Outline_LeavesTheInteriorOut" fullname="CastleArchitect.Tests.Building.VertexBuildToolsTests.Box_Outline_LeavesTheInteriorOut" methodname="Box_Outline_LeavesTheInteriorOut" classname="CastleArchitect.Tests.Building.VertexBuildToolsTests" runstate="Runnable" seed="598090993" result="Passed" start-time="2026-12-14 10:54:15Z" end-time="2026-12-14 10:54:15Z" duration="0.001506" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1110" name="Box_WithAnyCornerOrder_GivesTheSamePoints" fullname="CastleArchitect.Tests.Building.VertexBuildToolsTests.Box_WithAnyCornerOrder_GivesTheSamePoints" methodname="Box_WithAnyCornerOrder_GivesTheSamePoints" classname="CastleArchitect.Tests.Building.VertexBuildToolsTests" runstate="Runnable" seed="272870626" result="Passed" start-time="2026-12-14 10:54:15Z" end-time="2026-12-14 10:54:15Z" duration="0.001413" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1124" name="Copy_LeavesTheKeepOut" fullname="CastleArchitect.Tests.Building.VertexBuildToolsTests.Copy_LeavesTheKeepOut" methodname="Copy_LeavesTheKeepOut" classname="CastleArchitect.Tests.Building.VertexBuildToolsTests" runstate="Runnable" seed="1668392795" result="Passed" start-time="2026-12-14 10:54:15Z" end-time="2026-12-14 10:54:15Z" duration="0.002368" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1123" name="CopyPaste_CarriesTypeAndColourToTheTarget" fullname="CastleArchitect.Tests.Building.VertexBuildToolsTests.CopyPaste_CarriesTypeAndColourToTheTarget" methodname="CopyPaste_CarriesTypeAndColourToTheTarget" classname="CastleArchitect.Tests.Building.VertexBuildToolsTests" runstate="Runnable" seed="1258872371" result="Passed" start-time="2026-12-14 10:54:15Z" end-time="2026-12-14 10:54:15Z" duration="0.003196" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1122" name="Eyedropper_OnTheKeepOrAnEmptyPoint_ReadsNothing" fullname="CastleArchitect.Tests.Building.VertexBuildToolsTests.Eyedropper_OnTheKeepOrAnEmptyPoint_ReadsNothing" methodname="Eyedropper_OnTheKeepOrAnEmptyPoint_ReadsNothing" classname="CastleArchitect.Tests.Building.VertexBuildToolsTests" runstate="Runnable" seed="1027936289" result="Passed" start-time="2026-12-14 10:54:15Z" end-time="2026-12-14 10:54:15Z" duration="0.000948" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1121" name="Eyedropper_ReadsTypeAndColourOfTheBlock" fullname="CastleArchitect.Tests.Building.VertexBuildToolsTests.Eyedropper_ReadsTypeAndColourOfTheBlock" methodname="Eyedropper_ReadsTypeAndColourOfTheBlock" classname="CastleArchitect.Tests.Building.VertexBuildToolsTests" runstate="Runnable" seed="2018161288" result="Passed" start-time="2026-12-14 10:54:15Z" end-time="2026-12-14 10:54:15Z" duration="0.000705" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1111" name="Fill_InsideAWallRing_StopsAtTheWalls" fullname="CastleArchitect.Tests.Building.VertexBuildToolsTests.Fill_InsideAWallRing_StopsAtTheWalls" methodname="Fill_InsideAWallRing_StopsAtTheWalls" classname="CastleArchitect.Tests.Building.VertexBuildToolsTests" runstate="Runnable" seed="2035351326" result="Passed" start-time="2026-12-14 10:54:15Z" end-time="2026-12-14 10:54:15Z" duration="0.001809" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1112" name="Fill_OutsideTheRing_StopsAtTheWallsAndTheBoardBorder" fullname="CastleArchitect.Tests.Building.VertexBuildToolsTests.Fill_OutsideTheRing_StopsAtTheWallsAndTheBoardBorder" methodname="Fill_OutsideTheRing_StopsAtTheWallsAndTheBoardBorder" classname="CastleArchitect.Tests.Building.VertexBuildToolsTests" runstate="Runnable" seed="2131799414" result="Passed" start-time="2026-12-14 10:54:15Z" end-time="2026-12-14 10:54:15Z" duration="0.004699" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1113" name="Fill_RegionBiggerThanTheLimit_IsRefused" fullname="CastleArchitect.Tests.Building.VertexBuildToolsTests.Fill_RegionBiggerThanTheLimit_IsRefused" methodname="Fill_RegionBiggerThanTheLimit_IsRefused" classname="CastleArchitect.Tests.Building.VertexBuildToolsTests" runstate="Runnable" seed="1208513815" result="Passed" start-time="2026-12-14 10:54:15Z" end-time="2026-12-14 10:54:15Z" duration="0.004555" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1114" name="Fill_StartingOnABlock_FloodsOnlyTheConnectedBlocks" fullname="CastleArchitect.Tests.Building.VertexBuildToolsTests.Fill_StartingOnABlock_FloodsOnlyTheConnectedBlocks" methodname="Fill_StartingOnABlock_FloodsOnlyTheConnectedBlocks" classname="CastleArchitect.Tests.Building.VertexBuildToolsTests" runstate="Runnable" seed="1718768776" result="Passed" start-time="2026-12-14 10:54:15Z" end-time="2026-12-14 10:54:15Z" duration="0.004431" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1104" name="Line_BetweenTwoVertices_EveryConsecutivePairSharesAnEdge" fullname="CastleArchitect.Tests.Building.VertexBuildToolsTests.Line_BetweenTwoVertices_EveryConsecutivePairSharesAnEdge" methodname="Line_BetweenTwoVertices_EveryConsecutivePairSharesAnEdge" classname="CastleArchitect.Tests.Building.VertexBuildToolsTests" runstate="Runnable" seed="63657582" result="Passed" start-time="2026-12-14 10:54:15Z" end-time="2026-12-14 10:54:15Z" duration="0.002434" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1105" name="Line_EqualLengthRoutes_TakesTheLowestVertexIndexFirst" fullname="CastleArchitect.Tests.Building.VertexBuildToolsTests.Line_EqualLengthRoutes_TakesTheLowestVertexIndexFirst" methodname="Line_EqualLengthRoutes_TakesTheLowestVertexIndexFirst" classname="CastleArchitect.Tests.Building.VertexBuildToolsTests" runstate="Runnable" seed="758011760" result="Passed" start-time="2026-12-14 10:54:15Z" end-time="2026-12-14 10:54:15Z" duration="0.001944" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1106" name="Line_SamePointTwice_IsJustThatPoint" fullname="CastleArchitect.Tests.Building.VertexBuildToolsTests.Line_SamePointTwice_IsJustThatPoint" methodname="Line_SamePointTwice_IsJustThatPoint" classname="CastleArchitect.Tests.Building.VertexBuildToolsTests" runstate="Runnable" seed="421712034" result="Passed" start-time="2026-12-14 10:54:15Z" end-time="2026-12-14 10:54:15Z" duration="0.001720" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1119" name="Mirror_LineAcrossTheAxis_EditsEveryPointOnce" fullname="CastleArchitect.Tests.Building.VertexBuildToolsTests.Mirror_LineAcrossTheAxis_EditsEveryPointOnce" methodname="Mirror_LineAcrossTheAxis_EditsEveryPointOnce" classname="CastleArchitect.Tests.Building.VertexBuildToolsTests" runstate="Runnable" seed="1384684147" result="Passed" start-time="2026-12-14 10:54:15Z" end-time="2026-12-14 10:54:15Z" duration="0.006705" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1115" name="Mirror_OnARegularGrid_ReflectsAcrossTheKeep" fullname="CastleArchitect.Tests.Building.VertexBuildToolsTests.Mirror_OnARegularGrid_ReflectsAcrossTheKeep" methodname="Mirror_OnARegularGrid_ReflectsAcrossTheKeep" classname="CastleArchitect.Tests.Building.VertexBuildToolsTests" runstate="Runnable" seed="479107176" result="Passed" start-time="2026-12-14 10:54:15Z" end-time="2026-12-14 10:54:15Z" duration="0.004376" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1120" name="Mirror_OneSidedLine_PlacesTheMirrorImageToo" fullname="CastleArchitect.Tests.Building.VertexBuildToolsTests.Mirror_OneSidedLine_PlacesTheMirrorImageToo" methodname="Mirror_OneSidedLine_PlacesTheMirrorImageToo" classname="CastleArchitect.Tests.Building.VertexBuildToolsTests" runstate="Runnable" seed="43658498" result="Passed" start-time="2026-12-14 10:54:15Z" end-time="2026-12-14 10:54:15Z" duration="0.003706" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1116" name="Mirror_PointOnTheAxis_IsSkipped" fullname="CastleArchitect.Tests.Building.VertexBuildToolsTests.Mirror_PointOnTheAxis_IsSkipped" methodname="Mirror_PointOnTheAxis_IsSkipped" classname="CastleArchitect.Tests.Building.VertexBuildToolsTests" runstate="Runnable" seed="730424355" result="Passed" start-time="2026-12-14 10:54:15Z" end-time="2026-12-14 10:54:15Z" duration="0.002215" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1117" name="Mirror_ReflectionOffTheBoard_IsSkipped" fullname="CastleArchitect.Tests.Building.VertexBuildToolsTests.Mirror_ReflectionOffTheBoard_IsSkipped" methodname="Mirror_ReflectionOffTheBoard_IsSkipped" classname="CastleArchitect.Tests.Building.VertexBuildToolsTests" runstate="Runnable" seed="443109251" result="Passed" start-time="2026-12-14 10:54:15Z" end-time="2026-12-14 10:54:15Z" duration="0.003579" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1118" name="Mirror_SnapFartherThanHalfTheShortestEdge_IsSkipped" fullname="CastleArchitect.Tests.Building.VertexBuildToolsTests.Mirror_SnapFartherThanHalfTheShortestEdge_IsSkipped" methodname="Mirror_SnapFartherThanHalfTheShortestEdge_IsSkipped" classname="CastleArchitect.Tests.Building.VertexBuildToolsTests" runstate="Runnable" seed="187053116" result="Passed" start-time="2026-12-14 10:54:15Z" end-time="2026-12-14 10:54:15Z" duration="0.001433" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1125" name="Paste_PartlyOffTheBoard_RefusesWhatDoesNotLand" fullname="CastleArchitect.Tests.Building.VertexBuildToolsTests.Paste_PartlyOffTheBoard_RefusesWhatDoesNotLand" methodname="Paste_PartlyOffTheBoard_RefusesWhatDoesNotLand" classname="CastleArchitect.Tests.Building.VertexBuildToolsTests" runstate="Runnable" seed="543644896" result="Passed" start-time="2026-12-14 10:54:15Z" end-time="2026-12-14 10:54:15Z" duration="0.003481" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1127" name="Undo_Box_RevertsTheWholeBoxAtOnce" fullname="CastleArchitect.Tests.Building.VertexBuildToolsTests.Undo_Box_RevertsTheWholeBoxAtOnce" methodname="Undo_Box_RevertsTheWholeBoxAtOnce" classname="CastleArchitect.Tests.Building.VertexBuildToolsTests" runstate="Runnable" seed="1703452724" result="Passed" start-time="2026-12-14 10:54:15Z" end-time="2026-12-14 10:54:15Z" duration="0.003873" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1131" name="Undo_EraseLine_RestoresEveryRemovedBlockAtOnce" fullname="CastleArchitect.Tests.Building.VertexBuildToolsTests.Undo_EraseLine_RestoresEveryRemovedBlockAtOnce" methodname="Undo_EraseLine_RestoresEveryRemovedBlockAtOnce" classname="CastleArchitect.Tests.Building.VertexBuildToolsTests" runstate="Runnable" seed="1857900864" result="Passed" start-time="2026-12-14 10:54:15Z" end-time="2026-12-14 10:54:15Z" duration="0.020972" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1128" name="Undo_Fill_RevertsTheWholeFillAtOnce" fullname="CastleArchitect.Tests.Building.VertexBuildToolsTests.Undo_Fill_RevertsTheWholeFillAtOnce" methodname="Undo_Fill_RevertsTheWholeFillAtOnce" classname="CastleArchitect.Tests.Building.VertexBuildToolsTests" runstate="Runnable" seed="409496566" result="Passed" start-time="2026-12-14 10:54:15Z" end-time="2026-12-14 10:54:15Z" duration="0.001941" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1126" name="Undo_Line_RevertsTheWholeLineAtOnce" fullname="CastleArchitect.Tests.Building.VertexBuildToolsTests.Undo_Line_RevertsTheWholeLineAtOnce" methodname="Undo_Line_RevertsTheWholeLineAtOnce" classname="CastleArchitect.Tests.Building.VertexBuildToolsTests" runstate="Runnable" seed="767906593" result="Passed" start-time="2026-12-14 10:54:15Z" end-time="2026-12-14 10:54:15Z" duration="0.001079" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1129" name="Undo_MirroredBox_RevertsBothSidesAtOnce" fullname="CastleArchitect.Tests.Building.VertexBuildToolsTests.Undo_MirroredBox_RevertsBothSidesAtOnce" methodname="Undo_MirroredBox_RevertsBothSidesAtOnce" classname="CastleArchitect.Tests.Building.VertexBuildToolsTests" runstate="Runnable" seed="1537849673" result="Passed" start-time="2026-12-14 10:54:15Z" end-time="2026-12-14 10:54:15Z" duration="0.001191" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1130" name="Undo_Paste_RevertsTheWholePasteAtOnce" fullname="CastleArchitect.Tests.Building.VertexBuildToolsTests.Undo_Paste_RevertsTheWholePasteAtOnce" methodname="Undo_Paste_RevertsTheWholePasteAtOnce" classname="CastleArchitect.Tests.Building.VertexBuildToolsTests" runstate="Runnable" seed="677112600" result="Passed" start-time="2026-12-14 10:54:15Z" end-time="2026-12-14 10:54:15Z" duration="0.001477" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+          </test-suite>
+          <test-suite type="TestSuite" id="1136" name="Pathfinding" fullname="CastleArchitect.Tests.Pathfinding" runstate="Runnable" testcasecount="9" result="Passed" start-time="2026-12-14 10:54:15Z" end-time="2026-12-14 10:54:15Z" duration="0.022798" total="9" passed="9" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestFixture" id="1012" name="PathfindingTests" fullname="CastleArchitect.Tests.Pathfinding.PathfindingTests" classname="CastleArchitect.Tests.Pathfinding.PathfindingTests" runstate="Runnable" testcasecount="9" result="Passed" start-time="2026-12-14 10:54:15Z" end-time="2026-12-14 10:54:15Z" duration="0.022104" total="9" passed="9" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1017" name="CastleChange_TrackerRecomputesPath" fullname="CastleArchitect.Tests.Pathfinding.PathfindingTests.CastleChange_TrackerRecomputesPath" methodname="CastleChange_TrackerRecomputesPath" classname="CastleArchitect.Tests.Pathfinding.PathfindingTests" runstate="Runnable" seed="1533895013" result="Passed" start-time="2026-12-14 10:54:15Z" end-time="2026-12-14 10:54:15Z" duration="0.009364" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1014" name="FullyWalledKeep_BreaksThroughOneWallInsteadOfFailing" fullname="CastleArchitect.Tests.Pathfinding.PathfindingTests.FullyWalledKeep_BreaksThroughOneWallInsteadOfFailing" methodname="FullyWalledKeep_BreaksThroughOneWallInsteadOfFailing" classname="CastleArchitect.Tests.Pathfinding.PathfindingTests" runstate="Runnable" seed="1785249860" result="Passed" start-time="2026-12-14 10:54:15Z" end-time="2026-12-14 10:54:15Z" duration="0.002388" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1015" name="GatePresent_BreaksTheGateRatherThanAWall" fullname="CastleArchitect.Tests.Pathfinding.PathfindingTests.GatePresent_BreaksTheGateRatherThanAWall" methodname="GatePresent_BreaksTheGateRatherThanAWall" classname="CastleArchitect.Tests.Pathfinding.PathfindingTests" runstate="Runnable" seed="1666921089" result="Passed" start-time="2026-12-14 10:54:15Z" end-time="2026-12-14 10:54:15Z" duration="0.001481" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1019" name="KeepOnPlateau_PathPaysUphillCostOnce" fullname="CastleArchitect.Tests.Pathfinding.PathfindingTests.KeepOnPlateau_PathPaysUphillCostOnce" methodname="KeepOnPlateau_PathPaysUphillCostOnce" classname="CastleArchitect.Tests.Pathfinding.PathfindingTests" runstate="Runnable" seed="1501048044" result="Passed" start-time="2026-12-14 10:54:15Z" end-time="2026-12-14 10:54:15Z" duration="0.000766" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1013" name="OpenBoard_WalksShortestGridEdgeRouteFromBorderToKeep" fullname="CastleArchitect.Tests.Pathfinding.PathfindingTests.OpenBoard_WalksShortestGridEdgeRouteFromBorderToKeep" methodname="OpenBoard_WalksShortestGridEdgeRouteFromBorderToKeep" classname="CastleArchitect.Tests.Pathfinding.PathfindingTests" runstate="Runnable" seed="1428564625" result="Passed" start-time="2026-12-14 10:54:15Z" end-time="2026-12-14 10:54:15Z" duration="0.001299" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1021" name="Rocks_AreNeverEntered" fullname="CastleArchitect.Tests.Pathfinding.PathfindingTests.Rocks_AreNeverEntered" methodname="Rocks_AreNeverEntered" classname="CastleArchitect.Tests.Pathfinding.PathfindingTests" runstate="Runnable" seed="138981411" result="Passed" start-time="2026-12-14 10:54:15Z" end-time="2026-12-14 10:54:15Z" duration="0.001153" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1016" name="SameCastle_GivesTheSamePathEveryRun" fullname="CastleArchitect.Tests.Pathfinding.PathfindingTests.SameCastle_GivesTheSamePathEveryRun" methodname="SameCastle_GivesTheSamePathEveryRun" classname="CastleArchitect.Tests.Pathfinding.PathfindingTests" runstate="Runnable" seed="960793094" result="Passed" start-time="2026-12-14 10:54:15Z" end-time="2026-12-14 10:54:15Z" duration="0.002204" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1018" name="StepCost_FlatAndDownAreFree_UpCostsUphill_TwoLevelsImpassable" fullname="CastleArchitect.Tests.Pathfinding.PathfindingTests.StepCost_FlatAndDownAreFree_UpCostsUphill_TwoLevelsImpassable" methodname="StepCost_FlatAndDownAreFree_UpCostsUphill_TwoLevelsImpassable" classname="CastleArchitect.Tests.Pathfinding.PathfindingTests" runstate="Runnable" seed="1650505089" result="Passed" start-time="2026-12-14 10:54:15Z" end-time="2026-12-14 10:54:15Z" duration="0.000443" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1020" name="TwoLevelCliff_IsNotClimbed_WalkersTakeTheRamp" fullname="CastleArchitect.Tests.Pathfinding.PathfindingTests.TwoLevelCliff_IsNotClimbed_WalkersTakeTheRamp" methodname="TwoLevelCliff_IsNotClimbed_WalkersTakeTheRamp" classname="CastleArchitect.Tests.Pathfinding.PathfindingTests" runstate="Runnable" seed="398878442" result="Passed" start-time="2026-12-14 10:54:15Z" end-time="2026-12-14 10:54:15Z" duration="0.001060" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+          </test-suite>
+          <test-suite type="TestSuite" id="1135" name="Siege" fullname="CastleArchitect.Tests.Siege" runstate="Runnable" testcasecount="10" result="Passed" start-time="2026-12-14 10:54:15Z" end-time="2026-12-14 10:54:15Z" duration="0.011921" total="10" passed="10" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestFixture" id="1001" name="FlankingRuleTests" fullname="CastleArchitect.Tests.Siege.FlankingRuleTests" classname="CastleArchitect.Tests.Siege.FlankingRuleTests" runstate="Runnable" testcasecount="10" result="Passed" start-time="2026-12-14 10:54:15Z" end-time="2026-12-14 10:54:15Z" duration="0.011342" total="10" passed="10" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1010" name="BorderDistances_CountEdgeStepsToTheMapEdge" fullname="CastleArchitect.Tests.Siege.FlankingRuleTests.BorderDistances_CountEdgeStepsToTheMapEdge" methodname="BorderDistances_CountEdgeStepsToTheMapEdge" classname="CastleArchitect.Tests.Siege.FlankingRuleTests" runstate="Runnable" seed="36553461" result="Passed" start-time="2026-12-14 10:54:15Z" end-time="2026-12-14 10:54:15Z" duration="0.000583" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1007" name="DestroyedWall_RemovesTheBonus" fullname="CastleArchitect.Tests.Siege.FlankingRuleTests.DestroyedWall_RemovesTheBonus" methodname="DestroyedWall_RemovesTheBonus" classname="CastleArchitect.Tests.Siege.FlankingRuleTests" runstate="Runnable" seed="1163987911" result="Passed" start-time="2026-12-14 10:54:15Z" end-time="2026-12-14 10:54:15Z" duration="0.002540" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1011" name="FlankBonus_AddsItsFractionOfTheDamageOnlyWhenFlanked" fullname="CastleArchitect.Tests.Siege.FlankingRuleTests.FlankBonus_AddsItsFractionOfTheDamageOnlyWhenFlanked" methodname="FlankBonus_AddsItsFractionOfTheDamageOnlyWhenFlanked" classname="CastleArchitect.Tests.Siege.FlankingRuleTests" runstate="Runnable" seed="412743992" result="Passed" start-time="2026-12-14 10:54:15Z" end-time="2026-12-14 10:54:15Z" duration="0.000395" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1005" name="InLineTower_FlanksNone" fullname="CastleArchitect.Tests.Siege.FlankingRuleTests.InLineTower_FlanksNone" methodname="InLineTower_FlanksNone" classname="CastleArchitect.Tests.Siege.FlankingRuleTests" runstate="Runnable" seed="1582169053" result="Passed" start-time="2026-12-14 10:54:15Z" end-time="2026-12-14 10:54:15Z" duration="0.000697" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1002" name="ProjectingCornerTower_FlanksBothWalls" fullname="CastleArchitect.Tests.Siege.FlankingRuleTests.ProjectingCornerTower_FlanksBothWalls" methodname="ProjectingCornerTower_FlanksBothWalls" classname="CastleArchitect.Tests.Siege.FlankingRuleTests" runstate="Runnable" seed="1173787549" result="Passed" start-time="2026-12-14 10:54:15Z" end-time="2026-12-14 10:54:15Z" duration="0.000928" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1009" name="Reach_LimitsTheFlankedPoints" fullname="CastleArchitect.Tests.Siege.FlankingRuleTests.Reach_LimitsTheFlankedPoints" methodname="Reach_LimitsTheFlankedPoints" classname="CastleArchitect.Tests.Siege.FlankingRuleTests" runstate="Runnable" seed="1768871152" result="Passed" start-time="2026-12-14 10:54:15Z" end-time="2026-12-14 10:54:15Z" duration="0.001318" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1003" name="TowerBesideWallEnd_FlanksThatWallButNotTheOneItIsInLineWith" fullname="CastleArchitect.Tests.Siege.FlankingRuleTests.TowerBesideWallEnd_FlanksThatWallButNotTheOneItIsInLineWith" methodname="TowerBesideWallEnd_FlanksThatWallButNotTheOneItIsInLineWith" classname="CastleArchitect.Tests.Siege.FlankingRuleTests" runstate="Runnable" seed="176902197" result="Passed" start-time="2026-12-14 10:54:15Z" end-time="2026-12-14 10:54:15Z" duration="0.000967" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1006" name="TowerOnInnerFace_FlanksNone" fullname="CastleArchitect.Tests.Siege.FlankingRuleTests.TowerOnInnerFace_FlanksNone" methodname="TowerOnInnerFace_FlanksNone" classname="CastleArchitect.Tests.Siege.FlankingRuleTests" runstate="Runnable" seed="2141208511" result="Passed" start-time="2026-12-14 10:54:15Z" end-time="2026-12-14 10:54:15Z" duration="0.000653" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1004" name="TowerOnOuterFace_FlanksTheWall" fullname="CastleArchitect.Tests.Siege.FlankingRuleTests.TowerOnOuterFace_FlanksTheWall" methodname="TowerOnOuterFace_FlanksTheWall" classname="CastleArchitect.Tests.Siege.FlankingRuleTests" runstate="Runnable" seed="249767066" result="Passed" start-time="2026-12-14 10:54:15Z" end-time="2026-12-14 10:54:15Z" duration="0.000623" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1008" name="WalkerNextToFlankedWall_IsInTheApproachButOneFarAwayIsNot" fullname="CastleArchitect.Tests.Siege.FlankingRuleTests.WalkerNextToFlankedWall_IsInTheApproachButOneFarAwayIsNot" methodname="WalkerNextToFlankedWall_IsInTheApproachButOneFarAwayIsNot" classname="CastleArchitect.Tests.Siege.FlankingRuleTests" runstate="Runnable" seed="1991179989" result="Passed" start-time="2026-12-14 10:54:15Z" end-time="2026-12-14 10:54:15Z" duration="0.000655" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[Saving results to: C:/Users/Fewnz/AppData/LocalLow/DefaultCompany/CastleArchitect\TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

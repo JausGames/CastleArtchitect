@@ -218,7 +218,35 @@ namespace CastleArchitect.Siege
             public float pole_margin;
         }
 
-        [Serializable] private sealed class FileDto { public WalkerLook walker; public ShotLook shot; public DamageLook damage; public MarkLook marks; public RangeLook range; public PathPreviewLook path_preview; public KeepLook keep; }
+        /// <summary>
+        /// Automatic decor (story 030, art bible 1.3, 2.1, 4.4, 6): tower pennants, gatehouse banners, torches and toy trees.
+        /// Heights are in level heights (one block); distances are grid steps. Clamped to the limits in <c>SiegeLookData.md</c>.
+        /// </summary>
+        [Serializable]
+        public sealed class DecorLook
+        {
+            /// <summary>Shortest tower, in blocks, that flies a pennant.</summary>
+            public int banner_min_height;
+            /// <summary>Height of a tower pennant's pole, in level heights; stays below the keep's <c>pole_margin</c>.</summary>
+            public float pennant_height;
+            /// <summary>Minimum spacing of torches along a walkway run, in grid steps.</summary>
+            public int torch_every_points;
+            /// <summary>Grid steps a tree's cell corners keep from the castle outside courtyards.</summary>
+            public int tree_clearance;
+            /// <summary>Grid steps a tree's cell corners keep from the castle inside courtyards.</summary>
+            public int tree_courtyard_clearance;
+            /// <summary>Share of qualifying cells that start a clump of trees.</summary>
+            public float tree_clump_chance;
+            /// <summary>Tallest tree, in level heights.</summary>
+            public float tree_max_height;
+            /// <summary>Draw-call budget for all decor (AC-10).</summary>
+            public int decor_max_draw_calls;
+        }
+
+        [Serializable] private sealed class FileDto { public DecorLook decor; public WalkerLook walker; public ShotLook shot; public DamageLook damage; public MarkLook marks; public RangeLook range; public PathPreviewLook path_preview; public KeepLook keep; }
+
+        /// <summary>Automatic decor settings (story 030).</summary>
+        public DecorLook Decor { get; }
 
         /// <summary>The growing keep's silhouette settings (story 023).</summary>
         public KeepLook Keep { get; }
@@ -244,6 +272,7 @@ namespace CastleArchitect.Siege
         private SiegeLookSettings(FileDto file)
         {
             PathPreview = file.path_preview;
+            Decor = file.decor;
             Keep = file.keep;
             Walker = file.walker;
             Shot = file.shot;
@@ -256,13 +285,23 @@ namespace CastleArchitect.Siege
         public static SiegeLookSettings Parse(string json)
         {
             FileDto file = string.IsNullOrEmpty(json) ? null : JsonUtility.FromJson<FileDto>(json);
-            if (file == null || file.walker == null || file.shot == null || file.damage == null || file.marks == null || file.range == null || file.path_preview == null || file.keep == null)
-                throw new System.FormatException("SiegeLookData.json is empty or is missing the walker, shot, damage, marks, range, path_preview or keep group.");
+            if (file == null || file.walker == null || file.shot == null || file.damage == null || file.marks == null || file.range == null || file.path_preview == null || file.keep == null || file.decor == null)
+                throw new System.FormatException("SiegeLookData.json is empty or is missing the walker, shot, damage, marks, range, path_preview, keep or decor group.");
             // A storey shorter than nothing or taller than its level, or a step that closes the keep to a point, would break the stack.
             file.keep.storey_height = Mathf.Clamp(file.keep.storey_height, 0.05f, 1f);
             file.keep.step_inset = Mathf.Clamp(file.keep.step_inset, 0f, 0.5f);
             file.keep.cap_height = Mathf.Max(0f, file.keep.cap_height);
             file.keep.pole_margin = Mathf.Max(0f, file.keep.pole_margin);
+            // Story 030 limits (SiegeLookData.md): a value outside them is pulled back in.
+            DecorLook decor = file.decor;
+            decor.banner_min_height = Mathf.Clamp(decor.banner_min_height, 2, 6);
+            decor.pennant_height = Mathf.Clamp(decor.pennant_height, 0.3f, 0.9f);
+            decor.torch_every_points = Mathf.Clamp(decor.torch_every_points, 2, 8);
+            decor.tree_clearance = Mathf.Clamp(decor.tree_clearance, 1, 4);
+            decor.tree_courtyard_clearance = Mathf.Clamp(decor.tree_courtyard_clearance, 1, 3);
+            decor.tree_clump_chance = Mathf.Clamp(decor.tree_clump_chance, 0f, 0.5f);
+            decor.tree_max_height = Mathf.Clamp(decor.tree_max_height, 0.4f, 1.5f);
+            decor.decor_max_draw_calls = Mathf.Clamp(decor.decor_max_draw_calls, 8, 40);
             // Durations divide an age: a missing or zero key would turn the walker's pose into NaN.
             file.walker.fall_duration = Mathf.Max(MinimumDuration, file.walker.fall_duration);
             file.walker.hit_duration = Mathf.Max(MinimumDuration, file.walker.hit_duration);

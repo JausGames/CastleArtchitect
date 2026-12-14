@@ -63,7 +63,7 @@ namespace CastleArchitect.Siege
 
         // The grid points on the outline of the quads that lie wholly within `reach` edge steps of the keep: a thin closed
         // wall whatever the grid looks like. Lowest index first.
-        private static List<int> RingAround(QuadTopology topology, int keep, int reach)
+        internal static List<int> RingAround(QuadTopology topology, int keep, int reach)
         {
             var steps = new Dictionary<int, int> { { keep, 0 } };
             var frontier = new Queue<int>();

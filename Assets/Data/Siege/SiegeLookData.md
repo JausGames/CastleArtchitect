@@ -125,3 +125,18 @@ The growing keep (story 023, art bible 4.3): the keep's own block is drawn by th
 | `cap_height` | blocks | Height of the Verdigris cap on the top storey. |
 | `cap_overhang` | fraction | The cap's footprint is the top storey's (the keep block on a one-storey keep) times (1 + this). |
 | `pole_margin` | blocks | Height of the pennant pole above the highest of the keep top (cap included), any stack on the keep's point and the tallest tower top. |
+
+## decor
+
+Automatic decor (story 030, art bible 1.3, 2.1, 4.4, 6): pennants on tall towers, one banner per gatehouse, torches at gates and along reachable walkways, and clumps of toy trees. It is derived from the castle, never saved. Values outside the limits are pulled back in on load. Heights are in level heights (one block); distances are grid steps.
+
+| Key | Unit | Limits | Meaning |
+|---|---|---|---|
+| `banner_min_height` | blocks | 2 to 6 | Shortest tower that flies a pennant. |
+| `pennant_height` | level heights | 0.3 to 0.9 | Pole height of a tower pennant; keep it below the keep's `pole_margin` so the keep's pennant stays highest. |
+| `torch_every_points` | grid steps | 2 to 8 | Minimum spacing of torches along a reachable walkway run. |
+| `tree_clearance` | grid steps | 1 to 4 | Distance a tree's cell corners keep from any block, column, stair, gate or gatehouse outside courtyards. |
+| `tree_courtyard_clearance` | grid steps | 1 to 3 | The same distance inside a courtyard (ground cut off from the map edge by the castle). |
+| `tree_clump_chance` | 0 to 0.5 | 0 to 0.5 | Share of qualifying cells that start a clump of trees. |
+| `tree_max_height` | level heights | 0.4 to 1.5 | Tallest tree. |
+| `decor_max_draw_calls` | draw calls | 8 to 40 | Draw-call budget for all decor (checked by the story 030 validation). |

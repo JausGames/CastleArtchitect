@@ -49,6 +49,7 @@ namespace CastleArchitect.Siege
         private const string HouseRoofArgument = "--house-roof-demo";
         private const string HouseRoofCheckArgument = "--house-roof-check";
         private const string CutawayArgument = "--cutaway";
+        private const string DecorDemoArgument = "--decor-demo";
         private const float FarCameraDistance = 6f; // the far camera of art bible 3.3
 
         [SerializeField] private BlockPlacementController _placement;
@@ -56,6 +57,8 @@ namespace CastleArchitect.Siege
         [SerializeField] private TextAsset _waveData;
         [SerializeField] private Material _walkerMaterial;
         [SerializeField] private TextAsset _lookData;
+        [SerializeField] private Material _decorMaterial;
+        [SerializeField] private Material _decorGlowMaterial;
         [SerializeField] private PathfindingSettings _pathSettings = new PathfindingSettings();
 
         private PhaseMachine _phases;
@@ -95,6 +98,9 @@ namespace CastleArchitect.Siege
 
         /// <summary>The growing keep's storeys, cap and pennant pole geometry (story 023). Null until the castle exists.</summary>
         public KeepStoreyView KeepView { get; private set; }
+
+        /// <summary>The automatic decor: pennants, banners, torches and trees (story 030). Null until the castle exists.</summary>
+        public DecorView DecorView { get; private set; }
 
         /// <summary>The enemy path preview drawn during Build (story 014). Null until the castle exists.</summary>
         public PathPreviewView PathPreview { get; private set; }
@@ -158,8 +164,10 @@ namespace CastleArchitect.Siege
 
         /// <summary>Bind scene references when authoring a preview through Unity Editor APIs.</summary>
         public void Configure(BlockPlacementController placement, GridRenderer grid, TextAsset waveData,
-            Material walkerMaterial, TextAsset lookData)
+            Material walkerMaterial, TextAsset lookData, Material decorMaterial, Material decorGlowMaterial)
         {
+            _decorMaterial = decorMaterial;
+            _decorGlowMaterial = decorGlowMaterial;
             _lookData = lookData;
             _placement = placement;
             _grid = grid;
@@ -276,6 +284,8 @@ namespace CastleArchitect.Siege
             _health.KeepDestroyed += NotifyKeepDestroyed;
             KeepView = gameObject.AddComponent<KeepStoreyView>();
             KeepView.Begin(this, _grid);
+            DecorView = gameObject.AddComponent<DecorView>();
+            DecorView.Begin(this, _grid, _decorMaterial, _decorGlowMaterial);
             _spawner = new WaveSpawner(_waves.Walker, _look.Walker, _walkerMaterial, _grid.transform, _grid.Data,
                 () => _tracker.Current, OnStrike);
             _spawner.EnemyRemoved += (walker, reason) => { if (reason == WalkerRemoval.Killed) _walkersKilled++; };
@@ -327,6 +337,9 @@ namespace CastleArchitect.Siege
             // "--house-roof-demo single|gable|hip|l|t|wide-hip|wide-l|wide-t|wall|tower|height|colours|cutaway|damage|breach|wide-breach" stages story 022 evidence.
             for (int i = 0; i < args.Length - 1; i++)
                 if (args[i] == HouseRoofArgument) gameObject.AddComponent<HouseRoofDemoStage>().Begin(this, _grid, args[i + 1]);
+            // "--decor-demo build|near|gate|far|test|review|courtyard|cutaway|draws" stages story 030 evidence.
+            for (int i = 0; i < args.Length - 1; i++)
+                if (args[i] == DecorDemoArgument) gameObject.AddComponent<DecorDemoStage>().Begin(this, _grid, args[i + 1]);
             // "--house-roof-check play|load|wave --house-roof-check-out <absolute folder>" runs story 022's checks in the player.
             string roofCheckOut = null;
             for (int i = 0; i < args.Length - 1; i++)

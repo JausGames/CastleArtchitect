@@ -85,6 +85,13 @@ namespace CastleArchitect.Building
         public static bool IsBetweenGateWalls(VertexCastleState state, int vertex) =>
             TryFindGateWalls(state, new VertexAddress(vertex, 0), out _, out _);
 
+        /// <summary>
+        /// The two wall points that frame the gate or gatehouse at ground point <paramref name="vertex"/> (story 030 decor): the
+        /// same pair <see cref="Classify"/> uses. False when the empty ground point is not between two gate walls. Changes no rule.
+        /// </summary>
+        public static bool TryGetGateWalls(VertexCastleState state, int vertex, out int wallA, out int wallB) =>
+            TryFindGateWalls(state, new VertexAddress(vertex, 0), out wallA, out wallB);
+
         // A wall side ends in a tower: the wall point is tower masonry, or so is a ground block next to it (not the gate).
         private static bool HasTowerOnBothSides(VertexCastleState state, int gate, int wallA, int wallB, out int towerA,
             out int towerB) =>

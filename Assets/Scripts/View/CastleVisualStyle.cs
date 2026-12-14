@@ -67,6 +67,8 @@ namespace CastleArchitect.View
         internal static Material Recess => ColorMaterial("Recess", Palette.Recess);
         internal static Material Core => ColorMaterial("Kiln Core", Palette.KilnCore);
         internal static Material Verdigris => ColorMaterial("Verdigris", Palette.Verdigris);
+        /// <summary>The shared beveled unit box mesh, for decor (story 030).</summary>
+        internal static Mesh BoxMesh => BeveledBox;
 
         /// <summary>The Test-only crack rim material, glowing at <paramref name="intensity"/> times its colour.</summary>
         internal static Material CrackRim(float intensity)

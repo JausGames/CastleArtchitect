@@ -1,0 +1,5 @@
+[decor-demo] draw calls in Test: last pair 1163 with decor, 1157 without; decor adds 12 (median of 40), budget 16; recorder valid True
+[decor-demo] draw calls in Test: last pair 1163 with decor, 1153 without; decor adds 13 (median of 40), budget 16; recorder valid True
+[decor-demo] draw calls in Test: last pair 1174 with decor, 1155 without; decor adds 14 (median of 40), budget 16; recorder valid True
+[decor-demo] draw calls in Test: last pair 1158 with decor, 1143 without; decor adds 11 (median of 40), budget 16; recorder valid True
+[decor-demo] draw calls in Test: last pair 1161 with decor, 1157 without; decor adds 12 (median of 40), budget 16; recorder valid True
