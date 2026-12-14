@@ -34,6 +34,7 @@ namespace CastleArchitect.Building
         private readonly int[,] _neighbors;
         private readonly List<int>[] _vertexQuads;
         private readonly bool[] _border;
+        private readonly int[][] _vertexNeighbors;
 
         /// <summary>Number of quads in the source grid.</summary>
         public int QuadCount => _grid.Quads.Count;
@@ -48,6 +49,7 @@ namespace CastleArchitect.Building
             _neighbors = new int[grid.Quads.Count, 4];
             _vertexQuads = new List<int>[grid.Vertices.Count];
             _border = new bool[grid.Vertices.Count];
+            _vertexNeighbors = new int[grid.Vertices.Count][];
             for (int i = 0; i < _vertexQuads.Length; i++) _vertexQuads[i] = new List<int>();
 
             var edgeOwners = new Dictionary<long, KeyValuePair<int, int>>();
@@ -89,9 +91,13 @@ namespace CastleArchitect.Building
         /// The vertices joined to <paramref name="vertex"/> by a grid edge, in cyclic order around it (story 033). Found by
         /// walking the incident quads across their shared edges, so it is exact on skewed quads. An interior vertex gives a
         /// closed ring (valence-many entries, last is adjacent to first); a border vertex gives an open chain (valence + 1
-        /// entries, first and last are not adjacent). The direction of travel follows the first incident quad.
+        /// entries, first and last are not adjacent). The direction of travel follows the first incident quad. The array is worked
+        /// out once per vertex and shared: copy it before changing it.
         /// </summary>
-        public int[] GetVertexNeighbors(int vertex)
+        public int[] GetVertexNeighbors(int vertex) =>
+            _vertexNeighbors[vertex] ?? (_vertexNeighbors[vertex] = FindVertexNeighbors(vertex));
+
+        private int[] FindVertexNeighbors(int vertex)
         {
             IReadOnlyList<int> quads = _vertexQuads[vertex];
             int count = quads.Count;

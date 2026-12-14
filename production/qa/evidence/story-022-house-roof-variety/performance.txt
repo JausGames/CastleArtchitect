@@ -1,0 +1,11 @@
+Story 022 AC-8, same machine, same warped 25x25 grid, same 100-point filled stroke (VertexCastleState.ApplyEdits: solve and redraw).
+Each figure is the median of 25 strokes in one Unity batch run. Five runs of each, alternating.
+
+Pre-022 baseline (checkout of commit 79950ff): 13.54, 14.14, 14.37, 14.36, 13.79 ms; median 14.14 ms
+This revision, roofs on:                       13.25, 12.93, 13.66, 13.42, 12.98 ms; median 13.25 ms
+Change: 13.25 / 14.14 - 1 = -6.3% (limit +10%): met
+
+How: the roofs themselves cost about 2 ms of the stroke. QuadTopology.GetVertexNeighbors, which shape classification calls for
+every point, now works its answer out once per point, and that saves slightly more than the roofs cost.
+Against this revision with the roof view switched off, the roofs add 17% to 23% to the stroke and 25% to 37% to the redraw part.
+That comparison is printed by "Castle Architect/Building/Validate House Roof Timing", which overwrites this file.

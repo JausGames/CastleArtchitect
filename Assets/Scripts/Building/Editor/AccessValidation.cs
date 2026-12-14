@@ -626,6 +626,24 @@ namespace CastleArchitect.Building.Editor
                 PointsWith(cut, 0) + " " + (cut[V(4, 4)].bounds.max.y <= block + 0.001f));
         }
 
+        // A fresh view knows nothing of the siege, so it draws crenels on a Wall that still carries a roof from before it (story 022).
+        // The live view has to draw none there, and exactly what the fresh one does at every other point.
+        private static bool MatchesFresh(DualCastleView view, VertexCastleState castle, GridData grid, ref int underRuins)
+        {
+            var roofs = (DualHouseRoofView)typeof(DualCastleView)
+                .GetField("_houseRoofs", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(view);
+            Dictionary<int, Mesh> live = DrawnBy(view), fresh = Draw(castle, grid, false);
+            foreach (int point in live.Keys.Union(fresh.Keys).ToList())
+            {
+                if (!Enumerable.Range(0, castle.LevelCap).Any(level => roofs.IsUnderRuin(point, level))) continue;
+                if (live.TryGetValue(point, out Mesh mesh) && mesh.GetIndexCount(0) > 0) return false;
+                underRuins++;
+                live.Remove(point);
+                fresh.Remove(point);
+            }
+            return Describe(live) == Describe(fresh);
+        }
+
         // One view bound before 400 edits, undos, redos and sieges has to show after each what a fresh view shows (AC-5).
         private static void CheckViewFollows()
         {
@@ -636,7 +654,7 @@ namespace CastleArchitect.Building.Editor
             for (int step = 0; step < reach; step++)
                 points = points.Concat(points.SelectMany(point => castle.Topology.GetVertexNeighbors(point))).Distinct().ToList();
             var random = new System.Random(20);
-            int wrong = 0, changes = 0;
+            int wrong = 0, changes = 0, underRuins = 0;
             string before = null;
             UnityEngine.Debug.unityLogger.logEnabled = false; // the view's Destroy calls complain outside Play mode
             DualCastleView view = BindView(castle, grid, false, int.MaxValue);
@@ -653,11 +671,11 @@ namespace CastleArchitect.Building.Editor
                     castle.BeginSiege();
                     castle.BreakStair(castle.Stairs.First().Point);
                     castle.TryDemolish(at);
-                    if (Describe(DrawnBy(view)) != Describe(Draw(castle, grid, false))) wrong++;
+                    if (!MatchesFresh(view, castle, grid, ref underRuins)) wrong++;
                     castle.EndSiege();
                 }
                 string now = Describe(DrawnBy(view));
-                if (now != Describe(Draw(castle, grid, false))) wrong++;
+                if (!MatchesFresh(view, castle, grid, ref underRuins)) wrong++;
                 if (now != before) changes++;
                 before = now;
             }
@@ -665,6 +683,8 @@ namespace CastleArchitect.Building.Editor
             UnityEngine.Debug.unityLogger.logEnabled = true;
             Check("a view that followed " + actions + " edits, undos, redos and sieges (" + changes +
                 " changed what it draws): times it differed from a fresh view", 0, wrong);
+            Check("some of those views had a walkway under a roof the siege left standing (story 022), drawn without crenels", true,
+                underRuins > 0);
 
             // A tower at one corner reaches the whole ring, so the opposite corner gets its crenels too, and loses them on undo.
             castle = NoRoomCastle();

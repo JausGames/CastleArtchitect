@@ -169,6 +169,8 @@ namespace CastleArchitect.DualGrid
     {
         [SerializeField] private DualCastleLook _look = new DualCastleLook();
 
+        [SerializeField] private DualHouseRoofTuning _roofTuning = new DualHouseRoofTuning();
+
         [Tooltip("Authored wall modules (story 041); null draws every wall procedurally.")]
         [SerializeField] private DualWallModuleSet _wallModules;
 
@@ -220,6 +222,7 @@ namespace CastleArchitect.DualGrid
         private readonly Dictionary<DualCellAddress, CellObject> _cells = new Dictionary<DualCellAddress, CellObject>();
         private readonly Dictionary<int, Material> _materials = new Dictionary<int, Material>();
         private readonly HashSet<DualCellAddress> _pending = new HashSet<DualCellAddress>();
+        private readonly HashSet<int> _roofDirtyPoints = new HashSet<int>();
         private readonly List<Vector3> _vertices = new List<Vector3>();
         private readonly List<int>[] _quarterTriangles =
             { new List<int>(), new List<int>(), new List<int>(), new List<int>() };
@@ -239,12 +242,23 @@ namespace CastleArchitect.DualGrid
         private Material _keepMaterial;
         private float _levelHeight;
         private int _drawnCut = int.MaxValue;
+        private DualHouseRoofView _houseRoofs;
 
         /// <summary>The cutaway view's state (story 025). View only: it never changes the castle.</summary>
         public CutawayState Cutaway { get; } = new CutawayState();
 
         /// <summary>The material of the cut level's flat caps; available once bound.</summary>
         public Material CutCapMaterial => MaterialFor(CutCapKey);
+
+        /// <summary>The height of the roof surface above the top of a block that carries a roof (story 022); false when it carries none.</summary>
+        public bool TryGetRoofRise(VertexAddress block, out float rise)
+        {
+            rise = 0f;
+            return _houseRoofs != null && _houseRoofs.TryGetRise(block, out rise);
+        }
+
+        /// <summary>Elapsed time of the last pending-cell and roof redraw, for same-scene stroke comparisons.</summary>
+        public double LastRedrawMilliseconds { get; private set; }
 
         /// <summary>
         /// Start following <paramref name="state"/> and draw what it already holds. The view becomes a child of
@@ -262,6 +276,7 @@ namespace CastleArchitect.DualGrid
             foreach (BlockDefinition definition in palette.Definitions)
                 if (!definition.IsKeep) { _blockTemplate = definition.Material; break; }
             transform.SetParent(gridTransform, false);
+            _houseRoofs = new DualHouseRoofView(grid, state, transform, _blockTemplate, _roofTuning, levelHeight);
             _state.ShapesAffected += OnShapesAffected;
             _state.CellsChanged += OnCellsChanged;
             Cutaway.Changed += OnCutawayChanged;
@@ -296,6 +311,7 @@ namespace CastleArchitect.DualGrid
             foreach (GatehouseObject gatehouse in _gatehouses.Values) Destroy(gatehouse.Mesh);
             foreach (GatehouseObject flare in _batters.Values) Destroy(flare.Mesh);
             foreach (GatehouseObject access in _accessObjects.Values) Destroy(access.Mesh);
+            _houseRoofs?.Dispose();
             foreach (Material material in _materials.Values)
                 if (material != _keepMaterial) Destroy(material); // the keep material is the palette's shared asset
         }
@@ -306,6 +322,7 @@ namespace CastleArchitect.DualGrid
         {
             foreach (int vertex in vertices)
             {
+                _roofDirtyPoints.Add(vertex);
                 _pendingGatehouses.Add(vertex);
                 _pendingAccess.Add(vertex); // crenels and doors read their point's top and the neighbours at its level
                 _pendingBatters.Add(vertex); // a flare reads its point's stack and the emptiness and gates of its neighbours
@@ -327,6 +344,7 @@ namespace CastleArchitect.DualGrid
                 // A flare reads its neighbours' columns, and a column change names cells but no affected vertices (story 019).
                 foreach (int corner in _grid.Quads[address.QuadIndex])
                 {
+                    _roofDirtyPoints.Add(corner);
                     if (address.Level == 0) _pendingBatters.Add(corner);
                     _pendingAccess.Add(corner); // crenels read their neighbours' columns
                 }
@@ -376,15 +394,24 @@ namespace CastleArchitect.DualGrid
 
         private void RebuildPending()
         {
+            var redrawClock = System.Diagnostics.Stopwatch.StartNew();
             foreach (DualCellAddress address in _pending) Rebuild(address);
             _pending.Clear();
+            // A point under a broken roof can turn into a Wall, but shows the roof and no crenels: both change together (story 022).
+            int roofPoints = _roofDirtyPoints.Count;
+            _houseRoofs?.UpdateRuins(_roofDirtyPoints);
+            if (_roofDirtyPoints.Count != roofPoints) _pendingAccess.UnionWith(_roofDirtyPoints);
             foreach (int vertex in _pendingGatehouses) RefreshGatehouse(vertex);
             _pendingGatehouses.Clear();
             foreach (int vertex in _pendingBatters) RefreshBatter(vertex);
             _pendingBatters.Clear();
             foreach (int vertex in _pendingAccess) RefreshAccess(vertex);
             _pendingAccess.Clear();
+            _houseRoofs?.Rebuild(Cutaway.HiddenAbove, _roofDirtyPoints);
+            _roofDirtyPoints.Clear();
             _drawnAccess = _state.Access;
+            redrawClock.Stop();
+            LastRedrawMilliseconds = redrawClock.Elapsed.TotalMilliseconds;
         }
 
         // Draws, updates or removes what the access rule adds at a point (story 020). The cutaway hides crenels from their own
@@ -403,7 +430,8 @@ namespace CastleArchitect.DualGrid
                 var top = new VertexAddress(vertex, run.Level);
                 _state.TryGetBlock(top, out BlockRecord record);
                 crenelKey = ((int)DrawnShape(top) << 8) | record.ColorIndex;
-                if (run.Reachable && run.Level < Cutaway.HiddenAbove) AddCrenels(top);
+                if (run.Reachable && run.Level < Cutaway.HiddenAbove &&
+                    (_houseRoofs == null || !_houseRoofs.IsUnderRuin(vertex, run.Level))) AddCrenels(top);
                 foreach (AccessDoor door in run.Doors)
                     if (door.Walkway == vertex) AddTowerDoor(door, run.Level);
             }

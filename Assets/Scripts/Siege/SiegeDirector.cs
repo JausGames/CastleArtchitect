@@ -46,6 +46,8 @@ namespace CastleArchitect.Siege
         private const string KeepDemoArgument = "--keep-demo";
         private const string KeepValidateArgument = "--keep-validate";
         private const string WallWalkArgument = "--wall-walk-demo";
+        private const string HouseRoofArgument = "--house-roof-demo";
+        private const string HouseRoofCheckArgument = "--house-roof-check";
         private const string CutawayArgument = "--cutaway";
         private const float FarCameraDistance = 6f; // the far camera of art bible 3.3
 
@@ -322,6 +324,16 @@ namespace CastleArchitect.Siege
             // "--wall-walk-demo ring|tower|noroom" (story 020).
             for (int i = 0; i < args.Length - 1; i++)
                 if (args[i] == WallWalkArgument) gameObject.AddComponent<WallWalkDemoStage>().Begin(this, _grid, args[i + 1]);
+            // "--house-roof-demo single|gable|hip|l|t|wide-hip|wide-l|wide-t|wall|tower|height|colours|cutaway|damage|breach|wide-breach" stages story 022 evidence.
+            for (int i = 0; i < args.Length - 1; i++)
+                if (args[i] == HouseRoofArgument) gameObject.AddComponent<HouseRoofDemoStage>().Begin(this, _grid, args[i + 1]);
+            // "--house-roof-check play|load|wave --house-roof-check-out <absolute folder>" runs story 022's checks in the player.
+            string roofCheckOut = null;
+            for (int i = 0; i < args.Length - 1; i++)
+                if (args[i] == HouseRoofCheckStage.OutArgument) roofCheckOut = args[i + 1];
+            for (int i = 0; i < args.Length - 1; i++)
+                if (args[i] == HouseRoofCheckArgument && roofCheckOut != null)
+                    gameObject.AddComponent<HouseRoofCheckStage>().Begin(this, _grid, args[i + 1], roofCheckOut);
             // "--cutaway <level>" (story 025): start with the view cut at that level, counted from 1 like the HUD.
             for (int i = 0; i < args.Length - 1; i++)
             {

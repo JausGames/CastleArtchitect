@@ -83,6 +83,9 @@ namespace CastleArchitect.Building
         /// <summary>The material of the cutaway's flat caps; available once the scene has started.</summary>
         public Material CutCapMaterial => _castleView.CutCapMaterial;
 
+        /// <summary>How high the roof stands over the top of a block that carries one (<see cref="DualCastleView.TryGetRoofRise"/>).</summary>
+        public bool TryGetRoofRise(VertexAddress block, out float rise) => _castleView.TryGetRoofRise(block, out rise);
+
         /// <summary>
         /// Grid-local height of the cut plane at a grid point: the top of the cut level there, or infinity with no cut.
         /// </summary>

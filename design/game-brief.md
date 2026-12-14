@@ -45,7 +45,7 @@ Stories 014–030 in `production/epics/castle-architect/`. Each one ties the bui
 17. Battered bases: tall walls need a flared base or a thicker footprint (story 019)
 18. Wall-walk access: stairs and tower doors reach every walkway (story 020)
 19. Wall-top defences: arrow slits, hoardings, machicolations (story 021)
-20. House and roof variety: hipped/gabled from footprint, chimneys, house styles (story 022)
+20. House and roof variety: hipped/gabled forms and chimneys from classified House footprints (story 022); context-driven house styles (follow-on story, ID to assign)
 21. [x] A keep that grows with the castle (story 023)
 
 *Tool completeness*

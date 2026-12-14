@@ -60,6 +60,7 @@ namespace CastleArchitect.Building
         private Dictionary<VertexAddress, Change> _strokeChanges;
         private VertexAddress _keepVertex;
         private bool _deferEvents;
+        private readonly HashSet<VertexAddress> _demolished = new HashSet<VertexAddress>();
 
         /// <summary>Raised after a placement, removal, undo, redo or restore changes blocks (pathfinding, UI).</summary>
         public event Action StateChanged;
@@ -201,6 +202,15 @@ namespace CastleArchitect.Building
             copy.Restore(Capture());
             return copy.TryPlace(vertex, typeId, colorIndex) ? copy : null;
         }
+
+        /// <summary>
+        /// Where <see cref="TryDemolish"/> took a block that nobody has built again, until <see cref="Restore"/>. Views read it to
+        /// tell siege damage from the player's own edits (story 022); it is never saved or in undo.
+        /// </summary>
+        public IReadOnlyCollection<VertexAddress> Demolished => _demolished;
+
+        /// <summary>Whether <see cref="Demolished"/> holds the address.</summary>
+        public bool IsDemolished(VertexAddress vertex) => _demolished.Contains(vertex);
 
         /// <summary>The keep's current vertex address.</summary>
         public VertexAddress KeepVertex => _keepVertex;
@@ -452,6 +462,7 @@ namespace CastleArchitect.Building
         {
             Command command = BuildRemoveCommand(vertex);
             if (command == null) return false;
+            _demolished.Add(vertex);
             Apply(command, true);
             return true;
         }
@@ -541,6 +552,7 @@ namespace CastleArchitect.Building
         {
             if (snapshot == null) throw new ArgumentNullException(nameof(snapshot));
             EndStroke();
+            _demolished.Clear();
             // Restoring the snapshot brings the castle, its columns and its stairs back: the siege's frozen and broken ones are forgotten.
             bool wasSiege = _siegeColumns != null || _brokenColumns.Count > 0;
             ForgetSiege();
@@ -599,6 +611,7 @@ namespace CastleArchitect.Building
                 if (desired.HasValue)
                 {
                     _blocks[change.Vertex] = desired.Value;
+                    _demolished.Remove(change.Vertex);
                     if (desired.Value.TypeId == _keepTypeId) _keepVertex = change.Vertex;
                 }
                 else _blocks.Remove(change.Vertex);

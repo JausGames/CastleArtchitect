@@ -40,7 +40,7 @@ The MVP items of the brief, in its build order (stories 001–013), then the bri
 | 019 | Battered bases: tall walls need a wider footing | Logic | Complete | N/A |
 | 020 | Wall-walk access: stairs and tower doors | Integration | Complete | N/A |
 | 021 | Wall-top defences: arrow slits, hoardings, machicolations | Visual/Feel | Superseded (re-plan) | N/A |
-| 022 | House and roof variety | Visual/Feel | Draft (re-plan) | N/A |
+| 022 | House and roof variety | Visual/Feel | Complete | N/A |
 | 023 | A keep that grows with the castle | Integration | Ready (retarget) | N/A |
 | 024 | Painting tools: line, box, fill, mirror, eyedropper, copy/paste | Integration | Superseded by story 038 | N/A |
 | 025 | Cutaway view by level | UI | Complete | N/A |

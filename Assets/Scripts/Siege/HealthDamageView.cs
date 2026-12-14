@@ -24,6 +24,10 @@ namespace CastleArchitect.Siege
         private const float PennantFlagHeight = 0.28f;
         private const float PennantHighest = 0.84f;
         private const float PennantLowest = 0.16f;
+        // Holes in a roof (story 022), as fractions of the point's shortest edge: their size, and how far they sit from the point.
+        private const float RoofHoleSize = 0.17f;
+        private const float RoofHoleReach = 0.15f;
+        private const int ChipRoofHoles = 2, CrackRoofHoles = 4;
 
         [SerializeField] private SiegeDirector _director;
         [SerializeField] private GridRenderer _grid;
@@ -37,6 +41,8 @@ namespace CastleArchitect.Siege
         private readonly Dictionary<VertexAddress, GameObject> _marks = new Dictionary<VertexAddress, GameObject>();
         // Whether each mark was drawn on a battered base (story 019).
         private readonly Dictionary<VertexAddress, bool> _drawnBattered = new Dictionary<VertexAddress, bool>();
+        // The roof height each mark was drawn on, 0 for a block without a roof (story 022).
+        private readonly Dictionary<VertexAddress, float> _drawnRoof = new Dictionary<VertexAddress, float>();
 
         /// <summary>Bind scene references when authoring a preview through Unity Editor APIs.</summary>
         public void Configure(SiegeDirector director, GridRenderer grid)
@@ -80,12 +86,16 @@ namespace CastleArchitect.Siege
         {
             UpdatePennant(_director.Placement.VertexState.KeepVertex);
             foreach (VertexAddress vertex in new List<VertexAddress>(_marks.Keys))
-                if (vertex.Level == 0 && _drawnBattered.TryGetValue(vertex, out bool drawn) && drawn != IsBatteredNow(vertex))
+                if ((vertex.Level == 0 && _drawnBattered.TryGetValue(vertex, out bool drawn) && drawn != IsBatteredNow(vertex)) ||
+                    (_drawnRoof.TryGetValue(vertex, out float roof) && !Mathf.Approximately(roof, RoofRiseNow(vertex))))
                     Refresh(vertex);
         }
 
         private bool IsBatteredNow(VertexAddress vertex) =>
             vertex.Level == 0 && _director.Placement.VertexState.IsBattered(vertex.VertexIndex);
+
+        private float RoofRiseNow(VertexAddress vertex) =>
+            _director.Placement.TryGetRoofRise(vertex, out float rise) ? rise : 0f;
 
         // Story 025: marks and the pennant above the cut are hidden with what they stand on.
         private void OnCutawayChanged()
@@ -152,6 +162,7 @@ namespace CastleArchitect.Siege
                 Destroy(old);
                 _marks.Remove(vertex);
                 _drawnBattered.Remove(vertex);
+                _drawnRoof.Remove(vertex);
             }
             DamageTier tier = _health.TierAt(vertex);
             if (tier == DamageTier.None) return;
@@ -164,6 +175,8 @@ namespace CastleArchitect.Siege
             mark.transform.localPosition = new Vector3(centre.x, LevelBottom(vertex), centre.y);
             _marks.Add(vertex, mark);
             _drawnBattered[vertex] = IsBatteredNow(vertex);
+            float roofRise = RoofRiseNow(vertex);
+            _drawnRoof[vertex] = roofRise;
 
             // The side the attack came from; a point nothing struck (staged damage) gets a stable pseudo-random side.
             Vector2 from;
@@ -193,8 +206,25 @@ namespace CastleArchitect.Siege
                 DrawShards(mark.transform, face, shortest, height);
                 DrawChunks(mark.transform, vertex, angle, _look.crack_chunk_count, shortest, 0);
             }
+            if (roofRise > 0f && tier != DamageTier.Breach)
+                DrawRoofHoles(mark.transform, vertex, tier == DamageTier.Chip ? ChipRoofHoles : CrackRoofHoles, shortest, height + roofRise);
             CastleArchitect.View.GradeExempt.Assign(mark); // damage keeps its colour in Lose (art bible 2.5)
             mark.SetActive(vertex.Level <= _cutaway.HiddenAbove);
+        }
+
+        // Kiln Core showing through the roof around its highest place over the point: the roof hides the top of the block, where a
+        // crack would show its shards.
+        private void DrawRoofHoles(Transform parent, VertexAddress vertex, int count, float shortest, float roofTop)
+        {
+            float size = shortest * RoofHoleSize;
+            for (int i = 0; i < count; i++)
+            {
+                float turn = 360f * (i + 0.5f * CastleVisualStyle.EdgeVariant(vertex.VertexIndex, i + 112, vertex.Level, 100) / 100f) / count;
+                Vector3 offset = Quaternion.Euler(0f, turn, 0f) * Vector3.forward * (shortest * RoofHoleReach);
+                GameObject hole = CastleVisualStyle.Box(parent, "Roof hole", offset + Vector3.up * (roofTop - size * 0.35f),
+                    new Vector3(size, size, size), CastleVisualStyle.Core, true);
+                hole.transform.localRotation = Quaternion.Euler(0f, turn, 0f);
+            }
         }
 
         // Faces 0..3 are +x, +z, -x, -z.
