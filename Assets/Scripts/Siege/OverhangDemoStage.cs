@@ -11,7 +11,7 @@ namespace CastleArchitect.Siege
 {
     /// <summary>
     /// Screenshot aid for story 040 (AC-12), started by <see cref="SiegeDirector"/> for
-    /// <c>--overhang-demo bridge|overhang|aqueduct|collapse</c>. Builds the layout through the normal edit path
+    /// <c>--overhang-demo bridge|bridge-below|overhang|aqueduct|collapse</c> (story 043: <c>bridge-below</c> looks up at the span from the ground, which the orbit camera cannot). Builds the layout through the normal edit path
     /// (<see cref="VertexCastleState.ApplyEdits"/>, so the support rule applies) and frames the orbit camera on it.
     /// With <c>--siege-phase test</c> the wave starts after the layout stands; <c>collapse</c> starts a wave itself after a
     /// delay and destroys one ground column through the health model, so the blocks it held fall.
@@ -26,6 +26,7 @@ namespace CastleArchitect.Siege
         private const float CollapseDelaySeconds = 2f;
         private const int BridgePathIndex = 5;     // path step the bridge crosses: walkers arrive within seconds
         private const float SideOnYaw = 0f;
+        private const float BelowCameraDistance = 1.1f, BelowCameraHeight = 0.1f, BelowLookHeight = 0.45f; // bridge-below
         private const float CameraYaw = 25f, CameraPitch = 35f, CameraDistance = 7f;
 
         private SiegeDirector _director;
@@ -35,6 +36,7 @@ namespace CastleArchitect.Siege
         /// <summary>Stage <paramref name="demo"/>; <paramref name="startWave"/> starts a wave once the layout stands.</summary>
         public void Begin(SiegeDirector director, string demo, bool startWave)
         {
+            Application.runInBackground = true; // a capture must not wait for its window to get the focus
             _director = director;
             _demo = demo;
             _startWave = startWave;
@@ -55,7 +57,8 @@ namespace CastleArchitect.Siege
             float yaw = CameraYaw, pitch = CameraPitch, distance = CameraDistance;
             switch (_demo)
             {
-                case "bridge": focus = StageBridge(castle, data, typeId, edits); pitch = 20f; distance = 3.5f; break;
+                case "bridge":
+                case "bridge-below": focus = StageBridge(castle, data, typeId, edits); pitch = 20f; distance = 3.5f; break;
                 case "aqueduct":
                     focus = StageSpan(castle, data, typeId, edits, keep, AqueductRowOffset, AqueductPoints, 3);
                     yaw = SideOnYaw; pitch = 15f; distance = 9f;
@@ -69,6 +72,7 @@ namespace CastleArchitect.Siege
             Debug.Log("[overhang-demo] " + _demo + ": " + changed + " of " + edits.Count + " edits applied, " +
                 castle.Columns.Count + " columns standing");
             Frame(focus, yaw, pitch, distance);
+            if (_demo == "bridge-below") LookUpAtSpan();
             if (_demo == "collapse")
             {
                 yield return new WaitForSeconds(CollapseDelaySeconds);
@@ -128,7 +132,7 @@ namespace CastleArchitect.Siege
             }
         }
 
-        private Vector2 _underPoint;
+        private Vector2 _underPoint, _underAlong;
         private float _underRadius;
 
         // Two one-level towers across an early point of the enemy path (walkers get there within seconds), joined by a
@@ -147,6 +151,7 @@ namespace CastleArchitect.Siege
             for (int i = left.Count - 1; i >= 1; i--) line.Add(left[i]);
             line.AddRange(right);
             _underPoint = at;
+            _underAlong = along.normalized;
             _underRadius = EdgeLength(castle, data, atVertex) * 0.6f;
             edits.Add(VertexEdit.Place(new VertexAddress(line[0], 0), typeId, 0));
             edits.Add(VertexEdit.Place(new VertexAddress(line[line.Count - 1], 0), typeId, 0));
@@ -224,6 +229,17 @@ namespace CastleArchitect.Siege
                 if (distance < bestDistance) { bestDistance = distance; best = vertex; }
             }
             return best;
+        }
+
+        // Puts the camera on the ground beside the span, looking up at its underside.
+        private void LookUpAtSpan()
+        {
+            var orbit = FindFirstObjectByType<OrbitCamera>();
+            orbit.enabled = false;
+            Transform board = FindFirstObjectByType<GridRenderer>().transform;
+            Vector2 eye = _underPoint + _underAlong * BelowCameraDistance;
+            orbit.transform.position = board.TransformPoint(new Vector3(eye.x, BelowCameraHeight, eye.y));
+            orbit.transform.LookAt(board.TransformPoint(new Vector3(_underPoint.x, BelowLookHeight, _underPoint.y)));
         }
 
         private void Frame(Vector2 centre, float yaw, float pitch, float distance)

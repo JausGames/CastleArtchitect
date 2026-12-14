@@ -2,7 +2,7 @@
 
 > **Status**: Draft
 > **Owned By**: art-director
-> **Last Updated**: 2026-12-13 — §8.1 and new §8.4 amended for authored wall modules (story 042); approved by the owner. Earlier: 2026-12-02, building-tool expansion (stories 014, 021, 022, 028, 029, 030)
+> **Last Updated**: 2026-12-14 — §8.4 extended to stacked walls and undersides (story 043); look approved by the owner. Earlier: 2026-12-13, §8.1 and new §8.4 for authored wall modules (story 042); 2026-12-02, building-tool expansion (stories 014, 021, 022, 028, 029, 030)
 > **Art Director Sign-Off (AD-ART-BIBLE)**: SKIPPED 2026-11-30 — solo mode
 
 `/art-bible` writes these nine sections in this order and replaces each
@@ -309,8 +309,8 @@ holding its placeholder is incomplete; a later run fills only those.
 - **Constrained standard:** baked or vertex-colour AO, colour grading and bloom only; no SSAO, no vignette.
 - **Decision (2026-11-30, by the project owner):** document both. Build to the ideal standard; once a minimum-spec machine is profiled, drop to the constrained standard per state wherever the 16.6 ms frame budget is exceeded. Per-state mood must still read under the constrained standard through sun angle, light temperature and grading alone.
 
-### 8.4 Wall modelling sheet (story 042)
-Starting values, to be judged in the story 042 proof. Bevel size and course depth stay adjustable in the Blender script. Grid cells are irregular, so horizontal sizes vary a little from cell to cell.
+### 8.4 Wall modelling sheet (stories 042 and 043)
+Values approved by the owner: one-block walls in story 042, every height in story 043. Bevel size and course depth stay adjustable in the Blender script. Grid cells are irregular, so horizontal sizes vary a little from cell to cell.
 
 | Item | Value | Why |
 |---|---|---|
@@ -318,6 +318,9 @@ Starting values, to be judged in the story 042 proof. Bevel size and course dept
 | Bevel | About 0.05 units (14% of level height) | Above the 8% minimum and equal to the 0.05 minimum feature size (§3.1) |
 | Stone courses | Two per level, separated by one modelled groove | Lines up with the half-height modules |
 | Groove | 0.05 units wide, shallow | Readable without breaking the outline (§3.1) |
+| Joint between levels | Same groove, half on each block, where both wall faces line up; otherwise a sharp joint | Keeps stone courses equal from bottom to top |
+| Underside over air | Flat, with the same bevel as the top edge (bridges, overhangs, piers) | Reads as one moulded block from every side |
+| Foot on the ground | Sharp, no bevel | The wall sits flat on the board |
 | Vertical stone joints | None in the proof | They add seams to line up; decide after seeing the courses |
 | Triangles | Up to 200 per half-height module | Keeps the limit of 400 per full-height module |
 | Colour | Kiln Stone (§4.1), no textures | The module loader does not read UVs yet |

@@ -53,7 +53,7 @@ namespace CastleArchitect.DualGrid
         /// As the per-quarter overload, but a quarter in <paramref name="wallQuarters"/> takes its roof, underside and
         /// open side faces from its authored module in <paramref name="modules"/> (story 041, spec
         /// <c>authored-wall-modules-2026-12-05.md</c>) as a bottom and a top half-height piece chosen by
-        /// <see cref="WallPieceSelector"/> (story 042). A quarter with a missing piece or a stacked one, quarters of other shapes,
+        /// <see cref="WallPieceSelector"/> (story 042). A quarter standing on air (story 043 slice 1), quarters of other shapes,
         /// border walls and ground-step walls stay procedural. With <paramref name="modules"/> null or
         /// <see cref="DualWallModuleSet.UseAuthoredWall"/> off the output equals the per-quarter overload's.
         /// </summary>
@@ -63,13 +63,15 @@ namespace CastleArchitect.DualGrid
         /// When not null, receives one normal per added vertex, parallel to <paramref name="vertices"/>: the rotated authored
         /// normal for module vertices and <see cref="Vector3.zero"/> for procedural ones (the caller recalculates those).
         /// </param>
+        /// <param name="aboveWalls">Bit q set when the quarter above q is drawn with wall pieces (story 043); 0 when unknown.</param>
+        /// <param name="belowWalls">Bit q set when the quarter below q is drawn with wall pieces (story 043); 0 when unknown.</param>
         /// <param name="roofTriangles">
         /// When not null, receives the triangles of the procedural roofs in place of <paramref name="quarterTriangles"/>, so a
         /// view can give them their own material (the cut cap of story 025).
         /// </param>
         public static void Build(Vector2[] corners, DualCellMask mask, int borderSides, float levelHeight, int level,
             float[] groundHeights, List<Vector3> vertices, List<int>[] quarterTriangles, DualWallModuleSet modules,
-            int wallQuarters, List<Vector3> normals, List<int> roofTriangles = null)
+            int wallQuarters, List<Vector3> normals, List<int> roofTriangles = null, int aboveWalls = 0, int belowWalls = 0)
         {
             bool authoredOn = modules != null && modules.IsUsable;
             float Bottom(int quarter) => (groundHeights != null ? groundHeights[quarter] : 0f) + level * levelHeight;
@@ -109,11 +111,12 @@ namespace CastleArchitect.DualGrid
             }
 
             // Story 042: each wall quarter takes a bottom and a top piece chosen from its neighbours; -1 stays procedural.
-            int[] pieceCodes = null;
+            int[] pieceCodes = null, bottomCodes = null;
             if (authoredOn && wallQuarters != 0)
             {
                 pieceCodes = new int[4];
-                WallPieceSelector.Select(mask, wallQuarters, borderSides, groundHeights, pieceCodes);
+                bottomCodes = new int[4];
+                WallPieceSelector.Select(mask, wallQuarters, aboveWalls, belowWalls, level, borderSides, groundHeights, pieceCodes, bottomCodes);
             }
 
             for (int quarter = 0; quarter < 4; quarter++)
@@ -130,7 +133,7 @@ namespace CastleArchitect.DualGrid
                 bool authored = pieceCodes != null && pieceCodes[quarter] >= 0;
                 if (authored)
                 {
-                    AppendModule(modules.GetPiece(false, pieceCodes[quarter]), corners, quarter, bottom, levelHeight, vertices, quarterTriangles[quarter], normals);
+                    AppendModule(modules.GetPiece(false, bottomCodes[quarter]), corners, quarter, bottom, levelHeight, vertices, quarterTriangles[quarter], normals);
                     AppendModule(modules.GetPiece(true, pieceCodes[quarter]), corners, quarter, bottom, levelHeight, vertices, quarterTriangles[quarter], normals);
                 }
                 else

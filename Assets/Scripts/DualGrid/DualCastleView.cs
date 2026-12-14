@@ -330,8 +330,11 @@ namespace CastleArchitect.DualGrid
                 {
                     _pending.Add(new DualCellAddress(quad, 0));
                     for (int level = 1; level < _state.LevelCap; level++)
-                        if (_state.Contains(new VertexAddress(vertex, level)))
+                    {
+                        var solid = new VertexAddress(vertex, level);
+                        if (_state.Contains(solid) || _state.IsColumn(solid)) // a pier's top piece reads the shape of the block above it
                             _pending.Add(new DualCellAddress(quad, level));
+                    }
                 }
             }
         }
@@ -366,7 +369,8 @@ namespace CastleArchitect.DualGrid
             {
                 int level = cell.Key.Level;
                 cell.Value.Renderer.enabled = level <= cut;
-                if (level == cut || level == _drawnCut) _pending.Add(cell.Key);
+                // The level under a cut level sees its wall-piece neighbour above change (story 043).
+                if (level == cut || level == _drawnCut || level == cut - 1 || level == _drawnCut - 1) _pending.Add(cell.Key);
             }
             // A cell inside a solid mass has no faces and so no object until the cut gives it a cap: queue it from the castle.
             foreach (KeyValuePair<VertexAddress, BlockRecord> block in _state.Blocks) AddPendingCap(block.Key, cut);
@@ -916,6 +920,66 @@ namespace CastleArchitect.DualGrid
             triangles.Add(forward ? first + 3 : first + 2);
         }
 
+        // Whether the quarter at a point is drawn with authored wall pieces (story 043): a wall or pier (over air too, story 043 slice 2). The caller leaves out the procedurally drawn cut level of the cutaway view when it looks upward; looking down it
+        // does not, since the cell above the cut is hidden and must be right when the cut moves.
+        private bool DrawnWithWallPieces(VertexAddress vertex)
+        {
+            if (_wallModules == null || !_wallModules.UseAuthoredWall) return false;
+            if (!_state.Contains(vertex) && !_state.IsColumn(vertex)) return false;
+            return _state.IsColumn(vertex) || _state.Classify(vertex) == CellShape.Wall;
+        }
+
+        // Story 043: the quarters of a cell that are walls or piers, and which quarters above and below are drawn with wall pieces
+        // (that decides the level joint). Nothing when authored walls are off.
+        private int WallInputs(DualCellAddress address, DualCellMask mask, int[] quad, bool authored, out int aboveWalls, out int belowWalls)
+        {
+            int wallQuarters = 0;
+            aboveWalls = belowWalls = 0;
+            for (int quarter = 0; quarter < 4 && authored; quarter++)
+            {
+                var vertex = new VertexAddress(quad[quarter], address.Level);
+                if (DualCellMask.Has(mask.Here, quarter) &&
+                    (_state.IsColumn(vertex) || _state.Classify(vertex) == CellShape.Wall))
+                    wallQuarters |= 1 << quarter;
+            }
+            for (int quarter = 0; quarter < 4 && wallQuarters != 0; quarter++)
+            {
+                if (address.Level + 1 != Cutaway.HiddenAbove && DrawnWithWallPieces(new VertexAddress(quad[quarter], address.Level + 1))) aboveWalls |= 1 << quarter;
+                if (address.Level > 0 && DrawnWithWallPieces(new VertexAddress(quad[quarter], address.Level - 1))) belowWalls |= 1 << quarter;
+            }
+            return wallQuarters;
+        }
+
+        /// <summary>
+        /// Count the wall and pier quarters of the drawn cells, how many of them stand on air, and how many the piece selection leaves procedural (story 043 AC-1),
+        /// with the same inputs <see cref="Rebuild"/> gives <see cref="DualCellMeshBuilder"/>. All of them count as procedural when the set is unusable.
+        /// The cut level of the cutaway view is drawn procedurally by design and is counted in both numbers.
+        /// </summary>
+        public (int WallQuarters, int Procedural, int OnAir) CountWallQuarters()
+        {
+            int walls = 0, procedural = 0, onAir = 0;
+            var top = new int[4];
+            var bottom = new int[4];
+            bool usable = _wallModules != null && _wallModules.IsUsable;
+            foreach (DualCellAddress address in _cells.Keys)
+            {
+                DualCellMask mask = _state.GetMask(address);
+                int[] quad = _grid.Quads[address.QuadIndex];
+                int wallQuarters = WallInputs(address, mask, quad, true, out int aboveWalls, out int belowWalls);
+                if (wallQuarters == 0) continue;
+                bool cutLevel = address.Level == Cutaway.HiddenAbove;
+                WallPieceSelector.Select(mask, wallQuarters, aboveWalls, belowWalls, address.Level, 0, null, top, bottom);
+                for (int quarter = 0; quarter < 4; quarter++)
+                {
+                    if ((wallQuarters >> quarter & 1) == 0) continue;
+                    walls++;
+                    if (address.Level > 0 && !DualCellMask.Has(mask.Below, quarter)) onAir++;
+                    if (!usable || cutLevel || top[quarter] < 0) procedural++;
+                }
+            }
+            return (walls, procedural, onAir);
+        }
+
         private void Rebuild(DualCellAddress address)
         {
             DualCellMask mask = _state.GetMask(address);
@@ -940,17 +1004,10 @@ namespace CastleArchitect.DualGrid
             bool authored = !cutLevel && _wallModules != null && _wallModules.UseAuthoredWall;
             if (mask.Here != 0)
             {
-                int wallQuarters = 0;
-                for (int quarter = 0; quarter < 4 && authored; quarter++)
-                {
-                    var vertex = new VertexAddress(quad[quarter], address.Level);
-                    if (DualCellMask.Has(mask.Here, quarter) &&
-                        (_state.IsColumn(vertex) || _state.Classify(vertex) == CellShape.Wall))
-                        wallQuarters |= 1 << quarter;
-                }
+                int wallQuarters = WallInputs(address, mask, quad, authored, out int aboveWalls, out int belowWalls);
                 DualCellMeshBuilder.Build(_corners, mask, borderSides, _levelHeight, address.Level, _ground, _vertices,
                     _quarterTriangles, wallQuarters != 0 ? _wallModules : null, wallQuarters,
-                    wallQuarters != 0 ? _normals : null, cutLevel ? _capTriangles : null);
+                    wallQuarters != 0 ? _normals : null, cutLevel ? _capTriangles : null, aboveWalls, belowWalls);
             }
 
             // A gate is an empty level-0 point: mark its ground quarter in each cell around it.

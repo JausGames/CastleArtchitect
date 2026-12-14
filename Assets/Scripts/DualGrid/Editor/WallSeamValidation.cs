@@ -27,9 +27,11 @@ namespace CastleArchitect.DualGrid.Editor
     /// </summary>
     public static class WallSeamValidation
     {
-        private const string Folder = "production/qa/evidence/story-042-bevelled-wall-proof";
-        private const string ReferencePath = Folder + "/procedural-reference-f0af10c.txt";
+        private const string Folder = "production/qa/evidence/story-043-stacked-wall-art";
+        private const string ReferencePath = "production/qa/evidence/story-042-bevelled-wall-proof/procedural-reference-f0af10c.txt";
         private const float WeldDistance = 1e-4f;
+        private static readonly int[] StackHeights = { 2, 3, 6 };
+        private const float MismatchPull = 0.15f; // how far a deliberately wrong piece is pulled in, module units
 
         private static readonly StringBuilder Log = new StringBuilder();
         private static int _failures;
@@ -192,7 +194,7 @@ namespace CastleArchitect.DualGrid.Editor
             _failures = 0;
             Directory.CreateDirectory(Folder);
             File.WriteAllText(Folder + "/validation.log", "RESULT FAIL: the run stopped before its end");
-            Log.AppendLine("Story 042 wall seams: WallSeamValidation.Run() " + DateTime.Now.ToString("yyyy-MM-dd HH:mm"));
+            Log.AppendLine("Story 043 slice 1 wall seams (with the story 042 checks): WallSeamValidation.Run() " + DateTime.Now.ToString("yyyy-MM-dd HH:mm"));
             var set = AssetDatabase.LoadAssetAtPath<DualWallModuleSet>(SetPath);
             set.InvalidateCache(); // a re-import in an open editor keeps the references, so the cache could hold the old pieces
             Check("the wall module set is complete and authored walls are on", true, set.IsUsable);
@@ -200,10 +202,20 @@ namespace CastleArchitect.DualGrid.Editor
             try
             {
                 CheckSeams(set);
+                CheckStackSeams(set);
+                CheckLiveUpdates(set);
+                CheckAirSeams(set);
+                CheckUndersideMismatch(set);
+                CheckAirLiveUpdates(set);
+                CheckSiegeLiveUpdates(set);
+                CheckJointMismatch(set);
                 CheckMismatch(set);
                 CheckMissingPiece(set);
                 CheckProceduralReference(set);
-                Measure(set);
+                Measure(set, Samples().First(sample => sample.Name == "ring-regular"), "single-level ring", i => new VertexAddress(V(1 + i % 5, 1), 0));
+                // Story 043 AC-10: the 24-point ring (7 x 7 outline), 3 blocks high; the edit is one block beside it.
+                Measure(set, LiveSample("ring24-3", _ => Enumerable.Range(2, 7).SelectMany(x => Enumerable.Range(2, 7).Where(y => x == 2 || x == 8 || y == 2 || y == 8)
+                    .SelectMany(y => Column(x, y, 0, 3))).ToList()), "24-point ring 3 blocks high", i => new VertexAddress(V(1, 3 + i % 5), 0));
             }
             finally
             {
@@ -358,20 +370,351 @@ namespace CastleArchitect.DualGrid.Editor
             }
         }
 
+        // ---- Story 043 slice 1: stacks on the ground (a separate list, so the stored 042 procedural dump still compares) ----
+
+        // Each layout: name, wall points with their height in blocks, terrain level of a quad column.
+        private static IEnumerable<Sample> StackSamples()
+        {
+            var straight = Enumerable.Range(3, 5).Select(x => (x, 5)).ToList();
+            var ell = Enumerable.Range(3, 5).Select(x => (x, 3)).Concat(Enumerable.Range(4, 4).Select(y => (7, y))).ToList();
+            var tee = Enumerable.Range(3, 5).Select(x => (x, 3)).Concat(Enumerable.Range(4, 4).Select(y => (5, y))).ToList();
+            var ring = new List<(int, int)>();
+            for (int y = 3; y <= 7; y++)
+                for (int x = 3; x <= 7; x++)
+                    if (x == 3 || x == 7 || y == 3 || y == 7) ring.Add((x, y));
+            var layouts = new List<(string Name, List<((int X, int Y) Point, int Blocks)> Walls, Func<int, int> Terrain)>();
+            foreach (int blocks in StackHeights)
+            {
+                layouts.Add(($"stack{blocks}-straight", straight.Select(p => (p, blocks)).ToList(), null));
+                layouts.Add(($"stack{blocks}-L", ell.Select(p => (p, blocks)).ToList(), null));
+                layouts.Add(($"stack{blocks}-T", tee.Select(p => (p, blocks)).ToList(), null));
+                layouts.Add(($"stack{blocks}-ring", ring.Select(p => (p, blocks)).ToList(), null));
+            }
+            layouts.Add(("stairs123", new List<((int, int), int)> { ((3, 5), 1), ((4, 5), 2), ((5, 5), 3), ((6, 5), 2), ((7, 5), 1) }, null));
+            layouts.Add(("stack3-step", straight.Select(p => (p, 3)).ToList(), column => column >= 5 ? 1 : 0));
+            foreach (bool warped in new[] { false, true })
+                foreach (var layout in layouts)
+                {
+                    GridData grid = SquareGrid(warped, layout.Terrain);
+                    var castle = new VertexCastleState(grid, new QuadTopology(grid), new BuildSettings(), KeepId, V(0, 10));
+                    var edits = new List<VertexEdit>();
+                    foreach (((int x, int y), int blocks) in layout.Walls)
+                        for (int level = 0; level < blocks; level++)
+                            edits.Add(VertexEdit.Place(new VertexAddress(V(x, y), level), BlockId, 0));
+                    castle.ApplyEdits(edits);
+                    yield return new Sample { Name = layout.Name + (warped ? "-warped" : "-regular"), Grid = grid, Castle = castle };
+                }
+        }
+
+        private static void CheckStackSeams(DualWallModuleSet set)
+        {
+            foreach (Sample sample in StackSamples()) CheckSampleSeams(sample, set);
+        }
+
+        // Seams, no doubled faces and the procedural-quarter count (AC-1) of one sample; returns the counts of quarters and quarters on air.
+        private static (int Walls, int OnAir) CheckSampleSeams(Sample sample, DualWallModuleSet set)
+        {
+            SeamReport procedural = SeamsOf(sample, null, out int proceduralTriangles);
+            SeamReport authored = SeamsOf(sample, set, out int authoredTriangles);
+            // The procedural baseline may have open edges of its own (a gate marker is a slab with no underside); authored walls add none.
+            if (procedural.Open > 0) Log.AppendLine($"FINDING {sample.Name}: the procedural baseline has {procedural.Open} open edges, first {procedural.FirstOpen}; authored first {authored.FirstOpen}");
+            Check(sample.Name + ": authored walls add no open edge beyond the procedural baseline (baseline " + procedural.Open + ")", true, authored.Open <= procedural.Open);
+            Check(sample.Name + ": authored walls add no flipped or doubled face beyond the procedural baseline", true,
+                authored.SameDirection + authored.NonManifold <= procedural.SameDirection + procedural.NonManifold);
+            // AC-1: the wall and pier quarters of the drawn cells that the real selection leaves procedural.
+            DualCastleView counted = BindView(sample, set);
+            (int walls, int fallback, int onAir) = counted.CountWallQuarters();
+            Release(counted);
+            Check($"{sample.Name}: wall and pier quarters that stayed procedural (of {walls}, {onAir} on air)", 0, fallback);
+            Log.AppendLine($"INFO {sample.Name}: procedural {procedural}; authored {authored}; triangles {proceduralTriangles} -> {authoredTriangles}");
+            return (walls, onAir);
+        }
+
+        // ---- Story 043 slice 2: walls and piers over air ----
+
+        // Name, edits (the keep stands at (0, 10) unless the layout says otherwise).
+        private static IEnumerable<(string Name, (int X, int Y) Keep, List<VertexEdit> Edits)> AirLayouts()
+        {
+            List<VertexEdit> All(params List<VertexEdit>[] lists) => lists.SelectMany(l => l).ToList();
+            yield return ("bridge-short", (0, 10), All(Column(3, 5, 0, 3), Column(6, 5, 0, 3), Row(4, 5, 5, 2, 3)));
+            yield return ("bridge-piers", (0, 10), All(Column(2, 5, 0, 3), Column(8, 5, 0, 3), Row(3, 7, 5, 2, 3)));
+            yield return ("overhang-outer", (0, 10), All(Column(5, 5, 0, 2), Column(6, 5, 1, 2), Column(5, 6, 1, 2), Column(6, 6, 1, 2)));
+            yield return ("overhang-inner", (0, 10), All(Column(5, 5, 0, 2), Column(6, 5, 0, 2), Column(5, 6, 0, 2), Column(6, 6, 1, 2)));
+            yield return ("crossing", (0, 10), All(Row(3, 7, 5, 0, 1), Row(5, 5, 3, 0, 3), Row(5, 5, 4, 0, 3), Row(5, 5, 6, 0, 3), Row(5, 5, 7, 0, 3)));
+            yield return ("stack-tower", (0, 10), All(Row(3, 7, 5, 0, 3), Column(5, 5, 3, 5)));
+            yield return ("stack-house", (0, 10), All(Row(3, 7, 5, 0, 3), Row(3, 5, 6, 0, 1), Row(3, 5, 7, 0, 1), Row(3, 5, 8, 0, 1)));
+            yield return ("stack-gatehouse", (0, 10), All(Row(3, 3, 5, 0, 3), Row(7, 7, 5, 0, 3), Row(4, 4, 5, 0, 4), Row(6, 6, 5, 0, 4)));
+            yield return ("stack-keep", (8, 5), Row(3, 7, 5, 0, 3));
+            yield return ("stack-border", (0, 10), Row(3, 7, 0, 0, 3));
+        }
+
+        private static IEnumerable<Sample> AirSamples()
+        {
+            foreach (bool warped in new[] { false, true })
+                foreach (var layout in AirLayouts())
+                {
+                    GridData grid = SquareGrid(warped, null);
+                    var castle = new VertexCastleState(grid, new QuadTopology(grid), new BuildSettings(), KeepId, V(layout.Keep.X, layout.Keep.Y));
+                    castle.ApplyEdits(layout.Edits);
+                    yield return new Sample { Name = layout.Name + (warped ? "-warped" : "-regular"), Grid = grid, Castle = castle };
+                }
+        }
+
+        private static int CountShape(Sample sample, CellShape shape) =>
+            sample.Castle.Blocks.Count(block => sample.Castle.Classify(block.Key) == shape);
+
+        private static void CheckAirSeams(DualWallModuleSet set)
+        {
+            foreach (Sample sample in AirSamples())
+            {
+                (int walls, int onAir) = CheckSampleSeams(sample, set);
+                int columns = sample.Castle.Columns.Count, towers = CountShape(sample, CellShape.Tower), houses = CountShape(sample, CellShape.House);
+                bool gatehouse = VertexClassifier.TryGetGatehouse(sample.Castle, new VertexAddress(V(5, 5), 0), out int _, out int _, out int _, out int _);
+                Log.AppendLine($"INFO {sample.Name} contents: {walls} wall quarters, {onAir} on air, {columns} pier columns, {towers} tower points, {houses} house points, gatehouse {gatehouse}");
+                string name = sample.Name;
+                if (name.StartsWith("bridge") || name.StartsWith("overhang")) Check(name + ": has wall quarters on air", true, onAir > 0);
+                if (name.StartsWith("bridge-short")) Check(name + ": has no piers", 0, columns);
+                if (name.StartsWith("bridge-piers")) Check(name + ": has piers", true, columns > 0);
+                if (name.StartsWith("stack-tower")) Check(name + ": has a tower point", true, towers > 0);
+                if (name.StartsWith("stack-house")) Check(name + ": has a house point", true, houses > 0);
+                if (name.StartsWith("stack-gatehouse")) Check(name + ": has a gatehouse", true, gatehouse);
+                if (name.StartsWith("stack-keep")) Check(name + ": has the keep", true, sample.Castle.Contains(sample.Castle.KeepVertex));
+                if (name.StartsWith("crossing")) Check(name + ": has a high wall crossing a low one", true, sample.Castle.Contains(new VertexAddress(V(5, 3), 2)) && sample.Castle.Contains(new VertexAddress(V(5, 5), 0)) && !sample.Castle.Contains(new VertexAddress(V(5, 5), 1)));
+            }
+        }
+
+        // AC-3 for undersides: a bevelled underside piece pulled inward must open an edge.
+        private static void CheckUndersideMismatch(DualWallModuleSet set)
+        {
+            DualWallModuleSet bad = Clone(set, (code, top, mesh) =>
+            {
+                bool underside = !top && (code & DualWallModuleSet.CoveredBit) == 0 && (code & DualWallModuleSet.NextFeatureBit) != 0 &&
+                    (code & DualWallModuleSet.PreviousBit) == 0;
+                if (!underside) return mesh;
+                Mesh copy = UnityEngine.Object.Instantiate(mesh);
+                Vector3[] vertices = copy.vertices;
+                for (int i = 0; i < vertices.Length; i++)
+                    if (vertices[i].y < 0.01f) vertices[i].x = Mathf.Max(0f, vertices[i].x - MismatchPull);
+                copy.vertices = vertices;
+                return copy;
+            });
+            foreach (Sample sample in AirSamples())
+            {
+                if (!sample.Name.StartsWith("bridge-piers")) continue;
+                SeamReport report = SeamsOf(sample, bad, out int _);
+                Check(sample.Name + ": the seam check catches a mismatched underside piece (open edges found)", true, report.Open > 0);
+            }
+        }
+
+        // AC-5 for a bridge and an overhang: place, undo, redo, remove, an edit while the cut is down, the cut moved.
+        private static void CheckAirLiveUpdates(DualWallModuleSet set)
+        {
+            LiveCases("bridge", set, All2(Column(3, 5, 0, 3), Column(6, 5, 0, 3), Row(4, 5, 5, 2, 3)),
+                Column(4, 6, 2, 3), new VertexAddress(V(5, 5), 2), Column(5, 6, 2, 3));
+            LiveCases("overhang", set, All2(Column(5, 5, 0, 2), Column(6, 5, 0, 2), Column(5, 6, 0, 2), Column(6, 6, 1, 2)),
+                Column(7, 6, 1, 2), new VertexAddress(V(6, 6), 1), Column(6, 7, 1, 2));
+        }
+
+        // AC-5 for a siege and a load: a stacked wall and a bridge on piers lose blocks the way the health model destroys them
+        // (no undo history, unsupported blocks fall, a broken pier stays broken), then the castle is restored from its snapshot.
+        private static void CheckSiegeLiveUpdates(DualWallModuleSet set)
+        {
+            Sample sample = LiveSample("live-siege", _ => All2(Row(2, 6, 2, 0, 3), Column(1, 5, 0, 3), Column(8, 5, 0, 3), Row(2, 7, 5, 2, 3)));
+            DualCastleView live = BindView(sample, set);
+            VertexCastleSnapshot before = sample.Castle.Capture();
+            VertexAddress pier = sample.Castle.Columns.First(c => c.Level == 0);
+            Log.AppendLine($"INFO live-siege: {sample.Castle.Blocks.Count()} blocks, {sample.Castle.Columns.Count} pier columns before the siege");
+            sample.Castle.BeginSiege();
+            CompareLive("siege: started", live, sample, set);
+            sample.Castle.TryDemolish(new VertexAddress(V(4, 2), 2));
+            CompareLive("siege: the top of a stack destroyed", live, sample, set);
+            sample.Castle.TryDemolish(new VertexAddress(V(3, 2), 0));
+            int fallen = sample.Castle.CollapseUnsupported();
+            CompareLive("siege: the foot of a stack destroyed", live, sample, set);
+            int blocks = sample.Castle.Blocks.Count();
+            bool broken = sample.Castle.BreakColumn(pier.VertexIndex);
+            Check("siege: a pier of the bridge broke", true, broken);
+            CompareLive("siege: a pier broken", live, sample, set);
+            Log.AppendLine($"INFO live-siege: {fallen} more blocks fell with the foot, {blocks - sample.Castle.Blocks.Count()} with the pier");
+            sample.Castle.EndSiege();
+            CompareLive("siege: ended", live, sample, set);
+            Check("load: the snapshot changed the castle", true, sample.Castle.Restore(before));
+            CompareLive("load: the castle restored from its snapshot", live, sample, set);
+            Release(live);
+        }
+
+        private static List<VertexEdit> All2(params List<VertexEdit>[] lists) => lists.SelectMany(l => l).ToList();
+
+        private static void LiveCases(string label, DualWallModuleSet set, List<VertexEdit> build, List<VertexEdit> place,
+            VertexAddress remove, List<VertexEdit> whileCut)
+        {
+            Sample sample = LiveSample("live-" + label, _ => build);
+            DualCastleView live = BindView(sample, set);
+            sample.Castle.ApplyEdits(place);
+            CompareLive(label + ": place", live, sample, set);
+            sample.Castle.Undo();
+            CompareLive(label + ": undo", live, sample, set);
+            sample.Castle.Redo();
+            CompareLive(label + ": redo", live, sample, set);
+            sample.Castle.ApplyEdits(new[] { VertexEdit.Remove(remove) });
+            CompareLive(label + ": remove", live, sample, set);
+            live.Cutaway.Set(1);
+            CompareLive(label + ": cut at level 1", live, sample, set);
+            sample.Castle.ApplyEdits(whileCut);
+            CompareLive(label + ": edit while the cut is at level 1", live, sample, set);
+            live.Cutaway.Set(0);
+            CompareLive(label + ": cut lowered to level 0", live, sample, set);
+            live.Cutaway.Toggle(2);
+            CompareLive(label + ": cut removed", live, sample, set);
+            Release(live);
+        }
+
+        // AC-3 for the level joint: a covered top piece pulled inward must open an edge in a stack.
+        private static void CheckJointMismatch(DualWallModuleSet set)
+        {
+            DualWallModuleSet bad = Clone(set, (code, top, mesh) =>
+            {
+                if ((code & (DualWallModuleSet.NextBit | DualWallModuleSet.PreviousBit)) != DualWallModuleSet.NextBit || !top || (code & DualWallModuleSet.CoveredBit) == 0) return mesh;
+                Mesh copy = UnityEngine.Object.Instantiate(mesh);
+                Vector3[] vertices = copy.vertices;
+                for (int i = 0; i < vertices.Length; i++)
+                    if (vertices[i].y > 0.99f) vertices[i].x = Mathf.Max(0f, vertices[i].x - MismatchPull);
+                copy.vertices = vertices;
+                return copy;
+            });
+            foreach (Sample sample in StackSamples())
+            {
+                if (!sample.Name.StartsWith("stack2-straight")) continue;
+                SeamReport report = SeamsOf(sample, bad, out int _);
+                Check(sample.Name + ": the seam check catches a mismatched piece in a level joint (open edges found)", true, report.Open > 0);
+            }
+        }
+
+        // ---- AC-5: live updates equal a full rebuild (story 043) ----
+
+        // A view bound after the cut is set, so every cell is drawn with the cut in place (a full rebuild).
+        private static DualCastleView BindFresh(Sample sample, DualWallModuleSet set, int cut)
+        {
+            var parent = new GameObject("Wall seam board");
+            var view = new GameObject("Wall seam view").AddComponent<DualCastleView>();
+            var serialized = new SerializedObject(view);
+            serialized.FindProperty("_wallModules").objectReferenceValue = set;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            if (cut != int.MaxValue) view.Cutaway.Set(cut);
+            view.Bind(sample.Grid, sample.Castle, AssetDatabase.LoadAssetAtPath<BlockPalette>(PalettePath),
+                new BuildSettings().BlockHeight, parent.transform);
+            return view;
+        }
+
+        private static void CompareLive(string label, DualCastleView live, Sample sample, DualWallModuleSet set)
+        {
+            DualCastleView fresh = BindFresh(sample, set, live.Cutaway.HiddenAbove);
+            var liveCells = CellMeshes(live).ToDictionary(c => c.Key, c => HashOf(c.Value));
+            var freshCells = CellMeshes(fresh).ToDictionary(c => c.Key, c => HashOf(c.Value));
+            var different = new List<string>();
+            foreach (string key in liveCells.Keys.Union(freshCells.Keys).OrderBy(k => k, StringComparer.Ordinal))
+                if (!liveCells.TryGetValue(key, out string a) || !freshCells.TryGetValue(key, out string b) || a != b) different.Add(key);
+            Release(fresh);
+            Check($"AC-5 {label}: live cell meshes equal a full rebuild ({freshCells.Count} cells)", 0, different.Count);
+            if (different.Count > 0) Log.AppendLine("  differing cells: " + string.Join(", ", different.Take(8)));
+        }
+
+        private static Sample LiveSample(string name, Func<VertexCastleState, List<VertexEdit>> build)
+        {
+            GridData grid = SquareGrid(false, null);
+            var castle = new VertexCastleState(grid, new QuadTopology(grid), new BuildSettings(), KeepId, V(0, 10));
+            castle.ApplyEdits(build(castle));
+            return new Sample { Name = name, Grid = grid, Castle = castle };
+        }
+
+        private static List<VertexEdit> Column(int x, int y, int from, int to) =>
+            Enumerable.Range(from, to - from).Select(level => VertexEdit.Place(new VertexAddress(V(x, y), level), BlockId, 0)).ToList();
+
+        private static List<VertexEdit> Row(int fromX, int toX, int y, int from, int to) =>
+            Enumerable.Range(fromX, toX - fromX + 1).SelectMany(x => Column(x, y, from, to)).ToList();
+
+        private static List<VertexEdit> Row(int fromX, int toX, int y, int blocks) =>
+            Enumerable.Range(fromX, toX - fromX + 1).SelectMany(x => Column(x, y, 0, blocks)).ToList();
+
+        private static void CheckLiveUpdates(DualWallModuleSet set)
+        {
+            // Place, remove, undo and redo in a stack.
+            Sample stack = LiveSample("live-stack", _ => Row(3, 7, 5, 2));
+            DualCastleView live = BindView(stack, set);
+            stack.Castle.ApplyEdits(Column(5, 5, 2, 3));
+            CompareLive("a block placed on a stack", live, stack, set);
+            stack.Castle.ApplyEdits(new[] { VertexEdit.Remove(new VertexAddress(V(5, 5), 2)) });
+            CompareLive("a block removed from a stack", live, stack, set);
+            stack.Castle.ApplyEdits(Column(5, 6, 0, 2));
+            CompareLive("a stack placed beside a stack", live, stack, set);
+            stack.Castle.Undo();
+            CompareLive("undo", live, stack, set);
+            stack.Castle.Redo();
+            CompareLive("redo", live, stack, set);
+            Release(live);
+
+            // The cut moves after an edit made while it was down (a cell above the cut was drawn with a procedural level below it).
+            Sample cut = LiveSample("live-cut", _ => Row(3, 7, 5, 2));
+            live = BindView(cut, set);
+            live.Cutaway.Set(0);
+            cut.Castle.ApplyEdits(Column(8, 5, 0, 2));
+            CompareLive("a wall block placed beside a stack while the cut is at level 0", live, cut, set);
+            live.Cutaway.Toggle(1);
+            CompareLive("the cut removed after that edit", live, cut, set);
+            live.Cutaway.Set(1);
+            cut.Castle.ApplyEdits(new[] { VertexEdit.Remove(new VertexAddress(V(8, 5), 1)) });
+            live.Cutaway.Set(0);
+            CompareLive("the cut lowered after an edit", live, cut, set);
+            Release(live);
+
+            // A deck on a tower held up by a pier: removing the middle deck block changes the far one from Wall to Tower.
+            Sample deck = LiveSample("live-pier", _ =>
+            {
+                List<VertexEdit> edits = Column(5, 5, 0, 4);
+                for (int x = 6; x <= 8; x++) edits.AddRange(Column(x, 5, 3, 4));
+                return edits;
+            });
+            Log.AppendLine($"INFO live-pier: {deck.Castle.Columns.Count} pier columns under the deck");
+            live = BindView(deck, set);
+            deck.Castle.ApplyEdits(new[] { VertexEdit.Remove(new VertexAddress(V(7, 5), 3)) });
+            CompareLive("a deck block removed, the far one on a pier changes shape", live, deck, set);
+            deck.Castle.ApplyEdits(Column(7, 5, 3, 4));
+            CompareLive("that deck block placed again", live, deck, set);
+            Release(live);
+
+            // A pier standing on a block whose shape changes.
+            Sample onBlock = LiveSample("live-pier-on-block", _ =>
+            {
+                List<VertexEdit> edits = Column(5, 5, 0, 3);
+                edits.AddRange(Column(8, 5, 0, 1));
+                for (int x = 6; x <= 8; x++) edits.AddRange(Column(x, 5, 2, 3));
+                return edits;
+            });
+            Log.AppendLine($"INFO live-pier-on-block: {onBlock.Castle.Columns.Count} pier columns");
+            live = BindView(onBlock, set);
+            onBlock.Castle.ApplyEdits(Column(9, 5, 0, 1));
+            CompareLive("a block beside the block under a pier", live, onBlock, set);
+            onBlock.Castle.ApplyEdits(new[] { VertexEdit.Remove(new VertexAddress(V(9, 5), 0)) });
+            CompareLive("that block removed again", live, onBlock, set);
+            Release(live);
+        }
+
         // ---- AC-2: a piece that does not match its neighbours must be caught ----
 
         private static DualWallModuleSet Clone(DualWallModuleSet set, Func<int, bool, Mesh, Mesh> replace, bool useAuthored = true)
         {
             DualWallModuleSet clone = UnityEngine.Object.Instantiate(set);
             var serialized = new SerializedObject(clone);
-            SerializedProperty slots = serialized.FindProperty("_pieces");
-            for (int code = 0; code < DualWallModuleSet.CodeCount; code++)
-                foreach (bool top in new[] { false, true })
-                {
-                    SerializedProperty slot = slots.GetArrayElementAtIndex(DualWallModuleSet.Slot(top, code));
-                    var mesh = slot.objectReferenceValue as Mesh;
-                    if (mesh != null) slot.objectReferenceValue = replace(code, top, mesh);
-                }
+            SerializedProperty entries = serialized.FindProperty("_entries");
+            for (int i = entries.arraySize - 1; i >= 0; i--)
+            {
+                SerializedProperty entry = entries.GetArrayElementAtIndex(i);
+                int slot = entry.FindPropertyRelative("Slot").intValue;
+                bool top = slot >= DualWallModuleSet.TopFlag;
+                SerializedProperty meshProperty = entry.FindPropertyRelative("Mesh");
+                var mesh = meshProperty.objectReferenceValue as Mesh;
+                if (mesh != null) meshProperty.objectReferenceValue = replace(slot & (DualWallModuleSet.CodeCount - 1), top, mesh);
+            }
             serialized.FindProperty("_useAuthoredWall").boolValue = useAuthored;
             serialized.ApplyModifiedPropertiesWithoutUndo();
             clone.InvalidateCache();
@@ -380,16 +723,15 @@ namespace CastleArchitect.DualGrid.Editor
 
         private static void CheckMismatch(DualWallModuleSet set)
         {
-            const int Straight = DualWallModuleSet.NextBit | DualWallModuleSet.NextEdgeBit | DualWallModuleSet.NextCentreBit;
-            // The top ring of the straight next-wall piece is pulled inward: the piece is still closed on its own planes
+            // The top ring of every uncovered top piece with a next wall is pulled inward: the piece is still closed on its own planes
             // (the importer would accept it) but no longer meets its neighbours.
             DualWallModuleSet bad = Clone(set, (code, top, mesh) =>
             {
-                if (code != Straight || !top) return mesh;
+                if ((code & (DualWallModuleSet.NextBit | DualWallModuleSet.PreviousBit)) != DualWallModuleSet.NextBit || !top || (code & DualWallModuleSet.CoveredBit) != 0) return mesh;
                 Mesh copy = UnityEngine.Object.Instantiate(mesh);
                 Vector3[] vertices = copy.vertices;
                 for (int i = 0; i < vertices.Length; i++)
-                    if (vertices[i].y > 0.99f) vertices[i].x = Mathf.Max(0f, vertices[i].x - 0.15f);
+                    if (vertices[i].y > 0.99f) vertices[i].x = Mathf.Max(0f, vertices[i].x - MismatchPull);
                 copy.vertices = vertices;
                 return copy;
             });
@@ -406,8 +748,7 @@ namespace CastleArchitect.DualGrid.Editor
         private static void CheckMissingPiece(DualWallModuleSet set)
         {
             DualWallModuleSet holey = Clone(set, (code, top, mesh) =>
-                code == (DualWallModuleSet.NextBit | DualWallModuleSet.NextEdgeBit | DualWallModuleSet.NextCentreBit) ||
-                code == (DualWallModuleSet.PreviousBit | DualWallModuleSet.PreviousEdgeBit | DualWallModuleSet.PreviousCentreBit) ? null : mesh);
+                !top && (code & (DualWallModuleSet.NextBit | DualWallModuleSet.PreviousBit)) == DualWallModuleSet.NextBit ? null : mesh);
             Check("a set with a missing piece is reported unusable", false, holey.IsUsable);
             foreach (Sample sample in Samples())
             {
@@ -441,12 +782,11 @@ namespace CastleArchitect.DualGrid.Editor
 
         // ---- AC-7 ----
 
-        private static void Measure(DualWallModuleSet set)
+        private static void Measure(DualWallModuleSet set, Sample sample, string what, Func<int, VertexAddress> editPoint)
         {
             const int repeats = 10;
             foreach ((string label, DualWallModuleSet used) in new[] { ("procedural (before)", (DualWallModuleSet)null), ("authored (after)", set) })
             {
-                Sample sample = Samples().First(s => s.Name == "ring-regular");
                 // A fresh castle each repeat is not needed: Bind redraws every cell of the same castle.
                 var times = new List<double>();
                 int cellCount = 0, subMeshes = 0, vertices = 0, triangles = 0;
@@ -474,7 +814,7 @@ namespace CastleArchitect.DualGrid.Editor
                 var edit = new List<double>();
                 for (int i = 0; i < repeats; i++)
                 {
-                    var point = new VertexAddress(V(1 + i % 5, 1), 0);
+                    VertexAddress point = editPoint(i);
                     Stopwatch watch = Stopwatch.StartNew();
                     sample.Castle.ApplyEdits(new[] { VertexEdit.Place(point, BlockId, 0) });
                     watch.Stop();
@@ -484,7 +824,7 @@ namespace CastleArchitect.DualGrid.Editor
                 Release(following);
                 times.Sort();
                 edit.Sort();
-                Log.AppendLine($"AC-7 {label}, single-level ring on the regular 11x11 grid: full rebuild median {times[times.Count / 2]:F2} ms (min {times[0]:F2}, max {times[times.Count - 1]:F2}, {repeats} runs); " +
+                Log.AppendLine($"AC-7 {label}, {what} on the regular 11x11 grid: full rebuild median {times[times.Count / 2]:F2} ms (min {times[0]:F2}, max {times[times.Count - 1]:F2}, {repeats} runs); " +
                     $"one block placed (state + view) median {edit[edit.Count / 2]:F2} ms; cell meshes {cellCount}, sub-meshes (one draw call each, upper bound) {subMeshes}, vertices {vertices}, triangles {triangles}");
             }
         }
