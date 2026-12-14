@@ -32,7 +32,14 @@ namespace CastleArchitect.Building
         private sealed class Command
         {
             public readonly Change[] Changes;
-            public Command(Change[] changes) => Changes = changes;
+            // Story 029: the points this command digs (true) or fills (false).
+            public readonly KeyValuePair<int, bool>[] Water;
+
+            public Command(Change[] changes, KeyValuePair<int, bool>[] water = null)
+            {
+                Changes = changes;
+                Water = water ?? Array.Empty<KeyValuePair<int, bool>>();
+            }
         }
 
         private readonly GridData _grid;
@@ -56,13 +63,22 @@ namespace CastleArchitect.Building
         private Dictionary<int, AccessStair> _siegeStairs;
         private readonly HashSet<int> _brokenStairs = new HashSet<int>();
         private readonly HashSet<int> _forgottenStairs = new HashSet<int>(); // broken in a siege now over: their landings are to be redrawn
+        // Story 029: the dug points are part of the castle like the blocks (undo, snapshot, save). The drawbridges over them are
+        // derived (MoatRule), by the water point they span, and frozen from the start of a wave until Build returns: a broken one
+        // stays broken and can be walked over.
+        private readonly HashSet<int> _water = new HashSet<int>();
+        private Dictionary<int, Drawbridge> _bridges = new Dictionary<int, Drawbridge>();
+        private Dictionary<int, Drawbridge> _siegeBridges;
+        private readonly HashSet<int> _brokenBridges = new HashSet<int>();
+        private readonly HashSet<int> _forgottenBridges = new HashSet<int>(); // broken in a siege now over: to be redrawn
         private int[] _borderDistances;
         private Dictionary<VertexAddress, Change> _strokeChanges;
+        private Dictionary<int, bool> _strokeWater; // whether each point touched in the stroke held water before it
         private VertexAddress _keepVertex;
         private bool _deferEvents;
         private readonly HashSet<VertexAddress> _demolished = new HashSet<VertexAddress>();
 
-        /// <summary>Raised after a placement, removal, undo, redo or restore changes blocks (pathfinding, UI).</summary>
+        /// <summary>Raised after a placement, removal, dig, fill, undo, redo or restore changes blocks or water (pathfinding, UI).</summary>
         public event Action StateChanged;
 
         /// <summary>
@@ -249,6 +265,57 @@ namespace CastleArchitect.Building
         public bool IsStairLanding(int wall, int point) =>
             (_siegeStairs ?? _stairs).TryGetValue(point, out AccessStair stair) && stair.Wall == wall;
 
+        /// <summary>The dug grid points (story 029), in no particular order. Nothing is ever built on or above one.</summary>
+        public IReadOnlyCollection<int> Water => _water;
+
+        /// <summary>Counts the changes of <see cref="Water"/>, so a view can tell whether the moat must be redrawn.</summary>
+        public int WaterVersion { get; private set; }
+
+        /// <summary>Whether the grid point holds water, with or without a drawbridge over it.</summary>
+        public bool IsWater(int vertex) => _water.Contains(vertex);
+
+        /// <summary>The derived drawbridges that stand now (story 029), lowered or raised; a broken one is in <see cref="BrokenDrawbridges"/>.</summary>
+        public IReadOnlyCollection<Drawbridge> Drawbridges => _bridges.Values;
+
+        /// <summary>The drawbridges broken in the wave now running or in Review: they lie across the water and can be walked over.</summary>
+        public IEnumerable<Drawbridge> BrokenDrawbridges
+        {
+            get
+            {
+                foreach (int water in _brokenBridges)
+                    if (_water.Contains(water)) yield return _siegeBridges[water];
+            }
+        }
+
+        /// <summary>
+        /// Whether the drawbridges are frozen (<see cref="BeginSiege"/> to <see cref="ReleaseDrawbridges"/>): the standing ones are
+        /// raised. False while they are lowered in Build.
+        /// </summary>
+        public bool DrawbridgesRaised => _siegeBridges != null;
+
+        /// <summary>Whether a drawbridge that is not broken spans the water at the address (always level 0).</summary>
+        public bool IsDrawbridge(VertexAddress vertex) => vertex.Level == 0 && _bridges.ContainsKey(vertex.VertexIndex);
+
+        /// <summary>Read the drawbridge over a water point, standing or broken.</summary>
+        public bool TryGetDrawbridge(int water, out Drawbridge bridge)
+        {
+            if (_bridges.TryGetValue(water, out bridge)) return true;
+            return _brokenBridges.Contains(water) && _water.Contains(water) && _siegeBridges.TryGetValue(water, out bridge);
+        }
+
+        /// <summary>Whether the point is water that no drawbridge, standing or broken, spans.</summary>
+        public bool IsOpenWater(int vertex) => _water.Contains(vertex) && !TryGetDrawbridge(vertex, out _);
+
+        /// <summary>
+        /// Whether a walker may step between two neighbouring points as far as water goes: never onto open water, and onto or off a
+        /// drawbridge only at its two ends.
+        /// </summary>
+        public bool WaterAllowsStep(int from, int to) =>
+            _water.Count == 0 || (!IsOpenWater(to) && IsBridgeEnd(from, to) && IsBridgeEnd(to, from));
+
+        private bool IsBridgeEnd(int bridgePoint, int other) =>
+            !TryGetDrawbridge(bridgePoint, out Drawbridge bridge) || other == bridge.Gate || other == bridge.FarBank;
+
         /// <summary>Edge steps from each grid point to the map border (<see cref="FlankingRule.BorderDistances"/>), worked out once.</summary>
         public IReadOnlyList<int> BorderDistances =>
             _borderDistances ?? (_borderDistances = FlankingRule.BorderDistances(_topology));
@@ -270,7 +337,7 @@ namespace CastleArchitect.Building
         /// <summary>
         /// The siege starts (Test phase): the columns and stairs standing now are frozen. No new one appears until
         /// <see cref="EndSiege"/> or <see cref="Restore"/>, and one destroyed through <see cref="BreakColumn"/> or
-        /// <see cref="BreakStair"/> stays broken.
+        /// <see cref="BreakStair"/> stays broken. The drawbridges are frozen too, and raised, until <see cref="ReleaseDrawbridges"/>.
         /// </summary>
         public void BeginSiege()
         {
@@ -278,9 +345,14 @@ namespace CastleArchitect.Building
             _brokenColumns.Clear();
             _siegeStairs = new Dictionary<int, AccessStair>(_stairs);
             _brokenStairs.Clear();
+            _siegeBridges = new Dictionary<int, Drawbridge>(_bridges);
+            _brokenBridges.Clear();
         }
 
-        /// <summary>The siege ends: forget the frozen and broken columns and stairs and derive both from the blocks again.</summary>
+        /// <summary>
+        /// The siege ends (Review): forget the frozen and broken columns and stairs and derive both from the blocks again. The
+        /// drawbridges stay as the wave left them until <see cref="ReleaseDrawbridges"/>.
+        /// </summary>
         public void EndSiege()
         {
             if (_siegeColumns == null && _brokenColumns.Count == 0) return;
@@ -295,6 +367,33 @@ namespace CastleArchitect.Building
             _siegeStairs = null;
             _forgottenStairs.UnionWith(_brokenStairs);
             _brokenStairs.Clear();
+        }
+
+        /// <summary>Build returns (story 029): the drawbridges are derived from the castle again, lowered and whole.</summary>
+        public void ReleaseDrawbridges()
+        {
+            if (_siegeBridges == null) return;
+            ForgetBridges();
+            RefreshColumnsAndRaise();
+        }
+
+        private void ForgetBridges()
+        {
+            _siegeBridges = null;
+            _forgottenBridges.UnionWith(_brokenBridges);
+            _brokenBridges.Clear();
+        }
+
+        /// <summary>
+        /// A walker destroyed the drawbridge over the water point <paramref name="water"/> (story 029): it falls across the water and
+        /// stays there until <see cref="ReleaseDrawbridges"/>. Returns false when none stands there or no siege runs.
+        /// </summary>
+        public bool BreakDrawbridge(int water)
+        {
+            if (_siegeBridges == null || !_bridges.ContainsKey(water)) return false;
+            _brokenBridges.Add(water);
+            RefreshColumnsAndRaise();
+            return true;
         }
 
         /// <summary>
@@ -406,6 +505,7 @@ namespace CastleArchitect.Building
             if (vertex.VertexIndex < 0 || vertex.VertexIndex >= _grid.Vertices.Count || vertex.Level < 0)
                 return PlacementRefusal.OutsideGrid;
             if (IsRock(vertex.VertexIndex)) return PlacementRefusal.Rock;
+            if (_water.Contains(vertex.VertexIndex)) return PlacementRefusal.Water; // story 029: at any level
             if (vertex.Level >= LevelCap) return PlacementRefusal.AboveHeightLimit;
             if (string.IsNullOrWhiteSpace(typeId)) return PlacementRefusal.NoBlockType;
             if (_blocks.TryGetValue(vertex, out BlockRecord existing) && existing.TypeId == _keepTypeId)
@@ -434,6 +534,44 @@ namespace CastleArchitect.Building
             foreach (int neighbor in _topology.GetVertexNeighbors(vertex.VertexIndex))
                 if (_blocks.ContainsKey(new VertexAddress(neighbor, vertex.Level))) return true;
             return false;
+        }
+
+        /// <summary>Check whether a point can be dug without changing anything, and say why it is refused (story 029 AC-2).</summary>
+        public bool CanDig(int vertex, out PlacementRefusal refusal)
+        {
+            refusal = MoatRule.CheckGround(_topology, vertex);
+            if (refusal == PlacementRefusal.None)
+                refusal = _water.Contains(vertex) ? PlacementRefusal.AlreadyWater : CheckNothingStands(vertex);
+            return refusal == PlacementRefusal.None;
+        }
+
+        // A block or column at any level is in the way. Columns stand only under a block on their own point.
+        private PlacementRefusal CheckNothingStands(int vertex)
+        {
+            for (int level = 0; level < LevelCap; level++)
+            {
+                var address = new VertexAddress(vertex, level);
+                if (address.Equals(_keepVertex)) return PlacementRefusal.KeepInTheWay;
+                if (_columns.Contains(address)) return PlacementRefusal.ColumnInTheWay;
+                if (_blocks.ContainsKey(address)) return PlacementRefusal.BlockInTheWay;
+            }
+            return PlacementRefusal.None;
+        }
+
+        /// <summary>
+        /// Dig (<paramref name="dig"/> true) or fill in each point, as one undo step or as part of the open stroke. Points that
+        /// refuse are skipped. Events are raised once. Returns how many points changed.
+        /// </summary>
+        public int ApplyWater(IEnumerable<int> points, bool dig)
+        {
+            if (points == null) throw new ArgumentNullException(nameof(points));
+            var changes = new List<KeyValuePair<int, bool>>();
+            var seen = new HashSet<int>();
+            foreach (int point in points)
+                if (seen.Add(point) && (dig ? CanDig(point, out _) : _water.Contains(point)))
+                    changes.Add(new KeyValuePair<int, bool>(point, dig));
+            if (changes.Count > 0) ApplyAndRecord(new Command(Array.Empty<Change>(), changes.ToArray()));
+            return changes.Count;
         }
 
         /// <summary>Place a block, replacing a different type or colour already there. Returns false, changing nothing, when refused.</summary>
@@ -499,11 +637,12 @@ namespace CastleArchitect.Building
             return changed;
         }
 
-        /// <summary>Group live placement or removal edits into one undoable stroke.</summary>
+        /// <summary>Group live placement, removal, dig or fill edits into one undoable stroke.</summary>
         public void BeginStroke()
         {
             EndStroke();
             _strokeChanges = new Dictionary<VertexAddress, Change>();
+            _strokeWater = new Dictionary<int, bool>();
         }
 
         /// <summary>Finish the current stroke. An empty stroke leaves undo and redo untouched.</summary>
@@ -514,8 +653,12 @@ namespace CastleArchitect.Building
             foreach (Change change in _strokeChanges.Values)
                 if (!SameRecord(change.Before, change.After)) changes.Add(change);
             _strokeChanges = null;
-            if (changes.Count == 0) return;
-            _undo.Push(new Command(changes.ToArray()));
+            var water = new List<KeyValuePair<int, bool>>();
+            foreach (KeyValuePair<int, bool> before in _strokeWater)
+                if (before.Value != _water.Contains(before.Key)) water.Add(new KeyValuePair<int, bool>(before.Key, !before.Value));
+            _strokeWater = null;
+            if (changes.Count == 0 && water.Count == 0) return;
+            _undo.Push(new Command(changes.ToArray(), water.ToArray()));
             _redo.Clear();
         }
 
@@ -541,11 +684,11 @@ namespace CastleArchitect.Building
             return true;
         }
 
-        /// <summary>Record every block, the keep included, to restore later with <see cref="Restore"/>.</summary>
-        public VertexCastleSnapshot Capture() => new VertexCastleSnapshot(_blocks);
+        /// <summary>Record every block, the keep included, and the water, to restore later with <see cref="Restore"/>.</summary>
+        public VertexCastleSnapshot Capture() => new VertexCastleSnapshot(_blocks, _water);
 
         /// <summary>
-        /// Put the castle back to <paramref name="snapshot"/>: every block and the keep position. The changes are one
+        /// Put the castle back to <paramref name="snapshot"/>: every block, the keep position and the water. The changes are one
         /// undoable step. Returns false when nothing needed to change.
         /// </summary>
         public bool Restore(VertexCastleSnapshot snapshot)
@@ -554,8 +697,9 @@ namespace CastleArchitect.Building
             EndStroke();
             _demolished.Clear();
             // Restoring the snapshot brings the castle, its columns and its stairs back: the siege's frozen and broken ones are forgotten.
-            bool wasSiege = _siegeColumns != null || _brokenColumns.Count > 0;
+            bool wasSiege = _siegeColumns != null || _brokenColumns.Count > 0 || _siegeBridges != null;
             ForgetSiege();
+            ForgetBridges();
             var changes = new List<Change>();
             foreach (KeyValuePair<VertexAddress, BlockRecord> now in _blocks)
             {
@@ -564,13 +708,18 @@ namespace CastleArchitect.Building
             }
             foreach (KeyValuePair<VertexAddress, BlockRecord> wanted in snapshot.Blocks)
                 if (!_blocks.ContainsKey(wanted.Key)) changes.Add(new Change(wanted.Key, null, wanted.Value));
-            if (changes.Count == 0)
+            var water = new List<KeyValuePair<int, bool>>();
+            foreach (int point in _water)
+                if (!snapshot.Water.Contains(point)) water.Add(new KeyValuePair<int, bool>(point, false));
+            foreach (int point in snapshot.Water)
+                if (!_water.Contains(point)) water.Add(new KeyValuePair<int, bool>(point, true));
+            if (changes.Count == 0 && water.Count == 0)
             {
                 if (wasSiege) RefreshColumnsAndRaise();
                 return false;
             }
 
-            var command = new Command(changes.ToArray());
+            var command = new Command(changes.ToArray(), water.ToArray());
             Apply(command, true);
             _undo.Push(command);
             _redo.Clear();
@@ -583,6 +732,8 @@ namespace CastleArchitect.Building
 
         private void ApplyAndRecord(Command command)
         {
+            if (_strokeWater != null)
+                foreach (KeyValuePair<int, bool> change in command.Water) _strokeWater.TryAdd(change.Key, _water.Contains(change.Key));
             Apply(command, true);
             if (_strokeChanges != null)
             {
@@ -622,8 +773,26 @@ namespace CastleArchitect.Building
                         if (level >= 0 && level < LevelCap) cells.Add(new DualCellAddress(quad, level));
             }
 
-            RefreshColumns(cells);
+            // Before the water: a column that goes in this step must not refuse it. Water holds nothing up.
+            if (command.Changes.Length > 0) RefreshColumns(cells);
+            foreach (KeyValuePair<int, bool> change in command.Water)
+            {
+                bool wet = forward ? change.Value : !change.Value;
+                // A block the siege demolished leaves no undo entry, so its point may have been dug since. Redoing the block and then
+                // the dig must not put water under it.
+                if (wet && CheckNothingStands(change.Key) != PlacementRefusal.None) continue;
+                if (!(wet ? _water.Add(change.Key) : _water.Remove(change.Key))) continue;
+                WaterVersion++;
+                CollectAffected(new VertexAddress(change.Key, 0), vertices); // a gate next to it can come or go, and a gatehouse with it
+                AddGroundCells(change.Key, cells);
+            }
+
             Raise(cells, vertices);
+        }
+
+        private void AddGroundCells(int vertex, HashSet<DualCellAddress> cells)
+        {
+            foreach (int quad in _topology.GetVertexQuads(vertex)) cells.Add(new DualCellAddress(quad, 0));
         }
 
         private void Raise(HashSet<DualCellAddress> cells, HashSet<int> vertices)
@@ -635,6 +804,7 @@ namespace CastleArchitect.Building
                 return;
             }
             RefreshAccess(cells, vertices);
+            RefreshBridges(cells, vertices);
             ShapesAffected?.Invoke(new List<int>(vertices));
             CellsChanged?.Invoke(new List<DualCellAddress>(cells));
             StateChanged?.Invoke();
@@ -687,11 +857,31 @@ namespace CastleArchitect.Building
             _stairs = next;
         }
 
+        // Re-derive the drawbridges from the castle (while they are frozen, keep those that are not broken and still have water under
+        // them: water can be filled in during Review, and a broken one stays broken if that is undone) and name the surroundings of every one that appeared, went or broke.
+        private void RefreshBridges(HashSet<DualCellAddress> cells, HashSet<int> vertices)
+        {
+            var next = new Dictionary<int, Drawbridge>();
+            if (_siegeBridges == null)
+                foreach (Drawbridge bridge in MoatRule.Compute(this)) next.Add(bridge.Water, bridge);
+            else
+                foreach (Drawbridge bridge in _siegeBridges.Values)
+                    if (_water.Contains(bridge.Water) && !_brokenBridges.Contains(bridge.Water)) next.Add(bridge.Water, bridge);
+            foreach (Drawbridge bridge in next.Values)
+                if (!_bridges.TryGetValue(bridge.Water, out Drawbridge before) || !before.Equals(bridge))
+                    AddStairSurroundings(bridge.Water, cells, vertices);
+            foreach (int water in _bridges.Keys)
+                if (!next.ContainsKey(water)) AddStairSurroundings(water, cells, vertices);
+            foreach (int water in _forgottenBridges) AddStairSurroundings(water, cells, vertices);
+            _forgottenBridges.Clear();
+            _bridges = next;
+        }
+
         private void AddStairSurroundings(int point, HashSet<DualCellAddress> cells, HashSet<int> vertices)
         {
             vertices.Add(point);
             vertices.UnionWith(_topology.GetVertexNeighbors(point));
-            foreach (int quad in _topology.GetVertexQuads(point)) cells.Add(new DualCellAddress(quad, 0));
+            AddGroundCells(point, cells);
         }
 
         private void AddColumnCells(VertexAddress column, HashSet<DualCellAddress> cells)

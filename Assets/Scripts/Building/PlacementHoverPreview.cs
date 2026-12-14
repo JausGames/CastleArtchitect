@@ -31,6 +31,7 @@ namespace CastleArchitect.Building
         private int _lastColor;
         private int _revision;
         private int _drawnRevision = -1;
+        private int _digPoint = -1; // the point ShowDig outlines, or -1
 
         /// <summary>One-line text for the hover note: what a click does, or why it is refused.</summary>
         internal string Description { get; private set; }
@@ -84,9 +85,10 @@ namespace CastleArchitect.Building
 
         internal void Hide()
         {
-            if (!HoveredVertex.HasValue) return;
+            if (!HoveredVertex.HasValue && _digPoint < 0) return;
             _object.SetActive(false);
             HoveredVertex = null;
+            _digPoint = -1;
             Description = null;
             DescribesInvalid = false;
             HoveredValid = false;
@@ -100,6 +102,7 @@ namespace CastleArchitect.Building
             if (HoveredVertex.HasValue && HoveredVertex.Value.Equals(vertex) && _lastType == typeId &&
                 _lastColor == colorIndex && _drawnRevision == _revision) return;
             HoveredVertex = vertex;
+            _digPoint = -1;
             _lastType = typeId;
             _lastColor = colorIndex;
             _drawnRevision = _revision;
@@ -139,6 +142,40 @@ namespace CastleArchitect.Building
             _mesh.SetIndices(_indices, MeshTopology.Lines, 0);
             _mesh.RecalculateBounds();
             _renderer.sharedMaterial = valid ? _validMaterial : _invalidMaterial;
+            _object.SetActive(true);
+        }
+
+        // Height of the Moat tool's outline above the ground, so it does not flicker against it.
+        private const float DigLift = 0.02f;
+
+        /// <summary>
+        /// Outline the region the Moat tool would dig or fill at <paramref name="vertex"/> (story 029), and say what a click does or
+        /// why the point cannot be dug. <see cref="HoveredVertex"/> stays empty: no block would be placed.
+        /// </summary>
+        internal void ShowDig(int vertex)
+        {
+            if (_digPoint == vertex && _drawnRevision == _revision) return;
+            _digPoint = vertex;
+            HoveredVertex = null;
+            _drawnRevision = _revision;
+            bool valid = _state.CanDig(vertex, out PlacementRefusal refusal);
+            bool water = refusal == PlacementRefusal.AlreadyWater;
+            HoveredRefusal = refusal;
+            HoveredValid = valid;
+            DescribesInvalid = !valid && !water;
+            string reason = _reasons != null ? _reasons.Line(refusal) : refusal.ToString();
+            Description = valid ? "Right-click digs here" : water ? reason + "  •  left-click fills it in" : reason;
+            HoverVersion++;
+
+            float height = _state.GroundLevel(vertex) * _grid.TerrainLevelHeight + DigLift;
+            _points.Clear();
+            _indices.Clear();
+            AddOutline(vertex, height, height);
+            _mesh.Clear();
+            _mesh.SetVertices(_points);
+            _mesh.SetIndices(_indices, MeshTopology.Lines, 0);
+            _mesh.RecalculateBounds();
+            _renderer.sharedMaterial = DescribesInvalid ? _invalidMaterial : _validMaterial;
             _object.SetActive(true);
         }
 

@@ -338,6 +338,21 @@ namespace CastleArchitect.Building
         }
 
         /// <summary>
+        /// The points and, when <paramref name="mirror"/> is on, their mirror images, for the Moat tool (story 029): digging and
+        /// filling work on grid points, not blocks. A point can appear twice.
+        /// </summary>
+        public List<int> WithMirror(IEnumerable<int> vertices, MirrorAxis mirror)
+        {
+            var points = new List<int>(vertices);
+            for (int i = points.Count - 1; i >= 0; i--)
+            {
+                int mirrored = MirrorVertex(points[i], mirror);
+                if (mirrored >= 0) points.Add(mirrored);
+            }
+            return points;
+        }
+
+        /// <summary>
         /// Removal edits for <paramref name="vertices"/> on <paramref name="level"/> and their mirror images; only points
         /// holding a removable block (not the keep) are kept.
         /// </summary>

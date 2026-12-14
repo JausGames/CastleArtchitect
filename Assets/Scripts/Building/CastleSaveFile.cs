@@ -179,6 +179,8 @@ namespace CastleArchitect.Building
         public int ColourCount { get; }
         /// <summary>Whether a block type exists in the palette; null accepts every non-keep type.</summary>
         public Func<string, bool> IsKnownType { get; }
+        /// <summary>Whether the board's ground can hold water at a vertex (story 029); null accepts every vertex on the board.</summary>
+        public Func<int, bool> CanHoldWater { get; private set; }
 
         /// <summary>Rules for an explicit board and castle.</summary>
         public SaveLoadRules(GridIdentity grid, string keepTypeId, int vertexCount, int maximumHeightSteps,
@@ -201,7 +203,10 @@ namespace CastleArchitect.Building
             Func<string, bool> isKnownType, int colourCount = CastleSaveFile.DefaultColourCount)
         {
             if (state == null) throw new ArgumentNullException(nameof(state));
-            return new SaveLoadRules(grid, state.KeepTypeId, vertexCount, state.LevelCap, isKnownType, colourCount);
+            return new SaveLoadRules(grid, state.KeepTypeId, vertexCount, state.LevelCap, isKnownType, colourCount)
+            {
+                CanHoldWater = vertex => MoatRule.CheckGround(state.Topology, vertex) == PlacementRefusal.None
+            };
         }
     }
 
@@ -222,6 +227,8 @@ namespace CastleArchitect.Building
         public VertexAddress KeepVertex { get; internal set; }
         /// <summary>How many block entries were invalid or unknown and left out.</summary>
         public int SkippedBlocks { get; internal set; }
+        /// <summary>How many water points were invalid and left out (story 029).</summary>
+        public int SkippedWater { get; internal set; }
         /// <summary>Whether the file came from a newer minor format version (loaded as far as this version reads it).</summary>
         public bool NewerVersion { get; internal set; }
 
@@ -268,17 +275,17 @@ namespace CastleArchitect.Building
     /// Save and load of whole castles and of blueprints (story 027, brief building-tool item 25), as JSON under
     /// <c>Application.persistentDataPath</c>: <c>castles/</c> and <c>blueprints/</c>. Format 2 (story 035, dual grid): a
     /// castle file holds the format version, the board identity (grid seed, settings and checksum), the keep vertex and
-    /// every block (vertex, level, type, colour), sorted by vertex then level so the same castle writes the same bytes. It
-    /// loads into a <see cref="VertexCastleState"/> through <see cref="VertexCastleState.Restore"/>. Derived state (shapes,
-    /// gates) is never saved: the castle recomputes it. Format 1 (cell-based, story 027) files are refused, not converted.
+    /// every block (vertex, level, type, colour), sorted by vertex then level so the same castle writes the same bytes, and since
+    /// format 2.1 (story 029) the dug points, sorted. It loads into a <see cref="VertexCastleState"/> through <see cref="VertexCastleState.Restore"/>. Derived state (shapes,
+    /// gates, drawbridges) is never saved: the castle recomputes it. Format 1 (cell-based, story 027) files are refused, not converted.
     /// A blueprint holds the copied blocks of a box selection in clipboard form, so it pastes onto any board.
     /// </summary>
     public static class CastleSaveFile
     {
         /// <summary>Format major version: a file with another major version is refused. 2 = dual grid (story 035).</summary>
         public const int FormatMajor = 2;
-        /// <summary>Format minor version: a newer minor loads what this version reads; unknown fields are ignored.</summary>
-        public const int FormatMinor = 0;
+        /// <summary>Format minor version: a newer minor loads what this version reads; unknown fields are ignored. 1 = water (story 029).</summary>
+        public const int FormatMinor = 1;
         /// <summary>Why a castle file from an older major version (the cell grid, story 027) is refused.</summary>
         public const string OlderCastleMessage =
             "This castle was saved before the dual-grid update and can't be opened.";
@@ -366,6 +373,7 @@ namespace CastleArchitect.Building
             public int keep_vertex;
             public int keep_level;
             public BlockDto[] blocks;
+            public int[] water;
         }
 
         [Serializable]
@@ -436,8 +444,8 @@ namespace CastleArchitect.Building
         // ---- Castles ----
 
         /// <summary>
-        /// The JSON text of a castle file: format version, board identity, keep vertex and every block but the keep, in
-        /// vertex then level order, so the same castle (same name and time) always gives the same text. Derived state is
+        /// The JSON text of a castle file: format version, board identity, keep vertex, every block but the keep, in
+        /// vertex then level order, and the water points in order, so the same castle (same name and time) always gives the same text. Derived state is
         /// not written.
         /// </summary>
         public static string WriteCastleJson(VertexCastleState state, GridIdentity grid, string name, DateTime savedUtc)
@@ -457,6 +465,8 @@ namespace CastleArchitect.Building
                 });
             }
             blocks.Sort((a, b) => a.vertex != b.vertex ? a.vertex.CompareTo(b.vertex) : a.level.CompareTo(b.level));
+            var water = new List<int>(state.Water);
+            water.Sort();
             var file = new CastleDto
             {
                 format_major = FormatMajor,
@@ -481,7 +491,8 @@ namespace CastleArchitect.Building
                 },
                 keep_vertex = state.KeepVertex.VertexIndex,
                 keep_level = state.KeepVertex.Level,
-                blocks = blocks.ToArray()
+                blocks = blocks.ToArray(),
+                water = water.ToArray()
             };
             return JsonUtility.ToJson(file, true);
         }
@@ -490,8 +501,9 @@ namespace CastleArchitect.Building
         /// Read and validate the JSON text of a castle file against <paramref name="rules"/>. A file from another board
         /// (grid seed or shape), with an older major format version (<see cref="OlderCastleMessage"/>) or a newer one, with
         /// too many entries or a keep off the board is refused. Individual blocks that are invalid (off the board, above
-        /// the level cap, unknown type, bad colour, duplicate) are left out and counted; a newer minor version loads what
-        /// this version reads.
+        /// the level cap, unknown type, bad colour, duplicate) are left out and counted, and so are water points where the ground
+        /// cannot hold water or a loaded block stands (story 029); a file without water loads with none. A newer minor version
+        /// loads what this version reads.
         /// </summary>
         public static CastleLoadResult ReadCastleJson(string json, SaveLoadRules rules)
         {
@@ -530,15 +542,24 @@ namespace CastleArchitect.Building
                 blocks.Add(vertex, new BlockRecord(entry.type, entry.colour));
             }
 
+            var built = new HashSet<int>();
+            foreach (VertexAddress block in blocks.Keys) built.Add(block.VertexIndex);
+            var water = new HashSet<int>();
+            int skippedWater = 0;
+            foreach (int point in file.water ?? Array.Empty<int>())
+                if (point < 0 || point >= rules.VertexCount || built.Contains(point) ||
+                    (rules.CanHoldWater != null && !rules.CanHoldWater(point)) || !water.Add(point)) skippedWater++;
+
             return new CastleLoadResult
             {
                 Success = true,
-                Message = Notes(skipped, newer, "block"),
+                Message = (Notes(skipped, false, "block") + " " + Notes(skippedWater, newer, "water point")).Trim(),
                 Name = SanitizeName(file.name, DefaultCastleName),
                 SavedUtc = ParseUtc(file.saved_utc),
-                Snapshot = new VertexCastleSnapshot(blocks),
+                Snapshot = new VertexCastleSnapshot(blocks, water),
                 KeepVertex = keep,
                 SkippedBlocks = skipped,
+                SkippedWater = skippedWater,
                 NewerVersion = newer
             };
         }

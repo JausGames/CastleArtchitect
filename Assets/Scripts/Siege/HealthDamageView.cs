@@ -37,6 +37,7 @@ namespace CastleArchitect.Siege
         private SiegeLookSettings.DamageLook _look;
         private Transform _root;
         private bool _rimsOn;
+        private int _drawnWater; // the water the marks' rubble was laid for (story 029)
         private GameObject _pennant;
         private readonly Dictionary<VertexAddress, GameObject> _marks = new Dictionary<VertexAddress, GameObject>();
         // Whether each mark was drawn on a battered base (story 019).
@@ -61,6 +62,7 @@ namespace CastleArchitect.Siege
             _root.SetParent(_grid.transform, false);
             _health.HealthChanged += Refresh;
             _director.Placement.VertexState.StateChanged += OnCastleChanged;
+            _drawnWater = _director.Placement.VertexState.WaterVersion;
             _director.Phases.PhaseChanged += OnPhaseChanged;
             _cutaway = _director.Placement.Cutaway;
             _cutaway.Changed += OnCutawayChanged;
@@ -82,11 +84,15 @@ namespace CastleArchitect.Siege
         // Story 023: the keep's storeys and the towers around it move the pennant pole whatever happened to the keep's health.
         // Story 019: a block that gained or lost its batter keeps its health fraction, so no HealthChanged is raised: redraw
         // the ground-level marks whose battered state differs from when they were drawn (their chunks sit beyond the flare).
+        // Story 029: digging or filling in beside a ground-level mark moves the ground under its rubble.
         private void OnCastleChanged()
         {
             UpdatePennant(_director.Placement.VertexState.KeepVertex);
+            bool waterMoved = _drawnWater != _director.Placement.VertexState.WaterVersion;
+            _drawnWater = _director.Placement.VertexState.WaterVersion;
             foreach (VertexAddress vertex in new List<VertexAddress>(_marks.Keys))
-                if ((vertex.Level == 0 && _drawnBattered.TryGetValue(vertex, out bool drawn) && drawn != IsBatteredNow(vertex)) ||
+                if ((vertex.Level == 0 && waterMoved) ||
+                    (vertex.Level == 0 && _drawnBattered.TryGetValue(vertex, out bool drawn) && drawn != IsBatteredNow(vertex)) ||
                     (_drawnRoof.TryGetValue(vertex, out float roof) && !Mathf.Approximately(roof, RoofRiseNow(vertex))))
                     Refresh(vertex);
         }
@@ -166,6 +172,8 @@ namespace CastleArchitect.Siege
             }
             DamageTier tier = _health.TierAt(vertex);
             if (tier == DamageTier.None) return;
+            // Story 029: a drawbridge's damage turns with its deck, so MoatView draws it.
+            if (vertex.Level == 0 && _director.Placement.VertexState.IsWater(vertex.VertexIndex)) return;
 
             RegionOf(vertex.VertexIndex, out Vector2 centre, out float shortest);
             float height = _director.Placement.BlockHeight;
@@ -225,6 +233,15 @@ namespace CastleArchitect.Siege
                     new Vector3(size, size, size), CastleVisualStyle.Core, true);
                 hole.transform.localRotation = Quaternion.Euler(0f, turn, 0f);
             }
+        }
+
+        // Story 029: how far a chunk beside the mark falls when it lands in the moat, so it rests on the water.
+        private float FallAt(Transform mark, Vector3 offset)
+        {
+            VertexCastleState castle = _director.Placement.VertexState;
+            if (castle.Water.Count == 0) return 0f;
+            Vector3 at = mark.localPosition + offset;
+            return castle.IsWater(MoatView.RegionAt(_grid.Data, new Vector2(at.x, at.z))) ? _director.Look.Moat.water_depth : 0f;
         }
 
         // Faces 0..3 are +x, +z, -x, -z.
@@ -304,6 +321,7 @@ namespace CastleArchitect.Siege
                     outward * (shortest * (start + _look.chunk_reach * along)) + tangent * ((across - 0.5f) * shortest * 0.5f) +
                     Vector3.up * (size * 0.5f),
                     new Vector3(size, size, size), CastleVisualStyle.Core, true);
+                chunk.transform.localPosition += Vector3.down * FallAt(parent, chunk.transform.localPosition);
                 chunk.transform.localRotation = Quaternion.Euler(0f, across * 360f, 0f);
             }
         }
@@ -337,6 +355,7 @@ namespace CastleArchitect.Siege
                 GameObject chunk = CastleVisualStyle.Box(parent, "Rubble apron",
                     new Vector3(Mathf.Cos(fan) * distance, size * 0.5f + scarThickness, Mathf.Sin(fan) * distance),
                     new Vector3(size, size, size), i % 2 == 0 ? CastleVisualStyle.DarkStone : CastleVisualStyle.Core, true);
+                chunk.transform.localPosition += Vector3.down * FallAt(parent, chunk.transform.localPosition);
                 chunk.transform.localRotation = Quaternion.Euler(0f, spread * 360f, 0f);
             }
         }

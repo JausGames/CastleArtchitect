@@ -8,7 +8,8 @@ namespace CastleArchitect.Grid
     /// <summary>
     /// Generates the grid on enable, renders the tabletop board with inset grid grooves and a bevelled
     /// plinth edge (art bible 3.4), and draws corner and quad gizmos. With terrain on (story 028) raised quads
-    /// become stacked clay terraces with a bevelled top edge, and rock outcrops become rounded clay boulders.
+    /// become stacked clay terraces with a bevelled top edge, and rock outcrops become rounded clay boulders. Dug points
+    /// (story 029) sink to a flat glazed sheet of water between straight banks.
     /// </summary>
     [RequireComponent(typeof(MeshFilter), typeof(MeshRenderer))]
     public sealed class GridRenderer : MonoBehaviour
@@ -27,6 +28,8 @@ namespace CastleArchitect.Grid
         private const float PlinthHeight = 0.3f;
         // Terraces (story 028, art bible 3.4): the top edge of a raised quad is chamfered at 45 degrees, like the plinth.
         private const float TerraceBevel = 0.08f;
+        // How glossy the water's glaze is (art bible 3.4: a still, glazed plane); the built world's clay is 0.08.
+        private const float WaterSmoothness = 0.6f;
         // Rock outcrops: boulder size as a fraction of the quad's mean edge length.
         private const float BoulderSize = 0.34f;
 
@@ -40,6 +43,86 @@ namespace CastleArchitect.Grid
         private Material[] _groundVariants;
         private Material _grooveMaterial;
         private Material _rockMaterial;
+        // Story 029: the geometry of each quad's cell, so a cell with water can be taken out of the ground mesh and built again
+        // with banks. A dig then touches those cells only, never the whole board.
+        private readonly List<GroundCell> _cells = new List<GroundCell>();
+        private List<int>[] _pointCells;
+        private int[] _groundIndices;
+        private readonly HashSet<int> _drawnWater = new HashSet<int>();
+        private readonly Dictionary<int, GameObject> _wetCells = new Dictionary<int, GameObject>();
+        private GameObject _moat;
+        private Material _waterMaterial;
+        private Material[][] _moatMaterials; // by the tone of the cell
+
+        // One quad's cell in plan: its corners, where its top face ends on each edge, and its faces in the ground mesh.
+        private sealed class GroundCell
+        {
+            public int[] Quad;
+            public Vector2[] Points;
+            public Vector2[] Corner;
+            public Vector2[] InwardNormal;
+            public float[] Inset;
+            public bool[] Riser;
+            public float[] LowerY;
+            public float Y;
+            public int Tone;
+            // Its triangles in the ground mesh: one run in its tone's submesh and one in the grooves'.
+            public int ToneStart, ToneCount, GrooveStart, GrooveCount;
+        }
+
+        // Flat-shaded faces with their own vertices, by submesh.
+        private sealed class Faces
+        {
+            public readonly List<Vector3> Vertices = new List<Vector3>();
+            public readonly List<Vector2> Uv = new List<Vector2>();
+            public readonly List<int>[] Triangles;
+
+            public Faces(int submeshes)
+            {
+                Triangles = new List<int>[submeshes];
+                for (int i = 0; i < submeshes; i++) Triangles[i] = new List<int>();
+            }
+
+            // Winding is chosen so the geometric normal agrees with the hint.
+            public void Face(int submesh, Vector3 hint, Vector3 a, Vector3 b, Vector3 c, Vector3 d)
+            {
+                int start = Vertices.Count;
+                Vertices.Add(a); Vertices.Add(b); Vertices.Add(c); Vertices.Add(d);
+                Uv.Add(new Vector2(a.x, a.z)); Uv.Add(new Vector2(b.x, b.z)); Uv.Add(new Vector2(c.x, c.z)); Uv.Add(new Vector2(d.x, d.z));
+                bool flip = Vector3.Dot(Vector3.Cross(b - a, c - a), hint) < 0f;
+                List<int> list = Triangles[submesh];
+                list.Add(start); list.Add(start + (flip ? 2 : 1)); list.Add(start + (flip ? 1 : 2));
+                list.Add(start); list.Add(start + (flip ? 3 : 2)); list.Add(start + (flip ? 2 : 3));
+            }
+
+            public void Tri(int submesh, Vector3 hint, Vector3 a, Vector3 b, Vector3 c)
+            {
+                int start = Vertices.Count;
+                Vertices.Add(a); Vertices.Add(b); Vertices.Add(c);
+                Uv.Add(new Vector2(a.x, a.z)); Uv.Add(new Vector2(b.x, b.z)); Uv.Add(new Vector2(c.x, c.z));
+                bool flip = Vector3.Dot(Vector3.Cross(b - a, c - a), hint) < 0f;
+                List<int> list = Triangles[submesh];
+                list.Add(start); list.Add(start + (flip ? 2 : 1)); list.Add(start + (flip ? 1 : 2));
+            }
+
+            public void Clear()
+            {
+                Vertices.Clear();
+                Uv.Clear();
+                foreach (List<int> list in Triangles) list.Clear();
+            }
+
+            public void Upload(Mesh mesh)
+            {
+                mesh.Clear();
+                mesh.SetVertices(Vertices);
+                mesh.SetUVs(0, Uv);
+                mesh.subMeshCount = Triangles.Length;
+                for (int i = 0; i < Triangles.Length; i++) mesh.SetTriangles(Triangles[i], i);
+                mesh.RecalculateNormals();
+                mesh.RecalculateBounds();
+            }
+        }
 
         /// <summary>Current generated topology. For example, inspect Quads to place blocks on this patch.</summary>
         public GridData Data => _data;
@@ -124,6 +207,158 @@ namespace CastleArchitect.Grid
         }
 
         /// <summary>
+        /// Story 029: sink the ground at every point of <paramref name="water"/> to a flat sheet of water
+        /// <paramref name="depth"/> below it, and bring back the ground everywhere else. Water fills the quarter of each cell that
+        /// belongs to the point, so its banks run along the same lines as the walls and meet their bases. The depth must be less
+        /// than the plinth's height. Costs the cells that hold water, not the board, so it can follow a stroke.
+        /// </summary>
+        public void SetWater(IReadOnlyCollection<int> water, float depth, Color colour)
+        {
+            if (_moat == null)
+            {
+                if (water.Count == 0) return;
+                _waterMaterial = new Material(_groundVariants[0]) { name = "Moat water", hideFlags = HideFlags.DontSave };
+                if (_waterMaterial.HasProperty("_Smoothness")) _waterMaterial.SetFloat("_Smoothness", WaterSmoothness);
+                _moat = new GameObject("Moat") { hideFlags = HideFlags.DontSave };
+                _moat.transform.SetParent(transform, false);
+                _moatMaterials = System.Array.ConvertAll(_groundVariants, tone => new[] { tone, _grooveMaterial, _waterMaterial });
+            }
+            SetMaterialColor(_waterMaterial, colour);
+
+            // Only the cells round a point that was dug or filled in change.
+            var changed = new HashSet<int>(water);
+            changed.SymmetricExceptWith(_drawnWater);
+            _drawnWater.SymmetricExceptWith(changed);
+            var cells = new HashSet<int>();
+            foreach (int point in changed) cells.UnionWith(_pointCells[point]);
+            var faces = new Faces(3);
+            foreach (int q in cells)
+            {
+                GroundCell cell = _cells[q];
+                bool holdsWater = System.Array.Exists(cell.Quad, _drawnWater.Contains);
+                if (_wetCells.TryGetValue(q, out GameObject shown) != holdsWater) ShowInGround(cell, !holdsWater);
+                if (!holdsWater)
+                {
+                    RemoveWetCell(shown);
+                    _wetCells.Remove(q);
+                    continue;
+                }
+                if (shown == null)
+                {
+                    shown = new GameObject("Moat cell", typeof(MeshFilter), typeof(MeshRenderer)) { hideFlags = HideFlags.DontSave };
+                    shown.transform.SetParent(_moat.transform, false);
+                    shown.GetComponent<MeshFilter>().sharedMesh = new Mesh { hideFlags = HideFlags.DontSave };
+                    shown.GetComponent<MeshRenderer>().sharedMaterials = _moatMaterials[cell.Tone];
+                    _wetCells.Add(q, shown);
+                }
+                faces.Clear();
+                AddWetCell(cell, _drawnWater, depth, faces);
+                faces.Upload(shown.GetComponent<MeshFilter>().sharedMesh);
+            }
+        }
+
+        // A cell with water leaves the ground mesh: its triangles shrink to a point. Without water they are put back.
+        private void ShowInGround(GroundCell cell, bool visible)
+        {
+            const MeshUpdateFlags Quiet = MeshUpdateFlags.DontRecalculateBounds | MeshUpdateFlags.DontValidateIndices;
+            void Set(int start, int count) =>
+                _groundMesh.SetIndexBufferData(visible ? _groundIndices : new int[count], visible ? start : 0, start, count, Quiet);
+            Set(cell.ToneStart, cell.ToneCount);
+            Set(cell.GrooveStart, cell.GrooveCount);
+        }
+
+        private static void RemoveWetCell(GameObject cell)
+        {
+            DestroyGenerated(cell.GetComponent<MeshFilter>().sharedMesh);
+            DestroyGenerated(cell);
+        }
+
+        // One cell with water in at least one quarter: the dry quarters keep the top, grooves and terrace edges the whole cell has,
+        // the wet ones are water, and a bank closes each line between the two. All cells round a water point lie at one level
+        // (MoatRule), so an edge that reaches a wet corner is always a groove, never a terrace edge or the board's rim.
+        private static void AddWetCell(GroundCell cell, HashSet<int> wet, float depth, Faces faces)
+        {
+            Vector3 P(Vector2 point, float y) => new Vector3(point.x, y, point.y);
+            Vector2[] p = cell.Points;
+            Vector2 centre = (p[0] + p[1] + p[2] + p[3]) * 0.25f;
+            float top = cell.Y, groove = cell.Y - GrooveDepth, water = cell.Y - depth;
+            // Where the line from each edge's middle to the centre starts, and where it crosses the top face's own edge.
+            var middle = new Vector2[4];
+            var inner = new Vector2[4];
+            for (int i = 0; i < 4; i++)
+            {
+                middle[i] = (p[i] + p[(i + 1) % 4]) * 0.5f;
+                inner[i] = Vector2.Lerp(middle[i], centre, cell.Inset[i] / Vector2.Dot(centre - p[i], cell.InwardNormal[i]));
+            }
+            for (int i = 0; i < 4; i++)
+            {
+                int next = (i + 1) % 4, previous = (i + 3) % 4;
+                if (wet.Contains(cell.Quad[i]))
+                {
+                    faces.Face(2, Vector3.up, P(p[i], water), P(middle[i], water), P(centre, water), P(middle[previous], water));
+                    continue;
+                }
+                faces.Face(0, Vector3.up, P(cell.Corner[i], top), P(inner[i], top), P(centre, top), P(inner[previous], top));
+                AddEdge(cell, i, cell.Corner[i], inner[i], p[i], middle[i], faces, 0, 1);
+                AddEdge(cell, previous, inner[previous], cell.Corner[i], middle[previous], p[i], faces, 0, 1);
+                AddCornerGap(cell, i, faces, 1);
+                if (wet.Contains(cell.Quad[next])) Bank(i, p[next] - p[i]);
+                if (wet.Contains(cell.Quad[previous])) Bank(previous, p[previous] - p[i]);
+            }
+
+            // The side of the dry quarter along the line that starts at edge `side`, down to the water. It closes the end of the groove
+            // up to the top, from both sides, so a wall on the bank stands on an unbroken edge.
+            void Bank(int side, Vector2 towardWater)
+            {
+                Vector3 facing = P(towardWater, 0f);
+                faces.Face(1, facing, P(inner[side], top), P(centre, top), P(centre, water), P(inner[side], water));
+                faces.Face(1, facing, P(middle[side], top), P(inner[side], top), P(inner[side], water), P(middle[side], water));
+                faces.Face(1, -facing, P(middle[side], top), P(inner[side], top), P(inner[side], groove), P(middle[side], groove));
+            }
+        }
+
+        // What lies between a top face's edge (from a to b) and the same stretch of the quad's own edge (from outerA to outerB): a
+        // groove, or a terrace edge down to a lower neighbour. Nothing on the board's rim. The last two arguments are
+        // the submeshes of the top tone and of the grooves in `faces`.
+        private static void AddEdge(GroundCell cell, int side, Vector2 a, Vector2 b, Vector2 outerA, Vector2 outerB, Faces faces,
+            int topSubmesh, int grooveSubmesh)
+        {
+            if (cell.Inset[side] <= 0f) return;
+            Vector3 P(Vector2 point, float height) => new Vector3(point.x, height, point.y);
+            float y = cell.Y;
+            // The wall faces into the groove, away from this quad's interior.
+            Vector3 intoGroove = new Vector3(-cell.InwardNormal[side].x, 0f, -cell.InwardNormal[side].y);
+            if (cell.Riser[side])
+            {
+                // Terrace edge: a 45-degree chamfer out to the shared edge, then a riser down to the foot of
+                // the lower quad's groove, which closes against it.
+                faces.Face(topSubmesh, intoGroove + Vector3.up, P(a, y), P(b, y), P(outerB, y - TerraceBevel), P(outerA, y - TerraceBevel));
+                faces.Face(grooveSubmesh, intoGroove, P(outerA, y - TerraceBevel), P(outerB, y - TerraceBevel),
+                    P(outerB, cell.LowerY[side] - GrooveDepth), P(outerA, cell.LowerY[side] - GrooveDepth));
+                return;
+            }
+            faces.Face(grooveSubmesh, intoGroove, P(a, y), P(b, y), P(b, y - GrooveDepth), P(a, y - GrooveDepth));
+            // Groove floor from the inset line out to the shared edge; the neighbour fills the rest.
+            faces.Face(grooveSubmesh, Vector3.up, P(a, y - GrooveDepth), P(b, y - GrooveDepth), P(outerB, y - GrooveDepth), P(outerA, y - GrooveDepth));
+        }
+
+        // Where a terrace chamfer meets a groove at a corner, close the small gaps between them: one seen from the groove, and
+        // one under the end of the groove's floor, seen from below the terrace.
+        private static void AddCornerGap(GroundCell cell, int i, Faces faces, int submesh)
+        {
+            int previous = (i + 3) % 4;
+            if (cell.Riser[i] == cell.Riser[previous] || cell.Inset[i] <= 0f || cell.Inset[previous] <= 0f) return;
+            int grooveEdge = cell.Riser[i] ? previous : i;
+            Vector3 outward = new Vector3(-cell.InwardNormal[grooveEdge].x, 0f, -cell.InwardNormal[grooveEdge].y);
+            Vector2 corner = cell.Corner[i], foot = Vector2.Lerp(corner, cell.Points[i], GrooveDepth / TerraceBevel);
+            faces.Tri(submesh, outward, new Vector3(corner.x, cell.Y, corner.y), new Vector3(corner.x, cell.Y - GrooveDepth, corner.y),
+                new Vector3(foot.x, cell.Y - GrooveDepth, foot.y));
+            Vector2 point = cell.Points[i];
+            faces.Tri(submesh, -outward, new Vector3(foot.x, cell.Y - GrooveDepth, foot.y), new Vector3(point.x, cell.Y - GrooveDepth, point.y),
+                new Vector3(point.x, cell.Y - TerraceBevel, point.y));
+        }
+
+        /// <summary>
         /// Story 028: where a grid-local ray first meets the ground, counting each quad's terrain top. Returns the quad
         /// and the distance along the ray. On a flat map this is the y = 0 plane, as before terrain existed. Rocks are
         /// returned like any quad, so placement can say why they are refused.
@@ -185,33 +420,12 @@ namespace CastleArchitect.Grid
         /// the top is chamfered (in the top tone) and a riser (submesh 3, like the plinth side) drops to the foot of
         /// the lower quad's groove. Submesh 4 holds the rock boulders.
         /// </summary>
-        private static Mesh MakeGroundMesh(GridData data)
+        private Mesh MakeGroundMesh(GridData data)
         {
-            var vertices = new List<Vector3>();
-            var uv = new List<Vector2>();
-            var triangles = new List<int>[5]
-                { new List<int>(), new List<int>(), new List<int>(), new List<int>(), new List<int>() };
-
-            // Flat-shaded face; winding is chosen so the geometric normal agrees with the hint.
-            void Face(int submesh, Vector3 hint, Vector3 a, Vector3 b, Vector3 c, Vector3 d)
-            {
-                int start = vertices.Count;
-                vertices.Add(a); vertices.Add(b); vertices.Add(c); vertices.Add(d);
-                foreach (Vector3 v in new[] { a, b, c, d }) uv.Add(new Vector2(v.x, v.z));
-                bool flip = Vector3.Dot(Vector3.Cross(b - a, c - a), hint) < 0f;
-                List<int> list = triangles[submesh];
-                list.Add(start); list.Add(start + (flip ? 2 : 1)); list.Add(start + (flip ? 1 : 2));
-                list.Add(start); list.Add(start + (flip ? 3 : 2)); list.Add(start + (flip ? 2 : 3));
-            }
-            void Tri(int submesh, Vector3 hint, Vector3 a, Vector3 b, Vector3 c)
-            {
-                int start = vertices.Count;
-                vertices.Add(a); vertices.Add(b); vertices.Add(c);
-                foreach (Vector3 v in new[] { a, b, c }) uv.Add(new Vector2(v.x, v.z));
-                bool flip = Vector3.Dot(Vector3.Cross(b - a, c - a), hint) < 0f;
-                List<int> list = triangles[submesh];
-                list.Add(start); list.Add(start + (flip ? 2 : 1)); list.Add(start + (flip ? 1 : 2));
-            }
+            var faces = new Faces(5);
+            List<Vector3> vertices = faces.Vertices;
+            List<Vector2> uv = faces.Uv;
+            List<int>[] triangles = faces.Triangles;
             Vector3 P(Vector2 point, float y) => new Vector3(point.x, y, point.y);
             ulong Key(int a, int b) => a < b ? ((ulong)(uint)a << 32) | (uint)b : ((ulong)(uint)b << 32) | (uint)a;
             float Orientation(int[] quad)
@@ -310,43 +524,22 @@ namespace CastleArchitect.Grid
 
                 float meadow = Mathf.PerlinNoise(centre.x * 0.24f + 11.3f, centre.y * 0.24f + 7.1f);
                 int tone = meadow < 0.38f ? 0 : meadow > 0.61f ? 2 : 1;
-                Face(tone, Vector3.up,
+                var cell = new GroundCell
+                {
+                    Quad = quad, Points = p, Corner = corner, InwardNormal = inwardNormal, Inset = inset, Riser = riser,
+                    LowerY = new float[4], Y = y, Tone = tone,
+                    ToneStart = triangles[tone].Count, GrooveStart = triangles[3].Count
+                };
+                for (int i = 0; i < 4; i++)
+                    if (riser[i]) cell.LowerY[i] = data.TerrainHeight(across[q, i]);
+                faces.Face(tone, Vector3.up,
                     P(corner[0], y), P(corner[1], y), P(corner[2], y), P(corner[3], y));
-
                 for (int i = 0; i < 4; i++)
-                {
-                    if (inset[i] <= 0f) continue;
-                    int next = (i + 1) % 4;
-                    // The wall faces into the groove, away from this quad's interior.
-                    Vector3 intoGroove = new Vector3(-inwardNormal[i].x, 0f, -inwardNormal[i].y);
-                    if (riser[i])
-                    {
-                        // Terrace edge: a 45-degree chamfer out to the shared edge, then a riser down to the foot of
-                        // the lower quad's groove, which closes against it.
-                        float lowerY = data.TerrainHeight(across[q, i]);
-                        Face(tone, intoGroove + Vector3.up, P(corner[i], y), P(corner[next], y),
-                            P(p[next], y - TerraceBevel), P(p[i], y - TerraceBevel));
-                        Face(3, intoGroove, P(p[i], y - TerraceBevel), P(p[next], y - TerraceBevel),
-                            P(p[next], lowerY - GrooveDepth), P(p[i], lowerY - GrooveDepth));
-                        continue;
-                    }
-                    Face(3, intoGroove, P(corner[i], y), P(corner[next], y),
-                        P(corner[next], y - GrooveDepth), P(corner[i], y - GrooveDepth));
-                    // Groove floor from the inset line out to the shared edge; the neighbour fills the rest.
-                    Face(3, Vector3.up, P(corner[i], y - GrooveDepth), P(corner[next], y - GrooveDepth),
-                        P(p[next], y - GrooveDepth), P(p[i], y - GrooveDepth));
-                }
-
-                // Where a terrace chamfer meets a groove at a corner, close the small gap between them.
-                for (int i = 0; i < 4; i++)
-                {
-                    int previous = (i + 3) % 4;
-                    if (riser[i] == riser[previous] || inset[i] <= 0f || inset[previous] <= 0f) continue;
-                    int grooveEdge = riser[i] ? previous : i;
-                    Vector3 outward = new Vector3(-inwardNormal[grooveEdge].x, 0f, -inwardNormal[grooveEdge].y);
-                    Vector2 foot = Vector2.Lerp(corner[i], p[i], GrooveDepth / TerraceBevel);
-                    Tri(3, outward, P(corner[i], y), P(corner[i], y - GrooveDepth), P(foot, y - GrooveDepth));
-                }
+                    AddEdge(cell, i, corner[i], corner[(i + 1) % 4], p[i], p[(i + 1) % 4], faces, tone, 3);
+                for (int i = 0; i < 4; i++) AddCornerGap(cell, i, faces, 3);
+                cell.ToneCount = triangles[tone].Count - cell.ToneStart;
+                cell.GrooveCount = triangles[3].Count - cell.GrooveStart;
+                _cells.Add(cell);
 
                 if (data.IsRock(q)) AddBoulders(q, centre, p, y);
             }
@@ -419,18 +612,30 @@ namespace CastleArchitect.Grid
                 Vector2 ra = a + Rim(edge.a, edge.outward), rb = b + Rim(edge.b, edge.outward);
                 Vector3 outward3 = new Vector3(edge.outward.x, 0f, edge.outward.y);
                 // 45-degree chamfer down from the board edge, then the plinth's vertical side.
-                Face(3, outward3 + Vector3.up, P(a, 0f), P(b, 0f), P(rb, -PlinthBevel), P(ra, -PlinthBevel));
-                Face(3, outward3, P(ra, -PlinthBevel), P(rb, -PlinthBevel),
+                faces.Face(3, outward3 + Vector3.up, P(a, 0f), P(b, 0f), P(rb, -PlinthBevel), P(ra, -PlinthBevel));
+                faces.Face(3, outward3, P(ra, -PlinthBevel), P(rb, -PlinthBevel),
                     P(rb, -PlinthHeight), P(ra, -PlinthHeight));
             }
 
             var mesh = new Mesh { name = "Tabletop Ground", indexFormat = IndexFormat.UInt32, hideFlags = HideFlags.DontSave };
-            mesh.SetVertices(vertices);
-            mesh.SetUVs(0, uv);
-            mesh.subMeshCount = 5;
-            for (int i = 0; i < triangles.Length; i++) mesh.SetTriangles(triangles[i], i);
-            mesh.RecalculateNormals();
-            mesh.RecalculateBounds();
+            faces.Upload(mesh);
+            // The index buffer holds the submeshes one after the other.
+            var indices = new List<int>();
+            var submeshStart = new int[triangles.Length];
+            for (int i = 0; i < triangles.Length; i++)
+            {
+                submeshStart[i] = indices.Count;
+                indices.AddRange(triangles[i]);
+            }
+            _groundIndices = indices.ToArray();
+            _pointCells = new List<int>[data.Vertices.Count];
+            for (int point = 0; point < _pointCells.Length; point++) _pointCells[point] = new List<int>();
+            for (int q = 0; q < _cells.Count; q++)
+            {
+                _cells[q].ToneStart += submeshStart[_cells[q].Tone];
+                _cells[q].GrooveStart += submeshStart[3];
+                foreach (int point in _cells[q].Quad) _pointCells[point].Add(q);
+            }
             return mesh;
         }
 
@@ -465,6 +670,15 @@ namespace CastleArchitect.Grid
             if (_groundVariants != null)
                 foreach (Material variant in _groundVariants)
                     if (variant != null) DestroyGenerated(variant);
+            foreach (GameObject cell in _wetCells.Values)
+                if (cell != null) RemoveWetCell(cell);
+            if (_moat != null) DestroyGenerated(_moat);
+            if (_waterMaterial != null) DestroyGenerated(_waterMaterial);
+            _moat = null;
+            _waterMaterial = null;
+            _cells.Clear();
+            _wetCells.Clear();
+            _drawnWater.Clear();
             _groundMesh = null;
             _fallbackGroundMaterial = null;
             _fallbackLineMaterial = null;

@@ -33,6 +33,7 @@ namespace CastleArchitect.UI
 
         private string _towers, _walls, _houses, _gates, _columns, _blocks, _highest, _enclosed;
         private bool _waveFought; // also shown in Build: a wave that takes the keep never reaches Review
+        private const int NoRoute = -2;
         private int _routeSteps = -1;
         private string _route;
         private int _killedShown = -1, _lostShown = -1, _hitSector = -2;
@@ -173,11 +174,12 @@ namespace CastleArchitect.UI
             s_rect = Rect.zero;
             if (_ui == null || _castle == null || !Visible) return;
 
-            int steps = _director.CurrentPath.Steps.Count - 1; // grid edges from the map border to the keep
+            // Grid edges from the map border to the keep, or no route at all when water leaves no way in (story 029).
+            int steps = _director.CutOffByWater ? NoRoute : _director.CurrentPath.Steps.Count - 1;
             if (steps != _routeSteps)
             {
                 _routeSteps = steps;
-                _route = steps.ToString();
+                _route = steps == NoRoute ? "none" : steps.ToString();
             }
 
             float pad = ClayUi.S(ClayUi.Tuning.Pad);

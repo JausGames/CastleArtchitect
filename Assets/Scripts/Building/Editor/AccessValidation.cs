@@ -451,9 +451,9 @@ namespace CastleArchitect.Building.Editor
             string saved = Save(castle);
             Check("the save lists the player's blocks and nothing else", string.Join(" ", RingPoints().OrderBy(point => point)),
                 string.Join(" ", Regex.Matches(saved, "\"vertex\": (\\d+)").Cast<Match>().Select(match => match.Groups[1].Value)));
-            Check("the save's keys are those of format 2.0", "block_count blocks checksum colour format_major format_minor grid " +
+            Check("the save's keys are those of format 2.1", "block_count blocks checksum colour format_major format_minor grid " +
                 "has_settings hex_spacing irregularity keep_level keep_vertex kind level name quad_count radius region_x region_y " +
-                "relaxation_iterations relaxation_strength saved_utc seed type vertex",
+                "relaxation_iterations relaxation_strength saved_utc seed type vertex water",
                 string.Join(" ", Regex.Matches(saved, "\"(\\w+)\":").Cast<Match>().Select(match => match.Groups[1].Value)
                     .Distinct().OrderBy(key => key, StringComparer.Ordinal)));
 

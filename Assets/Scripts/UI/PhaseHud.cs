@@ -21,10 +21,15 @@ namespace CastleArchitect.UI
         private string _nextWaveText;
         private string _enemiesText;
 
+        // Story 029 AC-7: why Test does not start, shown for as long as it is so.
+        private const string CutOffText = "Water leaves no way to the keep";
+
+        private bool ShowsCutOff(GamePhase phase) => phase == GamePhase.Build && _director.CutOffByWater;
+
         /// <summary>Bind scene references when authoring a preview through Unity Editor APIs.</summary>
         public void Configure(SiegeDirector director) => _director = director;
 
-        private static Rect Banner(GamePhase phase)
+        private Rect Banner(GamePhase phase)
         {
             float width = ClayUi.S(ClayUi.Tuning.PanelWidth);
             float height = ClayUi.S(BannerHeight(phase));
@@ -33,9 +38,10 @@ namespace CastleArchitect.UI
         }
 
         // In 1080p pixels: padding, title row, chips, then per phase the report and the button.
-        private static float BannerHeight(GamePhase phase)
+        private float BannerHeight(GamePhase phase)
         {
             float height = ClayUi.Tuning.Pad * 2f + ClayUi.Tuning.TitleRowHeight + ClayUi.Tuning.Gap + ClayUi.Tuning.ChipHeight;
+            if (ShowsCutOff(phase)) height += ClayUi.Tuning.Gap + ClayUi.Tuning.ChipHeight;
             if (phase == GamePhase.Review)
                 height += ClayUi.Tuning.Gap + ClayUi.Tuning.BodyLine * 2f;
             if (phase != GamePhase.Test)
@@ -44,7 +50,7 @@ namespace CastleArchitect.UI
         }
 
         // Under the banner in Build: shows or hides the enemy path preview (story 014).
-        private static Rect RouteButton(GamePhase phase)
+        private Rect RouteButton(GamePhase phase)
         {
             Rect banner = Banner(phase);
             return new Rect(banner.x, banner.yMax + ClayUi.S(ClayUi.Tuning.Gap), banner.width,
@@ -53,7 +59,7 @@ namespace CastleArchitect.UI
 
         // Under the banner, offered while a pre-wave snapshot can be restored (Review and Build after a wave);
         // in Build it sits under the route button.
-        private static Rect RestoreButton(GamePhase phase)
+        private Rect RestoreButton(GamePhase phase)
         {
             Rect banner = Banner(phase);
             float below = phase == GamePhase.Build ? ClayUi.Tuning.ButtonHeight + ClayUi.Tuning.Gap : 0f;
@@ -141,6 +147,13 @@ namespace CastleArchitect.UI
             _ui.Chip(new Rect(x, y, width, chipHeight), ClayIcon.Info, ClayUi.Tuning.SiegeIndigo, _nextWaveText);
             y += chipHeight + gap;
 
+            bool cutOff = ShowsCutOff(phase);
+            if (cutOff)
+            {
+                _ui.Chip(new Rect(x, y, width, chipHeight), ClayIcon.Refused, ClayUi.Tuning.InvalidGrey, CutOffText);
+                y += chipHeight + gap;
+            }
+
             if (phase == GamePhase.Review)
             {
                 float reportHeight = ClayUi.S(ClayUi.Tuning.BodyLine * 2f);
@@ -153,7 +166,7 @@ namespace CastleArchitect.UI
 
             var button = new Rect(x, y, width, ClayUi.S(ClayUi.Tuning.ButtonHeight));
             bool review = phase == GamePhase.Review;
-            if (_ui.Button(button, review ? "continue" : "test", review ? "Continue" : "Test", "Enter", true))
+            if (_ui.Button(button, review ? "continue" : "test", review ? "Continue" : "Test", "Enter", !cutOff))
                 PressPrimary();
             if (phase == GamePhase.Build && _director.PathPreview != null)
             {

@@ -9,7 +9,8 @@ namespace CastleArchitect.Building
     /// supporting column under a tower. House: every existing neighbour occupied, and at least
     /// <see cref="MinimumHouseNeighbors"/>. Wall: any other block. Gate: an empty level-0 vertex with exactly two Wall
     /// neighbours that are not adjacent in the cyclic order. Levels above a house are houses (story 003c). Column and Stair:
-    /// an empty vertex that holds a derived support column (story 040) or stair (story 020).
+    /// an empty vertex that holds a derived support column (story 040) or stair (story 020). Drawbridge: a water point under a
+    /// derived drawbridge that is not broken (story 029); any other water point is Empty.
     /// </summary>
     public static class VertexClassifier
     {
@@ -23,6 +24,7 @@ namespace CastleArchitect.Building
             {
                 if (state.IsColumn(vertex)) return CellShape.Column; // a ground column is never a gate: it blocks the way
                 if (state.IsStair(vertex)) return CellShape.Stair; // nor is a stair that still stands when the siege opens a gap
+                if (state.IsDrawbridge(vertex)) return CellShape.Drawbridge; // story 029: over water, which is never a gate
                 if (!TryFindGateWalls(state, vertex, out int wallA, out int wallB)) return CellShape.Empty;
                 return HasTowerOnBothSides(state, vertex.VertexIndex, wallA, wallB, out _, out _)
                     ? CellShape.Gatehouse : CellShape.Gate;
@@ -108,11 +110,11 @@ namespace CastleArchitect.Building
             return -1;
         }
 
-        // Empty, level 0, exactly two Wall neighbours, not adjacent in the cyclic order.
+        // Empty and dry, level 0, exactly two Wall neighbours, not adjacent in the cyclic order.
         private static bool TryFindGateWalls(VertexCastleState state, VertexAddress vertex, out int wallA, out int wallB)
         {
             wallA = wallB = -1;
-            if (vertex.Level != 0 || state.IsRock(vertex.VertexIndex)) return false;
+            if (vertex.Level != 0 || state.IsRock(vertex.VertexIndex) || state.IsWater(vertex.VertexIndex)) return false;
             int[] neighbors = state.Topology.GetVertexNeighbors(vertex.VertexIndex);
             int firstWall = -1, secondWall = -1;
             for (int i = 0; i < neighbors.Length; i++)

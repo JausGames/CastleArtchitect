@@ -191,7 +191,7 @@ namespace CastleArchitect.Building
         // Buildable ground that is no gate, with nothing in the way of the climb or directly over its head.
         private static bool HasRoom(VertexCastleState castle, int point, int rise)
         {
-            if (rise < 1 || castle.IsRock(point)) return false;
+            if (rise < 1 || castle.IsRock(point) || castle.IsWater(point)) return false;
             for (int level = 0; level <= rise; level++)
             {
                 var address = new VertexAddress(point, level);

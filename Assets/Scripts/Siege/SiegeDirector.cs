@@ -50,6 +50,7 @@ namespace CastleArchitect.Siege
         private const string HouseRoofCheckArgument = "--house-roof-check";
         private const string CutawayArgument = "--cutaway";
         private const string DecorDemoArgument = "--decor-demo";
+        private const string MoatDemoArgument = "--moat-demo";
         private const float FarCameraDistance = 6f; // the far camera of art bible 3.3
 
         [SerializeField] private BlockPlacementController _placement;
@@ -71,6 +72,7 @@ namespace CastleArchitect.Siege
         private VertexCastleSnapshot _preWaveSnapshot;
         private readonly List<CellShape> _breachShapes = new List<CellShape>();
         private int _piecesLost;
+        private int _bridgesFallen;
         private int _walkersKilled;
         private int _waveIndex;
         private bool _ready;
@@ -102,6 +104,12 @@ namespace CastleArchitect.Siege
         /// <summary>The automatic decor: pennants, banners, torches and trees (story 030). Null until the castle exists.</summary>
         public DecorView DecorView { get; private set; }
 
+        /// <summary>
+        /// Whether water leaves the enemy no way to the keep (story 029 AC-7). <see cref="StartWave"/> refuses while it is true, and
+        /// the HUD says why. Always false for a castle without a moat; a route that breaks through walls is a way in.
+        /// </summary>
+        public bool CutOffByWater => _ready && EnemyPathfinder.IsCutOffByWater(_placement.VertexState, _tracker.Current);
+
         /// <summary>The enemy path preview drawn during Build (story 014). Null until the castle exists.</summary>
         public PathPreviewView PathPreview { get; private set; }
 
@@ -123,8 +131,11 @@ namespace CastleArchitect.Siege
         /// <summary>Walkers the towers killed during the current or last wave (despawned walkers are not kills; reset when a wave starts).</summary>
         public int WalkersKilled => _walkersKilled;
 
-        /// <summary>What each block or gate destroyed by walkers in the current or last wave was, in order (one entry per breach).</summary>
+        /// <summary>What each block or gate destroyed by walkers in the current or last wave was, in order (one entry per breach). Drawbridges are counted in <see cref="BridgesFallen"/>.</summary>
         public IReadOnlyList<CellShape> BreachShapes => _breachShapes;
+
+        /// <summary>Drawbridges the walkers broke during the current or last wave (story 029; reset when a wave starts).</summary>
+        public int BridgesFallen => _bridgesFallen;
 
         /// <summary>The end screen the player has to deal with, if any.</summary>
         public SiegeEndState EndState
@@ -175,15 +186,16 @@ namespace CastleArchitect.Siege
             _walkerMaterial = walkerMaterial;
         }
 
-        /// <summary>The Test button: start the next wave. Only valid in Build.</summary>
+        /// <summary>The Test button: start the next wave. Only valid in Build, and refused while <see cref="CutOffByWater"/>.</summary>
         public bool StartWave()
         {
-            if (!_ready || !Phases.TryTransition(GamePhase.Test)) return false;
+            if (!_ready || CutOffByWater || !Phases.TryTransition(GamePhase.Test)) return false;
             _preWaveSnapshot = _placement.VertexState.Capture();
-            _placement.VertexState.BeginSiege(); // story 040: columns freeze for the wave, no new ones, destroyed ones stay broken
+            _placement.VertexState.BeginSiege(); // story 040: columns freeze for the wave, no new ones, destroyed ones stay broken; the drawbridges go up (story 029)
             _piecesLost = 0;
             _walkersKilled = 0;
             _breachShapes.Clear();
+            _bridgesFallen = 0;
             _attackFrom.Clear(); // aprons and damaged faces show where this wave attacked from
             _spawner.StartWave(_waves.Waves[_waveIndex]);
             return true;
@@ -286,6 +298,7 @@ namespace CastleArchitect.Siege
             KeepView.Begin(this, _grid);
             DecorView = gameObject.AddComponent<DecorView>();
             DecorView.Begin(this, _grid, _decorMaterial, _decorGlowMaterial);
+            gameObject.AddComponent<MoatView>().Begin(this, _grid);
             _spawner = new WaveSpawner(_waves.Walker, _look.Walker, _walkerMaterial, _grid.transform, _grid.Data,
                 () => _tracker.Current, OnStrike);
             _spawner.EnemyRemoved += (walker, reason) => { if (reason == WalkerRemoval.Killed) _walkersKilled++; };
@@ -340,6 +353,9 @@ namespace CastleArchitect.Siege
             // "--decor-demo build|near|gate|far|test|review|courtyard|cutaway|draws" stages story 030 evidence.
             for (int i = 0; i < args.Length - 1; i++)
                 if (args[i] == DecorDemoArgument) gameObject.AddComponent<DecorDemoStage>().Begin(this, _grid, args[i + 1]);
+            // "--moat-demo build|test|review|terrace|near|blocked|tool|wave|perf" stages story 029 evidence.
+            for (int i = 0; i < args.Length - 1; i++)
+                if (args[i] == MoatDemoArgument) gameObject.AddComponent<MoatDemoStage>().Begin(this, _grid, args[i + 1]);
             // "--house-roof-check play|load|wave --house-roof-check-out <absolute folder>" runs story 022's checks in the player.
             string roofCheckOut = null;
             for (int i = 0; i < args.Length - 1; i++)
@@ -623,7 +639,8 @@ namespace CastleArchitect.Siege
             int before = CountBlocks();
             if (!_health.DamageAt(vertexIndex, damage)) return;
             _piecesLost += Mathf.Max(1, before - CountBlocks());
-            _breachShapes.Add(shape);
+            if (shape == CellShape.Drawbridge) _bridgesFallen++; // story 029: a fallen drawbridge is no breach
+            else _breachShapes.Add(shape);
         }
 
         private int CountBlocks()
@@ -649,7 +666,13 @@ namespace CastleArchitect.Siege
             Phases.TryTransition(GamePhase.Review);
         }
 
-        private void OnPathChanged(EnemyPath path) => _spawner.Repath(path);
+        private void OnPathChanged(EnemyPath path)
+        {
+            VertexCastleState castle = _placement.VertexState;
+            if (castle.Water.Count == 0) _spawner.Repath(path);
+            // Story 029: heading straight for the nearest point of the new route could cut across water.
+            else if (Phases.Current == GamePhase.Test) _spawner.RepathFrom(point => EnemyPathfinder.FindPath(castle, _pathSettings, point));
+        }
 
         private void OnPhaseChanged(GamePhase previous, GamePhase next)
         {
@@ -657,6 +680,8 @@ namespace CastleArchitect.Siege
             if (_placement != null) _placement.Cutaway.SetSuspended(next == GamePhase.Test); // the whole castle shows in Test
             if (previous == GamePhase.Test && _placement != null && _placement.VertexState != null)
                 _placement.VertexState.EndSiege();
+            if (next == GamePhase.Build && _placement != null && _placement.VertexState != null)
+                _placement.VertexState.ReleaseDrawbridges(); // story 029: a fallen one lies across the water through Review
             if (next == GamePhase.Review && _spawner != null) _spawner.ClearFallen(); // defeated walkers stay down until Review
         }
     }

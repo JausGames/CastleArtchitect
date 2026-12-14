@@ -11,7 +11,8 @@ namespace CastleArchitect.Building
     /// <summary>
     /// Mouse placement and keyboard selection on the dual grid (story 034, <c>design/game-brief.md</c>). Left click places a
     /// block on the grid point under the cursor (ground, block top or block side), right click removes one, strokes paint a
-    /// run on one level, Ctrl+Z / Ctrl+Y undo and redo. Owns the <see cref="VertexCastleState"/> and binds it to the
+    /// run on one level, Ctrl+Z / Ctrl+Y undo and redo. With the Moat tool (key 3, story 029) a right drag digs grid points and a
+    /// left drag fills them in. Owns the <see cref="VertexCastleState"/> and binds it to the
     /// <see cref="DualCastleView"/>. The siege (story 037) runs on this castle.
     /// </summary>
     public sealed class BlockPlacementController : MonoBehaviour
@@ -59,6 +60,8 @@ namespace CastleArchitect.Building
         private string _toolNote;
         private int _selectedTypeIndex;
         private int _selectedColorIndex;
+        private bool _moat;       // the Moat tool is chosen in place of a block type (story 029)
+        private bool _strokeMoat; // and it was when the running stroke started
         private StrokeMode _strokeMode;
         private int _strokeLevel;
         private string _strokeTypeId;
@@ -173,6 +176,9 @@ namespace CastleArchitect.Building
             if (castleView != null) _castleView = castleView;
         }
 
+        /// <summary>Whether the Moat tool (key 3, story 029) is selected in place of a block type.</summary>
+        public bool MoatSelected => _moat;
+
         /// <summary>Screenshot aid: select palette entry <paramref name="index"/> as the 1 / 2 keys do.</summary>
         internal void SelectPaletteEntry(int index) => SelectType(index);
 
@@ -239,6 +245,7 @@ namespace CastleArchitect.Building
                 }
                 if (keyboard.digit1Key.wasPressedThisFrame) SelectType(0);
                 if (keyboard.digit2Key.wasPressedThisFrame) SelectType(1);
+                if (keyboard.digit3Key.wasPressedThisFrame) SelectMoat();
                 if (keyboard.cKey.wasPressedThisFrame)
                 {
                     if (control) CopySelection();
@@ -276,7 +283,7 @@ namespace CastleArchitect.Building
                 if (mouse.leftButton.wasPressedThisFrame && !mouse.rightButton.isPressed)
                     startedStroke = StartLeft(screenPosition, control, alt);
                 else if (mouse.rightButton.wasPressedThisFrame && !mouse.leftButton.isPressed)
-                    startedStroke = StartRight(screenPosition);
+                    startedStroke = StartRight(screenPosition, alt);
             }
             if (_strokeMode != StrokeMode.None)
             {
@@ -305,6 +312,11 @@ namespace CastleArchitect.Building
             else if (mouse.middleButton.isPressed || mouse.leftButton.isPressed || mouse.rightButton.isPressed || overHud ||
                 !TryPick(screenPosition, out Pick hovered) || !(hovered.HasSolid || hovered.HasEmpty))
                 _hoverPreview.Hide();
+            else if (_moat)
+            {
+                HoverSolidVertex = hovered.HasSolid ? hovered.Solid.VertexIndex : -1;
+                _hoverPreview.ShowDig(GroundPointOf(hovered));
+            }
             else if (!hovered.HasEmpty)
             {
                 _hoverPreview.Hide();
@@ -351,8 +363,9 @@ namespace CastleArchitect.Building
             }
         }
 
-        // A right press: cancels a paste; with Line or Box, an erase line or box; otherwise the erase stroke.
-        private bool StartRight(Vector2 screenPosition)
+        // A right press: cancels a paste; with Line or Box, an erase line or box; otherwise the erase stroke. With the Moat tool
+        // each of these digs, and the same left press fills in.
+        private bool StartRight(Vector2 screenPosition, bool alt)
         {
             if (_pasting)
             {
@@ -361,7 +374,7 @@ namespace CastleArchitect.Building
             }
             if (_tool == BuildTool.Line || _tool == BuildTool.Box)
             {
-                StartDrag(screenPosition, DragMode.Shape, true, false);
+                StartDrag(screenPosition, DragMode.Shape, true, _moat && alt);
                 return false;
             }
             return StartStroke(screenPosition, false);
@@ -370,6 +383,16 @@ namespace CastleArchitect.Building
         private bool StartStroke(Vector2 screenPosition, bool build)
         {
             if (!TryPick(screenPosition, out Pick pick)) return false;
+            if (_moat)
+            {
+                _strokeMode = build ? StrokeMode.Build : StrokeMode.Erase;
+                _strokeMoat = true;
+                _previousStrokePosition = screenPosition;
+                _strokeVisited.Clear();
+                _vertexState.BeginStroke();
+                ApplyWaterStroke(GroundPointOf(pick));
+                return true;
+            }
             if (build ? !pick.HasEmpty : !pick.HasSolid) return false;
             _strokeMode = build ? StrokeMode.Build : StrokeMode.Erase;
             _strokeLevel = build ? pick.Empty.Level : pick.Solid.Level;
@@ -389,9 +412,20 @@ namespace CastleArchitect.Building
             for (int step = 1; step <= steps; step++)
             {
                 if (!TryPick(Vector2.Lerp(from, to, step / (float)steps), out Pick pick)) continue;
-                if (build && pick.HasEmpty && pick.Empty.Level == _strokeLevel) ApplyStrokeVertex(pick.Empty);
+                if (_strokeMoat) ApplyWaterStroke(GroundPointOf(pick));
+                else if (build && pick.HasEmpty && pick.Empty.Level == _strokeLevel) ApplyStrokeVertex(pick.Empty);
                 else if (!build && pick.HasSolid && pick.Solid.Level == _strokeLevel) ApplyStrokeVertex(pick.Solid);
             }
+        }
+
+        // The ground point under the pointer, for the Moat tool: a block's own point, so the hover says what is in the way.
+        private static int GroundPointOf(Pick pick) => pick.HasSolid ? pick.Solid.VertexIndex : pick.Empty.VertexIndex;
+
+        // Right held (Erase) digs the point, left held fills it in; mirrored like a block stroke and part of the same undo step.
+        private void ApplyWaterStroke(int point)
+        {
+            if (_strokeVisited.Add(new VertexAddress(point, 0)))
+                _vertexState.ApplyWater(_vertexTools.WithMirror(new[] { point }, _mirror), _strokeMode == StrokeMode.Erase);
         }
 
         // The stroke edits the point and, with the mirror on, its mirrored point (story 038), in the same undo step.
@@ -418,13 +452,27 @@ namespace CastleArchitect.Building
             if (_strokeMode == StrokeMode.None) return;
             _vertexState?.EndStroke();
             _strokeMode = StrokeMode.None;
+            _strokeMoat = false;
             _strokeTypeId = null;
             _strokeVisited.Clear();
         }
 
         private void SelectType(int index)
         {
-            if (index < _palette.Definitions.Count) _selectedTypeIndex = index;
+            if (index >= _palette.Definitions.Count) return;
+            if (_moat) CancelDrag();
+            _moat = false;
+            _selectedTypeIndex = index;
+        }
+
+        // Key 3 (story 029). The Fill tool does not work on water, so it gives way to the brush.
+        private void SelectMoat()
+        {
+            EndActiveStroke();
+            CancelDrag();
+            _pasting = false;
+            _moat = true;
+            if (_tool == BuildTool.Fill) _tool = BuildTool.Brush;
         }
 
         // ---- Painting tools on grid points (story 038): every use is one ApplyEdits call, so one undo step ----
@@ -433,6 +481,11 @@ namespace CastleArchitect.Building
         {
             CancelDrag();
             _pasting = false;
+            if (_moat && tool == BuildTool.Fill)
+            {
+                Notify("Fill does not dig: use brush, line or box");
+                return;
+            }
             _tool = _tool == tool ? BuildTool.Brush : tool;
             Notify("Tool: " + _tool);
         }
@@ -481,13 +534,14 @@ namespace CastleArchitect.Building
         private void StartDrag(Vector2 screenPosition, DragMode mode, bool erase, bool alt)
         {
             if (!TryPick(screenPosition, out Pick pick)) return;
-            bool onBlock = erase || mode == DragMode.Select;
-            if (onBlock ? !pick.HasSolid : !pick.HasEmpty) return;
+            bool water = _moat && mode == DragMode.Shape;
+            bool onBlock = !water && (erase || mode == DragMode.Select);
+            if (!water && onBlock ? !pick.HasSolid : !pick.HasEmpty) return;
             _drag = mode;
             _dragErase = erase;
             _dragAlt = alt;
             _dragPick = pick;
-            _dragStart = onBlock ? pick.Solid : pick.Empty;
+            _dragStart = water ? new VertexAddress(GroundPointOf(pick), 0) : onBlock ? pick.Solid : pick.Empty;
             _dragEnd = _dragStart.VertexIndex;
             if (mode == DragMode.Select) _selection.Clear();
             RefreshDrag();
@@ -505,15 +559,15 @@ namespace CastleArchitect.Building
                 FinishDrag();
                 return;
             }
-            bool top = _dragErase || _drag == DragMode.Select;
+            bool top = _drag == DragMode.Select || (_dragErase && !_moat);
             float y = LevelBottom(_dragStart) + (top ? BlockHeight : 0f);
             if (TryPickVertexAtHeight(screenPosition, y, out int end)) _dragEnd = end;
-            if (_drag == DragMode.Shape && !_dragErase) _dragAlt = alt;
+            if (_drag == DragMode.Shape && (!_dragErase || _moat)) _dragAlt = alt;
             RefreshDrag();
         }
 
         // The grid points of the current drag: the line, or the box (filled when asked) between start and end.
-        private List<int> DragVertices(bool filled) => _tool == BuildTool.Line && _drag == DragMode.Shape
+        private List<int> DragVertices(DragMode mode, bool filled) => _tool == BuildTool.Line && mode == DragMode.Shape
             ? _vertexTools.Line(_dragStart.VertexIndex, _dragEnd)
             : _vertexTools.Box(VertexBuildTools.AlignedCorners(_vertexTools.Position(_dragStart.VertexIndex),
                 _vertexTools.Position(_dragEnd)), filled);
@@ -522,7 +576,7 @@ namespace CastleArchitect.Building
 
         private void RefreshDrag()
         {
-            List<int> vertices = DragVertices(_drag == DragMode.Select || _dragAlt);
+            List<int> vertices = DragVertices(_drag, _drag == DragMode.Select || _dragAlt);
             if (_drag == DragMode.Select)
             {
                 _selection.Clear();
@@ -534,7 +588,7 @@ namespace CastleArchitect.Building
             }
             if (vertices == null) { _toolNote = TooLargeNote; return; }
             string shape = _tool == BuildTool.Line ? "Line" : _dragAlt ? "Filled box" : "Box outline";
-            _toolNote = (_dragErase ? "Erase " : "") + shape + "  •  " + vertices.Count + " points";
+            _toolNote = (_moat ? (_dragErase ? "Dig: " : "Fill in: ") : _dragErase ? "Erase " : "") + shape + "  •  " + vertices.Count + " points";
         }
 
         private void FinishDrag()
@@ -548,15 +602,20 @@ namespace CastleArchitect.Building
                 return;
             }
             // In the Box tool Alt fills, so an Alt click that never left its point is the eyedropper.
-            if (_tool == BuildTool.Box && _dragAlt && !_dragErase && _dragEnd == _dragStart.VertexIndex)
+            if (_tool == BuildTool.Box && _dragAlt && !_dragErase && !_moat && _dragEnd == _dragStart.VertexIndex)
             {
                 Eyedrop(_dragPick);
                 return;
             }
-            List<int> vertices = DragVertices(_dragAlt);
+            List<int> vertices = DragVertices(mode, _dragAlt); // _drag is over already
             if (vertices == null)
             {
                 Notify(TooLargeNote);
+                return;
+            }
+            if (_moat)
+            {
+                _vertexState.ApplyWater(_vertexTools.WithMirror(vertices, _mirror), _dragErase);
                 return;
             }
             List<VertexEdit> edits = _dragErase
@@ -603,7 +662,7 @@ namespace CastleArchitect.Building
                 return;
             }
             for (int i = 0; i < _palette.Definitions.Count; i++)
-                if (_palette.Definitions[i].Id == block.TypeId) _selectedTypeIndex = i;
+                if (_palette.Definitions[i].Id == block.TypeId) SelectType(i);
             _selectedColorIndex = block.ColorIndex;
             Notify("Picked " + block.TypeId + ", colour " + (block.ColorIndex + 1));
         }
@@ -835,18 +894,26 @@ namespace CastleArchitect.Building
                 ClayUi.Tuning.KilnInk);
             y += bodyLine + gap;
 
-            // One chip per block type; the chosen one is the arch-framed, terracotta primary context.
+            // One chip per block type and one for the Moat tool; the chosen one is the arch-framed, terracotta primary context.
             int types = Mathf.Min(_palette.Definitions.Count, 2);
-            float chipWidth = (width - gap * (types - 1)) / Mathf.Max(types, 1);
             float chipHeight = ClayUi.S(ClayUi.Tuning.ChipHeight);
             float icon = ClayUi.S(ClayUi.Tuning.IconSize);
-            for (int i = 0; i < types; i++)
+            // Three names fit only without an icon on the chips that are not chosen; the chosen one takes the width they leave.
+            string NameOf(int i) => (i + 1) + " " + (i == types ? "Moat" : _palette.Definitions[i].DisplayName);
+            int chosen = _moat ? types : _selectedTypeIndex;
+            float chosenWidth = width;
+            for (int i = 0; i <= types; i++)
+                if (i != chosen) chosenWidth -= _ui.Measure(NameOf(i), ClayText.Body) + gap * 3f;
+            float chipX = x;
+            for (int i = 0; i <= types; i++)
             {
-                var chip = new Rect(x + i * (chipWidth + gap), y, chipWidth, chipHeight);
-                string name = (i + 1) + " " + _palette.Definitions[i].DisplayName;
-                if (i != _selectedTypeIndex)
+                string name = NameOf(i);
+                var chip = new Rect(chipX, y, i == chosen ? chosenWidth : _ui.Measure(name, ClayText.Body) + gap * 2f, chipHeight);
+                chipX = chip.xMax + gap;
+                if (i != chosen)
                 {
-                    _ui.Chip(chip, ClayIcon.Action, ClayUi.Tuning.GlazeCream, name);
+                    _ui.Tile(chip, ClayUi.Tuning.PanelShade);
+                    _ui.Label(new Rect(chip.x + gap, chip.y, chip.width - gap, chip.height), name, ClayText.Body, ClayUi.Tuning.KilnInk);
                     continue;
                 }
                 _ui.Tile(chip, ClayUi.Tuning.FiredTerracotta);
@@ -860,8 +927,8 @@ namespace CastleArchitect.Building
 
             string[] hints =
             {
-                "Drag L/R: build / erase",
-                "Top: stack  •  Side: beside",
+                _moat ? "Drag R/L: dig / fill in" : "Drag L/R: build / erase",
+                _moat ? "Bare, level ground only" : "Top: stack  •  Side: beside",
                 "Middle drag: orbit  •  Scroll: zoom",
                 "Ctrl+Z / Ctrl+Y: undo / redo",
                 "L line  B box  F fill  M mirror: " + _tool + ", " + _mirror,

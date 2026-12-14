@@ -192,11 +192,13 @@ namespace CastleArchitect.Siege
         }
 
         // Story 017: whether the tower on `towerVertex` is one of the two towers of the gatehouse `walker` is attacking.
+        // A walker attacking the gatehouse's drawbridge counts too (story 029).
         // Read from the castle as it stands when the shot lands, so a tower removed in flight gives no bonus.
         private bool FlanksGatehouseUnderAttack(int towerVertex, Walker walker)
         {
             if (walker.AttackedVertex < 0) return false;
-            return VertexClassifier.TryGetGatehouse(_castle, new VertexAddress(walker.AttackedVertex, 0), out _, out _,
+            int gate = _castle.TryGetDrawbridge(walker.AttackedVertex, out Drawbridge bridge) ? bridge.Gate : walker.AttackedVertex;
+            return VertexClassifier.TryGetGatehouse(_castle, new VertexAddress(gate, 0), out _, out _,
                 out int towerA, out int towerB) && (towerVertex == towerA || towerVertex == towerB);
         }
 

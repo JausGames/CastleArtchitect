@@ -161,6 +161,7 @@ namespace CastleArchitect.UI
         private readonly Dictionary<string, float> _pressedAt = new Dictionary<string, float>();
         private int _reportLost = -1;
         private int _reportBreaches = -1;
+        private int _reportBridges = -1;
         private string _report;
 
         /// <summary>Screen scale for layout: 1 at or below 1080p, growing with resolution.</summary>
@@ -343,15 +344,18 @@ namespace CastleArchitect.UI
 
         /// <summary>
         /// What failed in the last wave in words, e.g. "Breach at gate · 3 pieces lost" or "No breach · 0 pieces lost".
+        /// A fallen drawbridge is no breach: "No breach, bridge down · 1 piece lost" (story 029).
         /// Rebuilt only when the director's numbers change.
         /// </summary>
         public string ReviewReport(SiegeDirector director)
         {
             int lost = director.PiecesLost;
             int breaches = director.BreachShapes.Count;
-            if (_report != null && lost == _reportLost && breaches == _reportBreaches) return _report;
+            int bridges = director.BridgesFallen;
+            if (_report != null && lost == _reportLost && breaches == _reportBreaches && bridges == _reportBridges) return _report;
             _reportLost = lost;
             _reportBreaches = breaches;
+            _reportBridges = bridges;
             var text = new StringBuilder();
             if (breaches == 0) text.Append("No breach");
             else
@@ -366,6 +370,7 @@ namespace CastleArchitect.UI
                     text.Append(shape.ToString().ToLowerInvariant());
                 }
             }
+            if (bridges > 0) text.Append(bridges == 1 ? ", bridge down" : ", " + bridges + " bridges down");
             text.Append(" · ").Append(lost).Append(lost == 1 ? " piece lost" : " pieces lost");
             _report = text.ToString();
             return _report;
@@ -373,7 +378,7 @@ namespace CastleArchitect.UI
 
         /// <summary>The colour of the report icon: Kiln Core when something broke, else a quiet ink grey.</summary>
         public static Color ReportColor(SiegeDirector director) =>
-            director.BreachShapes.Count > 0 ? Tuning.KilnCore : Tuning.InnerLine;
+            director.BreachShapes.Count > 0 || director.BridgesFallen > 0 ? Tuning.KilnCore : Tuning.InnerLine;
 
         // ---- Internals -----------------------------------------------------------------------------------------
 

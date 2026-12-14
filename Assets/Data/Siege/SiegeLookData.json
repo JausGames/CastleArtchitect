@@ -100,5 +100,9 @@
     "tree_clump_chance": 0.15,
     "tree_max_height": 0.9,
     "decor_max_draw_calls": 16
+  },
+  "moat": {
+    "water_depth": 0.18,
+    "water_colour": "#57706F"
   }
 }

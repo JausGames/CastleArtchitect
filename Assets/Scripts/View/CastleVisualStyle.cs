@@ -28,6 +28,8 @@ namespace CastleArchitect.View
             internal const string Terracotta = "B06F58";
             /// <summary>Timber: roof rims, gate doors, framing.</summary>
             internal const string Timber = "7A5646";
+            /// <summary>Iron hardware of gates and drawbridges (art bible 3.4, 4.3).</summary>
+            internal const string Iron = "4A4744";
             /// <summary>Dark void behind doors, windows and slits.</summary>
             internal const string Recess = "49404B";
             /// <summary>Verdigris: keep cap only.</summary>
@@ -64,6 +66,7 @@ namespace CastleArchitect.View
         internal static Material Roof => ColorMaterial("Terracotta", Palette.Terracotta);
         internal static Material RoofEdge => ColorMaterial("Roof edge", Palette.Timber);
         internal static Material Wood => ColorMaterial("Timber", Palette.Timber);
+        internal static Material Iron => ColorMaterial("Iron", Palette.Iron);
         internal static Material Recess => ColorMaterial("Recess", Palette.Recess);
         internal static Material Core => ColorMaterial("Kiln Core", Palette.KilnCore);
         internal static Material Verdigris => ColorMaterial("Verdigris", Palette.Verdigris);

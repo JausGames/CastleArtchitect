@@ -243,7 +243,22 @@ namespace CastleArchitect.Siege
             public int decor_max_draw_calls;
         }
 
-        [Serializable] private sealed class FileDto { public DecorLook decor; public WalkerLook walker; public ShotLook shot; public DamageLook damage; public MarkLook marks; public RangeLook range; public PathPreviewLook path_preview; public KeepLook keep; }
+        /// <summary>The moat's water (story 029, art bible 3.4).</summary>
+        [Serializable]
+        public sealed class MoatLook
+        {
+            /// <summary>How far the water lies below the ground round it, in world units.</summary>
+            public float water_depth;
+            /// <summary>Colour of the water, as <c>#RRGGBB</c>.</summary>
+            public string water_colour;
+            /// <summary><see cref="water_colour"/> as a colour.</summary>
+            public Color WaterColour { get; internal set; }
+        }
+
+        [Serializable] private sealed class FileDto { public MoatLook moat; public DecorLook decor; public WalkerLook walker; public ShotLook shot; public DamageLook damage; public MarkLook marks; public RangeLook range; public PathPreviewLook path_preview; public KeepLook keep; }
+
+        /// <summary>The moat's water (story 029).</summary>
+        public MoatLook Moat { get; }
 
         /// <summary>Automatic decor settings (story 030).</summary>
         public DecorLook Decor { get; }
@@ -273,6 +288,7 @@ namespace CastleArchitect.Siege
         {
             PathPreview = file.path_preview;
             Decor = file.decor;
+            Moat = file.moat;
             Keep = file.keep;
             Walker = file.walker;
             Shot = file.shot;
@@ -285,8 +301,8 @@ namespace CastleArchitect.Siege
         public static SiegeLookSettings Parse(string json)
         {
             FileDto file = string.IsNullOrEmpty(json) ? null : JsonUtility.FromJson<FileDto>(json);
-            if (file == null || file.walker == null || file.shot == null || file.damage == null || file.marks == null || file.range == null || file.path_preview == null || file.keep == null || file.decor == null)
-                throw new System.FormatException("SiegeLookData.json is empty or is missing the walker, shot, damage, marks, range, path_preview, keep or decor group.");
+            if (file == null || file.walker == null || file.shot == null || file.damage == null || file.marks == null || file.range == null || file.path_preview == null || file.keep == null || file.decor == null || file.moat == null)
+                throw new System.FormatException("SiegeLookData.json is empty or is missing the walker, shot, damage, marks, range, path_preview, keep, decor or moat group.");
             // A storey shorter than nothing or taller than its level, or a step that closes the keep to a point, would break the stack.
             file.keep.storey_height = Mathf.Clamp(file.keep.storey_height, 0.05f, 1f);
             file.keep.step_inset = Mathf.Clamp(file.keep.step_inset, 0f, 0.5f);
@@ -302,6 +318,11 @@ namespace CastleArchitect.Siege
             decor.tree_clump_chance = Mathf.Clamp(decor.tree_clump_chance, 0f, 0.5f);
             decor.tree_max_height = Mathf.Clamp(decor.tree_max_height, 0.4f, 1.5f);
             decor.decor_max_draw_calls = Mathf.Clamp(decor.decor_max_draw_calls, 8, 40);
+            // Story 029: the water lies below the grooves and above the plinth's base.
+            file.moat.water_depth = Mathf.Clamp(file.moat.water_depth, 0.1f, 0.28f);
+            if (!ColorUtility.TryParseHtmlString(file.moat.water_colour, out Color water))
+                throw new System.FormatException("SiegeLookData.json: moat.water_colour is not a colour: " + file.moat.water_colour);
+            file.moat.WaterColour = water;
             // Durations divide an age: a missing or zero key would turn the walker's pose into NaN.
             file.walker.fall_duration = Mathf.Max(MinimumDuration, file.walker.fall_duration);
             file.walker.hit_duration = Mathf.Max(MinimumDuration, file.walker.hit_duration);

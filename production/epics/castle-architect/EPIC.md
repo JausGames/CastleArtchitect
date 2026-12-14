@@ -47,7 +47,7 @@ The MVP items of the brief, in its build order (stories 001–013), then the bri
 | 026 | Castle stats panel | UI | Complete | N/A |
 | 027 | Save/load and blueprints | Integration | Superseded by story 035 | N/A |
 | 028 | Terrain: elevation and rocks | Integration | Complete | N/A |
-| 029 | Moat and drawbridge | Integration | Draft (re-plan) | N/A |
+| 029 | Moat and drawbridge | Integration | Complete | N/A |
 | 030 | Automatic decor: banners, torches, trees | Visual/Feel | Complete | N/A |
 | 031 | Dual-grid vertex placement (sandbox) | Integration | Complete | N/A |
 | 032 | Vertex castle model | Logic | Complete | N/A |

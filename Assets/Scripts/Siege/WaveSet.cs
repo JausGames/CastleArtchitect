@@ -75,6 +75,7 @@ namespace CastleArchitect.Siege
             public int keep_storey_blocks; public int keep_max_storeys; public float keep_health_per_storey;
             public int batter_height; public float batter_width; public float batter_health_bonus;
             public float stair_health;
+            public float drawbridge_health;
         }
 
         /// <summary>
@@ -114,7 +115,7 @@ namespace CastleArchitect.Siege
                     health.chip_below_fraction, health.crack_below_fraction, file.gatehouse_health,
                     new KeepSettings(file.keep_storey_blocks, file.keep_max_storeys, file.keep_health_per_storey),
                     new BatterSettings(file.batter_height, file.batter_width, file.batter_health_bonus),
-                    file.stair_health), waves,
+                    file.stair_health, file.drawbridge_health), waves,
                 file.gatehouse_fire_bonus);
         }
     }

@@ -140,3 +140,12 @@ Automatic decor (story 030, art bible 1.3, 2.1, 4.4, 6): pennants on tall towers
 | `tree_clump_chance` | 0 to 0.5 | 0 to 0.5 | Share of qualifying cells that start a clump of trees. |
 | `tree_max_height` | level heights | 0.4 to 1.5 | Tallest tree. |
 | `decor_max_draw_calls` | draw calls | 8 to 40 | Draw-call budget for all decor (checked by the story 030 validation). |
+
+## moat
+
+The player-dug moat (story 029, art bible 3.4): a flat, still, glazed sheet of water sunk into the board.
+
+| Key | Unit | Limits | Meaning |
+|---|---|---|---|
+| `water_depth` | world units | 0.1 to 0.28 | How far the water lies below the ground round it. Deeper than a grid groove (0.05) and above the board's base (the plinth is 0.3 deep); a terrain level is 0.36. A value outside the limits is pulled back in on load. |
+| `water_colour` | hex colour | | Colour of the water: a desaturated blue-green (chroma 25 or less). Keep it clearly different from Verdigris `#5F9488` (the keep's cap) and from Siege Indigo. A value that is not a colour stops the load with an error. |

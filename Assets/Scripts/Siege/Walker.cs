@@ -27,6 +27,7 @@ namespace CastleArchitect.Siege
         private GridData _grid;
         private IReadOnlyList<PathStep> _steps;
         private int _target;
+        private int _lastPoint; // the grid point it last stood on (story 029)
         private Action<int, float, Vector2> _strike;
         private WalkerVisual _visual;
         private float _cooldown;
@@ -64,6 +65,7 @@ namespace CastleArchitect.Siege
             walker._clearDelay = look.fallen_clear_delay;
             walker.transform.localPosition = walker.PositionOf(path.Steps[0]);
             walker._target = 0;
+            walker._lastPoint = path.Steps[0].VertexIndex;
             // The body is two body-scales tall; the walker's position is its centre.
             walker._visual = WalkerVisual.Build(root.transform, stats.BodyScale * 2f, look, material);
             CastleArchitect.View.GradeExempt.Assign(root); // keeps its colour in Lose (art bible 2.5)
@@ -84,6 +86,18 @@ namespace CastleArchitect.Siege
                 best = distance;
                 _target = i;
             }
+        }
+
+        /// <summary>
+        /// Follow a new path that starts at the grid point this walker last stood on (story 029), by grid edges only, so it never
+        /// cuts across water: straight on if the path still goes that way, otherwise back to that point first.
+        /// </summary>
+        public void Reroute(Func<int, EnemyPath> pathFrom)
+        {
+            int heading = _target < _steps.Count ? _steps[_target].VertexIndex : _lastPoint;
+            _steps = pathFrom(_lastPoint).Steps;
+            AttackedVertex = -1;
+            _target = _steps.Count > 1 && _steps[1].VertexIndex == heading ? 1 : 0;
         }
 
         /// <summary>Remove the walker as killed. <see cref="TakeDamage"/> calls this when health reaches zero.</summary>
@@ -128,6 +142,7 @@ namespace CastleArchitect.Siege
                         Strike(step, toGoal);
                         return;
                     }
+                    _lastPoint = step.VertexIndex;
                     _target++;
                     continue;
                 }

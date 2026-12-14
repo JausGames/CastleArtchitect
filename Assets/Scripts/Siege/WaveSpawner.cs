@@ -90,6 +90,17 @@ namespace CastleArchitect.Siege
         }
 
         /// <summary>
+        /// Re-route every walker on the field from where it stands (story 029, castles with water): <paramref name="pathFrom"/> gives
+        /// the route from a grid point and is asked once per point.
+        /// </summary>
+        public void RepathFrom(Func<int, EnemyPath> pathFrom)
+        {
+            var routes = new Dictionary<int, EnemyPath>();
+            EnemyPath Route(int point) => routes.TryGetValue(point, out EnemyPath route) ? route : routes[point] = pathFrom(point);
+            foreach (Walker walker in _alive) walker.Reroute(Route);
+        }
+
+        /// <summary>
         /// Stop spawning and despawn every walker (used when the keep falls). Despawned walkers are not kills, and an
         /// aborted wave is never <see cref="IsWaveOver"/>, so it cannot count as cleared.
         /// </summary>

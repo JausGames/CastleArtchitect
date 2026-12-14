@@ -278,7 +278,7 @@ namespace CastleArchitect.Building
                 int[] corners = topology.GetCorners(quad);
                 int needed = reached[corners[0]] ? look.tree_clearance : look.tree_courtyard_clearance;
                 bool fits = true;
-                foreach (int corner in corners) fits &= distance[corner] >= needed;
+                foreach (int corner in corners) fits &= distance[corner] >= needed && !castle.IsWater(corner); // story 029: never beside water
                 qualifies[quad] = fits;
             }
             bool Starts(int quad) => qualifies[quad] && Hash(quad, 1) < look.tree_clump_chance;

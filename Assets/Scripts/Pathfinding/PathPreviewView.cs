@@ -119,9 +119,14 @@ namespace CastleArchitect.Pathfinding
             int stampIndex = -1;
             for (int i = 0; i < steps.Count; i++)
                 if (steps[i].MustBreak) { stampIndex = i; break; }
-            // A gate or gatehouse is walked through (the wave breaks it on the way); any other block ends the route there.
-            if (stampIndex >= 0 && steps[stampIndex].Kind != PathCellKind.Gate &&
+            // A gate, gatehouse or drawbridge is walked through (the wave breaks it on the way); any other block ends the route there.
+            if (stampIndex >= 0 && steps[stampIndex].Kind != PathCellKind.Gate && steps[stampIndex].Kind != PathCellKind.Drawbridge &&
                 steps[stampIndex].Kind != PathCellKind.Gatehouse) last = stampIndex;
+            // Story 029: when water leaves no way in, the route is drawn as far as the bank; enemies never enter the water.
+            VertexCastleState castle = _director.Placement.VertexState;
+            for (int i = 1; i <= last; i++)
+                if (!castle.WaterAllowsStep(steps[i - 1].VertexIndex, steps[i].VertexIndex)) last = i - 1;
+            if (stampIndex > last) stampIndex = -1;
             DrawnSteps = last + 1;
 
             AddDashedLine(steps, last);
@@ -149,6 +154,12 @@ namespace CastleArchitect.Pathfinding
             for (int i = 1; i <= last; i++)
             {
                 Vector3 from = PointOf(steps[i - 1]), to = PointOf(steps[i]);
+                if (steps[i - 1].Kind == PathCellKind.Drawbridge || steps[i].Kind == PathCellKind.Drawbridge)
+                {
+                    // Story 029: level above the deck all the way, which reaches a little over both banks.
+                    from.y += CastleArchitect.Siege.MoatView.DeckHeight;
+                    to.y += CastleArchitect.Siege.MoatView.DeckHeight;
+                }
                 float length = Vector3.Distance(from, to);
                 if (length <= 0f) continue;
                 Vector3 along = (to - from) / length;
@@ -214,6 +225,7 @@ namespace CastleArchitect.Pathfinding
         private float StackHeight(int vertex)
         {
             VertexCastleState castle = _director.Placement.VertexState;
+            if (castle.IsDrawbridge(new VertexAddress(vertex, 0))) return CastleArchitect.Siege.MoatView.DeckHeight;
             int top = TopLevelCount(castle, vertex);
             if (top == 0)
                 foreach (int next in castle.Topology.GetVertexNeighbors(vertex))

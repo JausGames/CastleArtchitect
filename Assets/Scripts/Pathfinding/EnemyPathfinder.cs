@@ -12,7 +12,8 @@ namespace CastleArchitect.Pathfinding
     /// search finds either a walkable route or the cheapest place to break through. A vertex's kind is the shape of its
     /// ground-level block (<see cref="VertexClassifier"/>). With terrain (story 028) a step up one level adds
     /// <see cref="PathfindingSettings.UphillCost"/>, while a step of two or more levels (up or down) and a step onto a
-    /// rock are impassable. Ties resolve by (cost, vertex index), so the same castle always gives the same path.
+    /// rock are impassable. So is water (story 029), which is entered only where a drawbridge spans it, from one of the
+    /// bridge's two ends to the other. Ties resolve by (cost, vertex index), so the same castle always gives the same path.
     /// </summary>
     public static class EnemyPathfinder
     {
@@ -20,7 +21,7 @@ namespace CastleArchitect.Pathfinding
         public const int MaximumClimb = 1;
 
         /// <summary>
-        /// Cost of an impassable step (a rock, or a climb of more than <see cref="MaximumClimb"/> levels). It is
+        /// Cost of an impassable step (a rock, water, or a climb of more than <see cref="MaximumClimb"/> levels). It is
         /// <see cref="PathfindingSettings.MaximumCost"/>, like an infinite block cost, so it is taken only when no other
         /// route reaches the keep at all and a path is still always found.
         /// </summary>
@@ -33,7 +34,13 @@ namespace CastleArchitect.Pathfinding
         /// <see cref="PathfindingSettings.MaximumCost"/>] (NaN becomes the minimum), so an infinite cost acts as a
         /// near-impassable block and a path is always found.
         /// </summary>
-        public static EnemyPath FindPath(VertexCastleState castle, PathfindingSettings settings)
+        public static EnemyPath FindPath(VertexCastleState castle, PathfindingSettings settings) => FindPath(castle, settings, -1);
+
+        /// <summary>
+        /// As the border overload, but for a walker standing on grid point <paramref name="start"/> (story 029: walkers on the field
+        /// re-route from where they are, so none cuts across water). A negative start means any border vertex.
+        /// </summary>
+        public static EnemyPath FindPath(VertexCastleState castle, PathfindingSettings settings, int start)
         {
             if (castle == null) throw new ArgumentNullException(nameof(castle));
             if (settings == null) throw new ArgumentNullException(nameof(settings));
@@ -56,6 +63,9 @@ namespace CastleArchitect.Pathfinding
             float uphill = float.IsNaN(settings.UphillCost) ? 0f
                 : Mathf.Clamp(settings.UphillCost, 0f, PathfindingSettings.MaximumCost);
 
+            var water = new bool[count]; // asked for every step of the search, so looked up once
+            foreach (int v in castle.Water) water[v] = true;
+
             var distance = new float[count];
             var previous = new int[count];
             for (int v = 0; v < count; v++)
@@ -68,7 +78,7 @@ namespace CastleArchitect.Pathfinding
             var open = new SortedSet<(float cost, int vertex)>();
             for (int v = 0; v < count; v++)
             {
-                if (!topology.IsBorderVertex(v)) continue;
+                if (start >= 0 ? v != start : !topology.IsBorderVertex(v)) continue;
                 distance[v] = costs[v];
                 open.Add((distance[v], v));
             }
@@ -80,7 +90,8 @@ namespace CastleArchitect.Pathfinding
                 if (vertex == keep) break;
                 foreach (int next in neighbors[vertex])
                 {
-                    float candidate = cost + costs[next] + StepCost(ground[vertex], ground[next], uphill);
+                    float candidate = cost + costs[next] + StepCost(ground[vertex], ground[next], uphill) +
+                        ((water[vertex] || water[next]) && !castle.WaterAllowsStep(vertex, next) ? ImpassableCost : 0f);
                     if (candidate >= distance[next]) continue;
                     if (!float.IsPositiveInfinity(distance[next])) open.Remove((distance[next], next));
                     distance[next] = candidate;
@@ -107,6 +118,24 @@ namespace CastleArchitect.Pathfinding
             return rise > 0 ? uphillCost * rise : 0f;
         }
 
+        /// <summary>
+        /// Whether water leaves no way in (story 029 AC-7): the castle has water, and even the cheapest route to the keep takes an
+        /// impassable step. A route that breaks through walls is a way in. Always false for a castle without water.
+        /// </summary>
+        public static bool IsCutOffByWater(VertexCastleState castle, EnemyPath path)
+        {
+            if (castle.Water.Count == 0) return false;
+            int keep = castle.KeepVertex.VertexIndex;
+            for (int i = 1; i < path.Steps.Count; i++)
+            {
+                PathStep from = path.Steps[i - 1], to = path.Steps[i];
+                if (!castle.WaterAllowsStep(from.VertexIndex, to.VertexIndex) ||
+                    (castle.IsRock(to.VertexIndex) && to.VertexIndex != keep) ||
+                    Math.Abs(to.GroundLevel - from.GroundLevel) > MaximumClimb) return true;
+            }
+            return false;
+        }
+
         private static PathCellKind KindOf(VertexCastleState castle, int vertex, int keep)
         {
             if (vertex == keep) return PathCellKind.Keep;
@@ -114,6 +143,7 @@ namespace CastleArchitect.Pathfinding
             {
                 case CellShape.Gate: return PathCellKind.Gate;
                 case CellShape.Gatehouse: return PathCellKind.Gatehouse;
+                case CellShape.Drawbridge: return PathCellKind.Drawbridge;
                 case CellShape.Wall: return PathCellKind.Wall;
                 case CellShape.Stair: return PathCellKind.Wall; // story 020: a derived stair blocks like a wall
                 case CellShape.Tower: return PathCellKind.Tower;
@@ -127,6 +157,7 @@ namespace CastleArchitect.Pathfinding
         {
             switch (kind)
             {
+                case PathCellKind.Drawbridge: // story 029: part of the gate, so costed as one
                 case PathCellKind.Gate:
                 case PathCellKind.Gatehouse: return Sanitize(settings.GateBreakCost); // story 017: the gate cost, no data says otherwise
                 case PathCellKind.Wall: return Sanitize(settings.WallBreakCost);

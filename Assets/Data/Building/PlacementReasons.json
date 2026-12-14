@@ -13,6 +13,14 @@
     { "id": "NothingToRepaint", "text": "No block to repaint" },
     { "id": "KeepCannotBeRepainted", "text": "The keep cannot be repainted" },
     { "id": "AlreadyThisColour", "text": "Already this colour" },
-    { "id": "Rock", "text": "Rock: nothing can be built here" }
+    { "id": "Rock", "text": "Rock: nothing can be built here" },
+    { "id": "Water", "text": "Water: nothing can be built here" },
+    { "id": "AlreadyWater", "text": "Already water here" },
+    { "id": "MapBorder", "text": "Too close to the edge of the board" },
+    { "id": "RockCannotBeDug", "text": "Rock: it cannot be dug" },
+    { "id": "UnevenGround", "text": "The ground around it is not level" },
+    { "id": "KeepInTheWay", "text": "The keep is in the way" },
+    { "id": "BlockInTheWay", "text": "A block is in the way" },
+    { "id": "ColumnInTheWay", "text": "A support column is in the way" }
   ]
 }

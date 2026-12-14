@@ -24,7 +24,9 @@ namespace CastleArchitect.Building
         /// <summary>A gate whose two wall sides each end in a tower within one grid point (story 017). Inferred, never placed.</summary>
         Gatehouse,
         /// <summary>A derived stair (story 020): an empty ground point from which a run of walkways is reached. Never placed or saved.</summary>
-        Stair
+        Stair,
+        /// <summary>A derived drawbridge (story 029) that is not broken, on the water point it spans. Never placed or saved.</summary>
+        Drawbridge
     }
 
     /// <summary>Vertex-to-quad and quad-to-quad adjacency of a grid, plus which vertices lie on its border.</summary>

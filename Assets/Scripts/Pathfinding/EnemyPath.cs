@@ -20,7 +20,9 @@ namespace CastleArchitect.Pathfinding
         /// <summary>A support column standing on the ground (story 040): a block of the castle, broken like a wall.</summary>
         Column,
         /// <summary>A gatehouse (story 017): a gate between two towers, broken like a gate and costed as one.</summary>
-        Gatehouse
+        Gatehouse,
+        /// <summary>A raised drawbridge over one point of water (story 029), attacked from the far bank; broken, it is <see cref="Open"/>.</summary>
+        Drawbridge
     }
 
     /// <summary>One ground-level grid point on a path.</summary>

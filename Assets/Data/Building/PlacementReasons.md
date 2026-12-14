@@ -14,6 +14,12 @@ Every `PlacementRefusal` value except `None` needs a line. `Castle Architect/Bui
 a value with no line, a line that is empty or too long, an `id` that names no value, or a value no test scenario
 produces. A story that adds a refusal (battered bases, terrain) adds the value, its line here and its scenario.
 
+## Story 029 notes
+
+`Water` is returned for a block or keep placed on or above a water point. The others are returned when the Moat tool cannot dig:
+`AlreadyWater`, `MapBorder`, `RockCannotBeDug`, `UnevenGround` (the cells around the point are at different terrain levels), and
+`KeepInTheWay`, `BlockInTheWay` and `ColumnInTheWay` (something stands on the point, at any level).
+
 ## Story 040 notes
 
 `NothingToHoldIt` ("Nothing to hold it up") is returned for a block above level 0 with nothing solid under its point (block or

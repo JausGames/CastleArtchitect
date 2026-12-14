@@ -1,8 +1,8 @@
 namespace CastleArchitect.Building
 {
     /// <summary>
-    /// Why a placement or repaint is refused (story 016). Every refusal path in
-    /// <see cref="VertexCastleState.CanPlace"/> returns one of these; the player-facing line for each is in
+    /// Why a placement, repaint or dig is refused (story 016, story 029). Every refusal path in
+    /// <see cref="VertexCastleState.CanPlace"/> and <see cref="VertexCastleState.CanDig"/> returns one of these; the player-facing line for each is in
     /// <c>Assets/Data/Building/PlacementReasons.json</c>, and the editor validation fails on a value with no line there. Add new reasons (battered bases, terrain) at the end.
     /// </summary>
     public enum PlacementRefusal
@@ -34,6 +34,22 @@ namespace CastleArchitect.Building
         /// <summary>A repaint to the colour the block already has.</summary>
         AlreadyThisColour,
         /// <summary>The quad is a rock outcrop (story 028): nothing can be built on it.</summary>
-        Rock
+        Rock,
+        /// <summary>The point holds water (story 029): nothing can be built on or above it.</summary>
+        Water,
+        /// <summary>Digging where there is water already.</summary>
+        AlreadyWater,
+        /// <summary>Digging on the map border.</summary>
+        MapBorder,
+        /// <summary>Digging in rock.</summary>
+        RockCannotBeDug,
+        /// <summary>Digging where the cells around the point are at different terrain levels.</summary>
+        UnevenGround,
+        /// <summary>Digging under the keep.</summary>
+        KeepInTheWay,
+        /// <summary>Digging under a block, at any level.</summary>
+        BlockInTheWay,
+        /// <summary>Digging where a support column stands, at any level.</summary>
+        ColumnInTheWay
     }
 }

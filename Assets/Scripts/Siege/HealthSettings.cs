@@ -34,6 +34,7 @@ namespace CastleArchitect.Siege
         private readonly float _keep;
         private readonly float _column;
         private readonly float _stair;
+        private readonly float _drawbridge;
         private readonly float _chipBelow;
         private readonly float _crackBelow;
 
@@ -52,13 +53,14 @@ namespace CastleArchitect.Siege
         /// <summary>Create settings. Health is raised to at least <see cref="MinimumHealth"/>; fractions are clamped to [0, 1].</summary>
         public HealthSettings(float gate, float wall, float tower, float house, float keep, float column,
             float chipBelowFraction, float crackBelowFraction, float gatehouse, KeepSettings keepGrowth, BatterSettings batter,
-            float stair)
+            float stair, float drawbridge)
         {
             Keep = keepGrowth;
             Batter = batter;
             _gatehouse = Mathf.Max(MinimumHealth, gatehouse);
             _column = Mathf.Max(MinimumHealth, column);
             _stair = Mathf.Max(MinimumHealth, stair);
+            _drawbridge = Mathf.Max(MinimumHealth, drawbridge);
             _gate = Mathf.Max(MinimumHealth, gate);
             _wall = Mathf.Max(MinimumHealth, wall);
             _tower = Mathf.Max(MinimumHealth, tower);
@@ -81,6 +83,7 @@ namespace CastleArchitect.Siege
                 case CellShape.Keep: return _keep;
                 case CellShape.Column: return _column;
                 case CellShape.Stair: return _stair;
+                case CellShape.Drawbridge: return _drawbridge;
                 default: return 0f;
             }
         }
