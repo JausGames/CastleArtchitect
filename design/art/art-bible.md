@@ -309,8 +309,8 @@ holding its placeholder is incomplete; a later run fills only those.
 - **Constrained standard:** baked or vertex-colour AO, colour grading and bloom only; no SSAO, no vignette.
 - **Decision (2026-11-30, by the project owner):** document both. Build to the ideal standard; once a minimum-spec machine is profiled, drop to the constrained standard per state wherever the 16.6 ms frame budget is exceeded. Per-state mood must still read under the constrained standard through sun angle, light temperature and grading alone.
 
-### 8.4 Wall modelling sheet (stories 042 and 043)
-Values approved by the owner: one-block walls in story 042, every height in story 043. Bevel size and course depth stay adjustable in the Blender script. Grid cells are irregular, so horizontal sizes vary a little from cell to cell.
+### 8.4 Wall modelling sheet (stories 042, 043 and 044)
+Values approved by the owner: one-block walls in story 042, every height in story 043, wall details in story 044. Bevel size and course depth stay adjustable in the Blender script. Grid cells are irregular, so horizontal sizes vary a little from cell to cell.
 
 | Item | Value | Why |
 |---|---|---|
@@ -325,6 +325,13 @@ Values approved by the owner: one-block walls in story 042, every height in stor
 | Triangles | Up to 200 per half-height module | Keeps the limit of 400 per full-height module |
 | Colour | Kiln Stone (§4.1), no textures | The module loader does not read UVs yet |
 | Surface | Regular and moulded, no random wobble | §9.1 |
+| Crenel | Same size and spacing as before; top and vertical edges bevelled about 0.025 units, one smooth facet; up to 64 triangles | Moulded like the wall at a size the small merlons can carry |
+| Corner crenel | One L-shaped crenel at an outer corner, as tall as the others | Replaces the two boxes that overlapped there |
+| Detail bevels on short sides | All bevels of a piece shrink together when a side is too short for them | Bevels never cross on small or skewed cells |
+| Step and landing | Step fronts and outer top edges bevelled about 0.015 units; no joint lines on the sides | Steps are only about 0.07 high |
+| Tower door | One straight stone frame across the cell, bevel about 0.012; timber door with three modelled planks | A wider bevel left no flat stone on the 0.05 frame members |
+| Battered base | Slope with a rounded ledge ending just below the middle groove, corner bevel down the outer corner, sharp foot; ledge and bevel narrow with the run on squashed cells | Groove stays open, and narrow runs read like the slope |
+| Piece size when stretched | Bevels keep their modelled size; only the part between them stretches | A wide stair and a narrow one get the same edge |
 
 Houses, towers, gatehouse and keep each get their own sheet just before that type is modelled.
 

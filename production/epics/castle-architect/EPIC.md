@@ -62,7 +62,7 @@ The MVP items of the brief, in its build order (stories 001–013), then the bri
 | 041 | Authored meshes per dual-grid case (first slice: wall modules) | Visual/Feel | Complete | N/A |
 | 042 | Bevelled wall proof (Blender-made wall modules) | Visual/Feel | Complete | N/A |
 | 043 | Bevelled walls at every height: stacks, overhangs, piers | Visual/Feel | Complete | N/A |
-| 044 | Bevelled wall details: crenels, stairs, tower doors, battered bases | Visual/Feel | Ready | N/A |
+| 044 | Bevelled wall details: crenels, stairs, tower doors, battered bases | Visual/Feel | Complete | N/A |
 
 
 ## Re-plan decisions (story 039, 2026-12-05)

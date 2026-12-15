@@ -98,6 +98,9 @@ namespace CastleArchitect.DualGrid
         /// <summary>Height of a battered base's flare (story 019) as a fraction of one level; its foot reach is the <c>batter_width</c> datum.</summary>
         [Range(0.1f, 1f)] public float BatterFlareHeight = 0.5f;
 
+        /// <summary>Story 044: how far below the flare height an authored flare's ledge ends, so the wall's middle groove above stays open (world units).</summary>
+        [Range(0f, 0.1f)] public float BatterLedgeDrop = 0.03f;
+
         /// <summary>Crenels (story 020) on each exposed half side of a walkway point, so a full side shows twice as many.</summary>
         [Range(1, 4)] public int CrenelsPerHalfSide = 1;
 
@@ -180,6 +183,25 @@ namespace CastleArchitect.DualGrid
             public MeshRenderer Renderer;
             public MeshFilter Filter;
             public Mesh Mesh;
+            public CellInputs Inputs;
+        }
+
+        // Story 044: everything that decides a cell's mesh and materials and can change after Bind. A cell whose inputs are what they
+        // were when it was drawn is not drawn again. Corners, border sides, ground heights and the look are fixed once bound.
+        private struct CellInputs : IEquatable<CellInputs>
+        {
+            public DualCellMask Mask;
+            public bool CutLevel;
+            public int WallQuarters, AboveWalls, BelowWalls; // bit q: drawn with wall pieces, here and one level up and down
+            public int GateQuarters;                         // bit q: empty ground quarter of a gate, which gets the marker slab
+            public int Key0, Key1, Key2, Key3;               // material key (shape and colour) of each occupied quarter
+
+            public int Key(int quarter) => quarter == 0 ? Key0 : quarter == 1 ? Key1 : quarter == 2 ? Key2 : Key3;
+
+            public bool Equals(CellInputs other) =>
+                Mask.Here == other.Mask.Here && Mask.Above == other.Mask.Above && Mask.Below == other.Mask.Below && CutLevel == other.CutLevel &&
+                WallQuarters == other.WallQuarters && AboveWalls == other.AboveWalls && BelowWalls == other.BelowWalls &&
+                GateQuarters == other.GateQuarters && Key0 == other.Key0 && Key1 == other.Key1 && Key2 == other.Key2 && Key3 == other.Key3;
         }
 
         private const int GateKey = -1;
@@ -201,6 +223,7 @@ namespace CastleArchitect.DualGrid
         // Story 019: the sloped flare round the foot of each battered point, one small mesh per point in the point's own material.
         private readonly Dictionary<int, GatehouseObject> _batters = new Dictionary<int, GatehouseObject>();
         private readonly HashSet<int> _pendingBatters = new HashSet<int>();
+        private readonly List<int> _batterNeighbours = new List<int>(); // story 044: scratch for the points round pending flares
         private readonly List<int> _batterTriangles = new List<int>();
         // Story 020: what the access rule adds at a point, one small mesh each: the crenels of a walkway and the tower doors that
         // open onto it, or the stair on a ground point.
@@ -210,6 +233,13 @@ namespace CastleArchitect.DualGrid
         private readonly List<int> _towerDoorTriangles = new List<int>();
         private readonly List<int> _accessStoneTriangles = new List<int>();
         private readonly Vector3[] _prism = new Vector3[4];
+        // Story 044: one normal per vertex of _decoVertices (zero for a procedural one, whose normal is recalculated), the cage the
+        // next piece is fitted to, its height planes, and the plane positions it is built from (scratch, so an edit allocates nothing).
+        private readonly List<Vector3> _decoNormals = new List<Vector3>();
+        private readonly Vector2[] _cage = new Vector2[9];
+        private readonly float[] _cageHeights = new float[3];
+        private readonly float[] _spanX = new float[4], _spanZ = new float[3];
+        private readonly bool[] _crenelled = new bool[4];
         private AccessMap _drawnAccess;
         private readonly List<Vector3> _decoVertices = new List<Vector3>();
         private readonly List<int> _ironTriangles = new List<int>();
@@ -407,6 +437,16 @@ namespace CastleArchitect.DualGrid
             if (_roofDirtyPoints.Count != roofPoints) _pendingAccess.UnionWith(_roofDirtyPoints);
             foreach (int vertex in _pendingGatehouses) RefreshGatehouse(vertex);
             _pendingGatehouses.Clear();
+            // Story 044: a flare piece also reads whether the points across its quads flare (a side runs on or ends), so they redraw too.
+            DualWallDetailSet details = _wallModules != null ? _wallModules.Details : null;
+            if (details != null && details.HasFlares)
+            {
+                _batterNeighbours.Clear();
+                foreach (int vertex in _pendingBatters)
+                    foreach (int quad in _state.Topology.GetVertexQuads(vertex))
+                        _batterNeighbours.AddRange(_grid.Quads[quad]);
+                _pendingBatters.UnionWith(_batterNeighbours);
+            }
             foreach (int vertex in _pendingBatters) RefreshBatter(vertex);
             _pendingBatters.Clear();
             foreach (int vertex in _pendingAccess) RefreshAccess(vertex);
@@ -424,6 +464,7 @@ namespace CastleArchitect.DualGrid
         private void RefreshAccess(int vertex)
         {
             _decoVertices.Clear();
+            _decoNormals.Clear();
             _crenelTriangles.Clear();
             _towerDoorTriangles.Clear();
             _accessStoneTriangles.Clear();
@@ -465,7 +506,7 @@ namespace CastleArchitect.DualGrid
             access.Mesh.SetTriangles(_crenelTriangles, 0, false);
             access.Mesh.SetTriangles(_towerDoorTriangles, 1, false);
             access.Mesh.SetTriangles(_accessStoneTriangles, 2, false);
-            access.Mesh.RecalculateNormals();
+            SetNormals(access.Mesh, _decoVertices.Count, _decoNormals);
             access.Mesh.RecalculateBounds();
             access.Object.GetComponent<MeshRenderer>().sharedMaterials =
                 new[] { MaterialFor(crenelKey), MaterialFor(TowerDoorKey), MaterialFor(AccessStoneKey) };
@@ -473,6 +514,8 @@ namespace CastleArchitect.DualGrid
 
         // Crenels along each exposed edge of a walkway: the half-midlines toward a neighbour with nothing solid at that level,
         // and the grid border. Built per quad in unit coordinates, so they follow the wall faces on skewed quads.
+        // The four sides of the point's quarter, in order round it: the border side from the point to the next edge midpoint, the side
+        // toward the next neighbour from there to the quad centre, the one toward the previous neighbour, and the other border side.
         private void AddCrenels(VertexAddress top)
         {
             float y = _state.GroundLevel(top.VertexIndex) * _grid.TerrainLevelHeight + (top.Level + 1) * _levelHeight;
@@ -483,12 +526,85 @@ namespace CastleArchitect.DualGrid
                 for (int i = 0; i < 4; i++) _corners[i] = _grid.Vertices[corners[i]];
                 Vector2 point = QuadMath.UnitCorner(corner);
                 Vector2 midNext = QuadMath.UnitEdgeMidpoint(corner), midPrevious = QuadMath.UnitEdgeMidpoint(previous);
-                if (IsCrenelled(top, corners[next])) AddCrenelLine(midNext, QuadMath.UnitCentre, point - midNext, y);
-                if (IsCrenelled(top, corners[previous])) AddCrenelLine(midPrevious, QuadMath.UnitCentre, point - midPrevious, y);
-                if (_state.Topology.GetNeighbor(quad, corner) < 0) AddCrenelLine(point, midNext, midPrevious - point, y);
-                if (_state.Topology.GetNeighbor(quad, previous) < 0) AddCrenelLine(point, midPrevious, midNext - point, y);
+                _crenelled[0] = _state.Topology.GetNeighbor(quad, corner) < 0;
+                _crenelled[1] = IsCrenelled(top, corners[next]);
+                _crenelled[2] = IsCrenelled(top, corners[previous]);
+                _crenelled[3] = _state.Topology.GetNeighbor(quad, previous) < 0;
+                DualWallDetailSet details = _wallModules != null ? _wallModules.Details : null;
+                if (details != null && details.HasCrenels)
+                {
+                    AddCrenelPieces(details, point, midNext - point, midPrevious - point, y);
+                    continue;
+                }
+                if (_crenelled[1]) AddCrenelLine(midNext, QuadMath.UnitCentre, point - midNext, y);
+                if (_crenelled[2]) AddCrenelLine(midPrevious, QuadMath.UnitCentre, point - midPrevious, y);
+                if (_crenelled[0]) AddCrenelLine(point, midNext, midPrevious - point, y);
+                if (_crenelled[3]) AddCrenelLine(point, midPrevious, midNext - point, y);
             }
         }
+
+        // Story 044: the crenels of one quarter from authored pieces, where AddCrenelLine would put its boxes. Where two sides with
+        // crenels meet, one corner piece takes the place of the two boxes that would overlap there, and reaches as far along both sides
+        // as they did. `toNext` and `toPrevious` are the quarter's edges from its point, in unit coordinates of the quad in _corners.
+        private void AddCrenelPieces(DualWallDetailSet details, Vector2 point, Vector2 toNext, Vector2 toPrevious, float y)
+        {
+            int count = _look.CrenelsPerHalfSide;
+            float outer = _look.CrenelInset, inner = _look.CrenelInset + _look.CrenelDepth;
+            _cageHeights[0] = y - _look.CrenelSink * _levelHeight;
+            _cageHeights[1] = y + _look.CrenelHeight * _levelHeight;
+            for (int side = 0; side < 4; side++)
+            {
+                if (!_crenelled[side]) continue;
+                bool cornerBefore = _crenelled[(side + 3) % 4], cornerAfter = _crenelled[(side + 1) % 4];
+                // Corner `side` is where this side starts. Both directions lead away from it along its two sides.
+                Vector2 corner = QuarterCorner(side), along = QuarterCorner(side + 1) - corner, across = QuarterCorner(side + 3) - corner;
+
+                // A piece on `planes` x planes (_spanX) and as many z planes (_spanZ).
+                void Piece(WallDetail detail, int planes)
+                {
+                    for (int row = 0; row < planes; row++)
+                        for (int column = 0; column < planes; column++)
+                        {
+                            Vector2 local = corner + along * _spanX[column] + across * _spanZ[row];
+                            _cage[column + row * planes] = QuadMath.Bilinear(_corners, point + toNext * local.x + toPrevious * local.y);
+                        }
+                    details.GetPiece(detail).Append(_cage, _cageHeights, _decoVertices, _decoNormals, _crenelTriangles);
+                }
+
+                float From(int i) => (i + 0.5f - _look.CrenelWidth * 0.5f) / count;
+                float To(int i) => (i + 0.5f + _look.CrenelWidth * 0.5f) / count;
+                _spanZ[0] = outer;
+                _spanZ[1] = inner;
+                for (int i = cornerBefore ? 1 : 0; i < (cornerAfter ? count - 1 : count); i++)
+                {
+                    _spanX[0] = From(i);
+                    _spanX[1] = To(i);
+                    Piece(WallDetail.Crenel, 2);
+                }
+                if (!cornerBefore) continue;
+
+                // A side with a corner at both ends and a single crenel (a wall that ends on the grid border) has no room for two legs:
+                // its corners get none along it, so each is the other side's crenel carried on to the corner.
+                bool legAlong = count > 1 || !cornerAfter, legAcross = count > 1 || !_crenelled[(side + 2) % 4];
+                float end = To(0);
+                _spanX[0] = outer;
+                if (legAlong && legAcross)
+                {
+                    _spanX[1] = _spanZ[1] = inner;
+                    _spanX[2] = _spanZ[2] = end;
+                    Piece(WallDetail.CrenelCorner, 3);
+                }
+                else
+                {
+                    _spanX[1] = legAlong ? end : inner;
+                    _spanZ[1] = legAcross ? end : inner;
+                    Piece(WallDetail.Crenel, 2);
+                }
+            }
+        }
+
+        // The corners of a quarter in order round it, with the point at the origin, the next edge midpoint at x = 1 and the previous one at y = 1.
+        private static Vector2 QuarterCorner(int index) => QuadMath.UnitCorner(index % 4);
 
         // Nothing solid stands beside the walkway there, and no stair lands on that side. A gatehouse is not a block, but its
         // flat top carries the walkway on over the passage.
@@ -550,12 +666,48 @@ namespace CastleArchitect.DualGrid
             float half = face.magnitude * _look.TowerDoorWidth * 0.5f, height = _look.TowerDoorHeight * _levelHeight;
             float frame = _look.TowerDoorFrame * _levelHeight, reach = _look.TowerDoorReach * _levelHeight;
             var sill = new Vector3(middle.x, _state.GroundLevel(door.Walkway) * _grid.TerrainLevelHeight + (level + 1) * _levelHeight, middle.y);
+            DualWallDetailSet details = _wallModules != null ? _wallModules.Details : null;
+            if (details != null && details.HasDoors)
+            {
+                // Story 044: the frame and the door stand straight along the chord, as the boxes do. The face bends at the edge midpoint,
+                // so both reach as far behind and in front of the chord through `middle` as the face strays from it under the frame.
+                Vector2 normal = new Vector2(-along.y, along.x);
+                if (Vector2.Dot(normal, walkway - tower) < 0f) normal = -normal;
+                float FaceOffset(float at) => Vector2.Dot((at < 0f ? middle - firstEnd : lastEnd - middle).normalized * at, normal);
+                float behind = Mathf.Min(0f, Mathf.Min(FaceOffset(-half - frame), FaceOffset(half + frame)));
+                float ahead = Mathf.Max(0f, Mathf.Max(FaceOffset(-half - frame), FaceOffset(half + frame)));
+                _spanX[0] = -half - frame;
+                _spanX[1] = -half;
+                _spanX[2] = half;
+                _spanX[3] = half + frame;
+                StraightCage(middle, along, normal, behind - reach, ahead + reach);
+                _cageHeights[0] = sill.y;
+                _cageHeights[1] = sill.y + height;
+                _cageHeights[2] = sill.y + height + frame;
+                details.GetPiece(WallDetail.DoorFrame).Append(_cage, _cageHeights, _decoVertices, _decoNormals, _accessStoneTriangles);
+                for (int plane = 0; plane < 4; plane++) _spanX[plane] = half * (2f * plane / 3f - 1f); // the door's planks, equally wide
+                StraightCage(middle, along, normal, behind - reach * 0.5f, ahead + reach * 0.5f);
+                details.GetPiece(WallDetail.Door).Append(_cage, _cageHeights, _decoVertices, _decoNormals, _towerDoorTriangles);
+                return;
+            }
             Vector3 up = Vector3.up * (height * 0.5f);
             AddBox(_towerDoorTriangles, sill + up, u * half, up, n * (reach * 0.5f));
             for (int side = -1; side <= 1; side += 2)
                 AddBox(_accessStoneTriangles, sill + up + u * (side * (half + frame * 0.5f)), u * (frame * 0.5f), up, n * reach);
             AddBox(_accessStoneTriangles, sill + Vector3.up * (height + frame * 0.5f), u * (half + frame),
                 Vector3.up * (frame * 0.5f), n * reach);
+        }
+
+        // Story 044: a straight door piece's cage. x plane i stands _spanX[i] along `along` from `middle`; z plane 0 lies `back` along
+        // `normal` (toward the walkway; negative: into the tower) and z plane 1 at `front`.
+        private void StraightCage(Vector2 middle, Vector2 along, Vector2 normal, float back, float front)
+        {
+            for (int x = 0; x < 4; x++)
+            {
+                Vector2 at = middle + along * _spanX[x];
+                _cage[x] = at + normal * back;
+                _cage[x + 4] = at + normal * front;
+            }
         }
 
         // A stair on its ground point, against the face of the wall point it climbs to: one flight per level between a landing
@@ -571,12 +723,28 @@ namespace CastleArchitect.DualGrid
             Vector3 u = new Vector3(toWall.x, 0f, toWall.y) / half, n = new Vector3(-u.z, 0f, u.x);
             var foot = new Vector3(point.x, _state.GroundLevel(stair.Point) * _grid.TerrainLevelHeight, point.y);
             float cut = Cutaway.HiddenAbove == int.MaxValue ? float.PositiveInfinity : (Cutaway.HiddenAbove + 1) * _levelHeight;
+            DualWallDetailSet details = _wallModules != null ? _wallModules.Details : null;
+            bool pieces = details != null && details.HasStairs;
 
-            // A block of masonry from `from` to `to` along the stair and `left` to `right` across it, its top at height `top`.
-            void Block(float from, float to, float left, float right, float top)
+            // A block of masonry from `from` to `to` along the stair and `left` to `right` across it, its top at height `top`: a step
+            // or landing piece (story 044) whose front is at `from`, or a box where the cutaway slices it.
+            void Block(WallDetail kind, float from, float to, float left, float right, float top)
             {
                 float bottom = Mathf.Max(0f, top - _look.StairThickness * _levelHeight);
                 if (bottom >= cut) return;
+                if (pieces && top <= cut)
+                {
+                    for (int x = 0; x < 2; x++)
+                        for (int z = 0; z < 2; z++)
+                        {
+                            Vector3 at = foot + u * (x == 0 ? from : to) + n * (z == 0 ? left : right);
+                            _cage[x + z * 2] = new Vector2(at.x, at.z);
+                        }
+                    _cageHeights[0] = foot.y + bottom;
+                    _cageHeights[1] = foot.y + top;
+                    details.GetPiece(kind).Append(_cage, _cageHeights, _decoVertices, _decoNormals, _accessStoneTriangles);
+                    return;
+                }
                 top = Mathf.Min(top, cut);
                 AddBox(_accessStoneTriangles, foot + u * ((from + to) * 0.5f) + n * ((left + right) * 0.5f) +
                     Vector3.up * ((bottom + top) * 0.5f), u * (Mathf.Abs(to - from) * 0.5f), Vector3.up * ((top - bottom) * 0.5f),
@@ -589,12 +757,27 @@ namespace CastleArchitect.DualGrid
                 float direction = (stair.Rise - 1 - flight) % 2 == 0 ? 1f : -1f;
                 float left = stair.Rise > 1 && flight % 2 == 1 ? 0f : -width, right = stair.Rise > 1 && flight % 2 == 0 ? 0f : width;
                 for (int step = 0; step < _look.StairSteps; step++)
-                    Block(direction * Mathf.Lerp(-flightEnd, flightEnd, (float)step / _look.StairSteps),
+                    Block(WallDetail.Step, direction * Mathf.Lerp(-flightEnd, flightEnd, (float)step / _look.StairSteps),
                         direction * Mathf.Lerp(-flightEnd, flightEnd, (step + 1f) / _look.StairSteps), left, right,
                         (flight + (step + 1f) / (_look.StairSteps + 1f)) * _levelHeight);
-                Block(direction * flightEnd, direction * half * (last ? 1f + _look.StairOverlap : 1f), -width, width,
+                Block(WallDetail.Landing, direction * flightEnd, direction * half * (last ? 1f + _look.StairOverlap : 1f), -width, width,
                     (flight + 1f + (last ? _look.StairTopLift : 0f)) * _levelHeight);
             }
+        }
+
+        // Story 044: the flare sides of `vertex` in the quad with `corners`: whether it flares toward its next and previous corner, and
+        // whether each of those sides runs on at the quad centre (into its outer corner, or into the flare of the point beside it).
+        private void FlareSides(int vertex, int[] corners, BatterSettings batter, out bool toNext, out bool toPrevious, out bool nextRunsOn,
+            out bool previousRunsOn)
+        {
+            int corner = Array.IndexOf(corners, vertex);
+            int next = corners[(corner + 1) % 4], previous = corners[(corner + 3) % 4], opposite = corners[(corner + 2) % 4];
+            toNext = BatterRule.FlaresToward(_state, vertex, next, batter);
+            toPrevious = BatterRule.FlaresToward(_state, vertex, previous, batter);
+            nextRunsOn = toNext && (toPrevious || BatterRule.FlaresToward(_state, previous, opposite, batter) ||
+                BatterRule.FlaresToward(_state, opposite, next, batter));
+            previousRunsOn = toPrevious && (toNext || BatterRule.FlaresToward(_state, next, opposite, batter) ||
+                BatterRule.FlaresToward(_state, opposite, previous, batter));
         }
 
         // Draws, updates or removes the flare of the ground point (story 019). Each exposed level-0 side of a battered point
@@ -607,6 +790,7 @@ namespace CastleArchitect.DualGrid
         {
             _batters.TryGetValue(vertex, out GatehouseObject flare);
             _decoVertices.Clear();
+            _decoNormals.Clear();
             _batterTriangles.Clear();
             if (_state.IsBattered(vertex))
             {
@@ -614,15 +798,35 @@ namespace CastleArchitect.DualGrid
                 float groundY = _state.GroundLevel(vertex) * _grid.TerrainLevelHeight;
                 float height = _look.BatterFlareHeight * _levelHeight;
                 float reach = batter.Width * 0.5f; // the empty quarter is half a quad wide in unit coordinates
+                // Story 044: a wall's flare from pieces; a tower keeps the procedural flare until towers are modelled.
+                DualWallDetailSet details = _wallModules != null ? _wallModules.Details : null;
+                bool pieces = details != null && details.HasFlares && _state.Classify(new VertexAddress(vertex, 0)) != CellShape.Tower;
+                _cageHeights[0] = groundY;
+                _cageHeights[1] = groundY + height - _look.BatterLedgeDrop;
                 foreach (int quad in _state.Topology.GetVertexQuads(vertex))
                 {
                     int[] corners = _grid.Quads[quad];
                     int corner = Array.IndexOf(corners, vertex), next = (corner + 1) % 4, previous = (corner + 3) % 4;
                     for (int i = 0; i < 4; i++) _corners[i] = _grid.Vertices[corners[i]];
-                    bool toNext = BatterRule.FlaresToward(_state, vertex, corners[next], batter);
-                    bool toPrevious = BatterRule.FlaresToward(_state, vertex, corners[previous], batter);
+                    FlareSides(vertex, corners, batter, out bool toNext, out bool toPrevious, out bool nextRunsOn, out bool previousRunsOn);
                     Vector2 stepNext = (QuadMath.UnitCorner(next) - QuadMath.UnitCorner(corner)) * reach;
                     Vector2 stepPrevious = (QuadMath.UnitCorner(previous) - QuadMath.UnitCorner(corner)) * reach;
+                    if (pieces)
+                    {
+                        // A side runs on at the quad centre into the outer corner, or straight on into the other point's flare; at an inner
+                        // corner it ends inside the flare across it.
+                        if (toNext)
+                            AddFlareSide(details, QuadMath.UnitEdgeMidpoint(corner), stepNext, _state.Topology.GetNeighbor(quad, corner) < 0, nextRunsOn);
+                        if (toPrevious)
+                            AddFlareSide(details, QuadMath.UnitEdgeMidpoint(previous), stepPrevious, _state.Topology.GetNeighbor(quad, previous) < 0, previousRunsOn);
+                        if (!toNext || !toPrevious) continue;
+                        _cage[0] = QuadMath.Bilinear(_corners, QuadMath.UnitCentre);
+                        _cage[1] = QuadMath.Bilinear(_corners, QuadMath.UnitCentre + stepNext);
+                        _cage[2] = QuadMath.Bilinear(_corners, QuadMath.UnitCentre + stepPrevious);
+                        _cage[3] = QuadMath.Bilinear(_corners, QuadMath.UnitCentre + stepNext + stepPrevious);
+                        details.GetPiece(WallDetail.FlareCorner).Append(_cage, _cageHeights, _decoVertices, _decoNormals, _batterTriangles);
+                        continue;
+                    }
                     if (toNext)
                         AddBatterSide(QuadMath.UnitEdgeMidpoint(corner), stepNext, groundY, height,
                             _state.Topology.GetNeighbor(quad, corner) < 0);
@@ -687,6 +891,21 @@ namespace CastleArchitect.DualGrid
             if (closeMidEnd) AddQuad(_batterTriangles, midBase, midTop, midFoot, midFoot, midBase - centreBase);
         }
 
+        // Story 044: one flared side from pieces, on the half-midline from `mid` to the quad centre, its foot moved by `step` (unit
+        // coordinates of the quad in _corners), heights in _cageHeights. Where it does not run on at the centre, the end piece finishes
+        // it there; where it runs on there but meets the grid border, the end piece is turned round to finish it at the border instead.
+        private void AddFlareSide(DualWallDetailSet details, Vector2 mid, Vector2 step, bool border, bool runsOn)
+        {
+            bool finishAtBorder = runsOn && border;
+            Vector2 from = finishAtBorder ? QuadMath.UnitCentre : mid, to = finishAtBorder ? mid : QuadMath.UnitCentre;
+            _cage[0] = QuadMath.Bilinear(_corners, from);
+            _cage[1] = QuadMath.Bilinear(_corners, to);
+            _cage[2] = QuadMath.Bilinear(_corners, from + step);
+            _cage[3] = QuadMath.Bilinear(_corners, to + step);
+            details.GetPiece(runsOn && !border ? WallDetail.FlareSide : WallDetail.FlareEnd)
+                .Append(_cage, _cageHeights, _decoVertices, _decoNormals, _batterTriangles);
+        }
+
         // A unit-square position of the quad held in _corners, at height y.
         private Vector3 BatterPoint(Vector2 unit, float y)
         {
@@ -710,6 +929,7 @@ namespace CastleArchitect.DualGrid
             }
 
             _decoVertices.Clear();
+            _decoNormals.Clear();
             _ironTriangles.Clear();
             _flareTriangles.Clear();
             _blockTriangles.Clear();
@@ -880,6 +1100,7 @@ namespace CastleArchitect.DualGrid
             _decoVertices.Add(b);
             _decoVertices.Add(c);
             _decoVertices.Add(d);
+            for (int i = 0; i < 4; i++) _decoNormals.Add(Vector3.zero);
             Vector3 normal = Vector3.Cross(b - a, c - a);
             if (normal.sqrMagnitude < 1e-12f) normal = Vector3.Cross(c - a, d - b); // the first triangle is degenerate: use the diagonals
             bool forward = Vector3.Dot(normal, facing) >= 0f;
@@ -911,6 +1132,7 @@ namespace CastleArchitect.DualGrid
             _decoVertices.Add(face + u - w);
             _decoVertices.Add(face + u + w);
             _decoVertices.Add(face - u + w);
+            for (int i = 0; i < 4; i++) _decoNormals.Add(Vector3.zero);
             bool forward = Vector3.Dot(Vector3.Cross(u, w), normal) > 0f;
             triangles.Add(first);
             triangles.Add(forward ? first + 1 : first + 2);
@@ -980,12 +1202,44 @@ namespace CastleArchitect.DualGrid
             return (walls, procedural, onAir);
         }
 
+        private CellInputs InputsOf(DualCellAddress address, int[] quad)
+        {
+            var inputs = new CellInputs { Mask = _state.GetMask(address), CutLevel = address.Level == Cutaway.HiddenAbove };
+            if (inputs.CutLevel) inputs.Mask = new DualCellMask(inputs.Mask.Here, 0, inputs.Mask.Below); // nothing above is drawn: every top gets a cap
+            if (inputs.Mask.Here != 0)
+            {
+                // Authored modules bring their own tops, so the cut level is drawn procedurally.
+                bool authored = !inputs.CutLevel && _wallModules != null && _wallModules.UseAuthoredWall;
+                inputs.WallQuarters = WallInputs(address, inputs.Mask, quad, authored, out inputs.AboveWalls, out inputs.BelowWalls);
+                inputs.Key0 = QuarterKey(address, inputs.Mask, quad, 0);
+                inputs.Key1 = QuarterKey(address, inputs.Mask, quad, 1);
+                inputs.Key2 = QuarterKey(address, inputs.Mask, quad, 2);
+                inputs.Key3 = QuarterKey(address, inputs.Mask, quad, 3);
+            }
+            // A gate is an empty level-0 point: its ground quarter is marked in each cell around it.
+            if (address.Level == 0)
+                for (int corner = 0; corner < 4; corner++)
+                    if (!DualCellMask.Has(inputs.Mask.Here, corner) && VertexClassifier.IsGateway(_state.Classify(new VertexAddress(quad[corner], 0))))
+                        inputs.GateQuarters |= 1 << corner;
+            return inputs;
+        }
+
+        // The material key of one quarter; 0 where it is empty.
+        private int QuarterKey(DualCellAddress address, DualCellMask mask, int[] quad, int quarter)
+        {
+            if (!DualCellMask.Has(mask.Here, quarter)) return 0;
+            var vertex = new VertexAddress(quad[quarter], address.Level);
+            _state.TryGetBlock(vertex, out BlockRecord block);
+            CellShape shape = DrawnShape(vertex);
+            return ((int)shape << 8) | (shape == CellShape.Keep ? 0 : block.ColorIndex);
+        }
+
         private void Rebuild(DualCellAddress address)
         {
-            DualCellMask mask = _state.GetMask(address);
-            bool cutLevel = address.Level == Cutaway.HiddenAbove;
-            if (cutLevel) mask = new DualCellMask(mask.Here, 0, mask.Below); // nothing above is drawn: every top gets a cap
             int[] quad = _grid.Quads[address.QuadIndex];
+            CellInputs inputs = InputsOf(address, quad);
+            if (_cells.TryGetValue(address, out CellObject cell) && cell.Inputs.Equals(inputs)) return;
+            DualCellMask mask = inputs.Mask;
             int borderSides = 0;
             for (int side = 0; side < 4; side++)
             {
@@ -1000,30 +1254,19 @@ namespace CastleArchitect.DualGrid
             foreach (List<int> triangles in _quarterTriangles) triangles.Clear();
 
             _normals.Clear();
-            // Authored modules bring their own tops, so the cut level is drawn procedurally.
-            bool authored = !cutLevel && _wallModules != null && _wallModules.UseAuthoredWall;
             if (mask.Here != 0)
-            {
-                int wallQuarters = WallInputs(address, mask, quad, authored, out int aboveWalls, out int belowWalls);
                 DualCellMeshBuilder.Build(_corners, mask, borderSides, _levelHeight, address.Level, _ground, _vertices,
-                    _quarterTriangles, wallQuarters != 0 ? _wallModules : null, wallQuarters,
-                    wallQuarters != 0 ? _normals : null, cutLevel ? _capTriangles : null, aboveWalls, belowWalls);
+                    _quarterTriangles, inputs.WallQuarters != 0 ? _wallModules : null, inputs.WallQuarters,
+                    inputs.WallQuarters != 0 ? _normals : null, inputs.CutLevel ? _capTriangles : null, inputs.AboveWalls, inputs.BelowWalls);
+            for (int corner = 0; corner < 4 && inputs.GateQuarters != 0; corner++)
+            {
+                if ((inputs.GateQuarters >> corner & 1) == 0) continue;
+                var slab = new DualCellMask((byte)(1 << corner), 0, (byte)(1 << corner));
+                DualCellMeshBuilder.Build(_corners, slab, borderSides, _look.GateMarkerHeight * _levelHeight, 0,
+                    _ground, _vertices,
+                    _markerTriangleLists);
             }
 
-            // A gate is an empty level-0 point: mark its ground quarter in each cell around it.
-            if (address.Level == 0)
-                for (int corner = 0; corner < 4; corner++)
-                {
-                    if (DualCellMask.Has(mask.Here, corner)) continue;
-                    CellShape gateShape = _state.Classify(new VertexAddress(quad[corner], 0));
-                    if (!VertexClassifier.IsGateway(gateShape)) continue;
-                    var slab = new DualCellMask((byte)(1 << corner), 0, (byte)(1 << corner));
-                    DualCellMeshBuilder.Build(_corners, slab, borderSides, _look.GateMarkerHeight * _levelHeight, 0,
-                        _ground, _vertices,
-                        _markerTriangleLists);
-                }
-
-            _cells.TryGetValue(address, out CellObject cell);
             if (_vertices.Count == 0)
             {
                 if (cell == null) return;
@@ -1037,10 +1280,7 @@ namespace CastleArchitect.DualGrid
             for (int quarter = 0; quarter < 4; quarter++)
             {
                 if (_quarterTriangles[quarter].Count == 0) continue;
-                var vertex = new VertexAddress(quad[quarter], address.Level);
-                _state.TryGetBlock(vertex, out BlockRecord block);
-                CellShape shape = DrawnShape(vertex);
-                int key = ((int)shape << 8) | (shape == CellShape.Keep ? 0 : block.ColorIndex);
+                int key = inputs.Key(quarter);
                 int bucket = _bucketKeys.IndexOf(key);
                 if (bucket < 0)
                 {
@@ -1077,24 +1317,36 @@ namespace CastleArchitect.DualGrid
                 cell.Filter.sharedMesh = mesh;
                 _cells.Add(address, cell);
             }
+            cell.Inputs = inputs;
             cell.Object.name = address.ToString();
             cell.Mesh.Clear();
             cell.Mesh.SetVertices(_vertices);
             cell.Mesh.subMeshCount = count;
             for (int i = 0; i < _bucketKeys.Count; i++) cell.Mesh.SetTriangles(_bucketTriangles[i], i, false);
             if (marker) cell.Mesh.SetTriangles(_markerTriangles, count - 1, false);
-            cell.Mesh.RecalculateNormals();
-            if (_normals.Count > 0) // gate-marker vertices come after the cell's own and keep the recalculated normals
-            {
-                // Authored quarters keep their own normals; the recalculated ones stay for procedural faces (zero here).
-                cell.Mesh.GetNormals(_meshNormals);
-                for (int i = 0; i < _normals.Count; i++)
-                    if (_normals[i] != Vector3.zero) _meshNormals[i] = _normals[i];
-                cell.Mesh.SetNormals(_meshNormals);
-            }
+            SetNormals(cell.Mesh, _vertices.Count, _normals);
             cell.Mesh.RecalculateBounds();
             cell.Renderer.sharedMaterials = materials;
             cell.Renderer.enabled = address.Level <= Cutaway.HiddenAbove;
+        }
+
+        // Authored vertices keep the normals of their pieces; procedural ones (zero in `normals`, or after its end) get recalculated
+        // ones. A mesh with authored faces only needs no recalculation (story 044).
+        private void SetNormals(Mesh mesh, int vertexCount, List<Vector3> normals)
+        {
+            bool authoredOnly = normals.Count == vertexCount;
+            for (int i = 0; i < normals.Count && authoredOnly; i++) authoredOnly = normals[i] != Vector3.zero;
+            if (authoredOnly)
+            {
+                mesh.SetNormals(normals);
+                return;
+            }
+            mesh.RecalculateNormals();
+            if (normals.Count == 0) return;
+            mesh.GetNormals(_meshNormals);
+            for (int i = 0; i < normals.Count; i++)
+                if (normals[i] != Vector3.zero) _meshNormals[i] = normals[i];
+            mesh.SetNormals(_meshNormals);
         }
 
         // The shape whose look a block or column takes.

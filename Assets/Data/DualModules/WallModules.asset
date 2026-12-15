@@ -455,3 +455,4 @@ MonoBehaviour:
     Mesh: {fileID: -8868698406883535178, guid: 470e25accaae1d04bae830f5d7159f75, type: 3}
   _useAuthoredWall: 1
   _triangleBudget: 200
+  _details: {fileID: 11400000, guid: 5694fbe974e678643bb2a6a06ee33c25, type: 2}

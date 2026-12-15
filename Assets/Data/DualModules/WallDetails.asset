@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 40f70ee69741b9c40b47c5e0d19c114e, type: 3}
+  m_Name: WallDetails
+  m_EditorClassIdentifier: Assembly-CSharp::CastleArchitect.DualGrid.DualWallDetailSet
+  _slots:
+  - Piece: 0
+    Mesh: {fileID: -212523117050242517, guid: 902e7ed2d88e4fe4e96920c8bc7cbe5e, type: 3}
+  - Piece: 1
+    Mesh: {fileID: -2684828127940296072, guid: ed8a2dcd4b078b947bada2845fcff6f2, type: 3}
+  - Piece: 2
+    Mesh: {fileID: 8109533897644395416, guid: edb72f27f7c7da74883d311f30e54423, type: 3}
+  - Piece: 3
+    Mesh: {fileID: -7944473397357051795, guid: c5050837c47ab5a4392b4548af4fb7cf, type: 3}
+  - Piece: 4
+    Mesh: {fileID: -8279952609448665798, guid: 0b166de0e464a3d4d8903821b83e0d13, type: 3}
+  - Piece: 5
+    Mesh: {fileID: 4430218635998353796, guid: 77909465b9a824e49b780f9789934efe, type: 3}
+  - Piece: 6
+    Mesh: {fileID: -8171605059721712238, guid: cbb20c33c9a1ec04b8890935c5e9f792, type: 3}
+  - Piece: 7
+    Mesh: {fileID: -1651526287353702423, guid: 1d5dca4232803ed4fb03049b540129fa, type: 3}
+  - Piece: 8
+    Mesh: {fileID: 489866159371359036, guid: 9f428efa01c52fe40bff2deca8ee1955, type: 3}
+  _crenelTriangleBudget: 64
+  _detailTriangleBudget: 200
+  _bevelShare: 0.9

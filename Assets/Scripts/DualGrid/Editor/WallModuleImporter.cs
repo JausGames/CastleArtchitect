@@ -85,7 +85,7 @@ namespace CastleArchitect.DualGrid.Editor
         }
 
         // Read/Write, the file's own normals, no materials, and the file scale applied: a piece is data, not a model to light.
-        private static void Configure(ModelImporter importer)
+        internal static void Configure(ModelImporter importer)
         {
             importer.isReadable = true;
             importer.importNormals = ModelImporterNormals.Import;

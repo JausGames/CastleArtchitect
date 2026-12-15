@@ -20,14 +20,16 @@ namespace CastleArchitect.DualGrid.Editor
     /// AC-1 builds a straight run, an L, a T and a closed ring (and a ground step, a wall beside the keep, a stacked ring, a tower
     /// and a house) on regular and warped grids through the real <see cref="DualCastleView"/> and <see cref="DualCellMeshBuilder"/>
     /// path, welds every cell mesh in world space and fails on any open edge; AC-2 proves the check catches a deliberately
-    /// mismatched piece; a missing piece is reported; AC-6 compares the procedural meshes with a dump of commit f0af10c; AC-7
-    /// records rebuild time and draw calls. Writes <c>validation.log</c> in the evidence folder and throws if a check failed.
+    /// mismatched piece; a missing piece is reported; AC-6 compares the procedural meshes with a dump of commit f0af10c.
+    /// Writes <c>validation.log</c> in the evidence folder and throws if a check failed.
     /// An open edge is a welded edge used by one triangle that no other edge covers; an edge split by a collinear vertex of a
     /// neighbour (a T-junction) is sealed in space and counted separately, not exempted.
+    /// The checks of story 044 (crenels, live updates of details and flares, the dumps of commit 2154d5d, timings) are in
+    /// <c>WallSeamValidation.Details.cs</c>.
     /// </summary>
-    public static class WallSeamValidation
+    public static partial class WallSeamValidation
     {
-        private const string Folder = "production/qa/evidence/story-043-stacked-wall-art";
+        private const string Folder = "production/qa/evidence/story-044-bevelled-wall-details";
         private const string ReferencePath = "production/qa/evidence/story-042-bevelled-wall-proof/procedural-reference-f0af10c.txt";
         private const float WeldDistance = 1e-4f;
         private static readonly int[] StackHeights = { 2, 3, 6 };
@@ -194,7 +196,7 @@ namespace CastleArchitect.DualGrid.Editor
             _failures = 0;
             Directory.CreateDirectory(Folder);
             File.WriteAllText(Folder + "/validation.log", "RESULT FAIL: the run stopped before its end");
-            Log.AppendLine("Story 043 slice 1 wall seams (with the story 042 checks): WallSeamValidation.Run() " + DateTime.Now.ToString("yyyy-MM-dd HH:mm"));
+            Log.AppendLine("Story 044 slice 1 wall details (with the wall seam checks of stories 042 and 043): WallSeamValidation.Run() " + DateTime.Now.ToString("yyyy-MM-dd HH:mm"));
             var set = AssetDatabase.LoadAssetAtPath<DualWallModuleSet>(SetPath);
             set.InvalidateCache(); // a re-import in an open editor keeps the references, so the cache could hold the old pieces
             Check("the wall module set is complete and authored walls are on", true, set.IsUsable);
@@ -212,10 +214,8 @@ namespace CastleArchitect.DualGrid.Editor
                 CheckMismatch(set);
                 CheckMissingPiece(set);
                 CheckProceduralReference(set);
-                Measure(set, Samples().First(sample => sample.Name == "ring-regular"), "single-level ring", i => new VertexAddress(V(1 + i % 5, 1), 0));
-                // Story 043 AC-10: the 24-point ring (7 x 7 outline), 3 blocks high; the edit is one block beside it.
-                Measure(set, LiveSample("ring24-3", _ => Enumerable.Range(2, 7).SelectMany(x => Enumerable.Range(2, 7).Where(y => x == 2 || x == 8 || y == 2 || y == 8)
-                    .SelectMany(y => Column(x, y, 0, 3))).ToList()), "24-point ring 3 blocks high", i => new VertexAddress(V(1, 3 + i % 5), 0));
+                CheckDetails(set);
+                MeasureRings(set);
             }
             finally
             {
@@ -608,15 +608,9 @@ namespace CastleArchitect.DualGrid.Editor
 
         private static void CompareLive(string label, DualCastleView live, Sample sample, DualWallModuleSet set)
         {
-            DualCastleView fresh = BindFresh(sample, set, live.Cutaway.HiddenAbove);
-            var liveCells = CellMeshes(live).ToDictionary(c => c.Key, c => HashOf(c.Value));
-            var freshCells = CellMeshes(fresh).ToDictionary(c => c.Key, c => HashOf(c.Value));
-            var different = new List<string>();
-            foreach (string key in liveCells.Keys.Union(freshCells.Keys).OrderBy(k => k, StringComparer.Ordinal))
-                if (!liveCells.TryGetValue(key, out string a) || !freshCells.TryGetValue(key, out string b) || a != b) different.Add(key);
-            Release(fresh);
-            Check($"AC-5 {label}: live cell meshes equal a full rebuild ({freshCells.Count} cells)", 0, different.Count);
-            if (different.Count > 0) Log.AppendLine("  differing cells: " + string.Join(", ", different.Take(8)));
+            List<string> different = DifferencesFromFresh(live, sample, set, out string counts);
+            Check($"AC-9 {label}: live cells, details and flares equal a full rebuild ({counts})", 0, different.Count);
+            if (different.Count > 0) Log.AppendLine("  differing: " + string.Join(", ", different.Take(8)));
         }
 
         private static Sample LiveSample(string name, Func<VertexCastleState, List<VertexEdit>> build)
@@ -777,55 +771,6 @@ namespace CastleArchitect.DualGrid.Editor
                         if (different++ < 3) Log.AppendLine($"  differs at line {i}: now '{(i < now.Count ? now[i] : "-")}' reference '{(i < reference.Length ? reference[i] : "-")}'");
                     }
                 Check($"AC-6 {label}: cell meshes equal the f0af10c dump ({reference.Length} cells)", 0, different);
-            }
-        }
-
-        // ---- AC-7 ----
-
-        private static void Measure(DualWallModuleSet set, Sample sample, string what, Func<int, VertexAddress> editPoint)
-        {
-            const int repeats = 10;
-            foreach ((string label, DualWallModuleSet used) in new[] { ("procedural (before)", (DualWallModuleSet)null), ("authored (after)", set) })
-            {
-                // A fresh castle each repeat is not needed: Bind redraws every cell of the same castle.
-                var times = new List<double>();
-                int cellCount = 0, subMeshes = 0, vertices = 0, triangles = 0;
-                for (int i = 0; i < repeats + 1; i++)
-                {
-                    Stopwatch watch = Stopwatch.StartNew();
-                    DualCastleView view = BindView(sample, used);
-                    watch.Stop();
-                    if (i > 0) times.Add(watch.Elapsed.TotalMilliseconds); // the first run compiles and warms up
-                    if (i == repeats)
-                    {
-                        List<KeyValuePair<string, Mesh>> cells = CellMeshes(view);
-                        cellCount = cells.Count;
-                        foreach (KeyValuePair<string, Mesh> cell in cells)
-                        {
-                            subMeshes += cell.Value.subMeshCount;
-                            vertices += cell.Value.vertexCount;
-                            for (int s = 0; s < cell.Value.subMeshCount; s++) triangles += (int)cell.Value.GetIndexCount(s) / 3;
-                        }
-                    }
-                    Release(view);
-                }
-                // One edit: a wall point added and removed beside the ring while a view follows the castle.
-                DualCastleView following = BindView(sample, used);
-                var edit = new List<double>();
-                for (int i = 0; i < repeats; i++)
-                {
-                    VertexAddress point = editPoint(i);
-                    Stopwatch watch = Stopwatch.StartNew();
-                    sample.Castle.ApplyEdits(new[] { VertexEdit.Place(point, BlockId, 0) });
-                    watch.Stop();
-                    edit.Add(watch.Elapsed.TotalMilliseconds);
-                    sample.Castle.ApplyEdits(new[] { VertexEdit.Remove(point) });
-                }
-                Release(following);
-                times.Sort();
-                edit.Sort();
-                Log.AppendLine($"AC-7 {label}, {what} on the regular 11x11 grid: full rebuild median {times[times.Count / 2]:F2} ms (min {times[0]:F2}, max {times[times.Count - 1]:F2}, {repeats} runs); " +
-                    $"one block placed (state + view) median {edit[edit.Count / 2]:F2} ms; cell meshes {cellCount}, sub-meshes (one draw call each, upper bound) {subMeshes}, vertices {vertices}, triangles {triangles}");
             }
         }
 

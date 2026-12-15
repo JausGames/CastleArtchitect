@@ -23,13 +23,13 @@ namespace CastleArchitect.Building.Editor
     /// </summary>
     public static class AccessValidation
     {
-        private const string LogPath = "production/qa/evidence/story-020-wall-walk-access/validation.log";
+        private const string LogPath = "production/qa/evidence/story-044-bevelled-wall-details/access-validation.log";
         private const string WaveDataPath = "Assets/Data/Waves/WaveData.json";
         private const string PalettePath = "Assets/Scripts/Building/PreviewBlockPalette.asset";
         private const string ModulesPath = "Assets/Data/DualModules/WallModules.asset";
         private const string KeepId = "keep", BlockId = "building";
         private const int Side = 11, Centre = 5, RingMin = 3, RingMax = 7; // points of the square board and of the test ring
-        private const int IndicesPerCrenel = 30;                           // four sides and a top, two triangles each
+        private const int IndicesPerCrenel = 30;                           // a procedural one: four sides and a top, two triangles each
 
         private static readonly StringBuilder Log = new StringBuilder();
         private static int _failures;
@@ -575,51 +575,73 @@ namespace CastleArchitect.Building.Editor
 
         private static int PointsWith(Dictionary<int, Mesh> drawn, int part) => drawn.Values.Count(mesh => mesh.GetIndexCount(part) > 0);
 
-        // Two crenels for each side of a ring walkway with nothing beside it at that level, none on the side the stair lands on.
-        private static int WrongCrenels(Dictionary<int, Mesh> drawn, VertexCastleState castle, int level)
+        // Two crenels for each side of a ring walkway with nothing beside it at that level, none on the side the stair lands on. With
+        // authored walls (story 044) they are pieces, and one corner piece stands for the two that meet at an outer corner.
+        private static int WrongCrenels(Dictionary<int, Mesh> drawn, VertexCastleState castle, int level, bool authored)
         {
             int wrong = 0;
+            DualWallDetailSet details = authored ? Details() : null;
+            if (authored && (details == null || !details.HasCrenels)) return RingPoints().Count(); // reported by CheckView
+            int perCrenel = authored ? details.GetPiece(WallDetail.Crenel).TriangleCount * 3 : IndicesPerCrenel;
+            int perCorner = authored ? details.GetPiece(WallDetail.CrenelCorner).TriangleCount * 3 : 0;
             foreach (int point in RingPoints())
             {
                 if (castle.Contains(At(point, level + 1))) continue; // the tower
-                int sides = new[] { 1, -1, Side, -Side }.Count(step => !castle.Contains(At(point + step, level)) &&
-                    !castle.Stairs.Any(stair => stair.Point == point + step && stair.Wall == point));
+                bool Open(int step) => !castle.Contains(At(point + step, level)) &&
+                    !castle.Stairs.Any(stair => stair.Point == point + step && stair.Wall == point);
+                int sides = new[] { 1, -1, Side, -Side }.Count(Open);
+                int corners = authored ? new[] { 1, -1 }.Count(Open) * new[] { Side, -Side }.Count(Open) : 0;
                 long indices = drawn.TryGetValue(point, out Mesh mesh) ? mesh.GetIndexCount(0) : 0;
-                if (indices != sides * 2 * IndicesPerCrenel) wrong++;
+                if (indices != (sides * 2 - corners * 2) * perCrenel + corners * perCorner) wrong++;
             }
             return wrong;
         }
+
+        // The detail set of the authored walls (story 044), or null when the module set or its link is missing.
+        private static DualWallDetailSet Details() => AssetDatabase.LoadAssetAtPath<DualWallModuleSet>(ModulesPath)?.Details;
 
         private static void CheckView()
         {
             GridData grid = SquareGrid();
             float block = new BuildSettings().BlockHeight;
+            DualWallDetailSet details = Details();
+            Check("authored walls: the detail set is linked, with usable crenel, stair and door pieces", true,
+                details != null && details.HasCrenels && details.HasStairs && details.HasDoors);
+            int steps = new DualCastleLook().StairSteps;
             foreach (bool authored in new[] { false, true })
             {
                 string walls = authored ? " (authored walls)" : " (procedural walls)";
                 VertexCastleState ring = RingCastle(2);
                 Dictionary<int, Mesh> drawn = Draw(ring, grid, authored);
-                Check("ring: points whose crenels do not match their open sides" + walls, 0, WrongCrenels(drawn, ring, 1));
+                Check("ring: points whose crenels do not match their open sides" + walls, 0, WrongCrenels(drawn, ring, 1, authored));
                 Check("ring: crenel corners where the stair lands" + walls, 0, CrenelCornersPast(drawn[V(4, 3)], 3.25f));
                 Check("ring: crenels on that side of the next wall point" + walls, true, CrenelCornersPast(drawn[V(5, 3)], 3.25f) > 0);
                 Bounds stair = drawn[V(4, 4)].bounds;
                 Check("ring: the stair is drawn from the ground to the walkway" + walls, true,
                     Mathf.Abs(stair.min.y) < 0.001f && Mathf.Abs(stair.max.y - 2f * block) < 0.05f * block);
                 Check("ring: points with a tower door" + walls, 0, PointsWith(drawn, 1));
+                if (authored && details != null && details.HasStairs) // story 044: every step and landing is a piece
+                    Check("ring: the stair's stone, in triangles, is its steps and landings as pieces" + walls,
+                        ring.Stairs.Single().Rise * (steps * details.GetPiece(WallDetail.Step).TriangleCount + details.GetPiece(WallDetail.Landing).TriangleCount),
+                        (int)drawn[V(4, 4)].GetIndexCount(2) / 3);
 
                 VertexCastleState tower = RingCastle(2);
                 tower.ApplyEdits(Stack(V(3, 5), 4));
                 drawn = Draw(tower, grid, authored);
                 Check("tower: points with a tower door, each on the tower's face and standing on the walkway" + walls, "2 True True",
                     PointsWith(drawn, 1) + " " + IsDoorAt(drawn[V(3, 4)], 4.5f, 2f * block) + " " + IsDoorAt(drawn[V(3, 6)], 5.5f, 2f * block));
-                Check("tower: points whose crenels do not match their open sides" + walls, 0, WrongCrenels(drawn, tower, 1));
+                Check("tower: points whose crenels do not match their open sides" + walls, 0, WrongCrenels(drawn, tower, 1, authored));
+                if (authored && details != null && details.HasDoors) // story 044: one frame piece and one door piece per door
+                    Check("tower: timber and stone triangles at each door point are one door and one frame piece" + walls,
+                        $"{details.GetPiece(WallDetail.Door).TriangleCount} {details.GetPiece(WallDetail.DoorFrame).TriangleCount} x2",
+                        string.Join(" ", new[] { V(3, 4), V(3, 6) }.Select(point => $"{drawn[point].GetIndexCount(1) / 3} {drawn[point].GetIndexCount(2) / 3}").Distinct()) + " x2");
 
                 drawn = Draw(NoRoomCastle(), grid, authored);
                 Check("no room: ring points with anything drawn on top" + walls, 0, RingPoints().Count(point => drawn.ContainsKey(point)));
             }
 
             VertexCastleState cutRing = RingCastle(2);
-            Check("cutaway one level above the walkway: wrong crenels", 0, WrongCrenels(Draw(cutRing, grid, false, 2), cutRing, 1));
+            Check("cutaway one level above the walkway: wrong crenels", 0, WrongCrenels(Draw(cutRing, grid, false, 2), cutRing, 1, false));
             Check("cutaway at the walkway: points with crenels on the flat cut", 0, PointsWith(Draw(RingCastle(2), grid, false, 1), 0));
             Dictionary<int, Mesh> cut = Draw(RingCastle(2), grid, false, 0);
             Check("cutaway below the walkway: points with crenels, stair ends at the cut", "0 True",
