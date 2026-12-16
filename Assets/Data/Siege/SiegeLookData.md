@@ -51,6 +51,9 @@ in `WaveData.json` (0.081 gives 0.162 units, 0.45 of a one-block wall of 0.36 un
 | `apron_chunks` | chunks | Rubble in the apron on the side the attack came from. |
 | `apron_length` | cell edge | Apron reach past the cell edge. |
 | `apron_spread_degrees` | degrees | Half-angle of the apron fan. |
+| `tower_patch_depth` | shaft apothem | Octagon towers: depth of a patch through its side, half of it outside. |
+| `tower_patch_width` | shaft side | Octagon towers: width of a patch. |
+| `tower_shard_distance` | cap apothem | Octagon towers: distance of the shards from the axis on a cone or a bare top. On a crown they stand in the ring of crenels. |
 
 ## marks
 

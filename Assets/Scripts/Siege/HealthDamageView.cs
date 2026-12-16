@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using CastleArchitect.Building;
 using CastleArchitect.DualGrid;
 using CastleArchitect.Grid;
@@ -45,6 +46,12 @@ namespace CastleArchitect.Siege
         // The roof height each mark was drawn on, 0 for a block without a roof (story 022).
         private readonly Dictionary<VertexAddress, float> _drawnRoof = new Dictionary<VertexAddress, float>();
 
+        // The plan each mark on an octagon tower was drawn from; other marks have none (story 045).
+        private readonly Dictionary<VertexAddress, List<TowerDamagePlan.Part>> _drawnPlans = new Dictionary<VertexAddress, List<TowerDamagePlan.Part>>();
+
+        // The side each mark was drawn for. The siege forgets its strikes when the next wave starts, but the mark stays (story 045).
+        private readonly Dictionary<VertexAddress, Vector2> _drawnFrom = new Dictionary<VertexAddress, Vector2>();
+
         /// <summary>Bind scene references when authoring a preview through Unity Editor APIs.</summary>
         public void Configure(SiegeDirector director, GridRenderer grid)
         {
@@ -60,21 +67,21 @@ namespace CastleArchitect.Siege
             _rimsOn = _director.Phases.Current == GamePhase.Test;
             _root = new GameObject("Damage Marks").transform;
             _root.SetParent(_grid.transform, false);
-            _health.HealthChanged += Refresh;
+            _health.HealthChanged += OnHealthChanged;
             _director.Placement.VertexState.StateChanged += OnCastleChanged;
             _drawnWater = _director.Placement.VertexState.WaterVersion;
             _director.Phases.PhaseChanged += OnPhaseChanged;
             _cutaway = _director.Placement.Cutaway;
             _cutaway.Changed += OnCutawayChanged;
             // Damage dealt before this view bound (a staged demo, for one) still has to be drawn.
-            foreach (VertexAddress vertex in new List<VertexAddress>(_health.AffectedVertices)) Refresh(vertex);
-            enabled = false; // bound: events drive the view from here on
+            foreach (VertexAddress vertex in new List<VertexAddress>(_health.AffectedVertices)) OnHealthChanged(vertex);
+            enabled = false; // bound: events drive the view from here on; OnCastleChanged asks for one LateUpdate
         }
 
         private void OnDestroy()
         {
             if (_health == null) return;
-            _health.HealthChanged -= Refresh;
+            _health.HealthChanged -= OnHealthChanged;
             _cutaway.Changed -= OnCutawayChanged;
             if (_director == null) return;
             _director.Phases.PhaseChanged -= OnPhaseChanged;
@@ -85,6 +92,7 @@ namespace CastleArchitect.Siege
         // Story 019: a block that gained or lost its batter keeps its health fraction, so no HealthChanged is raised: redraw
         // the ground-level marks whose battered state differs from when they were drawn (their chunks sit beyond the flare).
         // Story 029: digging or filling in beside a ground-level mark moves the ground under its rubble.
+        // Story 045: on a tower, doors, caps and whatever stands beside it decide where the marks go.
         private void OnCastleChanged()
         {
             UpdatePennant(_director.Placement.VertexState.KeepVertex);
@@ -95,6 +103,48 @@ namespace CastleArchitect.Siege
                     (vertex.Level == 0 && _drawnBattered.TryGetValue(vertex, out bool drawn) && drawn != IsBatteredNow(vertex)) ||
                     (_drawnRoof.TryGetValue(vertex, out float roof) && !Mathf.Approximately(roof, RoofRiseNow(vertex))))
                     Refresh(vertex);
+            enabled = true; // the tower marks wait for LateUpdate: many blocks can fall in one frame
+        }
+
+        // Once bound, runs only in a frame in which the castle changed.
+        private void LateUpdate()
+        {
+            if (_health == null) return; // still waiting for the siege: Update has to run again
+            enabled = false;
+            foreach (VertexAddress vertex in new List<VertexAddress>(_marks.Keys))
+                if (PlanMoved(vertex)) Refresh(vertex);
+        }
+
+        // Only new damage can turn a mark to another side.
+        private void OnHealthChanged(VertexAddress vertex)
+        {
+            if (_director.TryGetAttackDirection(vertex.VertexIndex, out Vector2 from)) _drawnFrom[vertex] = from;
+            Refresh(vertex);
+        }
+
+        private bool PlanMoved(VertexAddress vertex)
+        {
+            List<TowerDamagePlan.Part> drawn = _drawnPlans[vertex], now = PlanNow(vertex, _health.TierAt(vertex), _drawnFrom[vertex]);
+            return drawn == null || now == null ? drawn != now : !now.SequenceEqual(drawn);
+        }
+
+        // Story 045: what to draw on an octagon tower, or where one fell; null for everything else.
+        private List<TowerDamagePlan.Part> PlanNow(VertexAddress vertex, DamageTier tier, Vector2 from)
+        {
+            BlockPlacementController placement = _director.Placement;
+            bool tower = tier == DamageTier.Breach
+                ? _health.IsFallenTower(vertex) & placement.TryGetFallenTowerShape(vertex.VertexIndex, out TowerShape shape)
+                : placement.TryGetTowerShape(vertex, out shape);
+            if (!tower) return null;
+            return new TowerDamagePlan(placement.VertexState, _grid.Data, _director.Look, placement.BlockHeight,
+                block => placement.TryGetRoofRise(block, out _)).Compute(vertex, shape, tier, from);
+        }
+
+        // The side of a point nothing struck (staged damage): pseudo-random, but always the same.
+        private static Vector2 GuessedSide(VertexAddress vertex)
+        {
+            float guess = CastleVisualStyle.EdgeVariant(vertex.VertexIndex, 99, vertex.Level, 360) * Mathf.Deg2Rad;
+            return new Vector2(Mathf.Cos(guess), Mathf.Sin(guess));
         }
 
         private bool IsBatteredNow(VertexAddress vertex) =>
@@ -103,11 +153,14 @@ namespace CastleArchitect.Siege
         private float RoofRiseNow(VertexAddress vertex) =>
             _director.Placement.TryGetRoofRise(vertex, out float rise) ? rise : 0f;
 
-        // Story 025: marks and the pennant above the cut are hidden with what they stand on.
+        // Story 025: marks above the cut are hidden with what they stand on. Story 045: the cut level of an octagon tower is drawn as a plain
+        // block, which its marks do not fit.
+        private bool IsMarkShown(VertexAddress vertex) => vertex.Level < _cutaway.HiddenAbove ||
+            (vertex.Level == _cutaway.HiddenAbove && (_drawnPlans[vertex] == null || _health.TierAt(vertex) == DamageTier.Breach));
+
         private void OnCutawayChanged()
         {
-            foreach (KeyValuePair<VertexAddress, GameObject> mark in _marks)
-                mark.Value.SetActive(mark.Key.Level <= _cutaway.HiddenAbove);
+            foreach (KeyValuePair<VertexAddress, GameObject> mark in _marks) mark.Value.SetActive(IsMarkShown(mark.Key));
             UpdatePennant(_director.Placement.VertexState.KeepVertex);
         }
 
@@ -169,9 +222,14 @@ namespace CastleArchitect.Siege
                 _marks.Remove(vertex);
                 _drawnBattered.Remove(vertex);
                 _drawnRoof.Remove(vertex);
+                _drawnPlans.Remove(vertex);
             }
             DamageTier tier = _health.TierAt(vertex);
-            if (tier == DamageTier.None) return;
+            if (tier == DamageTier.None)
+            {
+                _drawnFrom.Remove(vertex);
+                return;
+            }
             // Story 029: a drawbridge's damage turns with its deck, so MoatView draws it.
             if (vertex.Level == 0 && _director.Placement.VertexState.IsWater(vertex.VertexIndex)) return;
 
@@ -186,17 +244,14 @@ namespace CastleArchitect.Siege
             float roofRise = RoofRiseNow(vertex);
             _drawnRoof[vertex] = roofRise;
 
-            // The side the attack came from; a point nothing struck (staged damage) gets a stable pseudo-random side.
-            Vector2 from;
-            if (!_director.TryGetAttackDirection(vertex.VertexIndex, out from))
-            {
-                float guess = CastleVisualStyle.EdgeVariant(vertex.VertexIndex, 99, vertex.Level, 360) * Mathf.Deg2Rad;
-                from = new Vector2(Mathf.Cos(guess), Mathf.Sin(guess));
-            }
+            if (!_drawnFrom.TryGetValue(vertex, out Vector2 from)) _drawnFrom[vertex] = from = GuessedSide(vertex);
+            List<TowerDamagePlan.Part> plan = PlanNow(vertex, tier, from);
+            _drawnPlans[vertex] = plan;
             float angle = Mathf.Atan2(from.y, from.x) * Mathf.Rad2Deg;
             int face = FaceOf(from);
 
-            if (tier == DamageTier.Breach) DrawBreach(mark.transform, vertex, shortest, height, angle);
+            if (plan != null) DrawPlan(mark.transform, plan);
+            else if (tier == DamageTier.Breach) DrawBreach(mark.transform, vertex, shortest, height, angle);
             else if (tier == DamageTier.Chip)
             {
                 // Two patches on opposite faces, the attacked one first.
@@ -206,18 +261,38 @@ namespace CastleArchitect.Siege
             }
             else
             {
-                var rims = new GameObject(RimsName);
-                rims.transform.SetParent(mark.transform, false);
-                rims.SetActive(_rimsOn);
+                Transform rims = AddRims(mark.transform);
                 for (int f = 0; f < 4; f++)
-                    DrawPatch(mark.transform, rims.transform, f, shortest, height, _look.crack_patch_height, _look.crack_patch_lift);
+                    DrawPatch(mark.transform, rims, f, shortest, height, _look.crack_patch_height, _look.crack_patch_lift);
                 DrawShards(mark.transform, face, shortest, height);
                 DrawChunks(mark.transform, vertex, angle, _look.crack_chunk_count, shortest, 0);
             }
             if (roofRise > 0f && tier != DamageTier.Breach)
                 DrawRoofHoles(mark.transform, vertex, tier == DamageTier.Chip ? ChipRoofHoles : CrackRoofHoles, shortest, height + roofRise);
             CastleArchitect.View.GradeExempt.Assign(mark); // damage keeps its colour in Lose (art bible 2.5)
-            mark.SetActive(vertex.Level <= _cutaway.HiddenAbove);
+            mark.SetActive(IsMarkShown(vertex));
+        }
+
+        // What holds the crack rims, so they show during Test only.
+        private Transform AddRims(Transform mark)
+        {
+            var rims = new GameObject(RimsName);
+            rims.transform.SetParent(mark, false);
+            rims.SetActive(_rimsOn);
+            return rims.transform;
+        }
+
+        private void DrawPlan(Transform mark, List<TowerDamagePlan.Part> plan)
+        {
+            Transform rims = null;
+            foreach (TowerDamagePlan.Part part in plan)
+            {
+                bool rim = part.Stone == TowerDamagePlan.Stone.Rim;
+                if (rim && rims == null) rims = AddRims(mark);
+                Material material = rim ? CastleVisualStyle.CrackRim(_look.rim_emission_intensity)
+                    : part.Stone == TowerDamagePlan.Stone.Dark ? CastleVisualStyle.DarkStone : CastleVisualStyle.Core;
+                CastleVisualStyle.Box(rim ? rims : mark, part.Name, part.Position, part.Size, material, true).transform.localRotation = part.Rotation;
+            }
         }
 
         // Kiln Core showing through the roof around its highest place over the point: the roof hides the top of the block, where a

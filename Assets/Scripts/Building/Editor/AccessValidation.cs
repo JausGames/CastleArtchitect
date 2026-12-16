@@ -23,7 +23,7 @@ namespace CastleArchitect.Building.Editor
     /// </summary>
     public static class AccessValidation
     {
-        private const string LogPath = "production/qa/evidence/story-044-bevelled-wall-details/access-validation.log";
+        private const string LogPath = "production/qa/evidence/story-045-bevelled-towers/access-validation.log";
         private const string WaveDataPath = "Assets/Data/Waves/WaveData.json";
         private const string PalettePath = "Assets/Scripts/Building/PreviewBlockPalette.asset";
         private const string ModulesPath = "Assets/Data/DualModules/WallModules.asset";
@@ -628,8 +628,10 @@ namespace CastleArchitect.Building.Editor
                 VertexCastleState tower = RingCastle(2);
                 tower.ApplyEdits(Stack(V(3, 5), 4));
                 drawn = Draw(tower, grid, authored);
+                // The face: the side of the octagon with authored walls (story 045), else halfway to the walkway point.
+                float face = authored ? TowerShaft.At(grid, tower.Topology, V(3, 5), new DualCastleLook().TowerSize).Apothem : 0.5f;
                 Check("tower: points with a tower door, each on the tower's face and standing on the walkway" + walls, "2 True True",
-                    PointsWith(drawn, 1) + " " + IsDoorAt(drawn[V(3, 4)], 4.5f, 2f * block) + " " + IsDoorAt(drawn[V(3, 6)], 5.5f, 2f * block));
+                    PointsWith(drawn, 1) + " " + IsDoorAt(drawn[V(3, 4)], 5f - face, 2f * block) + " " + IsDoorAt(drawn[V(3, 6)], 5f + face, 2f * block));
                 Check("tower: points whose crenels do not match their open sides" + walls, 0, WrongCrenels(drawn, tower, 1, authored));
                 if (authored && details != null && details.HasDoors) // story 044: one frame piece and one door piece per door
                     Check("tower: timber and stone triangles at each door point are one door and one frame piece" + walls,

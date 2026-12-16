@@ -115,6 +115,9 @@ namespace CastleArchitect.DualGrid
         [Tooltip("Authored crenels and other details on walls (story 044). Empty, or with authored walls off, they are drawn procedurally.")]
         [SerializeField] private DualWallDetailSet _details;
 
+        [Tooltip("Authored octagon towers (story 045). Empty, or with authored walls off, towers are drawn procedurally.")]
+        [SerializeField] private DualTowerPieceSet _towers;
+
         private Dictionary<int, Mesh> _meshes;
         private Dictionary<int, WallModule> _cache;
         private int _complete; // 0 not computed, 1 complete, 2 incomplete
@@ -125,6 +128,9 @@ namespace CastleArchitect.DualGrid
 
         /// <summary>The detail pieces that go with these walls (story 044); null when authored walls are off or no set is assigned.</summary>
         public DualWallDetailSet Details => _useAuthoredWall ? _details : null;
+
+        /// <summary>The tower pieces that go with these walls (story 045); null when either set is unusable or authored walls are off.</summary>
+        public DualTowerPieceSet Towers => _towers != null && IsUsable && _towers.IsUsable ? _towers : null;
 
         /// <summary>Largest allowed triangle count of one piece (default 200, art bible 8.4).</summary>
         public int TriangleBudget => _triangleBudget;

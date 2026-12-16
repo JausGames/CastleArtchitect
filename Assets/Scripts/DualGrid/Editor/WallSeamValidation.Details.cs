@@ -17,14 +17,14 @@ namespace CastleArchitect.DualGrid.Editor
 {
     /// <summary>
     /// Story 044 checks (<c>production/epics/castle-architect/story-044-bevelled-wall-details.md</c>): what the view draws compared with
-    /// dumps of commit 2154d5d (AC-7), live updates of cells, details and flares against a full rebuild (AC-9), and timings on
+    /// dumps of commit c4f2b1b (AC-7), live updates of cells, details and flares against a full rebuild (AC-9), and timings on
     /// two 24-point rings with every mesh counted (AC-10), and the crenel pieces: none left procedural (AC-1), none overlapping and
     /// bevels at their modelled size on every cell (AC-2).
     /// </summary>
     public static partial class WallSeamValidation
     {
         private const string WaveDataPath = "Assets/Data/Waves/WaveData.json";
-        private const string ReferenceOffName = "reference-2154d5d-walls-off.txt", ReferenceOnName = "reference-2154d5d-walls-on.txt";
+        private const string ReferenceOffName = "reference-c4f2b1b-walls-off.txt", ReferenceOnName = "reference-c4f2b1b-walls-on.txt";
         private static readonly string[] AccessParts = { "crenels", "doors", "stone" }; // the sub-meshes of a wall-walk access mesh
 
         private static BatterSettings GameBatter() => WaveSet.Parse(File.ReadAllText(WaveDataPath)).Health.Batter;
@@ -43,6 +43,8 @@ namespace CastleArchitect.DualGrid.Editor
             yield return ("batter-T", All2(Row(3, 7, 3, 0, 4), Row(5, 5, 4, 0, 4), Row(5, 5, 5, 0, 4)), dry);
             yield return ("batter-gate", All2(Row(2, 4, 5, 0, 4), Row(6, 8, 5, 0, 4)), dry);
             yield return ("batter-gatehouse", All2(Row(3, 3, 5, 0, 4), Row(7, 7, 5, 0, 4), Row(4, 4, 5, 0, 6), Row(6, 6, 5, 0, 6)), dry);
+            yield return ("batter-tower-wall", All2(Row(3, 7, 5, 0, 4), Column(5, 5, 4, 6)), dry);
+            yield return ("batter-tower-moat", Column(5, 5, 0, 5), new[] { V(6, 5) });
             yield return ("small-ring", SquareRing(4, 6, 2), dry);
             yield return ("tall-ring", SquareRing(3, 7, 3), dry);
             yield return ("border-end", Row(3, 6, 0, 0, 2), dry);
@@ -109,7 +111,7 @@ namespace CastleArchitect.DualGrid.Editor
         private static string Materials(Renderer renderer) =>
             string.Join(",", renderer.sharedMaterials.Select(material => material.name)) + (renderer.enabled ? "" : " hidden");
 
-        // Every cell, detail and flare of a view: its exact mesh, its materials and whether it shows.
+        // Every cell, detail, flare and tower column of a view: its exact mesh, its materials and whether it shows.
         private static Dictionary<string, string> Drawn(DualCastleView view)
         {
             var drawn = new Dictionary<string, string>();
@@ -124,6 +126,8 @@ namespace CastleArchitect.DualGrid.Editor
                 drawn.Add("detail " + point, HashOf(mesh) + " " + Materials(child.GetComponent<Renderer>()));
             foreach ((int point, GameObject child, Mesh mesh) in PointObjects(view, "_batters"))
                 drawn.Add("flare " + point, HashOf(mesh) + " " + Materials(child.GetComponent<Renderer>()));
+            foreach ((int point, GameObject child, Mesh mesh) in PointObjects(view, "_towers"))
+                drawn.Add("tower " + point, HashOf(mesh) + " " + Materials(child.GetComponent<Renderer>()));
             return drawn;
         }
 
@@ -135,16 +139,17 @@ namespace CastleArchitect.DualGrid.Editor
             Dictionary<string, string> live = Drawn(view), fresh = Drawn(rebuilt);
             Release(rebuilt);
             int Count(string kind) => fresh.Keys.Count(key => key.StartsWith(kind));
-            counts = $"{Count("cell")} cells, {Count("detail")} details, {Count("flare")} flares";
+            counts = $"{Count("cell")} cells, {Count("detail")} details, {Count("flare")} flares, {Count("tower")} towers";
             var roofs = (DualHouseRoofView)typeof(DualCastleView).GetField("_houseRoofs", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(view);
-            bool UnderRuin(string key) => key.StartsWith("detail ") && Enumerable.Range(0, sample.Castle.LevelCap).Any(level =>
-                roofs.IsUnderRuin(int.Parse(key.Substring("detail ".Length)), level));
+            // The same goes for the cap of a tower under such a roof (story 045), which CheckCapUnderRuin looks at.
+            bool UnderRuin(string key) => (key.StartsWith("detail ") || key.StartsWith("tower ")) && Enumerable.Range(0, sample.Castle.LevelCap).Any(level =>
+                roofs.IsUnderRuin(int.Parse(key.Substring(key.IndexOf(' ') + 1)), level));
             return live.Keys.Union(fresh.Keys).Where(key => !UnderRuin(key) &&
                 (!live.TryGetValue(key, out string a) || !fresh.TryGetValue(key, out string b) || a != b))
                 .OrderBy(key => key, StringComparer.Ordinal).ToList();
         }
 
-        // ---- AC-7: the dumps of commit 2154d5d ----
+        // ---- AC-7: the dumps of commit c4f2b1b ----
 
         // The triangles of one sub-mesh in drawing order, corner by corner, so the hash does not depend on what else the mesh holds.
         private static string PartLine(Mesh mesh, int part)
@@ -163,7 +168,7 @@ namespace CastleArchitect.DualGrid.Editor
         }
 
         private static IEnumerable<Sample> ReferenceSamples() =>
-            Samples().Concat(StackSamples()).Concat(AirSamples()).Concat(DetailSamples());
+            Samples().Concat(StackSamples()).Concat(AirSamples()).Concat(DetailSamples()).Concat(TowerSamples());
 
         // One line per cell, crenel part, door part, stone part (stairs and door frames) and flare of every sample castle.
         private static List<string> ReferenceLines(DualWallModuleSet set)
@@ -191,7 +196,7 @@ namespace CastleArchitect.DualGrid.Editor
         }
 
         /// <summary>
-        /// Write the two reference dumps, authored walls off and on, to the folder after <c>-dumpFolder</c>. Run once, at commit 2154d5d;
+        /// Write the two reference dumps, authored walls off and on, to the folder after <c>-dumpFolder</c>. Run once, at commit c4f2b1b;
         /// the checks compare with those files.
         /// </summary>
         public static void DumpDetailReferences()
@@ -203,12 +208,17 @@ namespace CastleArchitect.DualGrid.Editor
 
         private static void CompareReference(string label, string file, DualWallModuleSet set, Func<string, bool> compared)
         {
-            List<string> reference = File.ReadAllLines(Folder + "/" + file).Where(compared).ToList();
-            List<string> now = ReferenceLines(set).Where(compared).ToList();
+            string[] dumped = File.ReadAllLines(Folder + "/" + file);
+            // Layouts added after the dump was made have no reference.
+            string SampleOf(string line) => line.Substring(0, line.IndexOf(' '));
+            var known = new HashSet<string>(dumped.Select(SampleOf));
+            List<string> reference = dumped.Where(compared).ToList(), drawn = ReferenceLines(set);
+            List<string> now = drawn.Where(line => known.Contains(SampleOf(line)) && compared(line)).ToList();
+            Log.AppendLine("INFO layouts newer than the dump, not compared: " + string.Join(", ", drawn.Select(SampleOf).Distinct().Where(name => !known.Contains(name))));
             List<string> different = now.Except(reference).Concat(reference.Except(now)).ToList();
             foreach (string line in different.Take(4)) Log.AppendLine("  differs: " + line);
             string Count(string kind) => reference.Count(line => line.Contains(" " + kind + " ")) + " " + kind;
-            Check($"AC-7 {label} equal the dump of 2154d5d ({Count("cell")}, {Count("crenels")}, {Count("doors")}, {Count("stone")}, {Count("flare")} meshes)",
+            Check($"AC-7 {label} equal the dump of c4f2b1b ({Count("cell")}, {Count("crenels")}, {Count("doors")}, {Count("stone")}, {Count("flare")} meshes)",
                 "0 different, " + reference.Count + " lines", different.Count + " different, " + now.Count + " lines");
         }
 
@@ -217,8 +227,12 @@ namespace CastleArchitect.DualGrid.Editor
             DualWallModuleSet off = Clone(set, (code, top, mesh) => mesh, false);
             CompareReference("no module set: cells, crenels, doors, stairs and flares", ReferenceOffName, null, _ => true);
             CompareReference("authored walls off: cells, crenels, doors, stairs and flares", ReferenceOffName, off, _ => true);
-            // Slices 1 to 3 change every detail: cells still look as before with authored walls on.
-            CompareReference("authored walls on: cells", ReferenceOnName, set, line => line.Contains(" cell "));
+            // Story 045 redraws the cells at towers, the doors in a tower's face, the feet of battered towers and the wall flares that end at
+            // one; every other detail stays as it was.
+            var atTowers = new HashSet<string>(ReferenceSamples().SelectMany(CellsAtTowers));
+            bool AtTower(string line) => atTowers.Contains(line.Substring(0, line.IndexOf(line.Contains(" cell ") ? " v=" : " t=", StringComparison.Ordinal) + 1));
+            CompareReference($"authored walls on: cells away from towers, crenels, stairs and flares ({atTowers.Count} cells, door parts and flares at towers left out)",
+                ReferenceOnName, set, line => !AtTower(line));
         }
 
         // ---- AC-9: live updates of details and flares ----
@@ -671,7 +685,7 @@ namespace CastleArchitect.DualGrid.Editor
         // ---- AC-1, AC-3 and AC-4: stairs and tower doors (slice 2) ----
 
         // A wall along the grid border that ends at a tower on the border, so a door stands where the face has one quad. Not in the
-        // dumps of 2154d5d, so kept apart from the reference samples.
+        // dumps of c4f2b1b, so kept apart from the reference samples.
         private static IEnumerable<Sample> BorderDoorSamples()
         {
             foreach (bool warped in new[] { false, true })
@@ -741,6 +755,43 @@ namespace CastleArchitect.DualGrid.Editor
         private static int Triangles(Dictionary<int, Mesh> meshes, int point, int part) =>
             meshes.TryGetValue(point, out Mesh mesh) ? (int)mesh.GetIndexCount(part) / 3 : 0;
 
+        // The middle of the box round a straight piece's feet.
+        private static Vector2 FootMiddle(DrawnPiece piece) => Middle(piece.Corners.Where(corner => corner.y < piece.Bottom + WeldDistance));
+
+        // The middle of points that lie evenly about it: the mean of their distinct places seen from above.
+        private static Vector2 Middle(IEnumerable<Vector3> points)
+        {
+            var places = new List<Vector2>();
+            foreach (Vector3 point in points)
+            {
+                var flat = new Vector2(point.x, point.z);
+                if (!places.Exists(place => Vector2.Distance(place, flat) < WeldDistance)) places.Add(flat);
+            }
+            return places.Aggregate(Vector2.zero, (sum, place) => sum + place) / places.Count;
+        }
+
+        // Story 045: a door drawn as boxes stands on the walkway, in the middle of the octagon's side that faces it.
+        private static void CheckBoxDoors(Sample sample, Dictionary<int, Mesh> meshes, List<int> points, WallDetail missing)
+        {
+            const int boxTriangles = 12;
+            float height = new BuildSettings().BlockHeight;
+            int doors = 0, misplaced = 0;
+            foreach (int point in points)
+            {
+                sample.Castle.Access.TryGetRun(point, out AccessRun run);
+                float walkway = sample.Castle.GroundLevel(point) * sample.Grid.TerrainLevelHeight + (run.Level + 1) * height;
+                List<DrawnPiece> boxes = PiecesOf(meshes[point], 1, Enumerable.Repeat(boxTriangles, Triangles(meshes, point, 1) / boxTriangles));
+                foreach (AccessDoor door in run.Doors.Where(each => each.Walkway == point))
+                {
+                    doors++;
+                    TowerShaft shaft = TowerShaft.At(sample.Grid, sample.Castle.Topology, door.Tower, new DualCastleLook().TowerSize);
+                    Vector2 side = shaft.Centre + shaft.NormalToward(sample.Grid.Vertices[point] - shaft.Centre) * shaft.Apothem;
+                    if (!boxes.Any(box => Mathf.Abs(box.Bottom - walkway) < WeldDistance && Vector2.Distance(FootMiddle(box), side) < WeldDistance)) misplaced++;
+                }
+            }
+            Check($"with the {missing} piece missing, box doors not on the octagon's side at walkway height (of {doors})", "0, any doors True", $"{misplaced}, any doors {doors > 0}");
+        }
+
         private static float Cross2(Vector2 a, Vector2 b) => a.x * b.y - a.y * b.x;
 
         private static void CheckStairsAndDoors(DualWallModuleSet set)
@@ -790,7 +841,7 @@ namespace CastleArchitect.DualGrid.Editor
                     if (top.Corners.Max(corner => Vector2.Dot(new Vector2(corner.x, corner.z) - face, (to - from).normalized)) < WeldDistance) gaps++;
                 }
 
-                int doorsLeft = 0, doorsUnsound = 0, floating = 0, offFace = 0;
+                int doorsLeft = 0, doorsUnsound = 0, floating = 0, offFace = 0, offCentre = 0;
                 foreach (int point in before.Keys.Where(point => Triangles(before, point, 1) > 0))
                 {
                     int doors = Triangles(before, point, 1) / boxTriangles;
@@ -804,37 +855,41 @@ namespace CastleArchitect.DualGrid.Editor
                     List<DrawnPiece> leaves = PiecesOf(now[point], 1, Enumerable.Repeat(timber, doors));
                     doorsUnsound += frames.Concat(leaves).Count(piece => !piece.Sound(true));
                     floating += frames.Concat(leaves).Count(piece => Mathf.Abs(piece.Bottom - Walkway(point)) > WeldDistance);
-                    foreach (DrawnPiece piece in frames)
+                    foreach ((DrawnPiece piece, DrawnPiece leaf) in frames.Zip(leaves, (framed, hung) => (framed, hung)))
                     {
                         doorsChecked++;
-                        // The door this frame belongs to, and the tower face there: from the edge midpoint to the centre of each quad on the edge.
+                        // The door this frame belongs to, and the side of the tower's octagon it stands in (story 045).
                         List<Vector3> feet = piece.Corners.Where(corner => corner.y < piece.Bottom + WeldDistance).Distinct().ToList();
                         Vector2 centroid = feet.Aggregate(Vector2.zero, (sum, c) => sum + new Vector2(c.x, c.z)) / feet.Count;
                         AccessDoor door = run.Doors.Where(each => each.Walkway == point).OrderBy(each =>
                             Vector2.Distance((sample.Grid.Vertices[each.Tower] + sample.Grid.Vertices[point]) * 0.5f, centroid)).First();
-                        Vector2 tower = sample.Grid.Vertices[door.Tower], walkway = sample.Grid.Vertices[point], middle = (tower + walkway) * 0.5f;
-                        List<Vector2> centres = sample.Grid.Quads.Where(quad => quad.Contains(door.Tower) && quad.Contains(point))
-                            .Select(quad => quad.Aggregate(Vector2.zero, (sum, corner) => sum + sample.Grid.Vertices[corner]) / 4f).ToList();
-                        if (centres.Count == 1) borderDoors++;
+                        Vector2 tower = sample.Grid.Vertices[door.Tower], walkway = sample.Grid.Vertices[point];
+                        if (sample.Grid.Quads.Count(quad => quad.Contains(door.Tower) && quad.Contains(point)) == 1) borderDoors++;
                         if (sample.Name.EndsWith("warped") || sample.Name.StartsWith("generated")) warpedDoors++;
-                        // Each jamb's feet reach from inside the tower to in front of the face of the half they stand on.
-                        Vector2 chord = (centres.Count == 2 ? centres[1] - centres[0] : centres[0] - middle).normalized;
-                        float median = feet.Select(c => Vector2.Dot(new Vector2(c.x, c.z), chord)).OrderBy(x => x).ElementAt(feet.Count / 2);
+                        // Each jamb's feet reach from inside the tower to in front of its side, and stay within the length of that side.
+                        TowerShaft shaft = TowerShaft.At(sample.Grid, castle.Topology, door.Tower, look.TowerSize);
+                        Vector2 normal = shaft.NormalToward(walkway - tower), chord = new Vector2(-normal.y, normal.x);
+                        // The door hangs in the middle of its frame, and both stand in the middle of the side.
+                        float Along(DrawnPiece part)
+                        {
+                            List<float> along = part.Corners.Select(corner => Vector2.Dot(new Vector2(corner.x, corner.z) - tower, chord)).ToList();
+                            return (along.Min() + along.Max()) * 0.5f;
+                        }
+                        if (Mathf.Abs(Along(piece)) > WeldDistance || Mathf.Abs(Along(leaf)) > WeldDistance) offCentre++;
                         foreach (bool right in new[] { false, true })
                         {
                             var signed = new List<float>();
-                            foreach (Vector3 c in feet.Where(c => Vector2.Dot(new Vector2(c.x, c.z), chord) >= median == right))
+                            float beyond = 0f;
+                            foreach (Vector3 c in feet)
                             {
-                                Vector2 p = new Vector2(c.x, c.z);
-                                // The half it stands on: the one it lies along from the edge midpoint.
-                                Vector2 centre = centres.OrderByDescending(each => Vector2.Dot((each - middle).normalized, p - middle)).First();
-                                Vector2 normal = new Vector2(-(centre - middle).y, (centre - middle).x).normalized;
-                                if (Vector2.Dot(normal, walkway - tower) < 0f) normal = -normal;
-                                signed.Add(Vector2.Dot(p - middle, normal));
+                                Vector2 p = new Vector2(c.x, c.z) - tower;
+                                if (Vector2.Dot(p, chord) >= 0f != right) continue;
+                                signed.Add(Vector2.Dot(p, normal) - shaft.Apothem);
+                                beyond = Mathf.Max(beyond, Mathf.Abs(Vector2.Dot(p, chord)) - shaft.SideLength * 0.5f);
                             }
-                            if (signed.Count > 0 && signed.Min() < -WeldDistance && signed.Max() > WeldDistance) continue;
-                            if (offFace++ < 2) Log.AppendLine($"  point {point}, tower {door.Tower}, {centres.Count} quads, {(right ? "right" : "left")} jamb: " +
-                                $"{signed.Count} feet, from {(signed.Count > 0 ? signed.Min() : 0f):F4} to {(signed.Count > 0 ? signed.Max() : 0f):F4} off the face");
+                            if (signed.Count > 0 && signed.Min() < -WeldDistance && signed.Max() > WeldDistance && beyond < WeldDistance) continue;
+                            if (offFace++ < 2) Log.AppendLine($"  point {point}, tower {door.Tower}, {(right ? "right" : "left")} jamb: " +
+                                $"{signed.Count} feet, from {(signed.Count > 0 ? signed.Min() : 0f):F4} to {(signed.Count > 0 ? signed.Max() : 0f):F4} off the face, {beyond:F4} beyond the end of the side");
                         }
                     }
                 }
@@ -853,7 +908,8 @@ namespace CastleArchitect.DualGrid.Editor
                     Check(sample.Name + ": AC-1 points whose doors are not drawn wholly from pieces", 0, doorsLeft);
                     Check(sample.Name + ": AC-4 door frames and doors with an open edge above the foot or a face turned inside out", 0, doorsUnsound);
                     Check(sample.Name + ": AC-4 door frames and doors not standing on the walkway", 0, floating);
-                    Check(sample.Name + ": AC-4 door jambs that do not reach through the tower face", 0, offFace);
+                    Check(sample.Name + ": AC-4 door jambs that do not reach through the tower face, or run past the end of it", 0, offFace);
+                    Check(sample.Name + ": AC-4 doors not in the middle of their frame and of the octagon's side", 0, offCentre);
                 }
             }
             Log.AppendLine($"INFO stairs and doors: {stairsChecked} stairs (rises {string.Join(", ", rises)}), thinnest step {thinnest:F3}; {doorsChecked} doors, {warpedDoors} on warped cells, {borderDoors} at the grid border");
@@ -883,7 +939,8 @@ namespace CastleArchitect.DualGrid.Editor
             }
             foreach (Mesh mesh in whole.Values) UnityEngine.Object.DestroyImmediate(mesh);
 
-            // A missing piece: that kind of detail is drawn exactly as today, even with authored walls on.
+            // A missing piece: that kind of detail is drawn exactly as today, even with authored walls on. A door then is today's boxes, but
+            // on the octagon's side (story 045): its triangles are counted and its place is checked against that side.
             foreach ((WallDetail piece, string name) in new[] { (WallDetail.Step, "tall-ring-warped"), (WallDetail.Landing, "tall-ring-warped"),
                 (WallDetail.Door, "batter-ring-tower-warped"), (WallDetail.DoorFrame, "batter-ring-tower-warped") })
             {
@@ -892,8 +949,10 @@ namespace CastleArchitect.DualGrid.Editor
                 bool stairs = piece == WallDetail.Step || piece == WallDetail.Landing;
                 List<int> points = stairs ? sample.Castle.Stairs.Select(stair => stair.Point).ToList()
                     : procedural.Keys.Where(point => Triangles(procedural, point, 1) > 0).ToList();
-                int differ = points.Count(point => !fallen.TryGetValue(point, out Mesh mesh) ||
-                    PartLine(mesh, 1) != PartLine(procedural[point], 1) || PartLine(mesh, 2) != PartLine(procedural[point], 2));
+                if (!stairs) CheckBoxDoors(sample, fallen, points, piece);
+                int differ = points.Count(point => !fallen.TryGetValue(point, out Mesh mesh) || (stairs
+                    ? PartLine(mesh, 1) != PartLine(procedural[point], 1) || PartLine(mesh, 2) != PartLine(procedural[point], 2)
+                    : Triangles(fallen, point, 1) != Triangles(procedural, point, 1) || Triangles(fallen, point, 2) != Triangles(procedural, point, 2)));
                 Check($"with the {piece} piece missing, {(stairs ? "stairs" : "doors")} are drawn as today ({name}: {points.Count} points, {differ} differ)",
                     true, points.Count > 0 && differ == 0);
                 foreach (Mesh mesh in procedural.Values.Concat(fallen.Values)) UnityEngine.Object.DestroyImmediate(mesh);
@@ -993,16 +1052,16 @@ namespace CastleArchitect.DualGrid.Editor
                 bool InAnyFlare(Vector3 p) => soups.Any(soup => Inside(soup.vertices, soup.triangles, p));
                 // A probe the procedural flares leave outside too (a step in the ground between two points) is no gap of the pieces.
                 bool InOldFlare(Vector3 p) => oldSoups.Any(soup => Inside(soup.vertices, soup.triangles, p));
-                int notPieces = 0, towersChanged = 0, overGroove = 0, gaps = 0, steps = 0;
+                int notPieces = 0, overGroove = 0, gaps = 0, steps = 0;
                 // The flares of the point and of the point its run meets: the heights of the pieces on both sides of the shared end line.
                 (Vector3[], int[])[] Soups(Dictionary<int, Mesh> meshes, int a, int b) => new[] { a, b }.Distinct()
                     .Where(meshes.ContainsKey).Select(point => (meshes[point].vertices, meshes[point].triangles)).ToArray();
                 foreach (int point in before.Keys)
                 {
-                    if (castle.Classify(new VertexAddress(point, 0)) == CellShape.Tower)
+                    bool Tower(int at) => castle.Classify(new VertexAddress(at, 0)) == CellShape.Tower;
+                    if (Tower(point)) // its foot follows the octagon: see CheckTowerBases
                     {
                         towers++;
-                        if (!now.TryGetValue(point, out Mesh kept) || PartLine(kept, 0) != PartLine(before[point], 0)) towersChanged++;
                         continue;
                     }
                     float ground = castle.GroundLevel(point) * sample.Grid.TerrainLevelHeight;
@@ -1027,8 +1086,9 @@ namespace CastleArchitect.DualGrid.Editor
                             if (!flares) continue;
                             Vector2 mid = QuadMath.UnitEdgeMidpoint(edgeCorner), step = (QuadMath.UnitCorner(towardIndex) - QuadMath.UnitCorner(at)) * (batter.Width * 0.5f);
                             Vector3 atMid = World(mid + step * 0.3f, probeY), atCentre = World(QuadMath.UnitCentre + step * 0.3f, probeY), along = (atCentre - atMid).normalized;
-                            bool straight = BatterRule.FlaresToward(castle, beyond, opposite, batter);
-                            if (!other && !straight && BatterRule.FlaresToward(castle, opposite, across, batter)) innerCorners++;
+                            // A run ends at a tower, whose foot is its own (story 045).
+                            bool straight = !Tower(beyond) && BatterRule.FlaresToward(castle, beyond, opposite, batter);
+                            if (!other && !straight && !Tower(opposite) && BatterRule.FlaresToward(castle, opposite, across, batter)) innerCorners++;
                             var join = new List<Vector3>();
                             if (other || straight) join.Add(atCentre + along * JoinProbe); // into the corner piece or the next point's flare
                             if (Array.IndexOf(quad, point) >= 0 && sample.Grid.Quads.Count(each => each.Contains(point) && each.Contains(quad[towardIndex])) == 2)
@@ -1043,7 +1103,7 @@ namespace CastleArchitect.DualGrid.Editor
                                 (QuadMath.UnitCentre, mid, other ? point : beyond, other || straight, other ? "outer corner" : "straight run"),
                                 (mid, QuadMath.UnitCentre, point, acrossEdge, "quad edge") })
                             {
-                                if (!meets || castle.Classify(new VertexAddress(partner, 0)) == CellShape.Tower) continue;
+                                if (!meets) continue;
                                 Vector2 face = QuadMath.Bilinear(unit, joinEnd), foot = QuadMath.Bilinear(unit, joinEnd + step);
                                 Vector2 inward = (QuadMath.Bilinear(unit, start) - face).normalized * JoinStepProbe;
                                 // Beyond the line: along the run that continues there. Across a quad edge the face bends, so that is the run toward
@@ -1081,12 +1141,11 @@ namespace CastleArchitect.DualGrid.Editor
                 }
                 foreach (Mesh mesh in now.Values.Concat(before.Values)) UnityEngine.Object.DestroyImmediate(mesh);
                 Check(sample.Name + ": AC-1 wall flares not drawn wholly from pieces, one per side and outer corner", 0, notPieces);
-                Check(sample.Name + ": battered towers whose flare is not the procedural one", 0, towersChanged);
                 Check(sample.Name + $": AC-5 flares whose ledge reaches into the middle groove (over {flareTop - GrooveHalfWidth:F3} above the ground)", 0, overGroove);
                 Check(sample.Name + $": AC-5 joins along runs and at outer corners with a gap wider than {JoinProbe} units where the procedural flares have none", 0, gaps);
                 Check(sample.Name + $": AC-5 ledge and slope probes with a step over {JoinStep} units where two flare pieces meet (the procedural flares have none there)", 0, steps);
             }
-            Log.AppendLine($"INFO flares: {probes} join probes, {stepProbes} ledge and slope step probes, {outerCorners} outer corners, {innerCorners} inner-corner ends, {ends} finished ends, {towers} battered tower points kept procedural");
+            Log.AppendLine($"INFO flares: {probes} join probes, {stepProbes} ledge and slope step probes, {outerCorners} outer corners, {innerCorners} inner-corner ends, {ends} finished ends, {towers} battered tower points left to the tower checks");
             Check("the samples hold flare outer corners, inner corners and finished ends", true, outerCorners > 0 && innerCorners > 0 && ends > 0);
 
             // A missing flare piece: every flare is drawn as today.
@@ -1172,9 +1231,15 @@ namespace CastleArchitect.DualGrid.Editor
             foreach (Sample sample in DetailSamples().Append(DemoRingSample(GameBatter())))
             {
                 List<(Vector3[] vertices, int[] triangles)> pieces = DetailSoups(sample, set), procedural = DetailSoups(sample, null);
-                // Buried: inside a detail drawn from pieces, but not inside the procedural detail it replaces.
+                DualCastleView plain = BindView(sample, null);
+                (Vector3[] vertices, int[] triangles) blocks = Soup(CellMeshes(plain).Select(cell => cell.Value));
+                Release(plain);
+                // Buried: inside a detail drawn from pieces, but not inside the procedural detail it replaces. The foot of a tower fills the tower
+                // too (story 045), so neither is a point that the procedural castle has inside its blocks: the middle of a tower's own range disc.
+                // That lies on the tower's axis, where faces share a corner and a ray crosses all or none, so it is probed just beside it.
+                var beside = new Vector3(0.001f, 0f, 0.0017f);
                 bool Buried(Vector3 p) => pieces.Any(soup => Inside(soup.vertices, soup.triangles, p)) &&
-                    !procedural.Any(soup => Inside(soup.vertices, soup.triangles, p));
+                    !procedural.Any(soup => Inside(soup.vertices, soup.triangles, p)) && !Inside(blocks.vertices, blocks.triangles, p + beside);
                 (List<Vector3> points, List<Vector3> itemFeet) = DecorPoints(sample, look);
                 List<Vector3> rings = RingPoints(sample, look, fire);
                 decorPoints += points.Count;
@@ -1188,6 +1253,7 @@ namespace CastleArchitect.DualGrid.Editor
                     return top <= foot.y + RestingGap && top >= foot.y - RestingGap;
                 }
                 int floatingHere = itemFeet.Count(foot => Rests(procedural, foot) && !Rests(pieces, foot));
+                foreach (Vector3 p in rings.Where(Buried).Take(4)) Log.AppendLine($"  {sample.Name}: ring point {p.ToString("F3")} in a detail");
                 if (decorHere + ringsHere + floatingHere > 0)
                     Log.AppendLine($"  {sample.Name}: {decorHere} decor points and {ringsHere} ring points buried in pieces, {floatingHere} feet floating");
                 buriedDecor += decorHere;
@@ -1212,6 +1278,13 @@ namespace CastleArchitect.DualGrid.Editor
                 Measure(null, ring, $"24-point ring {blocks} blocks high, authored walls off");
                 Measure(set, ring, $"24-point ring {blocks} blocks high, authored walls on");
             }
+            Sample towers = TowerRing();
+            int[] towerPoints = { V(2, 5), V(4, 4), V(8, 5), V(6, 6) };
+            foreach ((DualWallModuleSet used, string walls) in new[] { ((DualWallModuleSet)null, "off"), (set, "on") })
+            {
+                Measure(used, towers, $"24-point ring 4 blocks high with four towers, authored walls {walls}");
+                Measure(used, towers, $"the same ring, authored walls {walls}, each edit a block on top of a tower", i => new VertexAddress(towerPoints[i % 4], 5));
+            }
         }
 
         private static double Median(List<double> times)
@@ -1220,9 +1293,10 @@ namespace CastleArchitect.DualGrid.Editor
             return times[times.Count / 2];
         }
 
-        private static void Measure(DualWallModuleSet set, Sample sample, string what)
+        private static void Measure(DualWallModuleSet set, Sample sample, string what, Func<int, VertexAddress> editAt = null)
         {
             const int repeats = 10;
+            editAt ??= i => new VertexAddress(V(1, 3 + i % 5), 0); // beside the ring
             var rebuild = new List<double>();
             for (int i = 0; i < repeats + 1; i++)
             {
@@ -1252,12 +1326,13 @@ namespace CastleArchitect.DualGrid.Editor
             Count("cells", CellMeshes(following).Select(cell => cell.Value));
             Count("details", PointObjects(following, "_accessObjects").Select(entry => entry.Mesh));
             Count("flares", PointObjects(following, "_batters").Select(entry => entry.Mesh));
+            Count("towers", PointObjects(following, "_towers").Select(entry => entry.Mesh));
 
             var edit = new List<double>();
             var redraw = new List<double>();
             for (int i = 0; i < repeats; i++)
             {
-                var point = new VertexAddress(V(1, 3 + i % 5), 0);
+                VertexAddress point = editAt(i);
                 Stopwatch watch = Stopwatch.StartNew();
                 sample.Castle.ApplyEdits(new[] { VertexEdit.Place(point, BlockId, 0) });
                 watch.Stop();

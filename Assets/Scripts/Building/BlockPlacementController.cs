@@ -89,6 +89,15 @@ namespace CastleArchitect.Building
         /// <summary>How high the roof stands over the top of a block that carries one (<see cref="DualCastleView.TryGetRoofRise"/>).</summary>
         public bool TryGetRoofRise(VertexAddress block, out float rise) => _castleView.TryGetRoofRise(block, out rise);
 
+        /// <summary>How high the cap of a tower stands over the top of its block (<see cref="DualCastleView.TowerCapRise"/>).</summary>
+        public float TowerCapRise(VertexAddress block) => _castleView.TowerCapRise(block);
+
+        /// <summary>The shape of an octagon tower (<see cref="DualCastleView.TryGetTowerShape"/>).</summary>
+        public bool TryGetTowerShape(VertexAddress top, out TowerShape shape) => _castleView.TryGetTowerShape(top, out shape);
+
+        /// <summary>The bare octagon of a tower that fell (<see cref="DualCastleView.TryGetFallenTowerShape"/>).</summary>
+        public bool TryGetFallenTowerShape(int vertex, out TowerShape shape) => _castleView.TryGetFallenTowerShape(vertex, out shape);
+
         /// <summary>
         /// Grid-local height of the cut plane at a grid point: the top of the cut level there, or infinity with no cut.
         /// </summary>

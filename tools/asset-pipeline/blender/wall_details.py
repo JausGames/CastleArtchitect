@@ -27,8 +27,8 @@ import sys
 EPS = 1e-6
 
 
-def parse_args():
-    argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+def make_parser():
+    """The settings; tower_pieces.py reads the flare's --bevel and --ledge defaults from here for the foot of a tower."""
     p = argparse.ArgumentParser()
     p.add_argument("--out", default="Assets/Art/Buildings/Wall")
     p.add_argument("--bevel", type=float, default=0.025, help="bevel radius of crenels, door frame and door, world units")
@@ -36,7 +36,12 @@ def parse_args():
     p.add_argument("--ledge", type=float, default=0.04, help="depth of the ledge on top of a flare, from the wall face, world units")
     p.add_argument("--step-bevel", type=float, default=0.015, help="bevel radius of stair steps and landings, world units")
     p.add_argument("--segments", type=int, default=1, help="facets of one bevel; the normals round it, so 1 already reads as round")
-    return p.parse_args(argv)
+    return p
+
+
+def parse_args():
+    argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+    return make_parser().parse_args(argv)
 
 
 def cross(a, b): return (a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0])
@@ -391,4 +396,5 @@ def main():
         sys.exit(1)
 
 
-main()
+if __name__ == "__main__":
+    main()

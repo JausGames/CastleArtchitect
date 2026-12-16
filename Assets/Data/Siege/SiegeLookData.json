@@ -41,7 +41,10 @@
     "inner_rubble_chunks": 6,
     "apron_chunks": 14,
     "apron_length": 1.0,
-    "apron_spread_degrees": 60
+    "apron_spread_degrees": 60,
+    "tower_patch_depth": 0.30,
+    "tower_patch_width": 0.50,
+    "tower_shard_distance": 0.70
   },
   "marks": {
     "notch_cap": 5,
@@ -58,6 +61,7 @@
     "soot_height": 0.22,
     "soot_lift": 0.20,
     "soot_grow": 1.10,
+    "soot_eave_depth": 0.12,
     "soot_darkness": 0.45
   },
   "range": {

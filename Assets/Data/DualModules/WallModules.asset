@@ -456,3 +456,4 @@ MonoBehaviour:
   _useAuthoredWall: 1
   _triangleBudget: 200
   _details: {fileID: 11400000, guid: 5694fbe974e678643bb2a6a06ee33c25, type: 2}
+  _towers: {fileID: 11400000, guid: 053909e95f8eb214a97987b8580eefa2, type: 2}

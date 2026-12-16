@@ -77,6 +77,7 @@ namespace CastleArchitect.Siege
         private Transform _parent;
         private SiegeLookSettings.DecorLook _look;
         private float _blockHeight;
+        private System.Func<VertexAddress, float> _capRise; // null: towers have no caps
         private CutawayState _cutaway;
         private PhaseMachine _phases;
         private DecorSet _decor;
@@ -122,12 +123,17 @@ namespace CastleArchitect.Siege
         /// </summary>
         public void Begin(SiegeDirector director, GridRenderer grid, Material matte, Material glow) =>
             Bind(director.Placement.VertexState, grid.Data, grid.transform, director.Look.Decor, director.Placement.BlockHeight,
-                director.Placement.Cutaway, director.Phases, matte, glow);
+                director.Placement.Cutaway, director.Phases, matte, glow, director.Placement.TowerCapRise);
 
-        /// <summary>Follow a castle without a director (the story 030 validation does).</summary>
+        /// <summary>
+        /// Follow a castle without a director (the story 030 validation does). <paramref name="capRise"/>: how high the cap on a tower
+        /// stands over its top block, so a pennant stands on the cap (story 045); without it towers have no caps.
+        /// </summary>
         public void Bind(VertexCastleState castle, GridData data, Transform parent, SiegeLookSettings.DecorLook look,
-            float blockHeight, CutawayState cutaway, PhaseMachine phases, Material matte, Material glow)
+            float blockHeight, CutawayState cutaway, PhaseMachine phases, Material matte, Material glow,
+            System.Func<VertexAddress, float> capRise = null)
         {
+            _capRise = capRise;
             _castle = castle;
             _data = data;
             _parent = parent;
@@ -425,7 +431,8 @@ namespace CastleArchitect.Siege
         private void AddPennant(DecorPennant pennant)
         {
             float edge = ShortestEdge(pennant.Vertex), pole = _look.pennant_height * _blockHeight, flag = _blockHeight * FlagHeight;
-            Vector3 foot = At(pennant.Vertex, GroundY(pennant.Vertex) + (pennant.Level + 1) * _blockHeight);
+            Vector3 foot = At(pennant.Vertex, GroundY(pennant.Vertex) + (pennant.Level + 1) * _blockHeight +
+                (_capRise?.Invoke(new VertexAddress(pennant.Vertex, pennant.Level)) ?? 0f));
             AddPart(_woodMesh, foot + Vector3.up * (pole * 0.5f), new Vector3(0f, pole, 0f), Quaternion.identity, pennant.Level);
             Quaternion turn = Quaternion.Euler(0f, DecorRule.Hash(pennant.Vertex, 11) * 360f, 0f);
             AddPart(_pennantMeshes[Variant(pennant.ColorIndex)], foot + Vector3.up * (pole - flag * 0.5f),

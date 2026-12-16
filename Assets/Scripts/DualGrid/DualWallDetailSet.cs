@@ -246,6 +246,9 @@ namespace CastleArchitect.DualGrid
             "narrower ledge, closer to the procedural slope; a run at least ledge / share wide keeps the modelled ledge (0.04) and bevel (0.025).")]
         [SerializeField, Range(0.1f, 0.95f)] private float _flareLedgeShare = 0.5f;
 
+        /// <summary>The largest share of a flare's width that its ledge takes; the foot of a battered tower (story 045) keeps to it too.</summary>
+        public float FlareLedgeShare => _flareLedgeShare;
+
         private Dictionary<WallDetail, WallDetailPiece> _pieces;
 
         /// <summary>Whether crenels can be drawn from pieces: the crenel and its corner are both usable.</summary>
@@ -324,7 +327,12 @@ namespace CastleArchitect.DualGrid
             Vector3 size = CagePlanes(detail) - Vector3Int.one;
             if (mesh.bounds.min.magnitude > Tolerance || (mesh.bounds.max - size).magnitude > Tolerance)
                 return $"spans {mesh.bounds.min} to {mesh.bounds.max} instead of its cage, (0, 0, 0) to {size}";
+            return FindFault(vertices, normals, triangles, (a, b) => a.y <= Tolerance && b.y <= Tolerance);
+        }
 
+        // The first face wound against its normals, edge used twice in one direction, or open edge that `mayBeOpen` does not allow; null when there is none.
+        internal static string FindFault(Vector3[] vertices, Vector3[] normals, int[] triangles, Func<Vector3, Vector3, bool> mayBeOpen)
+        {
             var welded = new Dictionary<Vector3Int, int>();
             var ids = new int[vertices.Length];
             for (int i = 0; i < vertices.Length; i++)
@@ -343,8 +351,8 @@ namespace CastleArchitect.DualGrid
                         return $"edge {vertices[from]} - {vertices[to]} is used twice in the same direction (flipped or doubled face)";
             }
             foreach (KeyValuePair<(int From, int To), (Vector3 From, Vector3 To)> edge in edges)
-                if (!edges.ContainsKey((edge.Key.To, edge.Key.From)) && (edge.Value.From.y > Tolerance || edge.Value.To.y > Tolerance))
-                    return $"open edge {edge.Value.From} - {edge.Value.To} above the foot";
+                if (!edges.ContainsKey((edge.Key.To, edge.Key.From)) && !mayBeOpen(edge.Value.From, edge.Value.To))
+                    return $"open edge {edge.Value.From} - {edge.Value.To}";
             return null;
         }
 

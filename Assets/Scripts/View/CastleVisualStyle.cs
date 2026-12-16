@@ -58,7 +58,7 @@ namespace CastleArchitect.View
         /// <summary>Thinnest allowed feature in world units (art bible 3.1).</summary>
         internal const float MinFeature = 0.05f;
         /// <summary>Bevel inset as a fraction of each box or column axis; at least 8% of the shortest dimension (art bible 3.1).</summary>
-        private const float BevelFraction = 0.08f;
+        internal const float BevelFraction = 0.08f;
 
         internal static Material Stone => ColorMaterial("Stone", Palette.KilnStoneShade);
         internal static Material LightStone => ColorMaterial("Light stone", Palette.KilnStoneLit);
@@ -181,6 +181,54 @@ namespace CastleArchitect.View
             obj.AddComponent<MeshFilter>().sharedMesh = RoundColumn;
             obj.AddComponent<MeshRenderer>().sharedMaterial = material;
             return obj;
+        }
+
+        /// <summary>A flat-sided octagon prism (story 045): <paramref name="scale"/> x and z are the distance from the axis to its sides, y its height. Side 0 faces +x.</summary>
+        internal static GameObject Octagon(Transform parent, string name, Vector3 position, Vector3 scale, Material material)
+        {
+            var obj = new GameObject(name);
+            obj.transform.SetParent(parent, false);
+            obj.transform.localPosition = position;
+            obj.transform.localScale = scale;
+            obj.AddComponent<MeshFilter>().sharedMesh = OctagonPrism;
+            obj.AddComponent<MeshRenderer>().sharedMaterial = material;
+            return obj;
+        }
+
+        private static Mesh _octagonPrism;
+
+        private static Mesh OctagonPrism
+        {
+            get
+            {
+                if (_octagonPrism != null) return _octagonPrism;
+                const int sides = 8;
+                var vertices = new List<Vector3>();
+                var triangles = new List<int>();
+                Vector3 Corner(int index, float y)
+                {
+                    float angle = (index - 0.5f) * Mathf.PI * 2f / sides, radius = 1f / Mathf.Cos(Mathf.PI / sides);
+                    return new Vector3(Mathf.Cos(angle) * radius, y, Mathf.Sin(angle) * radius);
+                }
+                for (int side = 0; side < sides; side++)
+                {
+                    int start = vertices.Count;
+                    vertices.AddRange(new[] { Corner(side, -0.5f), Corner(side, 0.5f), Corner(side + 1, 0.5f), Corner(side + 1, -0.5f) });
+                    triangles.AddRange(new[] { start, start + 1, start + 2, start, start + 2, start + 3 });
+                }
+                for (int end = 0; end < 2; end++)
+                {
+                    int start = vertices.Count;
+                    for (int corner = 0; corner < sides; corner++) vertices.Add(Corner(corner, end - 0.5f));
+                    for (int corner = 1; corner < sides - 1; corner++)
+                        triangles.AddRange(end == 0 ? new[] { start, start + corner, start + corner + 1 } : new[] { start, start + corner + 1, start + corner });
+                }
+                _octagonPrism = new Mesh { name = "Castle octagon" };
+                _octagonPrism.SetVertices(vertices);
+                _octagonPrism.SetTriangles(triangles, 0);
+                _octagonPrism.RecalculateNormals();
+                return _octagonPrism;
+            }
         }
 
         private static Mesh PrimitiveBox

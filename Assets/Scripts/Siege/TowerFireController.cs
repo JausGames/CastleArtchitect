@@ -39,6 +39,12 @@ namespace CastleArchitect.Siege
             public Transform Body;
             public Walker Target;
             public int TowerVertex;
+            /// <summary>Where the shot is for the game: it flies from the middle of the tower's highest block, and that decides when it lands.</summary>
+            public Vector3 Position;
+            /// <summary>Story 045: how far beside that it is drawn when it leaves the tower's cap; the gap closes as it nears its target.</summary>
+            public Vector3 DrawnOffset;
+            /// <summary>The distance to the target when it was fired.</summary>
+            public float Distance;
         }
 
         [SerializeField] private SiegeDirector _director;
@@ -130,7 +136,17 @@ namespace CastleArchitect.Siege
         private void ApplyCut()
         {
             foreach (KeyValuePair<int, TowerMarkView> marks in _marks)
-                marks.Value.ApplyCut(_director.Placement.CutPlaneHeight(marks.Key));
+                marks.Value.ApplyCut(MarkCutHeight(marks.Key));
+        }
+
+        // The height from which a tower's marks are hidden: the cut plane, and on an octagon tower the foot of its cut level, which is drawn as
+        // a plain block that the marks do not fit (story 045).
+        private float MarkCutHeight(int vertex)
+        {
+            float plane = _director.Placement.CutPlaneHeight(vertex);
+            if (!_towers.TryGetValue(vertex, out Tower tower)) return plane;
+            VertexAddress top = TopBlock(vertex, tower.HeightInBlocks);
+            return top.Level >= _cutaway.HiddenAbove && _director.Placement.TryGetTowerShape(top, out _) ? plane - _director.Placement.BlockHeight : plane;
         }
 
         private void OnPhaseChanged(GamePhase previous, GamePhase next)
@@ -165,6 +181,8 @@ namespace CastleArchitect.Siege
                 // under it (story 028): RangeFor(HeightInBlocks) is RangeFor(terrainLevel + height).
                 tower.HeightInBlocks = top.Value + 1;
             }
+            // A wall built or taken away after the wave switches a cap, and a battered foot can come or go: the marks that stay follow (story 045).
+            foreach (KeyValuePair<int, TowerMarkView> marks in _marks) DrawMarks(marks.Key, marks.Value);
             RefreshFlanks();
         }
 
@@ -241,18 +259,24 @@ namespace CastleArchitect.Siege
             DrawMarks(vertexIndex, marks);
         }
 
-        // The marks sit on the tower's vertex region (story 037): the shaft is as wide as the shortest grid edge at the
-        // point, since the region reaches half an edge each way.
+        // On an octagon tower the marks follow its shape (story 045). On a procedural one they sit on its vertex region (story 037): the shaft
+        // is as wide as the shortest grid edge at the point, since the region reaches half an edge each way.
         private void DrawMarks(int vertexIndex, TowerMarkView marks)
         {
             if (!_towers.TryGetValue(vertexIndex, out Tower tower)) return;
             GridData data = _grid.Data;
+            float blockHeight = _director.Placement.BlockHeight;
+            if (_director.Placement.TryGetTowerShape(TopBlock(vertexIndex, tower.HeightInBlocks), out TowerShape shape))
+            {
+                marks.Redraw(shape, _castle.GroundLevel(vertexIndex) * data.TerrainLevelHeight, tower.HeightInBlocks * blockHeight, blockHeight);
+                marks.ApplyCut(MarkCutHeight(vertexIndex));
+                return;
+            }
             Vector2 centre = data.Vertices[vertexIndex];
             float shortest = float.PositiveInfinity;
             foreach (int neighbor in _castle.Topology.GetVertexNeighbors(vertexIndex))
                 shortest = Mathf.Min(shortest, Vector2.Distance(centre, data.Vertices[neighbor]));
-            marks.Redraw(new Vector3(centre.x, 0f, centre.y), shortest, tower.HeightInBlocks,
-                _director.Placement.BlockHeight);
+            marks.Redraw(new Vector3(centre.x, 0f, centre.y), shortest, tower.HeightInBlocks, blockHeight);
             marks.ApplyCut(_director.Placement.CutPlaneHeight(vertexIndex));
         }
 
@@ -283,14 +307,16 @@ namespace CastleArchitect.Siege
                 body.name = "Tower Shot";
                 Destroy(body.GetComponent<Collider>());
                 body.transform.SetParent(_shotRoot, false);
-                body.transform.position = muzzle;
+                Vector3 toTarget = nearest.transform.position - muzzle, drawnOffset = DrawnOffset(entry.Key, tower.HeightInBlocks, toTarget);
+                body.transform.position = muzzle + drawnOffset;
                 body.transform.localScale = Vector3.one * _settings.ProjectileSize;
                 var renderer = body.GetComponent<MeshRenderer>();
                 renderer.sharedMaterial = _shotMaterial;
                 renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                 AddTrail(body);
                 MarkFirstShot(entry.Key, nearest.transform.position - muzzle);
-                _shots.Add(new Shot { Body = body.transform, Target = nearest, TowerVertex = entry.Key });
+                _shots.Add(new Shot { Body = body.transform, Target = nearest, TowerVertex = entry.Key, Position = muzzle, DrawnOffset = drawnOffset,
+                    Distance = toTarget.magnitude });
             }
         }
 
@@ -305,11 +331,12 @@ namespace CastleArchitect.Siege
                     _shots.RemoveAt(i);
                     continue;
                 }
-                Vector3 toTarget = shot.Target.transform.position - shot.Body.position;
+                Vector3 toTarget = shot.Target.transform.position - shot.Position;
                 float step = _settings.ProjectileSpeed * deltaTime;
                 if (toTarget.magnitude > step)
                 {
-                    shot.Body.position += toTarget.normalized * step;
+                    shot.Position += toTarget.normalized * step;
+                    shot.Body.position = shot.Position + shot.DrawnOffset * Mathf.Clamp01((toTarget.magnitude - step) / shot.Distance);
                     continue;
                 }
                 float damage = _settings.DamageAgainst(IsFlanked(shot.TowerVertex, shot.Target));
@@ -341,6 +368,18 @@ namespace CastleArchitect.Siege
             trail.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             trail.generateLightingData = true; // the Lit material needs normals to shade the trail
         }
+
+        // Story 045: from the middle of the tower's highest block to where its cap lets a shot toward `worldToTarget` out; zero without a cap.
+        private Vector3 DrawnOffset(int vertexIndex, int heightInBlocks, Vector3 worldToTarget)
+        {
+            if (!_director.Placement.TryGetTowerShape(TopBlock(vertexIndex, heightInBlocks), out TowerShape shape)) return Vector3.zero;
+            Vector3 local = _grid.transform.InverseTransformDirection(worldToTarget);
+            return _grid.transform.TransformVector(shape.FiringOffset(new Vector2(local.x, local.z), _settings.ProjectileSize * 0.5f));
+        }
+
+        // Tower heights count the terrain under the tower (story 028), block levels do not.
+        private VertexAddress TopBlock(int vertexIndex, int heightInBlocks) =>
+            new VertexAddress(vertexIndex, heightInBlocks - 1 - _castle.GroundLevel(vertexIndex));
 
         // World position of the top of the tower's column, above its grid point.
         private Vector3 MuzzleOf(int vertexIndex, int heightInBlocks)

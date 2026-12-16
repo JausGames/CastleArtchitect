@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using CastleArchitect.Building;
 using CastleArchitect.Grid;
 using CastleArchitect.View;
@@ -134,6 +135,9 @@ namespace CastleArchitect.DualGrid
         /// <summary>Thickness of the stone round a tower door, as a fraction of one level.</summary>
         [Range(0.02f, 0.3f)] public float TowerDoorFrame = 0.14f;
 
+        /// <summary>On an octagon tower (story 045): the largest share of its side that a door takes with its frame. On a narrow tower the frame gets thinner.</summary>
+        [Range(0.5f, 1f)] public float TowerDoorSideShare = 0.85f;
+
         /// <summary>How far the frame stands out from the tower face, as a fraction of one level; the door itself stands out half as far.</summary>
         [Range(0.02f, 0.3f)] public float TowerDoorReach = 0.12f;
 
@@ -155,6 +159,26 @@ namespace CastleArchitect.DualGrid
         /// <summary>How far the top landing stands above the walkway, as a fraction of one level, so it does not z-fight the wall top it overlaps.</summary>
         [Range(0f, 0.1f)] public float StairTopLift = 0.02f;
 
+        /// <summary>Story 045: ground area of a tower, as a multiple of the area its grid point has (1: as much ground as a wall or house on that point).</summary>
+        [Range(0.5f, 1.5f)] public float TowerSize = 1f;
+
+        /// <summary>Story 045: the crown of a tower that a wall-walk reaches, its crenels included (they take their size from the Crenel settings above, as
+        /// shares of a side and of the distance from the crown's middle to its sides).</summary>
+        public DualShapeLook TowerCrown = new DualShapeLook(CastleVisualStyle.Palette.Terracotta, 0.3f);
+
+        /// <summary>The roof of every other tower.</summary>
+        public DualShapeLook TowerCone = new DualShapeLook(CastleVisualStyle.Palette.Terracotta, 0.3f);
+
+        /// <summary>Height of a crown's floor over the top of its tower, as a fraction of one level.</summary>
+        [Range(0.15f, 1f)] public float TowerCrownHeight = 0.3f;
+
+        /// <summary>Height of a cone's tip over the top of its tower, as a fraction of one level.</summary>
+        [Range(0.4f, 2f)] public float TowerConeHeight = 0.8f;
+
+        /// <summary>Where a wall beside a tower stands on higher ground, its top can be level with the tower's: how far the joint's top falls
+        /// toward the tower's middle, as a fraction of one level, so the two tops do not flicker.</summary>
+        [Range(0.05f, 1f)] public float TowerNeckDip = 0.3f;
+
         /// <summary>Colour of the flat caps on the cut level of the cutaway view (story 025).</summary>
         public Color CutCapColor = CastleVisualStyle.Palette.Color(CastleVisualStyle.Palette.KilnStoneLit);
     }
@@ -174,7 +198,7 @@ namespace CastleArchitect.DualGrid
 
         [SerializeField] private DualHouseRoofTuning _roofTuning = new DualHouseRoofTuning();
 
-        [Tooltip("Authored wall modules (story 041); null draws every wall procedurally.")]
+        [Tooltip("Authored wall modules (story 041) and the towers that go with them (story 045); null draws every wall and tower procedurally.")]
         [SerializeField] private DualWallModuleSet _wallModules;
 
         private sealed class CellObject
@@ -193,6 +217,7 @@ namespace CastleArchitect.DualGrid
             public DualCellMask Mask;
             public bool CutLevel;
             public int WallQuarters, AboveWalls, BelowWalls; // bit q: drawn with wall pieces, here and one level up and down
+            public DualCellMeshBuilder.TowerQuarters Towers; // story 045: the towers drawn as columns, not by the cell, and their necks
             public int GateQuarters;                         // bit q: empty ground quarter of a gate, which gets the marker slab
             public int Key0, Key1, Key2, Key3;               // material key (shape and colour) of each occupied quarter
 
@@ -201,7 +226,7 @@ namespace CastleArchitect.DualGrid
             public bool Equals(CellInputs other) =>
                 Mask.Here == other.Mask.Here && Mask.Above == other.Mask.Above && Mask.Below == other.Mask.Below && CutLevel == other.CutLevel &&
                 WallQuarters == other.WallQuarters && AboveWalls == other.AboveWalls && BelowWalls == other.BelowWalls &&
-                GateQuarters == other.GateQuarters && Key0 == other.Key0 && Key1 == other.Key1 && Key2 == other.Key2 && Key3 == other.Key3;
+                Towers.Equals(other.Towers) && GateQuarters == other.GateQuarters && Key0 == other.Key0 && Key1 == other.Key1 && Key2 == other.Key2 && Key3 == other.Key3;
         }
 
         private const int GateKey = -1;
@@ -210,6 +235,7 @@ namespace CastleArchitect.DualGrid
         private const int CutCapKey = -4;
         private const int AccessStoneKey = -5;
         private const int TowerDoorKey = -6;
+        private const int CapShape = 0x100; // story 045: added to the TowerCap where other keys hold the CellShape
 
         // Story 017: the iron portcullis and flared tower bases of one gatehouse, drawn as a separate mesh around its point.
         private sealed class GatehouseObject
@@ -225,6 +251,20 @@ namespace CastleArchitect.DualGrid
         private readonly HashSet<int> _pendingBatters = new HashSet<int>();
         private readonly List<int> _batterNeighbours = new List<int>(); // story 044: scratch for the points round pending flares
         private readonly List<int> _batterTriangles = new List<int>();
+        // Story 045: the octagon column of each point with tower blocks, one mesh per point with one sub-mesh per material.
+        private readonly Dictionary<int, GatehouseObject> _towers = new Dictionary<int, GatehouseObject>();
+        private readonly HashSet<int> _pendingTowers = new HashSet<int>();
+        private readonly Dictionary<int, (int Level, TowerPiece Foot, TowerPiece Head, int Key, TowerCap Cap)[]> _drawnTowerBlocks =
+            new Dictionary<int, (int, TowerPiece, TowerPiece, int, TowerCap)[]>(); // what each column in _towers shows
+        private readonly List<(int Level, TowerPiece Foot, TowerPiece Head, int Key, TowerCap Cap)> _towerBlocks =
+            new List<(int, TowerPiece, TowerPiece, int, TowerCap)>();
+        private DualTowerPieceSet _towerPieces; // null while towers are drawn procedurally; read at the start of every redraw
+        // The shape of each block and column, worked out once per redraw: a cell asks for its corners' shapes on three levels, and a shape
+        // reads all the neighbours of a whole stack. Index: point * LevelCap + level; valid where the stamp is the running one.
+        private CellShape[] _shapes;
+        private int[] _shapeStamps;
+        private int _shapeStamp;
+        private bool[] _steps; // per quad, see OnStep; the ground never changes
         // Story 020: what the access rule adds at a point, one small mesh each: the crenels of a walkway and the tower doors that
         // open onto it, or the stair on a ground point.
         private readonly Dictionary<int, GatehouseObject> _accessObjects = new Dictionary<int, GatehouseObject>();
@@ -287,6 +327,79 @@ namespace CastleArchitect.DualGrid
             return _houseRoofs != null && _houseRoofs.TryGetRise(block, out rise);
         }
 
+        /// <summary>
+        /// How high the cap drawn on a block stands over the block's top (story 045): the floor of a crown, the tip of a cone, 0 where none is
+        /// drawn: the cutaway takes the caps of its own level and above.
+        /// </summary>
+        public float TowerCapRise(VertexAddress block) => _towerPieces == null || block.Level >= Cutaway.HiddenAbove ? 0f : RiseOf(CapOn(block));
+
+        private float RiseOf(TowerCap cap) =>
+            cap == TowerCap.Crown ? _look.TowerCrownHeight * _levelHeight : cap == TowerCap.Cone ? _look.TowerConeHeight * _levelHeight : 0f;
+
+        // The cap of a block's tower, cut or not. A house that lost its neighbours in a siege is a tower, but its broken roof still stands on it.
+        private TowerCap CapOn(VertexAddress block) =>
+            _houseRoofs != null && _houseRoofs.IsUnderRuin(block.VertexIndex, block.Level) ? TowerCap.None : _state.TowerCapAt(block);
+
+        /// <summary>
+        /// The shape of the octagon tower whose highest block is <paramref name="top"/>, as it looks without the cutaway (story 045); false when
+        /// that block is no tower or towers are drawn procedurally.
+        /// </summary>
+        public bool TryGetTowerShape(VertexAddress top, out TowerShape shape)
+        {
+            shape = default;
+            if (_towerPieces == null || !_state.Contains(top) || _state.Classify(top) != CellShape.Tower) return false;
+            int vertex = top.VertexIndex, foot = top.Level;
+            while (foot > 0 && _state.Classify(new VertexAddress(vertex, foot - 1)) == CellShape.Tower) foot--;
+            TowerShaft shaft = TowerShaft.At(_grid, _state.Topology, vertex, _look.TowerSize);
+            float start = foot * _levelHeight, reach = shaft.Apothem;
+            if (foot == 0 && _state.IsBattered(vertex))
+            {
+                start = _look.BatterFlareHeight * _levelHeight - _look.BatterLedgeDrop;
+                reach += TowerBaseStep(shaft, vertex, _state.Batter.Width * 0.5f);
+            }
+            else if (foot == 0 && HasPlinth(vertex))
+            {
+                start = _look.TowerFlareHeight * _levelHeight;
+                reach *= _look.TowerFlareScale;
+            }
+
+            TowerCap cap = CapOn(top);
+            TowerHalf crown = _towerPieces.GetPiece(TowerPiece.Crown), cone = _towerPieces.GetPiece(TowerPiece.Cone);
+            float apothem = cap == TowerCap.Crown ? crown.ApothemOn(shaft) : cap == TowerCap.Cone ? cone.ApothemOn(shaft) : shaft.Apothem;
+            bool crenels = cap == TowerCap.Crown;
+            shape = new TowerShape(shaft, cap, RiseOf(cap), apothem, cap == TowerCap.Cone ? cone.EdgeHeightOn(shaft) : 0f,
+                crenels ? apothem * (1f - _look.CrenelInset - _look.CrenelDepth * 0.5f) : 0f,
+                crenels ? new Vector3(apothem * _look.CrenelDepth, _look.CrenelHeight * _levelHeight,
+                    2f * apothem * Mathf.Tan(Mathf.PI / TowerShaft.Sides) * _look.CrenelWidth) : Vector3.zero, start, reach);
+            return true;
+        }
+
+        /// <summary>The bare octagon of a tower that stood at a ground point and fell (story 045); false when towers are drawn procedurally.</summary>
+        public bool TryGetFallenTowerShape(int vertex, out TowerShape shape)
+        {
+            shape = default;
+            if (_towerPieces == null) return false;
+            TowerShaft shaft = TowerShaft.At(_grid, _state.Topology, vertex, _look.TowerSize);
+            shape = new TowerShape(shaft, TowerCap.None, 0f, shaft.Apothem, 0f, 0f, Vector3.zero, 0f, shaft.Apothem);
+            return true;
+        }
+
+        // How far the foot of a battered tower stands out from its shaft: on average as far as the flares of the walls.
+        private float TowerBaseStep(TowerShaft shaft, int vertex, float unitReach)
+        {
+            int[] neighbours = _state.Topology.GetVertexNeighbors(vertex);
+            float step = 0f;
+            foreach (int neighbour in neighbours) step += (_grid.Vertices[neighbour] - shaft.Centre).magnitude * unitReach / neighbours.Length;
+            return step;
+        }
+
+        private bool HasPlinth(int tower)
+        {
+            foreach (int gate in _gatehouses.Keys)
+                if (VertexClassifier.TryGetGatehouse(_state, new VertexAddress(gate, 0), out _, out _, out int a, out int b) && (a == tower || b == tower)) return true;
+            return false;
+        }
+
         /// <summary>Elapsed time of the last pending-cell and roof redraw, for same-scene stroke comparisons.</summary>
         public double LastRedrawMilliseconds { get; private set; }
 
@@ -302,6 +415,11 @@ namespace CastleArchitect.DualGrid
             _grid = grid;
             _state = state;
             _levelHeight = levelHeight;
+            _shapes = new CellShape[grid.Vertices.Count * state.LevelCap];
+            _shapeStamps = new int[_shapes.Length];
+            _steps = new bool[grid.Quads.Count];
+            for (int quad = 0; quad < _steps.Length; quad++)
+                _steps[quad] = Array.Exists(grid.Quads[quad], corner => state.GroundLevel(corner) != state.GroundLevel(grid.Quads[quad][0]));
             _keepMaterial = palette.Keep.Material;
             foreach (BlockDefinition definition in palette.Definitions)
                 if (!definition.IsKeep) { _blockTemplate = definition.Material; break; }
@@ -321,6 +439,7 @@ namespace CastleArchitect.DualGrid
                         if (level >= 0) _pending.Add(new DualCellAddress(quad, level));
             foreach (KeyValuePair<VertexAddress, BlockRecord> block in _state.Blocks)
             {
+                _pendingTowers.Add(block.Key.VertexIndex);
                 if (block.Key.Level == 0) _pendingBatters.Add(block.Key.VertexIndex);
                 foreach (int neighbor in _state.Topology.GetVertexNeighbors(block.Key.VertexIndex))
                     _pendingGatehouses.Add(neighbor); // a gatehouse point is next to a wall point
@@ -341,6 +460,7 @@ namespace CastleArchitect.DualGrid
             foreach (GatehouseObject gatehouse in _gatehouses.Values) Destroy(gatehouse.Mesh);
             foreach (GatehouseObject flare in _batters.Values) Destroy(flare.Mesh);
             foreach (GatehouseObject access in _accessObjects.Values) Destroy(access.Mesh);
+            foreach (GatehouseObject tower in _towers.Values) Destroy(tower.Mesh);
             _houseRoofs?.Dispose();
             foreach (Material material in _materials.Values)
                 if (material != _keepMaterial) Destroy(material); // the keep material is the palette's shared asset
@@ -355,9 +475,11 @@ namespace CastleArchitect.DualGrid
                 _roofDirtyPoints.Add(vertex);
                 _pendingGatehouses.Add(vertex);
                 _pendingAccess.Add(vertex); // crenels and doors read their point's top and the neighbours at its level
+                _pendingTowers.Add(vertex);
                 _pendingBatters.Add(vertex); // a flare reads its point's stack and the emptiness and gates of its neighbours
                 foreach (int quad in _state.Topology.GetVertexQuads(vertex))
                 {
+                    AddPendingStep(quad);
                     _pending.Add(new DualCellAddress(quad, 0));
                     for (int level = 1; level < _state.LevelCap; level++)
                     {
@@ -374,12 +496,14 @@ namespace CastleArchitect.DualGrid
             foreach (DualCellAddress address in cells)
             {
                 _pending.Add(address);
+                AddPendingStep(address.QuadIndex);
                 // A flare reads its neighbours' columns, and a column change names cells but no affected vertices (story 019).
                 foreach (int corner in _grid.Quads[address.QuadIndex])
                 {
                     _roofDirtyPoints.Add(corner);
                     if (address.Level == 0) _pendingBatters.Add(corner);
                     _pendingAccess.Add(corner); // crenels read their neighbours' columns
+                    _pendingTowers.Add(corner); // a tower reads what stands right above and below it
                 }
             }
             // An edit at one end of a run can make all of it reachable or not: its crenels come or go together (story 020).
@@ -387,6 +511,9 @@ namespace CastleArchitect.DualGrid
                 foreach (AccessRun run in _state.Access.Runs)
                     foreach (int walkway in run.Walkways)
                         if (_drawnAccess.HasCrenels(walkway) != run.Reachable) _pendingAccess.Add(walkway);
+            // The same edit can give a far tower its first door or take its last, and the end of a siege lets every cap follow the rule
+            // again. RefreshTower leaves a tower alone whose blocks and cap are what they were.
+            _pendingTowers.UnionWith(_drawnTowerBlocks.Keys);
             RebuildPending();
         }
 
@@ -401,9 +528,14 @@ namespace CastleArchitect.DualGrid
                 cell.Value.Renderer.enabled = level <= cut;
                 // The level under a cut level sees its wall-piece neighbour above change (story 043).
                 if (level == cut || level == _drawnCut || level == cut - 1 || level == _drawnCut - 1) _pending.Add(cell.Key);
+                else if (OnStep(cell.Key.QuadIndex)) _pending.Add(cell.Key); // a tower beside it can cross the cut on another level
             }
             // A cell inside a solid mass has no faces and so no object until the cut gives it a cap: queue it from the castle.
-            foreach (KeyValuePair<VertexAddress, BlockRecord> block in _state.Blocks) AddPendingCap(block.Key, cut);
+            foreach (KeyValuePair<VertexAddress, BlockRecord> block in _state.Blocks)
+            {
+                AddPendingCap(block.Key, cut);
+                _pendingTowers.Add(block.Key.VertexIndex); // a tower column ends under the cut level
+            }
             foreach (VertexAddress column in _state.Columns) AddPendingCap(column, cut);
             if (cut == 0 || _drawnCut == 0) // a gatehouse stands on level 0
                 foreach (int vertex in _gatehouses.Keys) _pendingGatehouses.Add(vertex);
@@ -429,12 +561,25 @@ namespace CastleArchitect.DualGrid
         private void RebuildPending()
         {
             var redrawClock = System.Diagnostics.Stopwatch.StartNew();
+            _shapeStamp++;
+            _towerPieces = _wallModules != null ? _wallModules.Towers : null;
             foreach (DualCellAddress address in _pending) Rebuild(address);
             _pending.Clear();
-            // A point under a broken roof can turn into a Wall, but shows the roof and no crenels: both change together (story 022).
+            // A point under a broken roof can turn into a Wall or a Tower, but shows the roof and no crenels or cap: all change together (stories 022, 045).
             int roofPoints = _roofDirtyPoints.Count;
             _houseRoofs?.UpdateRuins(_roofDirtyPoints);
-            if (_roofDirtyPoints.Count != roofPoints) _pendingAccess.UnionWith(_roofDirtyPoints);
+            if (_roofDirtyPoints.Count != roofPoints)
+            {
+                _pendingAccess.UnionWith(_roofDirtyPoints);
+                _pendingTowers.UnionWith(_roofDirtyPoints);
+            }
+            if (_towerPieces != null || _drawnTowerBlocks.Count > 0)
+                foreach (int vertex in _pendingTowers) RefreshTower(vertex);
+            // Story 045: a plinth also reads what else lies beside its tower: water, or another gateway.
+            foreach (int gate in _gatehouses.Keys)
+                if (VertexClassifier.TryGetGatehouse(_state, new VertexAddress(gate, 0), out _, out _, out int towerA, out int towerB) &&
+                    (_pendingTowers.Contains(towerA) || _pendingTowers.Contains(towerB))) _pendingGatehouses.Add(gate);
+            _pendingTowers.Clear();
             foreach (int vertex in _pendingGatehouses) RefreshGatehouse(vertex);
             _pendingGatehouses.Clear();
             // Story 044: a flare piece also reads whether the points across its quads flare (a side runs on or ends), so they redraw too.
@@ -648,12 +793,24 @@ namespace CastleArchitect.DualGrid
             var block = new VertexAddress(door.Tower, floor - _state.GroundLevel(door.Tower));
             if (!_state.Contains(block) || block.Level > Cutaway.HiddenAbove) return;
 
-            // The face runs through the middle of the edge to the centre of the quad on each side of it (one on the grid border).
+            // A column's face is the side of the octagon nearest the walkway (story 045); no two neighbours share one (CheckDoorSides). A procedural face runs through the middle of the edge to the centre of the quad on each side of it (one on the grid border).
             Vector2 tower = _grid.Vertices[door.Tower], walkway = _grid.Vertices[door.Walkway], middle = (tower + walkway) * 0.5f;
             Vector2 firstEnd = middle, lastEnd = middle;
             int sides = 0;
+            float room = float.PositiveInfinity; // for half a door with its frame
+            bool column = IsColumnTower(block);
+            if (column)
+            {
+                TowerShaft shaft = TowerShaft.At(_grid, _state.Topology, door.Tower, _look.TowerSize);
+                room = shaft.SideLength * 0.5f * _look.TowerDoorSideShare;
+                Vector2 facing = shaft.NormalToward(walkway - tower), halfSide = new Vector2(-facing.y, facing.x) * (shaft.SideLength * 0.5f);
+                middle = shaft.Centre + facing * shaft.Apothem;
+                firstEnd = middle - halfSide;
+                lastEnd = middle + halfSide;
+            }
             foreach (int quad in _state.Topology.GetVertexQuads(door.Tower))
             {
+                if (column) break;
                 int[] corners = _grid.Quads[quad];
                 if (Array.IndexOf(corners, door.Walkway) < 0) continue;
                 for (int i = 0; i < 4; i++) _corners[i] = _grid.Vertices[corners[i]];
@@ -663,8 +820,9 @@ namespace CastleArchitect.DualGrid
             if (sides == 1) middle = (firstEnd + lastEnd) * 0.5f;
             Vector2 face = lastEnd - firstEnd, along = face.normalized;
             Vector3 u = new Vector3(along.x, 0f, along.y), n = new Vector3(-along.y, 0f, along.x);
-            float half = face.magnitude * _look.TowerDoorWidth * 0.5f, height = _look.TowerDoorHeight * _levelHeight;
-            float frame = _look.TowerDoorFrame * _levelHeight, reach = _look.TowerDoorReach * _levelHeight;
+            // On an octagon the door takes at most that share of the room for door and frame, so that a frame is left at any setting.
+            float half = Mathf.Min(face.magnitude * _look.TowerDoorWidth * 0.5f, room * _look.TowerDoorSideShare), height = _look.TowerDoorHeight * _levelHeight;
+            float frame = Mathf.Min(_look.TowerDoorFrame * _levelHeight, room - half), reach = _look.TowerDoorReach * _levelHeight;
             var sill = new Vector3(middle.x, _state.GroundLevel(door.Walkway) * _grid.TerrainLevelHeight + (level + 1) * _levelHeight, middle.y);
             DualWallDetailSet details = _wallModules != null ? _wallModules.Details : null;
             if (details != null && details.HasDoors)
@@ -772,12 +930,54 @@ namespace CastleArchitect.DualGrid
         {
             int corner = Array.IndexOf(corners, vertex);
             int next = corners[(corner + 1) % 4], previous = corners[(corner + 3) % 4], opposite = corners[(corner + 2) % 4];
+            // The foot of a tower follows its octagon (story 045), so no side of a wall runs on into it: it is finished there.
+            bool RunsOnInto(int from, int toward) => BatterRule.FlaresToward(_state, from, toward, batter) && !HasTowerBase(from);
             toNext = BatterRule.FlaresToward(_state, vertex, next, batter);
             toPrevious = BatterRule.FlaresToward(_state, vertex, previous, batter);
-            nextRunsOn = toNext && (toPrevious || BatterRule.FlaresToward(_state, previous, opposite, batter) ||
-                BatterRule.FlaresToward(_state, opposite, next, batter));
-            previousRunsOn = toPrevious && (toNext || BatterRule.FlaresToward(_state, next, opposite, batter) ||
-                BatterRule.FlaresToward(_state, opposite, previous, batter));
+            nextRunsOn = toNext && (toPrevious || RunsOnInto(previous, opposite) || RunsOnInto(opposite, next));
+            previousRunsOn = toPrevious && (toNext || RunsOnInto(next, opposite) || RunsOnInto(opposite, previous));
+        }
+
+        // Whether the battered base of a point is the authored foot of an octagon tower (story 045).
+        private bool HasTowerBase(int vertex) => _towerPieces != null && _wallModules.Details != null && _wallModules.Details.HasFlares &&
+            IsTower(new VertexAddress(vertex, 0));
+
+        // The foot of a battered tower: level all round its octagon, as high and, on average, as wide as the flares of the walls (`batter_width`
+        // of half the way to the neighbouring points). It has no slope toward water and gateways, as BatterRule.FlaresToward has none; into a
+        // block, a pier or a stair beside the tower it simply runs.
+        private void AddTowerBase(int vertex, float bottom, float top, float unitReach)
+        {
+            TowerShaft shaft = TowerShaft.At(_grid, _state.Topology, vertex, _look.TowerSize);
+            var splay = new TowerSplay { LedgeShare = _wallModules.Details.FlareLedgeShare, StepOut = TowerBaseStep(shaft, vertex, unitReach) };
+            foreach (int neighbour in _state.Topology.GetVertexNeighbors(vertex))
+                if (_state.IsWater(neighbour) || VertexClassifier.IsGateway(ShapeOf(new VertexAddress(neighbour, 0)))) splay.ClosedSides |= SidesToward(shaft, neighbour);
+            _towerPieces.GetPiece(TowerPiece.Base).Append(shaft, bottom, top, _decoVertices, _decoNormals, _batterTriangles, splay);
+        }
+
+        // The sides of a tower's octagon (one bit each) that face a neighbouring point: the nearest one, and the two beside that, whose feet
+        // reach round in front of it.
+        private int SidesToward(TowerShaft shaft, int neighbour)
+        {
+            int sides = 0, side = shaft.SideToward(_grid.Vertices[neighbour] - shaft.Centre);
+            for (int i = side + TowerShaft.Sides - 1; i <= side + TowerShaft.Sides + 1; i++) sides |= 1 << i % TowerShaft.Sides;
+            return sides;
+        }
+
+        // The sides of an octagon whose foot line, `reach` from the axis, would stand in or before the opening between the piers of `gate`.
+        private int SidesInPassage(TowerShaft shaft, float reach, int gate)
+        {
+            VertexClassifier.TryGetGateWalls(_state, gate, out int wallA, out int wallB);
+            Vector2 start = (_grid.Vertices[gate] + _grid.Vertices[wallA]) * 0.5f, end = (_grid.Vertices[gate] + _grid.Vertices[wallB]) * 0.5f;
+            Vector2 along = (end - start).normalized, centre = (start + end) * 0.5f;
+            float opening = (end - start).magnitude * (0.5f - _look.PierWidth), half = reach * Mathf.Tan(Mathf.PI / TowerShaft.Sides);
+            int sides = 0;
+            for (int side = 0; side < TowerShaft.Sides; side++)
+            {
+                Vector2 normal = shaft.Normal(side), toCorner = new Vector2(-normal.y, normal.x) * half, middle = shaft.Centre + normal * reach - centre;
+                float first = Vector2.Dot(middle - toCorner, along), last = Vector2.Dot(middle + toCorner, along);
+                if (Mathf.Min(first, last) < opening && Mathf.Max(first, last) > -opening) sides |= 1 << side;
+            }
+            return sides;
         }
 
         // Draws, updates or removes the flare of the ground point (story 019). Each exposed level-0 side of a battered point
@@ -798,13 +998,16 @@ namespace CastleArchitect.DualGrid
                 float groundY = _state.GroundLevel(vertex) * _grid.TerrainLevelHeight;
                 float height = _look.BatterFlareHeight * _levelHeight;
                 float reach = batter.Width * 0.5f; // the empty quarter is half a quad wide in unit coordinates
-                // Story 044: a wall's flare from pieces; a tower keeps the procedural flare until towers are modelled.
+                // Story 044: a wall's flare from pieces. Story 045: a tower has one foot all round its octagon.
+                bool towerBase = HasTowerBase(vertex);
                 DualWallDetailSet details = _wallModules != null ? _wallModules.Details : null;
                 bool pieces = details != null && details.HasFlares && _state.Classify(new VertexAddress(vertex, 0)) != CellShape.Tower;
                 _cageHeights[0] = groundY;
                 _cageHeights[1] = groundY + height - _look.BatterLedgeDrop;
+                if (towerBase) AddTowerBase(vertex, _cageHeights[0], _cageHeights[1], reach);
                 foreach (int quad in _state.Topology.GetVertexQuads(vertex))
                 {
+                    if (towerBase) break;
                     int[] corners = _grid.Quads[quad];
                     int corner = Array.IndexOf(corners, vertex), next = (corner + 1) % 4, previous = (corner + 3) % 4;
                     for (int i = 0; i < 4; i++) _corners[i] = _grid.Vertices[corners[i]];
@@ -1005,8 +1208,8 @@ namespace CastleArchitect.DualGrid
             }
 
             // Story 019: a battered tower shows its own flare (RefreshBatter) instead of the plinth.
-            if (!_state.IsBattered(towerA)) AddPlinth(towerA, _state.GroundLevel(towerA) * _grid.TerrainLevelHeight);
-            if (!_state.IsBattered(towerB)) AddPlinth(towerB, _state.GroundLevel(towerB) * _grid.TerrainLevelHeight);
+            if (!_state.IsBattered(towerA)) AddPlinth(towerA, vertex, _state.GroundLevel(towerA) * _grid.TerrainLevelHeight);
+            if (!_state.IsBattered(towerB)) AddPlinth(towerB, vertex, _state.GroundLevel(towerB) * _grid.TerrainLevelHeight);
 
             if (deco == null)
             {
@@ -1035,10 +1238,24 @@ namespace CastleArchitect.DualGrid
             };
         }
 
-        // A plinth round the base of a gatehouse tower: the tower's own footprint (the dual polygon round its point, the edge
+        // A plinth round the base of a gatehouse tower. Round an octagon tower (story 045): the foot piece of a battered tower, as high as the
+        // procedural plinth and standing out by the same share. Round a procedural one: the tower's own footprint (the dual polygon round its point, the edge
         // midpoints and quad centres DualCellMeshBuilder uses) scaled out about the point, so it shows as an even ledge.
-        private void AddPlinth(int tower, float groundY)
+        private void AddPlinth(int tower, int gate, float groundY)
         {
+            if (_towerPieces != null && _wallModules.Details != null)
+            {
+                TowerShaft shaft = TowerShaft.At(_grid, _state.Topology, tower, _look.TowerSize);
+                // Up to the piers of every gatehouse beside it, but not into a passage, nor over water.
+                float reach = shaft.Apothem * _look.TowerFlareScale;
+                int closed = SidesInPassage(shaft, reach, gate);
+                foreach (int neighbour in _state.Topology.GetVertexNeighbors(tower))
+                    if (_state.IsWater(neighbour)) closed |= SidesToward(shaft, neighbour);
+                    else if (neighbour != gate && VertexClassifier.IsGateway(ShapeOf(new VertexAddress(neighbour, 0)))) closed |= SidesInPassage(shaft, reach, neighbour);
+                _towerPieces.GetPiece(TowerPiece.Base).Append(shaft, groundY, groundY + _look.TowerFlareHeight * _levelHeight, _decoVertices, _decoNormals,
+                    _flareTriangles, new TowerSplay { LedgeShare = _wallModules.Details.FlareLedgeShare, StepOut = reach - shaft.Apothem, ClosedSides = closed });
+                return;
+            }
             Vector2 point = _grid.Vertices[tower];
             _footprint.Clear();
             bool onBorder = false;
@@ -1142,13 +1359,221 @@ namespace CastleArchitect.DualGrid
             triangles.Add(forward ? first + 3 : first + 2);
         }
 
+        // Story 045: whether a block is a tower drawn as an octagon column. The cut level of the cutaway view is drawn by its cells.
+        private bool IsColumnTower(VertexAddress vertex) => _towerPieces != null && vertex.Level != Cutaway.HiddenAbove && IsTower(vertex);
+
+        private bool IsTower(VertexAddress vertex) => ShapeOf(vertex) == CellShape.Tower;
+
+        // The shape of a point as of this redraw (see _shapes).
+        private CellShape ShapeOf(VertexAddress vertex)
+        {
+            if (vertex.Level >= _state.LevelCap) return CellShape.Empty;
+            int index = vertex.VertexIndex * _state.LevelCap + vertex.Level;
+            if (_shapeStamps[index] == _shapeStamp) return _shapes[index];
+            _shapeStamps[index] = _shapeStamp;
+            return _shapes[index] = _state.IsColumn(vertex) ? CellShape.Column : _state.Classify(vertex);
+        }
+
+        // Whether the block beside a tower reaches into it with a neck on its level: where a tower block stands at the same height. On
+        // different ground the two have different level numbers (`towerLevel` is the tower's), and then both can be towers: each reaches
+        // into the other.
+        private bool HasNeck(int tower, int beside, int level, out int towerLevel)
+        {
+            towerLevel = level + _state.GroundLevel(beside) - _state.GroundLevel(tower);
+            var block = new VertexAddress(beside, level);
+            return level >= 0 && towerLevel >= 0 && (_state.Contains(block) || _state.IsColumn(block)) &&
+                IsTower(new VertexAddress(tower, towerLevel));
+        }
+
+        // Whether a neck shows in the cutaway view: the tower's cut level is drawn by its cell, and a hidden tower block needs no neck toward a
+        // drawn one. A neck that hangs on a hidden cell is right when the cut moves.
+        private bool ShowsNeck(int level, int towerLevel) =>
+            towerLevel != Cutaway.HiddenAbove && (towerLevel < Cutaway.HiddenAbove || level > Cutaway.HiddenAbove);
+
+        // Whether the corners of a quad stand on different ground, so blocks beside each other can be on different levels.
+        private bool OnStep(int quad) => _steps[quad];
+
+        // On a terrain step a cell can hold the neck of a tower block on another level: such a quad is redrawn on every level.
+        private void AddPendingStep(int quad)
+        {
+            if (!OnStep(quad)) return;
+            for (int level = 0; level < _state.LevelCap; level++) _pending.Add(new DualCellAddress(quad, level));
+        }
+
+        // Story 045: the tower quarters and necks of a cell. A block over or under a tower column is drawn as if the tower were not there,
+        // because the octagon does not cover the same ground: the column closes its own ends. A quarter with only necks counts as occupied,
+        // so that what is beside it stays open toward them.
+        private void AddTowerInputs(ref CellInputs inputs, DualCellAddress address, int[] quad)
+        {
+            int here = inputs.Mask.Here, above = inputs.Mask.Above, below = inputs.Mask.Below;
+            bool step = OnStep(address.QuadIndex);
+            for (int quarter = 0; quarter < 4; quarter++)
+            {
+                int tower = quad[quarter], necksAbove = 0, necksBelow = 0, necks = 0;
+                bool solid = DualCellMask.Has(inputs.Mask.Here, quarter), column = solid && IsColumnTower(new VertexAddress(tower, address.Level));
+                for (int side = 0; side < 2 && (column || step); side++)
+                {
+                    int beside = quad[(quarter + (side == 0 ? 1 : 3)) % 4], bit = 1 << (quarter * 2 + side);
+                    if (!inputs.CutLevel && HasNeck(tower, beside, address.Level + 1, out int over) && ShowsNeck(address.Level + 1, over)) necksAbove |= bit;
+                    if (HasNeck(tower, beside, address.Level - 1, out _)) necksBelow |= bit;
+                    if (!HasNeck(tower, beside, address.Level, out int towerLevel) || !ShowsNeck(address.Level, towerLevel)) continue;
+                    necks |= bit;
+                    if (towerLevel != address.Level) inputs.Towers.Dipped |= bit;
+                    var under = new VertexAddress(tower, towerLevel - 1);
+                    if (towerLevel > 0 && !IsTower(under) && (_state.Contains(under) || _state.IsColumn(under))) inputs.Towers.Raised |= bit;
+                }
+                inputs.Towers.Necks |= necks;
+                inputs.Towers.NecksAbove |= necks & necksAbove;
+                inputs.Towers.NecksBelow |= necks & necksBelow;
+                if (solid && !column)
+                {
+                    if (DualCellMask.Has(inputs.Mask.Above, quarter) && IsColumnTower(new VertexAddress(tower, address.Level + 1))) above &= ~(1 << quarter);
+                    if (DualCellMask.Has(inputs.Mask.Below, quarter) && IsTower(new VertexAddress(tower, address.Level - 1))) below &= ~(1 << quarter);
+                    continue;
+                }
+                if (necksAbove != 0) above |= 1 << quarter;
+                if (necksBelow != 0) below |= 1 << quarter;
+                if (!column && necks == 0) continue;
+                here |= 1 << quarter;
+                inputs.Towers.Quarters |= 1 << quarter;
+            }
+            inputs.Mask = new DualCellMask((byte)here, (byte)above, (byte)below);
+        }
+
+        // Draws, updates or removes the octagon column of a point (story 045): two pieces per tower block below the cut level, each block
+        // in its own material. Where the tower ends the column is closed, so what it stands on or carries need not fit the octagon.
+        private void RefreshTower(int vertex)
+        {
+            _towerBlocks.Clear();
+            for (int level = 0; level < _state.LevelCap && level < Cutaway.HiddenAbove; level++)
+            {
+                VertexAddress block = new VertexAddress(vertex, level), above = new VertexAddress(vertex, level + 1);
+                if (!IsColumnTower(block)) continue;
+                TowerPiece foot = TowerPiece.Foot, head = IsColumnTower(above) ? TowerPiece.Joint :
+                    _state.Contains(above) || _state.IsColumn(above) ? TowerPiece.TopFlat : TowerPiece.Roof;
+                TowerCap cap = head == TowerPiece.Roof ? CapOn(block) : TowerCap.None;
+                if (cap != TowerCap.None) head = TowerPiece.TopFlat;
+                if (level > 0)
+                {
+                    var below = new VertexAddress(vertex, level - 1);
+                    if (IsTower(below)) foot = TowerPiece.Joint;
+                    else if (!_state.Contains(below) && !_state.IsColumn(below)) foot = TowerPiece.Underside;
+                }
+                _state.TryGetBlock(block, out BlockRecord record);
+                _towerBlocks.Add((level, foot, head, ((int)DrawnShape(block) << 8) | record.ColorIndex, cap));
+            }
+            // Nothing else decides the column, so one whose blocks are what they were is not drawn again.
+            _drawnTowerBlocks.TryGetValue(vertex, out (int, TowerPiece, TowerPiece, int, TowerCap)[] drawn);
+            if (drawn != null ? _towerBlocks.SequenceEqual(drawn) : _towerBlocks.Count == 0) return;
+            if (_towerBlocks.Count == 0) _drawnTowerBlocks.Remove(vertex);
+            else _drawnTowerBlocks[vertex] = _towerBlocks.ToArray();
+
+            _decoVertices.Clear();
+            _decoNormals.Clear();
+            _bucketKeys.Clear();
+            float ground = _state.GroundLevel(vertex) * _grid.TerrainLevelHeight;
+            TowerShaft shaft = TowerShaft.At(_grid, _state.Topology, vertex, _look.TowerSize);
+            foreach ((int level, TowerPiece foot, TowerPiece head, int key, TowerCap cap) in _towerBlocks)
+            {
+                List<int> triangles = Bucket(key);
+                float bottom = ground + level * _levelHeight, middle = bottom + _levelHeight * 0.5f;
+                _towerPieces.GetPiece(foot).Append(shaft, bottom, middle, _decoVertices, _decoNormals, triangles);
+                _towerPieces.GetPiece(head).Append(shaft, middle, bottom + _levelHeight, _decoVertices, _decoNormals, triangles);
+                if (cap != TowerCap.None) AddCap(cap, shaft, bottom + _levelHeight, Bucket((CapShape + (int)cap) << 8 | (key & 0xFF)));
+            }
+
+            _towers.TryGetValue(vertex, out GatehouseObject tower);
+            if (_decoVertices.Count == 0)
+            {
+                if (tower == null) return;
+                Destroy(tower.Object);
+                Destroy(tower.Mesh);
+                _towers.Remove(vertex);
+                return;
+            }
+            if (tower == null)
+            {
+                var child = new GameObject("Tower " + vertex);
+                child.transform.SetParent(transform, false);
+                tower = new GatehouseObject { Object = child, Mesh = new Mesh { name = "Tower" } };
+                child.AddComponent<MeshFilter>().sharedMesh = tower.Mesh;
+                child.AddComponent<MeshRenderer>();
+                _towers.Add(vertex, tower);
+            }
+            tower.Mesh.Clear();
+            tower.Mesh.SetVertices(_decoVertices);
+            tower.Mesh.subMeshCount = _bucketKeys.Count;
+            var materials = new Material[_bucketKeys.Count];
+            for (int i = 0; i < materials.Length; i++)
+            {
+                tower.Mesh.SetTriangles(_bucketTriangles[i], i, false);
+                materials[i] = MaterialFor(_bucketKeys[i]);
+            }
+            SetNormals(tower.Mesh, _decoVertices.Count, _decoNormals);
+            tower.Mesh.RecalculateBounds();
+            tower.Object.GetComponent<MeshRenderer>().sharedMaterials = materials;
+        }
+
+        // A cap on the flat top of a tower at height `top`. The middle of each side of a crown carries one crenel.
+        private void AddCap(TowerCap cap, TowerShaft shaft, float top, List<int> triangles)
+        {
+            if (cap == TowerCap.Cone)
+            {
+                _towerPieces.GetPiece(TowerPiece.Cone).Append(shaft, top, top + _look.TowerConeHeight * _levelHeight, _decoVertices, _decoNormals, triangles);
+                return;
+            }
+            TowerHalf ring = _towerPieces.GetPiece(TowerPiece.Crown);
+            float floor = top + _look.TowerCrownHeight * _levelHeight, apothem = ring.ApothemOn(shaft);
+            ring.Append(shaft, top, floor, _decoVertices, _decoNormals, triangles);
+            _cageHeights[0] = floor - _look.CrenelSink * _levelHeight;
+            _cageHeights[1] = floor + _look.CrenelHeight * _levelHeight;
+            float half = apothem * Mathf.Tan(Mathf.PI / TowerShaft.Sides) * _look.CrenelWidth;
+            for (int side = 0; side < TowerShaft.Sides; side++)
+            {
+                float turn = shaft.Turn + 2f * Mathf.PI * side / TowerShaft.Sides;
+                Vector2 outward = new Vector2(Mathf.Cos(turn), Mathf.Sin(turn)), along = new Vector2(-outward.y, outward.x) * half;
+                Vector2 outer = shaft.Centre + outward * (apothem * (1f - _look.CrenelInset)), inner = outer - outward * (apothem * _look.CrenelDepth);
+                _cage[0] = outer - along;
+                _cage[1] = outer + along;
+                _cage[2] = inner - along;
+                _cage[3] = inner + along;
+                _towerPieces.Crenel.Append(_cage, _cageHeights, _decoVertices, _decoNormals, triangles);
+            }
+        }
+
+        // The triangle list of a material key in the mesh being built; a new, empty one when the key is new to it.
+        private List<int> Bucket(int key)
+        {
+            int bucket = _bucketKeys.IndexOf(key);
+            if (bucket >= 0) return _bucketTriangles[bucket];
+            bucket = _bucketKeys.Count;
+            _bucketKeys.Add(key);
+            if (_bucketTriangles.Count < _bucketKeys.Count) _bucketTriangles.Add(new List<int>());
+            _bucketTriangles[bucket].Clear();
+            return _bucketTriangles[bucket];
+        }
+
+        /// <summary>Count the tower blocks of the castle, and how many of them are drawn procedurally instead of as an octagon column (story 045 AC-1).</summary>
+        public (int Towers, int Procedural) CountTowerBlocks()
+        {
+            _shapeStamp++;
+            int towers = 0, procedural = 0;
+            foreach (KeyValuePair<VertexAddress, BlockRecord> block in _state.Blocks)
+            {
+                if (!IsTower(block.Key)) continue;
+                towers++;
+                if (!_towers.ContainsKey(block.Key.VertexIndex) || block.Key.Level >= Cutaway.HiddenAbove) procedural++;
+            }
+            return (towers, procedural);
+        }
+
         // Whether the quarter at a point is drawn with authored wall pieces (story 043): a wall or pier (over air too, story 043 slice 2). The caller leaves out the procedurally drawn cut level of the cutaway view when it looks upward; looking down it
         // does not, since the cell above the cut is hidden and must be right when the cut moves.
         private bool DrawnWithWallPieces(VertexAddress vertex)
         {
             if (_wallModules == null || !_wallModules.UseAuthoredWall) return false;
-            if (!_state.Contains(vertex) && !_state.IsColumn(vertex)) return false;
-            return _state.IsColumn(vertex) || _state.Classify(vertex) == CellShape.Wall;
+            CellShape shape = ShapeOf(vertex);
+            return shape == CellShape.Column || shape == CellShape.Wall;
         }
 
         // Story 043: the quarters of a cell that are walls or piers, and which quarters above and below are drawn with wall pieces
@@ -1160,8 +1585,7 @@ namespace CastleArchitect.DualGrid
             for (int quarter = 0; quarter < 4 && authored; quarter++)
             {
                 var vertex = new VertexAddress(quad[quarter], address.Level);
-                if (DualCellMask.Has(mask.Here, quarter) &&
-                    (_state.IsColumn(vertex) || _state.Classify(vertex) == CellShape.Wall))
+                if (DualCellMask.Has(mask.Here, quarter) && ShapeOf(vertex) is CellShape.Column or CellShape.Wall)
                     wallQuarters |= 1 << quarter;
             }
             for (int quarter = 0; quarter < 4 && wallQuarters != 0; quarter++)
@@ -1179,6 +1603,7 @@ namespace CastleArchitect.DualGrid
         /// </summary>
         public (int WallQuarters, int Procedural, int OnAir) CountWallQuarters()
         {
+            _shapeStamp++;
             int walls = 0, procedural = 0, onAir = 0;
             var top = new int[4];
             var bottom = new int[4];
@@ -1206,9 +1631,11 @@ namespace CastleArchitect.DualGrid
         {
             var inputs = new CellInputs { Mask = _state.GetMask(address), CutLevel = address.Level == Cutaway.HiddenAbove };
             if (inputs.CutLevel) inputs.Mask = new DualCellMask(inputs.Mask.Here, 0, inputs.Mask.Below); // nothing above is drawn: every top gets a cap
-            if (inputs.Mask.Here != 0)
+            byte solid = inputs.Mask.Here;
+            if (solid != 0)
             {
                 // Authored modules bring their own tops, so the cut level is drawn procedurally.
+                if (_towerPieces != null) AddTowerInputs(ref inputs, address, quad);
                 bool authored = !inputs.CutLevel && _wallModules != null && _wallModules.UseAuthoredWall;
                 inputs.WallQuarters = WallInputs(address, inputs.Mask, quad, authored, out inputs.AboveWalls, out inputs.BelowWalls);
                 inputs.Key0 = QuarterKey(address, inputs.Mask, quad, 0);
@@ -1219,7 +1646,7 @@ namespace CastleArchitect.DualGrid
             // A gate is an empty level-0 point: its ground quarter is marked in each cell around it.
             if (address.Level == 0)
                 for (int corner = 0; corner < 4; corner++)
-                    if (!DualCellMask.Has(inputs.Mask.Here, corner) && VertexClassifier.IsGateway(_state.Classify(new VertexAddress(quad[corner], 0))))
+                    if (!DualCellMask.Has(solid, corner) && VertexClassifier.IsGateway(ShapeOf(new VertexAddress(quad[corner], 0))))
                         inputs.GateQuarters |= 1 << corner;
             return inputs;
         }
@@ -1257,7 +1684,8 @@ namespace CastleArchitect.DualGrid
             if (mask.Here != 0)
                 DualCellMeshBuilder.Build(_corners, mask, borderSides, _levelHeight, address.Level, _ground, _vertices,
                     _quarterTriangles, inputs.WallQuarters != 0 ? _wallModules : null, inputs.WallQuarters,
-                    inputs.WallQuarters != 0 ? _normals : null, inputs.CutLevel ? _capTriangles : null, inputs.AboveWalls, inputs.BelowWalls);
+                    inputs.WallQuarters != 0 ? _normals : null, inputs.CutLevel ? _capTriangles : null, inputs.AboveWalls, inputs.BelowWalls,
+                    inputs.Towers, _look.TowerNeckDip * _levelHeight);
             for (int corner = 0; corner < 4 && inputs.GateQuarters != 0; corner++)
             {
                 if ((inputs.GateQuarters >> corner & 1) == 0) continue;
@@ -1280,24 +1708,9 @@ namespace CastleArchitect.DualGrid
             for (int quarter = 0; quarter < 4; quarter++)
             {
                 if (_quarterTriangles[quarter].Count == 0) continue;
-                int key = inputs.Key(quarter);
-                int bucket = _bucketKeys.IndexOf(key);
-                if (bucket < 0)
-                {
-                    bucket = _bucketKeys.Count;
-                    _bucketKeys.Add(key);
-                    if (_bucketTriangles.Count < _bucketKeys.Count) _bucketTriangles.Add(new List<int>());
-                    _bucketTriangles[bucket].Clear();
-                }
-                _bucketTriangles[bucket].AddRange(_quarterTriangles[quarter]);
+                Bucket(inputs.Key(quarter)).AddRange(_quarterTriangles[quarter]);
             }
-            if (_capTriangles.Count > 0)
-            {
-                _bucketKeys.Add(CutCapKey);
-                if (_bucketTriangles.Count < _bucketKeys.Count) _bucketTriangles.Add(new List<int>());
-                _bucketTriangles[_bucketKeys.Count - 1].Clear();
-                _bucketTriangles[_bucketKeys.Count - 1].AddRange(_capTriangles);
-            }
+            if (_capTriangles.Count > 0) Bucket(CutCapKey).AddRange(_capTriangles);
             bool marker = _markerTriangles.Count > 0;
             int count = _bucketKeys.Count + (marker ? 1 : 0);
             var materials = new Material[count];
@@ -1353,10 +1766,11 @@ namespace CastleArchitect.DualGrid
         private CellShape DrawnShape(VertexAddress vertex)
         {
             // A column (story 040) is a stone pier: drawn as wall, from the first solid below up to the block it holds.
-            CellShape shape = _state.IsColumn(vertex) ? CellShape.Wall : _state.Classify(vertex);
+            CellShape shape = ShapeOf(vertex);
+            if (shape == CellShape.Column) shape = CellShape.Wall;
             // Story 017: a block over a gatehouse passage joins it as one gate block (a walkway over the passage).
             return vertex.Level > 0 && shape != CellShape.Keep &&
-                _state.Classify(new VertexAddress(vertex.VertexIndex, 0)) == CellShape.Gatehouse ? CellShape.Gatehouse : shape;
+                ShapeOf(new VertexAddress(vertex.VertexIndex, 0)) == CellShape.Gatehouse ? CellShape.Gatehouse : shape;
         }
 
         // The material of a (shape, colour index) key, made once from the palette's building material.
@@ -1378,16 +1792,23 @@ namespace CastleArchitect.DualGrid
             else
             {
                 var shape = (CellShape)(key >> 8);
-                int colorIndex = key & 0xFF;
                 if (shape == CellShape.Keep) return _materials[key] = _keepMaterial;
-                DualShapeLook look = shape == CellShape.House ? _look.House :
-                    shape == CellShape.Tower ? _look.Tower : shape == CellShape.Gatehouse ? _look.Gatehouse : _look.Wall;
-                Color plaster = CastleVisualStyle.Palette.Color(CastleVisualStyle.Palette.Plaster[
-                    colorIndex % CastleVisualStyle.Palette.Plaster.Length]);
-                material = Tinted(shape + " " + colorIndex, Color.Lerp(look.Color, plaster, look.ColorTint));
+                string part = key >> 8 > CapShape ? "Tower " + (TowerCap)((key >> 8) - CapShape) : shape.ToString();
+                material = Tinted(part + " " + (key & 0xFF), ShapeColor(key));
             }
             _materials.Add(key, material);
             return material;
+        }
+
+        // The colour of a (shape or cap, colour index) key.
+        private Color ShapeColor(int key)
+        {
+            var shape = (CellShape)(key >> 8);
+            var cap = (TowerCap)((key >> 8) - CapShape);
+            DualShapeLook look = cap == TowerCap.Crown ? _look.TowerCrown : cap == TowerCap.Cone ? _look.TowerCone : shape == CellShape.House ? _look.House :
+                shape == CellShape.Tower ? _look.Tower : shape == CellShape.Gatehouse ? _look.Gatehouse : _look.Wall;
+            Color plaster = CastleVisualStyle.Palette.Color(CastleVisualStyle.Palette.Plaster[(key & 0xFF) % CastleVisualStyle.Palette.Plaster.Length]);
+            return Color.Lerp(look.Color, plaster, look.ColorTint);
         }
 
         private Material Tinted(string name, Color color) =>

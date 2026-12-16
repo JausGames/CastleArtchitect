@@ -69,6 +69,9 @@ namespace CastleArchitect.Building
         private readonly HashSet<int> _water = new HashSet<int>();
         private Dictionary<int, Drawbridge> _bridges = new Dictionary<int, Drawbridge>();
         private Dictionary<int, Drawbridge> _siegeBridges;
+        // Story 045: the caps standing when the wave began, by the block they stand on. Kept as long as the drawbridges: no cap switches and
+        // none appears on a stump until the castle is restored, Build returns, or the player builds in Review.
+        private Dictionary<VertexAddress, TowerCap> _siegeCaps;
         private readonly HashSet<int> _brokenBridges = new HashSet<int>();
         private readonly HashSet<int> _forgottenBridges = new HashSet<int>(); // broken in a siege now over: to be redrawn
         private int[] _borderDistances;
@@ -249,6 +252,16 @@ namespace CastleArchitect.Building
         /// </summary>
         public AccessMap Access => _access;
 
+        /// <summary>
+        /// The cap on a block (story 045): <see cref="TowerCapRule"/>, except from <see cref="BeginSiege"/> until the castle is restored,
+        /// Build returns, or the player builds in Review. Until then it is the cap that stood there when the wave began, gone with its block.
+        /// </summary>
+        public TowerCap TowerCapAt(VertexAddress block)
+        {
+            if (_siegeCaps == null) return TowerCapRule.Compute(this, block);
+            return _blocks.ContainsKey(block) && _siegeCaps.TryGetValue(block, out TowerCap cap) ? cap : TowerCap.None;
+        }
+
         /// <summary>The derived stairs standing now (story 020), one per point.</summary>
         public IReadOnlyCollection<AccessStair> Stairs => _stairs.Values;
 
@@ -347,6 +360,13 @@ namespace CastleArchitect.Building
             _brokenStairs.Clear();
             _siegeBridges = new Dictionary<int, Drawbridge>(_bridges);
             _brokenBridges.Clear();
+            var caps = new Dictionary<VertexAddress, TowerCap>();
+            foreach (VertexAddress block in _blocks.Keys)
+            {
+                TowerCap cap = TowerCapAt(block);
+                if (cap != TowerCap.None) caps.Add(block, cap);
+            }
+            _siegeCaps = caps;
         }
 
         /// <summary>
@@ -380,6 +400,7 @@ namespace CastleArchitect.Building
         private void ForgetBridges()
         {
             _siegeBridges = null;
+            _siegeCaps = null;
             _forgottenBridges.UnionWith(_brokenBridges);
             _brokenBridges.Clear();
         }
@@ -772,6 +793,8 @@ namespace CastleArchitect.Building
                     for (int level = change.Vertex.Level - 1; level <= change.Vertex.Level + 1; level++)
                         if (level >= 0 && level < LevelCap) cells.Add(new DualCellAddress(quad, level));
             }
+
+            if (_siegeColumns == null) _siegeCaps = null; // an edit in Review: the player is building again
 
             // Before the water: a column that goes in this step must not refuse it. Water holds nothing up.
             if (command.Changes.Length > 0) RefreshColumns(cells);

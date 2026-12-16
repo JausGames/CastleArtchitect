@@ -24,7 +24,7 @@ namespace CastleArchitect.Siege
         // its damage, nor it theirs. Empty for everything else.
         private readonly Dictionary<VertexAddress, (float Fraction, BlockRecord Record, CellShape Derived)> _remaining =
             new Dictionary<VertexAddress, (float, BlockRecord, CellShape)>();
-        private readonly HashSet<VertexAddress> _breaches = new HashSet<VertexAddress>();
+        private readonly Dictionary<VertexAddress, CellShape> _breaches = new Dictionary<VertexAddress, CellShape>(); // with what stood there
         private VertexAddress _keepVertex;
         private float _keepFraction = 1f;
         private int _keepStoreys = 1;
@@ -39,7 +39,10 @@ namespace CastleArchitect.Siege
         public event Action KeepDestroyed;
 
         /// <summary>Ground-level vertices where a block or gate was destroyed and not yet rebuilt. These are the visible breaches.</summary>
-        public IReadOnlyCollection<VertexAddress> Breaches => _breaches;
+        public IReadOnlyCollection<VertexAddress> Breaches => _breaches.Keys;
+
+        /// <summary>Whether a vertex is the breach of a fallen tower (story 045).</summary>
+        public bool IsFallenTower(VertexAddress vertex) => _breaches.TryGetValue(vertex, out CellShape shape) && shape == CellShape.Tower;
 
         /// <summary>Every vertex whose look differs from undamaged: damaged blocks, breaches, and the keep.</summary>
         public IEnumerable<VertexAddress> AffectedVertices
@@ -47,7 +50,7 @@ namespace CastleArchitect.Siege
             get
             {
                 foreach (VertexAddress vertex in _remaining.Keys) yield return vertex;
-                foreach (VertexAddress vertex in _breaches) yield return vertex;
+                foreach (VertexAddress vertex in _breaches.Keys) yield return vertex;
                 yield return _castle.KeepVertex;
             }
         }
@@ -105,7 +108,7 @@ namespace CastleArchitect.Siege
 
         /// <summary>The damage look of a vertex: a breach if it was destroyed, otherwise by remaining health.</summary>
         public DamageTier TierAt(VertexAddress vertex) =>
-            _breaches.Contains(vertex) ? DamageTier.Breach : _settings.TierOf(FractionAt(vertex));
+            _breaches.ContainsKey(vertex) ? DamageTier.Breach : _settings.TierOf(FractionAt(vertex));
 
         /// <summary>
         /// Hit the thing an enemy is attacking at grid vertex <paramref name="vertexIndex"/>: the keep if it stands there,
@@ -186,7 +189,7 @@ namespace CastleArchitect.Siege
             _castle.CollapseUnsupported(); // blocks that lost what held them up fall too, repeating until stable
             // The castle edits above cleared entries through OnCellsChanged; the breach is recorded after them.
             // A fallen drawbridge is no breach: it lies on the water, and nothing can be rebuilt there.
-            if (vertex.Level == 0 && shape != CellShape.Drawbridge) _breaches.Add(vertex);
+            if (vertex.Level == 0 && shape != CellShape.Drawbridge) _breaches[vertex] = shape;
             HealthChanged?.Invoke(vertex);
             VertexDestroyed?.Invoke(vertex);
         }
@@ -208,7 +211,7 @@ namespace CastleArchitect.Siege
         public void ResetAll()
         {
             var changed = new List<VertexAddress>(_remaining.Keys);
-            changed.AddRange(_breaches);
+            changed.AddRange(_breaches.Keys);
             changed.Add(_castle.KeepVertex);
             _remaining.Clear();
             _breaches.Clear();
@@ -242,7 +245,7 @@ namespace CastleArchitect.Siege
                             _castle.IsColumn(vertex) || VertexClassifier.IsGateway(_castle.Classify(vertex)));
                     if (!same) cleared = _remaining.Remove(vertex);
                 }
-                if (_breaches.Contains(vertex) &&
+                if (_breaches.ContainsKey(vertex) &&
                     (_castle.Contains(vertex) || _castle.IsStair(vertex) || VertexClassifier.IsGateway(_castle.Classify(vertex)) ||
                         (vertex.Level == 0 && _castle.IsWater(vertex.VertexIndex)))) // dug away (story 029)
                     cleared |= _breaches.Remove(vertex);

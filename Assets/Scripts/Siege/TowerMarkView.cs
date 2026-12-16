@@ -1,3 +1,5 @@
+using CastleArchitect.Building;
+using CastleArchitect.DualGrid;
 using UnityEngine;
 using CastleArchitect.View;
 
@@ -19,6 +21,7 @@ namespace CastleArchitect.Siege
         private readonly GameObject _root;
         private int _kills;
         private float _sootAngle;
+        private (TowerShape Shape, float Top, int Kills, float SootAngle)? _drawn; // what the marks on an octagon tower were drawn for (story 045)
 
         /// <summary>Create the (empty) mark holder for the tower on grid point <paramref name="vertexIndex"/>, under <paramref name="parent"/>.</summary>
         public TowerMarkView(Transform parent, int vertexIndex, SiegeLookSettings.MarkLook look, Material gold, Material soot)
@@ -56,11 +59,74 @@ namespace CastleArchitect.Siege
         }
 
         /// <summary>
-        /// Rebuild the marks on a tower whose shaft stands at <paramref name="axis"/> (grid space, ground level) with the
+        /// Rebuild the marks on an octagon tower (story 045) whose point lies at the height <paramref name="ground"/> and whose highest block ends
+        /// at <paramref name="top"/> (grid space). The notches are octagon bands round the bare shaft. The crown band runs round the ring of a
+        /// crown, or round the shaft right under the eave of a cone. The soot lies on the crenels that face the first shot, or on those sides of
+        /// the eave; on a stump without a cap, on the edge of its top. Does nothing when all of that is as it was drawn.
+        /// </summary>
+        public void Redraw(TowerShape shape, float ground, float top, float blockHeight)
+        {
+            var now = (shape, top, _kills, _sootAngle);
+            if (_drawn.HasValue && _drawn.Value.Equals(now)) return;
+            _drawn = now;
+            foreach (Transform child in _root.transform) Object.Destroy(child.gameObject);
+            TowerShaft shaft = shape.Shaft;
+            _root.transform.localPosition = new Vector3(shaft.Centre.x, ground, shaft.Centre.y);
+            top -= ground;
+            float turn = -shaft.Turn * Mathf.Rad2Deg;
+            void Band(string name, float apothem, float middle, float height)
+            {
+                GameObject band = CastleVisualStyle.Octagon(_root.transform, name, Vector3.up * middle, new Vector3(apothem, height, apothem), _gold);
+                band.transform.localRotation = Quaternion.Euler(0f, turn, 0f);
+            }
+
+            if (_kills > _look.notch_cap)
+            {
+                float height = _look.crown_height * blockHeight, standsOut = shaft.Apothem * (_look.crown_radius_over_shaft - 1f);
+                if (shape.Cap == TowerCap.Crown) Band("Crown band", shape.CapApothem + standsOut, top + shape.CapRise * 0.5f, height);
+                else Band("Crown band", shaft.Apothem + standsOut, top - height * 0.5f, height);
+            }
+            else
+            {
+                // As below, from where the bare shaft starts.
+                float height = _look.notch_height * blockHeight, first = shape.ShaftStart + _look.notch_first_lift * blockHeight;
+                float pitch = _look.notch_spacing * blockHeight;
+                if (_look.notch_cap > 1) pitch = Mathf.Min(pitch, (top - first - height) / (_look.notch_cap - 1));
+                for (int i = 0; i < _kills; i++)
+                    Band("Kill notch " + i, shaft.Apothem * _look.notch_radius_over_shaft, first + i * pitch + height * 0.5f, height);
+            }
+
+            bool crenels = shape.Cap == TowerCap.Crown, eave = shape.Cap == TowerCap.Cone;
+            float depth = _look.soot_eave_depth * blockHeight, edge = eave ? shape.EaveHeight : depth;
+            Vector3 size = crenels ? shape.CrenelSize * _look.soot_grow : new Vector3(depth * _look.soot_grow, edge * _look.soot_grow,
+                2f * shape.CapApothem * Mathf.Tan(Mathf.PI / TowerShaft.Sides));
+            float distance = crenels ? shape.CrenelDistance : shape.CapApothem - depth * 0.5f;
+            float middleOfSoot = top + (eave ? edge * 0.5f : -edge * 0.5f);
+            if (crenels)
+            {
+                // The lower bevel of the cover lies under the floor, or the crenel's foot would show beside it.
+                float over = shape.CrenelSize.y * (1f + _look.soot_grow) * 0.5f;
+                size.y = over / (1f - CastleVisualStyle.BevelFraction);
+                middleOfSoot = top + shape.CapRise + over - size.y * 0.5f;
+            }
+            int facing = shaft.SideToward(new Vector2(Mathf.Cos(_sootAngle), Mathf.Sin(_sootAngle)));
+            for (int offset = -(_look.soot_merlon_count - 1) / 2; offset <= _look.soot_merlon_count / 2; offset++)
+            {
+                Vector2 outward = shaft.Normal(facing + offset) * distance;
+                GameObject cover = CastleVisualStyle.Box(_root.transform, crenels ? "Crenel soot" : "Eave soot",
+                    new Vector3(outward.x, middleOfSoot, outward.y), size, _soot, true);
+                cover.transform.localRotation = Quaternion.Euler(0f, turn - 360f * (facing + offset) / TowerShaft.Sides, 0f);
+            }
+            CastleArchitect.View.GradeExempt.Assign(_root); // marks keep their colour in Lose (art bible 2.5)
+        }
+
+        /// <summary>
+        /// Rebuild the marks on a procedurally drawn tower whose shaft stands at <paramref name="axis"/> (grid space, ground level) with the
         /// given shaft diameter, <paramref name="blocks"/> blocks tall, each <paramref name="blockHeight"/> high.
         /// </summary>
         public void Redraw(Vector3 axis, float shaftDiameter, int blocks, float blockHeight)
         {
+            _drawn = null;
             foreach (Transform child in _root.transform) Object.Destroy(child.gameObject);
             _root.transform.localPosition = axis;
             float top = blocks * blockHeight;

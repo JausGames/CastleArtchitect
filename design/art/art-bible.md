@@ -333,7 +333,24 @@ Values approved by the owner: one-block walls in story 042, every height in stor
 | Battered base | Slope with a rounded ledge ending just below the middle groove, corner bevel down the outer corner, sharp foot; ledge and bevel narrow with the run on squashed cells | Groove stays open, and narrow runs read like the slope |
 | Piece size when stretched | Bevels keep their modelled size; only the part between them stretches | A wide stair and a narrow one get the same edge |
 
-Houses, towers, gatehouse and keep each get their own sheet just before that type is modelled.
+### 8.5 Tower modelling sheet (story 045)
+Shaft, foot, caps and colour approved by the owner on 2026-12-15. Sizes stay adjustable in `tools/asset-pipeline/blender/tower_pieces.py`.
+
+| Item | Value | Why |
+|---|---|---|
+| Plan | Regular octagon, one column per grid point, about as wide as the cell area it stands on | The owner chose it over a shaft that follows the grid, which looked skewed (§3.2) |
+| Walls and houses beside it | Narrow into the octagon through a plain strip without courses | Closes the gap between the irregular grid and the regular tower |
+| Top and underside bevel | 0.05 units, two facets | Same as the walls (§8.4) |
+| Upright corners | Bevel strip 0.05 wide | The eight corners stay readable |
+| Grooves | 0.05 wide, 0.006 deep, in line with the wall courses | As deep as a wall groove looks on the board |
+| Battered foot | Eight-sided skirt that follows the octagon; none toward water or a gateway | The foot that followed the grid stuck out as loose fins |
+| Crown | Ring 0.06 wider than the shaft, one crenel per side; on towers a wall-walk door opens into | Wider cap (§3.2); shows where defenders can get in |
+| Cone | Eave 0.06 wider than the shaft, bevelled eave, rounded tip; on every other tower | Wider cap (§3.2) |
+| Colour | Terracotta (§4.1) for shaft, crown and cone | Towers stand out from the walls; Kiln Stone was compared and not chosen |
+| Triangles | Up to 400 per complete cap (crown 396, cone 220) | Same limit as a full-height wall module |
+| Gatehouse plinth | The foot piece, in the plinth's own height and colour, open toward the passage | One shape for every tower base |
+
+Houses, gatehouse and keep each get their own sheet just before that type is modelled.
 
 ## 9. Reference Direction
 

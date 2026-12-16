@@ -24,12 +24,12 @@ namespace CastleArchitect.DualGrid.Editor
     /// Writes <c>validation.log</c> in the evidence folder and throws if a check failed.
     /// An open edge is a welded edge used by one triangle that no other edge covers; an edge split by a collinear vertex of a
     /// neighbour (a T-junction) is sealed in space and counted separately, not exempted.
-    /// The checks of story 044 (crenels, live updates of details and flares, the dumps of commit 2154d5d, timings) are in
-    /// <c>WallSeamValidation.Details.cs</c>.
+    /// The checks of story 044 (crenels, live updates of details and flares, the dumps of commit c4f2b1b, timings) are in
+    /// <c>WallSeamValidation.Details.cs</c>, those of story 045 (tower shafts) in <c>WallSeamValidation.Towers.cs</c>.
     /// </summary>
     public static partial class WallSeamValidation
     {
-        private const string Folder = "production/qa/evidence/story-044-bevelled-wall-details";
+        private const string Folder = "production/qa/evidence/story-045-bevelled-towers";
         private const string ReferencePath = "production/qa/evidence/story-042-bevelled-wall-proof/procedural-reference-f0af10c.txt";
         private const float WeldDistance = 1e-4f;
         private static readonly int[] StackHeights = { 2, 3, 6 };
@@ -196,7 +196,7 @@ namespace CastleArchitect.DualGrid.Editor
             _failures = 0;
             Directory.CreateDirectory(Folder);
             File.WriteAllText(Folder + "/validation.log", "RESULT FAIL: the run stopped before its end");
-            Log.AppendLine("Story 044 slice 1 wall details (with the wall seam checks of stories 042 and 043): WallSeamValidation.Run() " + DateTime.Now.ToString("yyyy-MM-dd HH:mm"));
+            Log.AppendLine("Story 045 slice 1 tower shafts (with the wall checks of stories 042 to 044): WallSeamValidation.Run() " + DateTime.Now.ToString("yyyy-MM-dd HH:mm"));
             var set = AssetDatabase.LoadAssetAtPath<DualWallModuleSet>(SetPath);
             set.InvalidateCache(); // a re-import in an open editor keeps the references, so the cache could hold the old pieces
             Check("the wall module set is complete and authored walls are on", true, set.IsUsable);
@@ -215,6 +215,7 @@ namespace CastleArchitect.DualGrid.Editor
                 CheckMissingPiece(set);
                 CheckProceduralReference(set);
                 CheckDetails(set);
+                CheckTowers(set);
                 MeasureRings(set);
             }
             finally
@@ -241,6 +242,20 @@ namespace CastleArchitect.DualGrid.Editor
         {
             public int Triangles, Degenerate, Open, TJunctions, SameDirection, NonManifold;
             public string FirstOpen = "", FirstSame = "";
+            public readonly List<(Vector3 From, Vector3 To)> Doubled = new List<(Vector3, Vector3)>(); // same-direction and non-manifold edges
+
+            // The doubled edges that do not lie on a doubled edge of `baseline`. Where two solids touch along a line the procedural faces
+            // double one long edge and the pieces several short ones on the same line, so counting edges would compare unlike things.
+            public List<(Vector3 From, Vector3 To)> DoubledBeyond(SeamReport baseline)
+            {
+                bool On(Vector3 p, (Vector3 From, Vector3 To) edge)
+                {
+                    Vector3 along = edge.To - edge.From;
+                    return (edge.From + along * Mathf.Clamp01(Vector3.Dot(p - edge.From, along) / along.sqrMagnitude) - p).magnitude < WeldDistance * 2f;
+                }
+                return Doubled.Where(edge => !baseline.Doubled.Any(old => On(edge.From, old) && On(edge.To, old))).ToList();
+            }
+
             public override string ToString() =>
                 $"{Triangles} triangles, open edges {Open}, T-junction edges (sealed in space) {TJunctions}, same-direction edges {SameDirection}, non-manifold edges {NonManifold}, degenerate triangles {Degenerate}" +
                 (Open > 0 ? "; first open: " + FirstOpen : "") + (FirstSame.Length > 0 ? "; first same-direction edge: " + FirstSame : "");
@@ -299,6 +314,7 @@ namespace CastleArchitect.DualGrid.Editor
                 }
                 directed.TryGetValue((edge.Key.Item2, edge.Key.Item1), out int back);
                 if (edge.Value + back > 2) report.NonManifold++;
+                if (edge.Value > 1 || edge.Value + back > 2) report.Doubled.Add((positions[edge.Key.Item1], positions[edge.Key.Item2]));
                 if (back == 0) boundary.Add((edge.Key.Item1, edge.Key.Item2));
             }
 
@@ -340,11 +356,51 @@ namespace CastleArchitect.DualGrid.Editor
             return report;
         }
 
+        // The cell meshes without the gate markers: a marker is a slab with no underside that lies against the castle, so its open foot is
+        // no seam of the castle. It hid behind the foot edges of the procedural walls beside it, which happen to have the same ends.
+        // The tower columns of story 045 belong to the castle, without the crenels of their crowns: those stand with an open foot in the ring,
+        // as the walls' crenels do, and CheckTowerCaps finds each foot inside it. The caller destroys `copies`.
+        private static List<KeyValuePair<string, Mesh>> CastleMeshes(DualCastleView view, DualWallModuleSet set, out List<Mesh> copies)
+        {
+            copies = new List<Mesh>();
+            var cells = new List<KeyValuePair<string, Mesh>>();
+            foreach ((string name, Mesh mesh, string[] materials) in DrawnCells(view))
+            {
+                int marker = Array.IndexOf(materials, "Dual Gate marker");
+                Mesh castle = mesh;
+                if (marker >= 0)
+                {
+                    castle = UnityEngine.Object.Instantiate(mesh);
+                    castle.SetTriangles(Array.Empty<int>(), marker);
+                    copies.Add(castle);
+                }
+                cells.Add(new KeyValuePair<string, Mesh>(name, castle));
+            }
+            foreach ((int point, GameObject child, Mesh mesh) in PointObjects(view, "_towers"))
+            {
+                copies.Add(WithoutCaps(child, mesh, set, true));
+                cells.Add(new KeyValuePair<string, Mesh>("tower " + point, copies[copies.Count - 1]));
+            }
+            return cells;
+        }
+
+        // The cells of a bound view with the names of their materials, one per sub-mesh.
+        private static IEnumerable<(string Name, Mesh Mesh, string[] Materials)> DrawnCells(DualCastleView view)
+        {
+            var table = (IDictionary)typeof(DualCastleView).GetField("_cells", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(view);
+            foreach (DictionaryEntry entry in table)
+            {
+                Type type = entry.Value.GetType();
+                yield return (entry.Key.ToString(), (Mesh)type.GetField("Mesh").GetValue(entry.Value),
+                    ((Renderer)type.GetField("Renderer").GetValue(entry.Value)).sharedMaterials.Select(material => material.name).ToArray());
+            }
+        }
+
         private static SeamReport SeamsOf(Sample sample, DualWallModuleSet set, out int authoredTriangles)
         {
             DualCastleView view = BindView(sample, set);
-            List<KeyValuePair<string, Mesh>> cells = CellMeshes(view);
-            SeamReport report = Weld(cells);
+            SeamReport report = Weld(CastleMeshes(view, set, out List<Mesh> copies));
+            foreach (Mesh copy in copies) UnityEngine.Object.DestroyImmediate(copy);
             authoredTriangles = report.Triangles;
             Release(view);
             return report;
@@ -416,16 +472,19 @@ namespace CastleArchitect.DualGrid.Editor
         {
             SeamReport procedural = SeamsOf(sample, null, out int proceduralTriangles);
             SeamReport authored = SeamsOf(sample, set, out int authoredTriangles);
-            // The procedural baseline may have open edges of its own (a gate marker is a slab with no underside); authored walls add none.
+            // Authored walls add no open edge to those the procedural baseline may have.
             if (procedural.Open > 0) Log.AppendLine($"FINDING {sample.Name}: the procedural baseline has {procedural.Open} open edges, first {procedural.FirstOpen}; authored first {authored.FirstOpen}");
             Check(sample.Name + ": authored walls add no open edge beyond the procedural baseline (baseline " + procedural.Open + ")", true, authored.Open <= procedural.Open);
-            Check(sample.Name + ": authored walls add no flipped or doubled face beyond the procedural baseline", true,
-                authored.SameDirection + authored.NonManifold <= procedural.SameDirection + procedural.NonManifold);
+            List<(Vector3 From, Vector3 To)> doubled = authored.DoubledBeyond(procedural);
+            Check($"{sample.Name}: flipped or doubled edges of authored walls that are not doubled in the procedural baseline (of {authored.Doubled.Count}, baseline {procedural.Doubled.Count})", 0, doubled.Count);
+            if (doubled.Count > 0) Log.AppendLine("  first: " + doubled[0].From.ToString("F3") + " - " + doubled[0].To.ToString("F3"));
             // AC-1: the wall and pier quarters of the drawn cells that the real selection leaves procedural.
             DualCastleView counted = BindView(sample, set);
             (int walls, int fallback, int onAir) = counted.CountWallQuarters();
+            (int towers, int towerFallback) = counted.CountTowerBlocks();
             Release(counted);
             Check($"{sample.Name}: wall and pier quarters that stayed procedural (of {walls}, {onAir} on air)", 0, fallback);
+            if (towers > 0) Check($"{sample.Name}: tower blocks that stayed procedural (of {towers})", 0, towerFallback);
             Log.AppendLine($"INFO {sample.Name}: procedural {procedural}; authored {authored}; triangles {proceduralTriangles} -> {authoredTriangles}");
             return (walls, onAir);
         }
@@ -546,9 +605,10 @@ namespace CastleArchitect.DualGrid.Editor
         private static List<VertexEdit> All2(params List<VertexEdit>[] lists) => lists.SelectMany(l => l).ToList();
 
         private static void LiveCases(string label, DualWallModuleSet set, List<VertexEdit> build, List<VertexEdit> place,
-            VertexAddress remove, List<VertexEdit> whileCut)
+            VertexAddress remove, List<VertexEdit> whileCut, Func<int, int> terrain = null)
         {
-            Sample sample = LiveSample("live-" + label, _ => build);
+            Sample sample = LiveSample("live-" + label, _ => build, terrain);
+            sample.Castle.SetBatter(GameBatter());
             DualCastleView live = BindView(sample, set);
             sample.Castle.ApplyEdits(place);
             CompareLive(label + ": place", live, sample, set);
@@ -613,9 +673,9 @@ namespace CastleArchitect.DualGrid.Editor
             if (different.Count > 0) Log.AppendLine("  differing: " + string.Join(", ", different.Take(8)));
         }
 
-        private static Sample LiveSample(string name, Func<VertexCastleState, List<VertexEdit>> build)
+        private static Sample LiveSample(string name, Func<VertexCastleState, List<VertexEdit>> build, Func<int, int> terrain = null)
         {
-            GridData grid = SquareGrid(false, null);
+            GridData grid = SquareGrid(false, terrain);
             var castle = new VertexCastleState(grid, new QuadTopology(grid), new BuildSettings(), KeepId, V(0, 10));
             castle.ApplyEdits(build(castle));
             return new Sample { Name = name, Grid = grid, Castle = castle };
@@ -778,12 +838,34 @@ namespace CastleArchitect.DualGrid.Editor
         /// Build the Siege preview scene as saved, without regenerating it as <c>SiegePreviewBuild.BuildPreviewPlayer</c> does, into
         /// <c>Builds/SiegePreview</c> for the story's screenshots.
         /// </summary>
-        public static void BuildSiegePlayer()
+        public static void BuildSiegePlayer() => BuildSiegePlayer("Builds/SiegePreview/SiegePreview.exe");
+
+        /// <summary>As <see cref="BuildSiegePlayer()"/> with authored walls off, into <c>Builds/SiegePreviewWallsOff</c>, for the comparison screenshot.</summary>
+        public static void BuildSiegePlayerWallsOff()
+        {
+            var serialized = new SerializedObject(AssetDatabase.LoadAssetAtPath<DualWallModuleSet>(SetPath));
+            SerializedProperty authored = serialized.FindProperty("_useAuthoredWall");
+            bool before = authored.boolValue;
+            void Use(bool value)
+            {
+                authored.boolValue = value;
+                serialized.ApplyModifiedPropertiesWithoutUndo();
+                AssetDatabase.SaveAssets();
+            }
+            try
+            {
+                Use(false);
+                BuildSiegePlayer("Builds/SiegePreviewWallsOff/SiegePreview.exe");
+            }
+            finally { Use(before); }
+        }
+
+        private static void BuildSiegePlayer(string path)
         {
             var options = new BuildPlayerOptions
             {
                 scenes = new[] { "Assets/Scripts/Siege/SiegePreview.unity" },
-                locationPathName = "Builds/SiegePreview/SiegePreview.exe",
+                locationPathName = path,
                 target = BuildTarget.StandaloneWindows64,
                 options = BuildOptions.None
             };

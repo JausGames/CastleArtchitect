@@ -22,6 +22,44 @@ namespace CastleArchitect.DualGrid
     /// </summary>
     public static class DualCellMeshBuilder
     {
+        // Where a neck ends on the line from the tower's point (0) to the edge midpoint (1): deep inside the octagon, never seen.
+        private const float NeckEnd = 0.02f;
+
+        // How far a raised neck's underside rises there, in world units: just enough that it does not lie on the block under the tower.
+        private const float NeckRise = 0.005f;
+
+        /// <summary>
+        /// The tower quarters of a cell and the necks that join walls and houses to them (story 045). A tower is an octagon column that
+        /// <see cref="DualCastleView"/> draws round its point, so the cell leaves its quarter empty apart from necks. A neck is the half of
+        /// the tower's quarter next to one occupied neighbour: the triangle from their shared half-midline almost to the tower's point, in the
+        /// neighbour's material and height, which ends inside the octagon. Neck bit <c>2 * q + s</c> belongs to tower quarter q; s is 0
+        /// for the neck from its next neighbour and 1 for the one from its previous neighbour.
+        /// </summary>
+        public struct TowerQuarters
+        {
+            /// <summary>Bit q set when quarter q holds no block the cell draws: a tower drawn as a column, or only necks.</summary>
+            public int Quarters;
+
+            /// <summary>The necks of this level.</summary>
+            public int Necks;
+
+            /// <summary>The neck goes on in the level above, so it has no roof.</summary>
+            public int NecksAbove;
+
+            /// <summary>The neck goes on in the level below, so it has no underside.</summary>
+            public int NecksBelow;
+
+            /// <summary>The neighbour stands on other ground, so its top can be level with the tower's: the neck's roof dips toward its end.</summary>
+            public int Dipped;
+
+            /// <summary>The tower stands on a block here: the neck's underside rises toward its end, so it does not lie on that block's top.</summary>
+            public int Raised;
+
+            /// <summary>Whether two cells have the same towers and necks.</summary>
+            public bool Equals(TowerQuarters other) => Quarters == other.Quarters && Necks == other.Necks && NecksAbove == other.NecksAbove &&
+                NecksBelow == other.NecksBelow && Dipped == other.Dipped && Raised == other.Raised;
+        }
+
         /// <summary>
         /// Append the cell's faces to <paramref name="vertices"/> and <paramref name="triangles"/> on flat ground, with four
         /// unshared vertices per face.
@@ -69,9 +107,12 @@ namespace CastleArchitect.DualGrid
         /// When not null, receives the triangles of the procedural roofs in place of <paramref name="quarterTriangles"/>, so a
         /// view can give them their own material (the cut cap of story 025).
         /// </param>
+        /// <param name="towers">Quarters of <paramref name="mask"/> that are drawn elsewhere as tower columns, and their necks (story 045).</param>
+        /// <param name="neckDip">How far a dipped neck's roof falls at the neck's end, in world units.</param>
         public static void Build(Vector2[] corners, DualCellMask mask, int borderSides, float levelHeight, int level,
             float[] groundHeights, List<Vector3> vertices, List<int>[] quarterTriangles, DualWallModuleSet modules,
-            int wallQuarters, List<Vector3> normals, List<int> roofTriangles = null, int aboveWalls = 0, int belowWalls = 0)
+            int wallQuarters, List<Vector3> normals, List<int> roofTriangles = null, int aboveWalls = 0, int belowWalls = 0,
+            TowerQuarters towers = default, float neckDip = 0f)
         {
             bool authoredOn = modules != null && modules.IsUsable;
             float Bottom(int quarter) => (groundHeights != null ? groundHeights[quarter] : 0f) + level * levelHeight;
@@ -91,6 +132,14 @@ namespace CastleArchitect.DualGrid
                 triangles.Add(start); triangles.Add(start + 2); triangles.Add(start + 3);
             }
 
+            void Triangle(List<int> triangles, Vector3 a, Vector3 b, Vector3 c)
+            {
+                int start = vertices.Count;
+                vertices.Add(a); vertices.Add(b); vertices.Add(c);
+                if (normals != null) for (int i = 0; i < 3; i++) normals.Add(Vector3.zero);
+                triangles.Add(start); triangles.Add(start + 1); triangles.Add(start + 2);
+            }
+
             // A vertical face along a quarter's counter-clockwise boundary edge a -> b, from y0 up to y1.
             void Wall(int quarter, Vector2 a, Vector2 b, float y0, float y1) =>
                 Face(quarterTriangles[quarter], Point(a, y0), Point(a, y1), Point(b, y1), Point(b, y0));
@@ -99,6 +148,14 @@ namespace CastleArchitect.DualGrid
             void Side(int quarter, int other, Vector2 a, Vector2 b, bool authored)
             {
                 float bottom = Bottom(quarter), top = bottom + levelHeight;
+                // Story 045: a neck carries on from here, or no tower stands beside this side at its height.
+                int neck = 1 << (other * 2 + (quarter == (other + 1) % 4 ? 0 : 1));
+                if ((towers.Necks & neck) != 0) return;
+                if ((towers.Quarters >> other & 1) != 0)
+                {
+                    Wall(quarter, a, b, bottom, top);
+                    return;
+                }
                 if (!DualCellMask.Has(mask.Here, other))
                 {
                     if (!authored) Wall(quarter, a, b, bottom, top); // an authored module closes this side itself
@@ -108,6 +165,46 @@ namespace CastleArchitect.DualGrid
                 float otherBottom = Bottom(other), otherTop = otherBottom + levelHeight;
                 if (top > otherTop) Wall(quarter, a, b, otherTop, top);
                 if (bottom < otherBottom) Wall(quarter, a, b, bottom, otherBottom);
+            }
+
+            // Story 045: the necks of a tower quarter, each a prism on the triangle of an edge midpoint, the centre and the neck's end, a
+            // point on the quad edge near the tower's corner, so that necks from opposite sides do not touch.
+            void Necks(int tower)
+            {
+                int both = towers.Necks >> (tower * 2) & 3, above = towers.NecksAbove >> (tower * 2) & 3, below = towers.NecksBelow >> (tower * 2) & 3;
+                int next = (tower + 1) % 4, previous = (tower + 3) % 4;
+                Vector2 corner = QuadMath.UnitCorner(tower), centre = QuadMath.UnitCentre;
+                Vector2 End(int side) => Vector2.Lerp(corner, QuadMath.UnitEdgeMidpoint(side == 0 ? tower : previous), NeckEnd);
+                // The heights at a neck's end: an open roof dips there and an open underside rises where the tower stands on a block.
+                float Roof(int side) => Bottom(side == 0 ? next : previous) + levelHeight - (((towers.Dipped >> (tower * 2) & ~above) >> side & 1) != 0 ? neckDip : 0f);
+                float Underside(int side) => Bottom(side == 0 ? next : previous) + (((towers.Raised >> (tower * 2) & ~below) >> side & 1) != 0 ? NeckRise : 0f);
+
+                // Two necks at one height fill the quarter together: a third prism closes the wedge between them, and no face stands inside.
+                bool joined = both == 3 && Bottom(next) == Bottom(previous);
+                for (int side = 0; side < 2; side++)
+                {
+                    if ((both >> side & 1) == 0) continue;
+                    int owner = side == 0 ? next : previous, edge = side == 0 ? tower : previous;
+                    float bottom = Bottom(owner), top = bottom + levelHeight;
+                    Vector2 middle = QuadMath.UnitEdgeMidpoint(edge), end = End(side);
+                    // Counter-clockwise from above: the neck's end, then these two.
+                    Vector2 first = side == 0 ? middle : centre, second = side == 0 ? centre : middle;
+                    List<int> triangles = quarterTriangles[owner];
+                    bool border = Border(borderSides, edge);
+                    if ((above >> side & 1) == 0) Triangle(roofTriangles ?? triangles, Point(end, Roof(side)), Point(second, top), Point(first, top));
+                    if ((below >> side & 1) == 0) Triangle(triangles, Point(end, Underside(side)), Point(first, bottom), Point(second, bottom));
+                    // The sides from the end to `first` and from `second` back to it: one on the quad edge, one facing the open.
+                    if (side == 0 ? border : !joined)
+                        Face(triangles, Point(end, Underside(side)), Point(end, Roof(side)), Point(first, top), Point(first, bottom));
+                    if (side == 0 ? !joined : border)
+                        Face(triangles, Point(second, bottom), Point(second, top), Point(end, Roof(side)), Point(end, Underside(side)));
+                }
+                if (!joined) return;
+                List<int> wedge = quarterTriangles[next];
+                float foot = Bottom(next), head = foot + levelHeight;
+                if (above != 3) Triangle(roofTriangles ?? wedge, Point(End(0), Roof(0)), Point(End(1), Roof(1)), Point(centre, head));
+                if (below != 3) Triangle(wedge, Point(End(0), Underside(0)), Point(centre, foot), Point(End(1), Underside(1)));
+                Face(wedge, Point(End(1), Underside(1)), Point(End(1), Roof(1)), Point(End(0), Roof(0)), Point(End(0), Underside(0)));
             }
 
             // Story 042: each wall quarter takes a bottom and a top piece chosen from its neighbours; -1 stays procedural.
@@ -122,6 +219,8 @@ namespace CastleArchitect.DualGrid
             for (int quarter = 0; quarter < 4; quarter++)
             {
                 if (!DualCellMask.Has(mask.Here, quarter)) continue;
+                if ((towers.Necks >> (quarter * 2) & 3) != 0) Necks(quarter);
+                if ((towers.Quarters >> quarter & 1) != 0) continue;
                 float bottom = Bottom(quarter), top = bottom + levelHeight;
                 int next = (quarter + 1) % 4, previous = (quarter + 3) % 4;
                 Vector2 corner = QuadMath.UnitCorner(quarter);

@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 715324aae3a32054d85b9c4894328d19, type: 3}
+  m_Name: TowerPieces
+  m_EditorClassIdentifier: Assembly-CSharp::CastleArchitect.DualGrid.DualTowerPieceSet
+  _slots:
+  - Piece: 0
+    Mesh: {fileID: -3156884771654745571, guid: 7b2e81113378b7b41a5a15221bc9e785, type: 3}
+  - Piece: 1
+    Mesh: {fileID: -1258177514824039886, guid: 158452ccbfe475040baa0559e33c59ce, type: 3}
+  - Piece: 2
+    Mesh: {fileID: 3192678541962230018, guid: c242e352386fda94eb3b6521524f837d, type: 3}
+  - Piece: 3
+    Mesh: {fileID: 7686691004785430319, guid: c900ec93ca004c94f841ff8dc418e5a6, type: 3}
+  - Piece: 4
+    Mesh: {fileID: 2946047872815960347, guid: 169d142880865d74f9421954966d4ccd, type: 3}
+  - Piece: 5
+    Mesh: {fileID: 5579084936027870618, guid: 9e1b4d9d6c38c15488d3faf0b1535f39, type: 3}
+  - Piece: 6
+    Mesh: {fileID: 5461023255425729524, guid: 0ec6753014008fd4a91548d5e7f274c8, type: 3}
+  - Piece: 7
+    Mesh: {fileID: 6988841760347216483, guid: 4746aa6879efa054381515a92c218f25, type: 3}
+  _crenel: {fileID: 8759490946027972709, guid: f764cfdfe0abda44db2d85f5792e885e, type: 3}
+  _capTriangleBudget: 400
+  _triangleBudget: 200
+  _bevelShare: 0.9

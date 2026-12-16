@@ -103,6 +103,12 @@ namespace CastleArchitect.Siege
             public float apron_length;
             /// <summary>Half-angle of the apron's fan, in degrees.</summary>
             public float apron_spread_degrees;
+            /// <summary>Depth of a patch through a side of an octagon tower, half of it outside, as a share of the shaft's apothem (story 045).</summary>
+            public float tower_patch_depth;
+            /// <summary>Width of a patch on an octagon tower, as a share of its side (story 045).</summary>
+            public float tower_patch_width;
+            /// <summary>Distance of the shards from the axis on a cone or a bare top, as a share of its apothem (story 045).</summary>
+            public float tower_shard_distance;
         }
 
         /// <summary>Tower kill notches, crown band and crenel soot (story 012, art bible 4.3 and 6). Heights are in blocks; "shaft" is the tower column's diameter.</summary>
@@ -137,6 +143,8 @@ namespace CastleArchitect.Siege
             public float soot_lift;
             /// <summary>Size of the soot over a crenel, as a multiple.</summary>
             public float soot_grow;
+            /// <summary>How far the soot on a cone's eave reaches in from its edge, in blocks (story 045).</summary>
+            public float soot_eave_depth;
             /// <summary>How far the soot colour is taken from Recess toward black (0 to 1).</summary>
             public float soot_darkness;
         }
