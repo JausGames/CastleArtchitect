@@ -86,6 +86,9 @@ namespace CastleArchitect.Building
         /// <summary>The material of the cutaway's flat caps; available once the scene has started.</summary>
         public Material CutCapMaterial => _castleView.CutCapMaterial;
 
+        /// <summary>Set the look-only portcullis pose and whether Test freezes gateway membership (story 046).</summary>
+        public void SetGateLook(bool raised, bool freezeGateways) => _castleView.SetGateLook(raised, freezeGateways);
+
         /// <summary>How high the roof stands over the top of a block that carries one (<see cref="DualCastleView.TryGetRoofRise"/>).</summary>
         public bool TryGetRoofRise(VertexAddress block, out float rise) => _castleView.TryGetRoofRise(block, out rise);
 
@@ -94,6 +97,15 @@ namespace CastleArchitect.Building
 
         /// <summary>The shape of an octagon tower (<see cref="DualCastleView.TryGetTowerShape"/>).</summary>
         public bool TryGetTowerShape(VertexAddress top, out TowerShape shape) => _castleView.TryGetTowerShape(top, out shape);
+
+        /// <summary>The actual authored gateway frame used for surface damage.</summary>
+        public bool TryGetGatewayFrame(int vertex, out DualCastleView.GatewayFrame frame) => _castleView.TryGetGatewayFrame(vertex, out frame);
+
+        /// <summary>Whether neighbouring damage would be buried in an authored gate's stone.</summary>
+        public bool ContainsGatewayStone(Vector3 point) => _castleView.ContainsGatewayStone(point);
+
+        /// <summary>The current authored gateway surface in grid coordinates, or null.</summary>
+        public Mesh GatewaySurface(int vertex) => _castleView.GatewaySurface(vertex);
 
         /// <summary>The bare octagon of a tower that fell (<see cref="DualCastleView.TryGetFallenTowerShape"/>).</summary>
         public bool TryGetFallenTowerShape(int vertex, out TowerShape shape) => _castleView.TryGetFallenTowerShape(vertex, out shape);

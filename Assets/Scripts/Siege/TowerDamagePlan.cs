@@ -48,6 +48,7 @@ namespace CastleArchitect.Siege
         private readonly SiegeLookSettings.DamageLook _look;
         private readonly float _blockHeight, _waterDepth;
         private readonly Func<VertexAddress, bool> _hasRoof;
+        private readonly Func<Vector3, bool> _additionalSolid;
         private readonly Vector2[] _corners = new Vector2[4];
         private readonly List<Part> _parts = new List<Part>();
         private VertexAddress _block;
@@ -56,7 +57,8 @@ namespace CastleArchitect.Siege
         private readonly HashSet<int> _quads = new HashSet<int>(); // round the tower's point and round its neighbours: nothing falls further
 
         /// <summary>Plan marks on the towers of <paramref name="castle"/>. <paramref name="hasRoof"/> tells which blocks carry a roof.</summary>
-        internal TowerDamagePlan(VertexCastleState castle, GridData grid, SiegeLookSettings look, float blockHeight, Func<VertexAddress, bool> hasRoof)
+        internal TowerDamagePlan(VertexCastleState castle, GridData grid, SiegeLookSettings look, float blockHeight, Func<VertexAddress, bool> hasRoof,
+            Func<Vector3, bool> additionalSolid = null)
         {
             _castle = castle;
             _grid = grid;
@@ -64,6 +66,7 @@ namespace CastleArchitect.Siege
             _waterDepth = look.Moat.water_depth;
             _blockHeight = blockHeight;
             _hasRoof = hasRoof;
+            _additionalSolid = additionalSolid;
         }
 
         /// <summary>The marks of <paramref name="block"/>, a block of <paramref name="tower"/> or the place where that tower stood, hit from <paramref name="from"/>.</summary>
@@ -146,7 +149,15 @@ namespace CastleArchitect.Siege
             Vector2 normal = _tower.Shaft.Normal(side), along = new Vector2(-normal.y, normal.x) * (width * 0.5f);
             Vector2 front = _tower.Shaft.Centre + normal * (_tower.Shaft.Apothem + depth);
             for (int at = -1; at <= 1; at++)
-                if (!Look(front + along * at, _bottom + height, out _, out bool inside) && inside) return false;
+            {
+                Vector2 place = front + along * at;
+                if (_additionalSolid != null && _additionalSolid(new Vector3(place.x, _bottom + height, place.y))) return false;
+                Vector2 patchFace = _tower.Shaft.Centre + normal * (_tower.Shaft.Apothem + depth * 0.5f) + along * at;
+                Vector2 rimFace = _tower.Shaft.Centre + normal * (_tower.Shaft.Apothem + depth * _look.rim_depth_fraction * 0.5f) + along * at;
+                if (_additionalSolid != null && (_additionalSolid(new Vector3(patchFace.x, _bottom + height, patchFace.y)) ||
+                    _additionalSolid(new Vector3(rimFace.x, _bottom + height, rimFace.y)))) return false;
+                if (!Look(place, _bottom + height, out _, out bool inside) && inside) return false;
+            }
             return true;
         }
 

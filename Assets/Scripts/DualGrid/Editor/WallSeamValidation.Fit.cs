@@ -92,12 +92,12 @@ namespace CastleArchitect.DualGrid.Editor
                         Vector2 middle = FootMiddle(frame), normal = shaft.NormalToward(middle - shaft.Centre), along = new Vector2(-normal.y, normal.x);
                         used.Add(shaft.SideToward(middle - shaft.Centre));
                         float half = frame.Corners.Max(corner => Mathf.Abs(Vector2.Dot(new Vector2(corner.x, corner.z) - shaft.Centre, along)));
-                        if (half * 2f > shaft.SideLength * look.TowerDoorSideShare + WeldDistance) wide++;
+                        if (!FitDoorWidth(half, shaft.SideLength, look.TowerDoorSideShare)) wide++;
                         narrowest = Mathf.Min(narrowest, shaft.SideLength);
                         thinnest = Mathf.Min(thinnest, half - shaft.SideLength * look.TowerDoorWidth * 0.5f);
                         // Somebody who steps out of the door stands on the walkway: right before the frame lies its floor.
                         float reach = frame.Corners.Max(corner => Vector2.Dot(new Vector2(corner.x, corner.z) - shaft.Centre, normal));
-                        if (TopOf(cells, shaft.Centre + normal * reach) < frame.Bottom - WeldDistance) hanging++;
+                        if (!FitDoorFloor(TopOf(cells, shaft.Centre + normal * reach), frame.Bottom)) hanging++;
                     }
                 }
                 if (used.Count > 1) several++;
@@ -181,18 +181,10 @@ namespace CastleArchitect.DualGrid.Editor
                     SeamReport seams = Weld(new List<KeyValuePair<string, Mesh>> { new KeyValuePair<string, Mesh>("plinth", mesh) });
                     if (own.Length == 0 || seams.Open + seams.SameDirection + seams.NonManifold > 0) unsound++;
                     Vector3[] corners = mesh.vertices;
-                    if (Mathf.Abs(corners.Min(v => v.y) - ground) > WeldDistance || Mathf.Abs(corners.Max(v => v.y) - ground - height) > WeldDistance) offLevel++;
+                    if (!FitPlinthLevel(corners, ground, height)) offLevel++;
                     // A side stands out as far as the others, or not at all; only one whose foot would come before the opening may be missing.
-                    bool regular = true;
-                    for (int side = 0; side < TowerShaft.Sides; side++)
-                    {
-                        Vector2 normal = shaft.Normal(side);
-                        float reach = shaft.Apothem * look.TowerFlareScale, furthest = corners.Max(v => Vector2.Dot(new Vector2(v.x, v.z) - shaft.Centre, normal));
-                        bool clear = Enumerable.Range(-perEdge, 2 * perEdge + 1).All(step => Mathf.Abs(Vector2.Dot(shaft.Centre + normal * reach +
-                            new Vector2(-normal.y, normal.x) * (reach * Mathf.Tan(Mathf.PI / TowerShaft.Sides) * step / perEdge) - (start + end) * 0.5f, along)) > opening);
-                        if (!clear) missing++;
-                        regular &= clear ? Mathf.Abs(furthest - reach) < WeldDistance : furthest < shaft.Apothem;
-                    }
+                    bool regular = FitPlinthSides(corners, shaft, look.TowerFlareScale, (start + end) * 0.5f, along, opening, out int absent);
+                    missing += absent;
                     if (!regular) uneven++;
                     bool inside = false;
                     for (int i = 0; i < corners.Length; i++)
@@ -200,7 +192,7 @@ namespace CastleArchitect.DualGrid.Editor
                         {
                             Vector3 p = Vector3.Lerp(corners[i], corners[i % 3 == 2 ? i - 2 : i + 1], (float)s / perEdge);
                             Vector2 from = new Vector2(p.x, p.z) - (start + end) * 0.5f;
-                            if (Mathf.Abs(Vector2.Dot(from, across)) >= depth || Mathf.Abs(Vector2.Dot(from, along)) >= opening - WeldDistance) continue;
+                            if (!FitPointInPassage(from, across, along, depth, opening)) continue;
                             inside = true;
                             deepest = Mathf.Max(deepest, (opening - Mathf.Abs(Vector2.Dot(from, along))) / opening);
                         }
@@ -326,20 +318,16 @@ namespace CastleArchitect.DualGrid.Editor
                             bool band = part.name.StartsWith("Crown");
                             float around = band && crown ? capOut : shaft.Apothem;
                             // Each side lies a little outside the side of the tower it goes round: neither sunk in nor floating.
-                            bool hugs = Enumerable.Range(0, TowerShaft.Sides).All(side =>
-                            {
-                                float past = corners.Max(v => Out(v, side)) - around;
-                                return past > WeldDistance && past < shaft.Apothem * 0.15f;
-                            });
+                            bool hugs = FitMarkHugs(corners, shaft, around);
                             if (band)
                             {
-                                bool onPlace = crown ? bottom > top && high < cap.Top : high < top + WeldDistance && bottom > ground + shape.ShaftStart;
+                                bool onPlace = FitBandHeight(crown, bottom, high, top, cap.Top, ground + shape.ShaftStart);
                                 if (!hugs || !onPlace) looseBand++;
                             }
                             else
                             {
                                 if (!hugs) looseNotch++;
-                                if (bottom < ground + shape.ShaftStart || high > top) buried++;
+                                if (!FitNotchHeight(bottom, high, ground + shape.ShaftStart, top)) buried++;
                             }
                         }
                         // Three neighbouring sides, the middle one toward the first shot, each dark over its crenel or its piece of eave.
@@ -347,11 +335,7 @@ namespace CastleArchitect.DualGrid.Editor
                         bool placed = soot.Select(each => each.Side).OrderBy(side => side).SequenceEqual(
                             Enumerable.Range(-half, marks.soot_merlon_count).Select(offset => (offset + TowerShaft.Sides) % TowerShaft.Sides).OrderBy(side => side));
                         foreach (var each in soot)
-                            placed &= crown
-                                ? each.Low < shape.CrenelDistance - shape.CrenelSize.x * 0.5f && each.High > shape.CrenelDistance + shape.CrenelSize.x * 0.5f &&
-                                    each.Top > cap.Top + shape.CrenelSize.y &&
-                                    each.Bottom + (each.Top - each.Bottom) * CastleArchitect.View.CastleVisualStyle.BevelFraction < cap.Top + WeldDistance && each.Width > shape.CrenelSize.z
-                                : each.Low < capOut && each.High > capOut && each.High < capOut + 0.02f && each.Bottom < top && each.Top > top + shape.EaveHeight;
+                            placed &= FitSoot(crown, each.Low, each.High, each.Bottom, each.Top, each.Width, shape, cap.Top, capOut, top);
                         if (!placed) looseSoot++;
                         UnityEngine.Object.DestroyImmediate(root);
                     }
@@ -364,8 +348,8 @@ namespace CastleArchitect.DualGrid.Editor
                         Vector3 from = shape.FiringOffset(toward, shot);
                         var flat = new Vector2(from.x, from.z);
                         float past = Enumerable.Range(0, TowerShaft.Sides).Max(side => Vector2.Dot(flat, shaft.Normal(side))) - capOut;
-                        if (past < shot - WeldDistance || Vector2.Angle(flat, toward) > 0.1f) blockedShots++;
-                        if (crown ? Mathf.Abs(from.y - shape.CapRise - look.CrenelHeight * block) > WeldDistance : from.y < 0f || from.y > shape.EaveHeight) offTop++;
+                        if (!FitShotClear(past, shot, flat, toward)) blockedShots++;
+                        if (!FitShotHeight(crown, from.y, shape.CapRise, look.CrenelHeight * block, shape.EaveHeight)) offTop++;
                     }
                 }
                 Release(view);

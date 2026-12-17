@@ -42,16 +42,18 @@ namespace CastleArchitect.Siege
             public readonly Pose Pose;
             public readonly DamageTier Tier;
             public readonly bool Rims;
+            public readonly Vector2 RaisedHinge;
 
-            public Drawn(Drawbridge bridge, Pose pose, DamageTier tier, bool rims)
+            public Drawn(Drawbridge bridge, Pose pose, DamageTier tier, bool rims, Vector2 raisedHinge = default)
             {
                 Bridge = bridge;
                 Pose = pose;
                 Tier = tier;
                 Rims = rims;
+                RaisedHinge = raisedHinge;
             }
 
-            public bool Same(Drawn other) => Bridge.Equals(other.Bridge) && Pose == other.Pose && Tier == other.Tier && Rims == other.Rims;
+            public bool Same(Drawn other) => Bridge.Equals(other.Bridge) && Pose == other.Pose && Tier == other.Tier && Rims == other.Rims && RaisedHinge == other.RaisedHinge;
         }
 
         private SiegeDirector _director;
@@ -93,7 +95,8 @@ namespace CastleArchitect.Siege
             bool test = _director.Phases.Current == GamePhase.Test;
             foreach (Drawbridge bridge in _castle.Drawbridges)
                 _wanted.Add(bridge.Water, new Drawn(bridge, _castle.DrawbridgesRaised ? Pose.Raised : Pose.Lowered,
-                    _director.Health.TierAt(new VertexAddress(bridge.Water, 0)), test));
+                    _director.Health.TierAt(new VertexAddress(bridge.Water, 0)), test,
+                    _castle.DrawbridgesRaised ? RaisedHingeOf(bridge) : default));
             foreach (Drawbridge bridge in _castle.BrokenDrawbridges)
                 _wanted.Add(bridge.Water, new Drawn(bridge, Pose.Fallen, DamageTier.Breach, false));
 
@@ -106,6 +109,19 @@ namespace CastleArchitect.Siege
             }
             foreach (KeyValuePair<int, Drawn> bridge in _wanted)
                 if (!_bridges.ContainsKey(bridge.Key)) _bridges.Add(bridge.Key, (bridge.Value, Draw(bridge.Value)));
+        }
+
+        private Vector2 RaisedHingeOf(Drawbridge bridge)
+        {
+            IReadOnlyList<Vector2> points = _grid.Data.Vertices;
+            Vector2 water = points[bridge.Water], bank = (points[bridge.Gate] + water) * 0.5f;
+            Vector2 along = ((points[bridge.FarBank] + water) * 0.5f - bank).normalized;
+            float shortest = float.PositiveInfinity;
+            foreach (int next in _castle.Topology.GetVertexNeighbors(bridge.Water))
+                shortest = Mathf.Min(shortest, Vector2.Distance(water, points[next]));
+            Vector2 hinge = bank + along * (Thickness * 0.5f);
+            return _director.Placement.TryGetGatewayFrame(bridge.Gate, out DualCastleView.GatewayFrame frame)
+                ? RaisedGatewayHinge(hinge, along, shortest * WidthOfEdge, frame) : hinge;
         }
 
         // The deck turns about its gate end: +z runs along it to the far bank, +y is the side walked on.
@@ -125,7 +141,7 @@ namespace CastleArchitect.Siege
             var root = new GameObject("Drawbridge " + look.Bridge.Water + " " + look.Pose);
             root.transform.SetParent(_grid.transform, false);
             // A raised deck stands on its hinge at the water's edge, clear of the gate; a lowered one rests on both banks.
-            Vector2 hinge = look.Pose == Pose.Raised ? gateBank + along * (Thickness * 0.5f) : gateBank - along * BankOverlap;
+            Vector2 hinge = look.Pose == Pose.Raised ? look.RaisedHinge : gateBank - along * BankOverlap;
             root.transform.localPosition = new Vector3(hinge.x, ground, hinge.y);
             root.transform.localRotation = Quaternion.LookRotation(new Vector3(along.x, 0f, along.y)) *
                 Quaternion.Euler(look.Pose == Pose.Raised ? -RaisedDegrees : 0f, 0f, 0f);
@@ -157,6 +173,21 @@ namespace CastleArchitect.Siege
                     CastleVisualStyle.CrackRim(_director.Look.Damage.rim_emission_intensity), true));
             }
             return root;
+        }
+
+        /// <summary>Move only an authored gate's raised deck attachment beyond its front stone/ring and the deck's back thickness.</summary>
+        public static Vector2 RaisedGatewayHinge(Vector2 hinge, Vector2 along, float width, DualCastleView.GatewayFrame frame)
+        {
+            Vector2 across = new Vector2(-along.y, along.x);
+            float facing = Vector2.Dot(along, frame.Outward);
+            Vector2 faceNormal = frame.Outward * (facing < 0f ? -1f : 1f);
+            facing = Mathf.Abs(facing);
+            if (facing <= 1e-4f) return hinge;
+            // The ring projects 0.03; allow the complete iron band's back face, not just the plank centre.
+            float required = frame.Depth + 0.03f + (Thickness + BandThickness) * 0.5f + 0.01f;
+            float nearest = Vector2.Dot(hinge - frame.Centre, faceNormal) -
+                Mathf.Abs(Vector2.Dot(across, faceNormal)) * (width + 0.02f) * 0.5f;
+            return hinge + along * Mathf.Max(0f, (required - nearest) / facing);
         }
 
         private static void AddBand(Transform deck, float width, float at, float turn)

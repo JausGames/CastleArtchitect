@@ -64,7 +64,18 @@ The MVP items of the brief, in its build order (stories 001–013), then the bri
 | 043 | Bevelled walls at every height: stacks, overhangs, piers | Visual/Feel | Complete | N/A |
 | 044 | Bevelled wall details: crenels, stairs, tower doors, battered bases | Visual/Feel | Complete | N/A |
 | 045 | Bevelled towers with crowns and cones | Visual/Feel | Complete | N/A |
+| 046 | Bevelled gatehouse and gates | Visual/Feel | Complete | N/A |
+| 047 | Bevelled houses | Visual/Feel | Ready | N/A |
+| 048 | House styles: plaster, stone base, timber framing | Visual/Feel | Ready | N/A |
+| 049 | Bevelled keep | Visual/Feel | Ready | N/A |
 
+
+## Later upgrades
+
+Ideas the owner wants to keep, not planned as stories yet.
+
+- **Overhanging house storeys** (2026-12-17, from story 048): timber-framed storeys step out about 0.04 units over the storey below, on beam ends. Needs roofs, corners and the joins beside walls and towers adjusted.
+- **A keep of several grid points** (2026-12-17, from story 049): a truly large keep. Changes placement, enemy paths, growth and saves, so it needs a rules story first.
 
 ## Re-plan decisions (story 039, 2026-12-05)
 

@@ -43,8 +43,9 @@ namespace CastleArchitect.Building.Editor
         {
             Log.Clear();
             _failures = 0;
-            Directory.CreateDirectory(Path.GetDirectoryName(LogPath));
-            File.WriteAllText(LogPath, "RESULT FAIL: the run stopped before its end"); // replaced below; a check that throws leaves it
+            string output = OutputPath();
+            Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(output)));
+            File.WriteAllText(output, "RESULT FAIL: the run stopped before its end"); // replaced below; a check that throws leaves it
             Log.AppendLine("Story 020 wall-walk access: AccessValidation.Run() " + DateTime.Now.ToString("yyyy-MM-dd HH:mm"));
             bool logging = UnityEngine.Debug.unityLogger.logEnabled;
             try
@@ -65,9 +66,16 @@ namespace CastleArchitect.Building.Editor
                 EditorUtility.UnloadUnusedAssetsImmediate();        // the meshes and materials of the released views
             }
             Log.AppendLine(_failures == 0 ? "RESULT PASS" : "RESULT FAIL: " + _failures + " check(s)");
-            File.WriteAllText(LogPath, Log.ToString());
+            File.WriteAllText(output, Log.ToString());
             UnityEngine.Debug.Log(Log.ToString());
-            if (_failures > 0) throw new InvalidOperationException("Wall-walk access validation failed, see " + LogPath);
+            if (_failures > 0) throw new InvalidOperationException("Wall-walk access validation failed, see " + output);
+        }
+
+        private static string OutputPath()
+        {
+            string[] args = Environment.GetCommandLineArgs();
+            int index = Array.IndexOf(args, "-validationPath");
+            return index >= 0 && index + 1 < args.Length ? args[index + 1] : LogPath;
         }
 
         private static void Check(string what, object expected, object actual)

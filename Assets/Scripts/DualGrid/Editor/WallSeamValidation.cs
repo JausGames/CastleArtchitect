@@ -194,8 +194,9 @@ namespace CastleArchitect.DualGrid.Editor
         {
             Log.Clear();
             _failures = 0;
-            Directory.CreateDirectory(Folder);
-            File.WriteAllText(Folder + "/validation.log", "RESULT FAIL: the run stopped before its end");
+            string output = OptionalArgument("-validationPath") ?? Folder + "/validation.log";
+            Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(output)));
+            File.WriteAllText(output, "RESULT FAIL: the run stopped before its end");
             Log.AppendLine("Story 045 slice 1 tower shafts (with the wall checks of stories 042 to 044): WallSeamValidation.Run() " + DateTime.Now.ToString("yyyy-MM-dd HH:mm"));
             var set = AssetDatabase.LoadAssetAtPath<DualWallModuleSet>(SetPath);
             set.InvalidateCache(); // a re-import in an open editor keeps the references, so the cache could hold the old pieces
@@ -224,9 +225,9 @@ namespace CastleArchitect.DualGrid.Editor
                 EditorUtility.UnloadUnusedAssetsImmediate();
             }
             Log.AppendLine(_failures == 0 ? "RESULT PASS" : "RESULT FAIL: " + _failures + " check(s)");
-            File.WriteAllText(Folder + "/validation.log", Log.ToString());
+            File.WriteAllText(output, Log.ToString());
             UnityEngine.Debug.Log(Log.ToString());
-            if (_failures > 0) throw new InvalidOperationException("Wall seam validation failed, see " + Folder + "/validation.log");
+            if (_failures > 0) throw new InvalidOperationException("Wall seam validation failed, see " + output);
         }
 
         private static void Check(string what, object expected, object actual)

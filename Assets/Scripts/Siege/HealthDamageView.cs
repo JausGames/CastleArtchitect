@@ -19,6 +19,8 @@ namespace CastleArchitect.Siege
     public sealed class HealthDamageView : MonoBehaviour
     {
         private const string RimsName = "Rims";
+        private const string RingScarName = "Gateway ring scar";
+        private readonly Dictionary<VertexAddress, List<Mesh>> _surfaceMeshes = new Dictionary<VertexAddress, List<Mesh>>();
         // Pennant sizes: fractions of the keep's shortest edge (width) or of one block height (height), centre heights above the keep top.
         private const float PennantPoleWidth = 0.05f;
         private const float PennantFlagLength = 0.32f;
@@ -80,6 +82,8 @@ namespace CastleArchitect.Siege
 
         private void OnDestroy()
         {
+            foreach (List<Mesh> meshes in _surfaceMeshes.Values) foreach (Mesh mesh in meshes) Destroy(mesh);
+            _surfaceMeshes.Clear();
             if (_health == null) return;
             _health.HealthChanged -= OnHealthChanged;
             _cutaway.Changed -= OnCutawayChanged;
@@ -132,15 +136,66 @@ namespace CastleArchitect.Siege
         private List<TowerDamagePlan.Part> PlanNow(VertexAddress vertex, DamageTier tier, Vector2 from)
         {
             BlockPlacementController placement = _director.Placement;
+            if (vertex.Level == 0 && tier != DamageTier.Breach && placement.TryGetGatewayFrame(vertex.VertexIndex, out DualCastleView.GatewayFrame gate))
+                return GatewayPatches(gate, _grid.Data.Vertices[vertex.VertexIndex], tier, from);
             bool tower = tier == DamageTier.Breach
                 ? _health.IsFallenTower(vertex) & placement.TryGetFallenTowerShape(vertex.VertexIndex, out TowerShape shape)
                 : placement.TryGetTowerShape(vertex, out shape);
             if (!tower) return null;
             return new TowerDamagePlan(placement.VertexState, _grid.Data, _director.Look, placement.BlockHeight,
-                block => placement.TryGetRoofRise(block, out _)).Compute(vertex, shape, tier, from);
+                block => placement.TryGetRoofRise(block, out _), placement.ContainsGatewayStone).Compute(vertex, shape, tier, from);
         }
 
         // The side of a point nothing struck (staged damage): pseudo-random, but always the same.
+        // Patches lie on the two solid piers, clear of the arch moulding and the half-height course. They turn with the fitted
+        // gateway rather than with the cardinal board axes. Breaches keep the existing grounded rubble path.
+        private List<TowerDamagePlan.Part> GatewayPatches(DualCastleView.GatewayFrame gate, Vector2 point, DamageTier tier, Vector2 from)
+        {
+            var parts = new List<TowerDamagePlan.Part>();
+            // Towers swallow the outside halves of a gatehouse's piers. Keep the mark on the inner flat strip just beyond
+            // the 0.07 arch moulding, rather than centring it on the whole pier where the tower can occlude it.
+            const float RingClearance = 0.075f;
+            float width = Mathf.Min(gate.Height * _look.patch_width, 0.06f, gate.Reach - gate.Radius - RingClearance - 0.05f);
+            if (width <= 0f)
+            {
+                // A narrow gate can have no exposed flat pier once ring and edge bevel are reserved. Keep damage on the
+                // authored ring facets instead of silently drawing an empty mark or reducing it to an unreadable sliver.
+                float size = Mathf.Min(0.05f, gate.RingWidth);
+                float scarHeight = tier == DamageTier.Crack ? Mathf.Max(size, Mathf.Min(gate.Spring * 0.5f, gate.Height * _look.crack_patch_height)) : size;
+                foreach (int face in new[] { -1, 1 })
+                    foreach (int side in new[] { -1, 1 })
+                    {
+                        Vector2 flat = gate.Centre - point + gate.Along * (side * (gate.Radius + gate.RingWidth * 0.5f)) + gate.Outward * (face * gate.Depth);
+                        parts.Add(new TowerDamagePlan.Part(RingScarName, new Vector3(flat.x, gate.Spring * 0.65f, flat.y),
+                            new Vector3(size, scarHeight, 0f), Quaternion.LookRotation(new Vector3(face * gate.Outward.x, 0f, face * gate.Outward.y)), TowerDamagePlan.Stone.Core));
+                    }
+                return parts;
+            }
+            float depth = gate.Height * _look.patch_depth;
+            float tall = gate.Height * (tier == DamageTier.Crack ? _look.crack_patch_height : _look.chip_patch_height);
+            tall = Mathf.Min(tall, gate.Height * 0.22f);
+            float outwardSign = Vector2.Dot(from, gate.Outward) >= 0f ? 1f : -1f;
+            for (int face = 0; face < (tier == DamageTier.Crack ? 2 : 1); face++)
+                for (int side = -1; side <= 1; side += 2)
+                {
+                    float normalSign = face == 0 ? outwardSign : -outwardSign;
+                    float across = gate.Radius + RingClearance + width * 0.5f;
+                    Vector2 flat = gate.Centre - point + gate.Along * (side * across) + gate.Outward * (normalSign * gate.Depth);
+                    Vector3 position = new Vector3(flat.x, gate.Height * 0.73f, flat.y);
+                    Quaternion rotation = Quaternion.LookRotation(new Vector3(gate.Outward.x, 0f, gate.Outward.y), Vector3.up);
+                    parts.Add(new TowerDamagePlan.Part("Gateway Kiln Core patch", position, new Vector3(width, tall, depth), rotation, TowerDamagePlan.Stone.Core));
+                    if (tier == DamageTier.Crack)
+                    {
+                        // The generic damage border can be taller than a short gate pier. Bound the complete rim, not just its
+                        // core patch, to the flat stone below the modelled roof bevel and outside the jamb bevel.
+                        float rimWidth = Mathf.Min(width + depth, 2f * Mathf.Min(across - gate.Radius - RingClearance, gate.Reach - 0.05f - across));
+                        float rimHeight = Mathf.Min(tall + depth, 2f * (gate.Height - 0.05f - position.y));
+                        parts.Add(new TowerDamagePlan.Part("Gateway crack rim", position, new Vector3(rimWidth, rimHeight, depth * _look.rim_depth_fraction), rotation, TowerDamagePlan.Stone.Rim));
+                    }
+                }
+            return parts;
+        }
+
         private static Vector2 GuessedSide(VertexAddress vertex)
         {
             float guess = CastleVisualStyle.EdgeVariant(vertex.VertexIndex, 99, vertex.Level, 360) * Mathf.Deg2Rad;
@@ -149,6 +204,18 @@ namespace CastleArchitect.Siege
 
         private bool IsBatteredNow(VertexAddress vertex) =>
             vertex.Level == 0 && _director.Placement.VertexState.IsBattered(vertex.VertexIndex);
+
+        /// <summary>Retain the actual generated mark state in deterministic gateway evidence captures.</summary>
+        public string DescribeGatewayDamage(int point)
+        {
+            var address = new VertexAddress(point, 0);
+            string result = $"tier={_health.TierAt(address)} fraction={_health.FractionAt(address):F3}";
+            if (!_marks.TryGetValue(address, out GameObject mark)) return result + "; no mark object";
+            result += $"; active={mark.activeInHierarchy} origin={mark.transform.localPosition}";
+            foreach (MeshRenderer renderer in mark.GetComponentsInChildren<MeshRenderer>(true))
+                result += $"; {renderer.name} active={renderer.gameObject.activeInHierarchy} enabled={renderer.enabled} bounds={renderer.bounds} colour={renderer.sharedMaterial.color}";
+            return result;
+        }
 
         private float RoofRiseNow(VertexAddress vertex) =>
             _director.Placement.TryGetRoofRise(vertex, out float rise) ? rise : 0f;
@@ -215,6 +282,11 @@ namespace CastleArchitect.Siege
 
         private void Refresh(VertexAddress vertex)
         {
+            if (_surfaceMeshes.TryGetValue(vertex, out List<Mesh> surfaces))
+            {
+                foreach (Mesh mesh in surfaces) Destroy(mesh);
+                _surfaceMeshes.Remove(vertex);
+            }
             if (vertex.Equals(_director.Placement.VertexState.KeepVertex)) UpdatePennant(vertex);
             if (_marks.TryGetValue(vertex, out GameObject old))
             {
@@ -250,7 +322,7 @@ namespace CastleArchitect.Siege
             float angle = Mathf.Atan2(from.y, from.x) * Mathf.Rad2Deg;
             int face = FaceOf(from);
 
-            if (plan != null) DrawPlan(mark.transform, plan);
+            if (plan != null) DrawPlan(mark.transform, plan, vertex);
             else if (tier == DamageTier.Breach) DrawBreach(mark.transform, vertex, shortest, height, angle);
             else if (tier == DamageTier.Chip)
             {
@@ -282,17 +354,79 @@ namespace CastleArchitect.Siege
             return rims.transform;
         }
 
-        private void DrawPlan(Transform mark, List<TowerDamagePlan.Part> plan)
+        private void DrawPlan(Transform mark, List<TowerDamagePlan.Part> plan, VertexAddress vertex)
         {
             Transform rims = null;
             foreach (TowerDamagePlan.Part part in plan)
             {
+                if (part.Name == RingScarName)
+                {
+                    Mesh source = _director.Placement.GatewaySurface(vertex.VertexIndex);
+                    Mesh scar = GatewayScarMesh(source, mark.localPosition, part);
+                    if (scar.vertexCount == 0) { Destroy(scar); continue; }
+                    var child = new GameObject(RingScarName);
+                    child.transform.SetParent(mark, false);
+                    child.AddComponent<MeshFilter>().sharedMesh = scar;
+                    child.AddComponent<MeshRenderer>().sharedMaterial = CastleVisualStyle.Core;
+                    if (!_surfaceMeshes.TryGetValue(vertex, out List<Mesh> meshes)) _surfaceMeshes.Add(vertex, meshes = new List<Mesh>());
+                    meshes.Add(scar);
+                    continue;
+                }
                 bool rim = part.Stone == TowerDamagePlan.Stone.Rim;
                 if (rim && rims == null) rims = AddRims(mark);
                 Material material = rim ? CastleVisualStyle.CrackRim(_look.rim_emission_intensity)
                     : part.Stone == TowerDamagePlan.Stone.Dark ? CastleVisualStyle.DarkStone : CastleVisualStyle.Core;
                 CastleVisualStyle.Box(rim ? rims : mark, part.Name, part.Position, part.Size, material, true).transform.localRotation = part.Rotation;
             }
+        }
+
+        /// <summary>Clip front-facing stone facets to a damage rectangle, preserving the ring's actual depth profile.</summary>
+        internal static Mesh GatewayScarMesh(Mesh source, Vector3 origin, TowerDamagePlan.Part part)
+        {
+            var vertices = new List<Vector3>();
+            var indices = new List<int>();
+            Vector3 normal = part.Rotation * Vector3.forward;
+            Quaternion inverse = Quaternion.Inverse(part.Rotation);
+            Vector3[] sourceVertices = source.vertices;
+            int[] sourceIndices = source.GetTriangles(2);
+            for (int i = 0; i < sourceIndices.Length; i += 3)
+            {
+                Vector3 a = sourceVertices[sourceIndices[i]], b = sourceVertices[sourceIndices[i + 1]], c = sourceVertices[sourceIndices[i + 2]];
+                if (Vector3.Dot(Vector3.Cross(b - a, c - a).normalized, normal) < 0.15f) continue;
+                var polygon = new List<Vector3> { inverse * (a - origin - part.Position), inverse * (b - origin - part.Position), inverse * (c - origin - part.Position) };
+                // Reject the opposite passage face, and clip in the mark's plane. Its depth is never flattened.
+                polygon = ClipScar(polygon, 2, -0.01f, true);
+                polygon = ClipScar(polygon, 0, -part.Size.x * 0.5f, true);
+                polygon = ClipScar(polygon, 0, part.Size.x * 0.5f, false);
+                polygon = ClipScar(polygon, 1, -part.Size.y * 0.5f, true);
+                polygon = ClipScar(polygon, 1, part.Size.y * 0.5f, false);
+                int first = vertices.Count;
+                foreach (Vector3 p in polygon) vertices.Add(part.Position + part.Rotation * p + normal * 0.001f);
+                for (int j = 1; j + 1 < polygon.Count; j++) { indices.Add(first); indices.Add(first + j); indices.Add(first + j + 1); }
+            }
+            var mesh = new Mesh { name = RingScarName };
+            mesh.SetVertices(vertices);
+            mesh.SetTriangles(indices, 0);
+            mesh.RecalculateNormals();
+            mesh.RecalculateBounds();
+            return mesh;
+        }
+
+        private static List<Vector3> ClipScar(List<Vector3> polygon, int axis, float plane, bool above)
+        {
+            var clipped = new List<Vector3>();
+            if (polygon.Count == 0) return clipped;
+            Vector3 previous = polygon[polygon.Count - 1];
+            bool oldInside = above ? previous[axis] >= plane : previous[axis] <= plane;
+            foreach (Vector3 current in polygon)
+            {
+                bool inside = above ? current[axis] >= plane : current[axis] <= plane;
+                if (inside != oldInside) clipped.Add(Vector3.Lerp(previous, current, (plane - previous[axis]) / (current[axis] - previous[axis])));
+                if (inside) clipped.Add(current);
+                previous = current;
+                oldInside = inside;
+            }
+            return clipped;
         }
 
         // Kiln Core showing through the roof around its highest place over the point: the roof hides the top of the block, where a

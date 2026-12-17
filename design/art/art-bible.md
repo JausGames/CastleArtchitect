@@ -350,7 +350,23 @@ Shaft, foot, caps and colour approved by the owner on 2026-12-15. Sizes stay adj
 | Triangles | Up to 400 per complete cap (crown 396, cone 220) | Same limit as a full-height wall module |
 | Gatehouse plinth | The foot piece, in the plinth's own height and colour, open toward the passage | One shape for every tower base |
 
-Houses, gatehouse and keep each get their own sheet just before that type is modelled.
+### 8.6 Gate modelling sheet (story 046)
+The owner approved the gatehouse stone at look gate 1 and the door, portcullis and plain gates at look gate 2 on 2026-12-16. Settings are in `tools/asset-pipeline/blender/gate_pieces.py` and `DualCastleLook`.
+
+| Item | Value | Why |
+|---|---|---|
+| Stone | Kiln Stone, one-level block with a round arch void | Continues the walls beside the passage (§3.2) |
+| Gatehouse depth | Projects beyond the wall faces; plain gates use wall depth | Keeps the gatehouse silhouette distinct |
+| Bevel | 0.05 units | Same moulded edge as the walls |
+| Arch ring | Continuous front and back moulding, about 0.07 wide and 0.03 proud, down to the ground | Makes the round opening readable |
+| Courses | Aligned with the wall's half-height joint (§8.4) | Stone lines continue beside the gate |
+| Crenels | Reuse the bevelled wall crenel, front and back; none beneath a block above | Continues the wall line and leaves the banner clear |
+| Fitting | Round arch; bevel, ring and grooves keep modelled size while spans adjust | Openings vary on the irregular grid |
+| Door and iron | Three timber planks, two iron bands; gatehouse portcullis bars at least 0.05 thick, hardware `#4A4744` | Approved at look gate 2 |
+| Portcullis pose | Half raised in Build; down in Test and Review; instantaneous change | Visual phase cue; no gate-opening rule |
+| Budgets | At most 1,200 triangles per gatehouse and 800 per plain gate, excluding crenels; at most 15 authored pieces | Story 046 pipeline limits |
+
+Houses and keep each get their own sheet just before that type is modelled.
 
 ## 9. Reference Direction
 

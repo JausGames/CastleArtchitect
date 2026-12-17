@@ -75,6 +75,12 @@ namespace CastleArchitect.DualGrid
         /// <summary>Where the portcullis stands, in the same terms: near the front face, with a gap before the door.</summary>
         [Range(-1f, 1f)] public float PortcullisPosition = 0.7f;
 
+        /// <summary>
+        /// Authored door-to-portcullis centre clearance as a fraction of one level. Unlike <see cref="DoorPosition"/>, which the
+        /// procedural fallback keeps, this is a fixed model-space gap so deep and angled passages do not hide the timber at the rear.
+        /// </summary>
+        [Range(0.12f, 0.4f)] public float AuthoredDoorClearance = 0.15f;
+
         /// <summary>Iron of the portcullis (art bible 4.3 gate hardware, <c>#4A4744</c>).</summary>
         public Color PortcullisColor = CastleVisualStyle.Palette.Color("4A4744");
 
@@ -198,7 +204,7 @@ namespace CastleArchitect.DualGrid
 
         [SerializeField] private DualHouseRoofTuning _roofTuning = new DualHouseRoofTuning();
 
-        [Tooltip("Authored wall modules (story 041) and the towers that go with them (story 045); null draws every wall and tower procedurally.")]
+        [Tooltip("Authored wall modules (story 041), towers (story 045), and gatehouses (story 046); null draws them procedurally.")]
         [SerializeField] private DualWallModuleSet _wallModules;
 
         private sealed class CellObject
@@ -242,10 +248,55 @@ namespace CastleArchitect.DualGrid
         {
             public GameObject Object;
             public Mesh Mesh;
+            public GatewayFrame Frame;
+        }
+
+        /// <summary>The fitted ground-level stone frame, in grid coordinates, for damage and fit checks.</summary>
+        public readonly struct GatewayFrame
+        {
+            public readonly Vector2 Centre, Along, Outward;
+            public readonly float Reach, Depth, Radius, Height, Spring, RingWidth;
+            public GatewayFrame(Vector2 centre, Vector2 along, Vector2 outward, float reach, float depth, float radius, float height,
+                float spring = 0f, float ringWidth = 0.07f)
+            { Centre = centre; Along = along; Outward = outward; Reach = reach; Depth = depth; Radius = radius; Height = height; Spring = spring; RingWidth = ringWidth; }
+        }
+
+        /// <summary>Get the actual authored gateway frame; absent for procedural or destroyed gateways.</summary>
+        public bool TryGetGatewayFrame(int vertex, out GatewayFrame frame)
+        {
+            frame = default;
+            if (_gatePieces == null || !_gatehouses.TryGetValue(vertex, out GatehouseObject gateway)) return false;
+            frame = gateway.Frame;
+            return true;
+        }
+
+        /// <summary>The current authored gateway surface in grid coordinates, for damage attached to its actual facets.</summary>
+        public Mesh GatewaySurface(int vertex) => _gatePieces != null && _gatehouses.TryGetValue(vertex, out GatehouseObject gateway) ? gateway.Mesh : null;
+
+        /// <summary>Whether a grid-local point lies in an authored gateway's stone, for neighbouring damage attachment.</summary>
+        public bool ContainsGatewayStone(Vector3 point)
+        {
+            if (_gatePieces == null) return false;
+            foreach (KeyValuePair<int, GatehouseObject> entry in _gatehouses)
+            {
+                GatewayFrame frame = entry.Value.Frame;
+                Vector2 flat = new Vector2(point.x, point.z) - frame.Centre;
+                float x = Mathf.Abs(Vector2.Dot(flat, frame.Along)), z = Mathf.Abs(Vector2.Dot(flat, frame.Outward));
+                float y = point.y - _state.GroundLevel(entry.Key) * _grid.TerrainLevelHeight;
+                if (y < 0f || y > frame.Height || x > frame.Reach) continue;
+                float spring = _look.ArchSpringHeight * _levelHeight;
+                float radial = y <= spring ? x : Mathf.Sqrt(x * x + (y - spring) * (y - spring));
+                if (radial < frame.Radius) continue;
+                if (z <= frame.Depth || (radial <= frame.Radius + _gatePieces.RingWidth && z <= frame.Depth + 0.03f)) return true;
+            }
+            return false;
         }
 
         private readonly Dictionary<int, GatehouseObject> _gatehouses = new Dictionary<int, GatehouseObject>();
         private readonly HashSet<int> _pendingGatehouses = new HashSet<int>();
+        private readonly HashSet<int> _siegeGateways = new HashSet<int>(); // the classified set frozen only while Test runs
+        private bool _gateBuildLook = true;
+        private bool _gatewaysFrozen;
         // Story 019: the sloped flare round the foot of each battered point, one small mesh per point in the point's own material.
         private readonly Dictionary<int, GatehouseObject> _batters = new Dictionary<int, GatehouseObject>();
         private readonly HashSet<int> _pendingBatters = new HashSet<int>();
@@ -259,6 +310,7 @@ namespace CastleArchitect.DualGrid
         private readonly List<(int Level, TowerPiece Foot, TowerPiece Head, int Key, TowerCap Cap)> _towerBlocks =
             new List<(int, TowerPiece, TowerPiece, int, TowerCap)>();
         private DualTowerPieceSet _towerPieces; // null while towers are drawn procedurally; read at the start of every redraw
+        private DualGatePieceSet _gatePieces; // null while gatehouses use their story-017 procedural mesh
         // The shape of each block and column, worked out once per redraw: a cell asks for its corners' shapes on three levels, and a shape
         // reads all the neighbours of a whole stack. Index: point * LevelCap + level; valid where the stamp is the running one.
         private CellShape[] _shapes;
@@ -319,6 +371,69 @@ namespace CastleArchitect.DualGrid
 
         /// <summary>The material of the cut level's flat caps; available once bound.</summary>
         public Material CutCapMaterial => MaterialFor(CutCapKey);
+
+        /// <summary>
+        /// Set the look-only gate state (story 046): raised portcullises in Build, down in Test/Review. Test alone freezes gateway
+        /// membership so siege damage cannot grow a new arch; Review and Build derive gateways live while the player edits.
+        /// </summary>
+        public void SetGateLook(bool raised, bool freezeGateways)
+        {
+            if (_state == null || (_gateBuildLook == raised && _gatewaysFrozen == freezeGateways)) return;
+            _gateBuildLook = raised;
+            _gatewaysFrozen = freezeGateways;
+            _siegeGateways.Clear();
+            if (freezeGateways)
+            {
+                // Classifications, not the render cache, are the rule source. This includes a valid gateway even if its previous draw
+                // was cut away or awaiting a refresh when Test began.
+                for (int vertex = 0; vertex < _state.Topology.VertexCount; vertex++)
+                    if (VertexClassifier.IsGateway(_state.Classify(new VertexAddress(vertex, 0)))) _siegeGateways.Add(vertex);
+            }
+            for (int vertex = 0; vertex < _state.Topology.VertexCount; vertex++) _pendingGatehouses.Add(vertex);
+            RebuildPending();
+        }
+
+        /// <summary>
+        /// Count rule-derived gateways and how many still use procedural/missing geometry (story 046 validation). In Test,
+        /// gateways not present at wave start are intentionally omitted and do not count as procedural leftovers.
+        /// </summary>
+        public (int Gateways, int Procedural) CountGatewayGeometry()
+        {
+            int gateways = 0, procedural = 0;
+            for (int vertex = 0; vertex < _state.Topology.VertexCount; vertex++)
+            {
+                CellShape shape = ShapeOf(new VertexAddress(vertex, 0));
+                if (!VertexClassifier.IsGateway(shape)) continue;
+                if (_gatewaysFrozen && !_siegeGateways.Contains(vertex)) continue;
+                gateways++;
+                if (!_gatehouses.ContainsKey(vertex) || _gatePieces == null) procedural++;
+            }
+            return (gateways, procedural);
+        }
+
+        /// <summary>Demo/validation facts for one drawn gateway's door and iron submeshes.</summary>
+        public bool TryGetGatewayGeometry(int vertex, out int doorTriangles, out Bounds doorBounds,
+            out int ironTriangles, out Bounds ironBounds)
+        {
+            doorTriangles = ironTriangles = 0;
+            doorBounds = ironBounds = default;
+            if (!_gatehouses.TryGetValue(vertex, out GatehouseObject gateway)) return false;
+            Mesh mesh = gateway.Mesh;
+            bool Read(int subMesh, out int triangleCount, out Bounds bounds)
+            {
+                int[] indices = mesh.GetTriangles(subMesh);
+                triangleCount = indices.Length / 3;
+                bounds = default;
+                if (indices.Length == 0) return false;
+                Vector3[] vertices = mesh.vertices;
+                bounds = new Bounds(vertices[indices[0]], Vector3.zero);
+                for (int i = 1; i < indices.Length; i++) bounds.Encapsulate(vertices[indices[i]]);
+                return true;
+            }
+            bool door = Read(3, out doorTriangles, out doorBounds);
+            bool iron = Read(0, out ironTriangles, out ironBounds);
+            return door && iron;
+        }
 
         /// <summary>The height of the roof surface above the top of a block that carries a roof (story 022); false when it carries none.</summary>
         public bool TryGetRoofRise(VertexAddress block, out float rise)
@@ -563,6 +678,7 @@ namespace CastleArchitect.DualGrid
             var redrawClock = System.Diagnostics.Stopwatch.StartNew();
             _shapeStamp++;
             _towerPieces = _wallModules != null ? _wallModules.Towers : null;
+            _gatePieces = _wallModules != null ? _wallModules.Gates : null;
             foreach (DualCellAddress address in _pending) Rebuild(address);
             _pending.Clear();
             // A point under a broken roof can turn into a Wall or a Tower, but shows the roof and no crenels or cap: all change together (stories 022, 045).
@@ -580,7 +696,7 @@ namespace CastleArchitect.DualGrid
                 if (VertexClassifier.TryGetGatehouse(_state, new VertexAddress(gate, 0), out _, out _, out int towerA, out int towerB) &&
                     (_pendingTowers.Contains(towerA) || _pendingTowers.Contains(towerB))) _pendingGatehouses.Add(gate);
             _pendingTowers.Clear();
-            foreach (int vertex in _pendingGatehouses) RefreshGatehouse(vertex);
+            foreach (int vertex in _pendingGatehouses) RefreshGateway(vertex);
             _pendingGatehouses.Clear();
             // Story 044: a flare piece also reads whether the points across its quads flare (a side runs on or ends), so they redraw too.
             DualWallDetailSet details = _wallModules != null ? _wallModules.Details : null;
@@ -756,8 +872,10 @@ namespace CastleArchitect.DualGrid
         private bool IsCrenelled(VertexAddress top, int neighbor)
         {
             var beside = new VertexAddress(neighbor, top.Level);
+            CellShape shape = _state.Classify(beside);
+            bool besideGateway = _gatePieces != null ? VertexClassifier.IsGateway(shape) : shape == CellShape.Gatehouse;
             return !_state.Contains(beside) && !_state.IsColumn(beside) &&
-                !_state.IsStairLanding(top.VertexIndex, neighbor) && _state.Classify(beside) != CellShape.Gatehouse;
+                !_state.IsStairLanding(top.VertexIndex, neighbor) && !besideGateway;
         }
 
         // Evenly spaced crenels on the line from `start` to `end`; `inward` reaches from the line across the wall's half depth
@@ -1116,13 +1234,18 @@ namespace CastleArchitect.DualGrid
             return new Vector3(flat.x, y, flat.y);
         }
 
-        // Draws or removes the iron portcullis and the flared tower bases of the gatehouse at a point (story 017).
-        private void RefreshGatehouse(int vertex)
+        // Draws or removes a gateway (story 046): authored plain gates and gatehouses, or the exact story-017 gatehouse fallback.
+        private void RefreshGateway(int vertex)
         {
-            bool isGatehouse = VertexClassifier.TryGetGatehouse(_state, new VertexAddress(vertex, 0), out int wallA,
-                out int wallB, out int towerA, out int towerB);
+            var address = new VertexAddress(vertex, 0);
+            CellShape shape = ShapeOf(address);
+            bool isGatehouse = VertexClassifier.TryGetGatehouse(_state, address, out int wallA, out int wallB, out int towerA, out int towerB);
+            bool isPlain = !isGatehouse && _gatePieces != null && shape == CellShape.Gate &&
+                VertexClassifier.TryGetGateWalls(_state, vertex, out wallA, out wallB);
+            // The set frozen at wave start may lose a gate as masonry falls, but a new rule-derived gap never sprouts an arch mid-siege.
+            bool phaseAllows = !_gatewaysFrozen || _siegeGateways.Contains(vertex);
             _gatehouses.TryGetValue(vertex, out GatehouseObject deco);
-            if (!isGatehouse)
+            if ((!isGatehouse && !isPlain) || !phaseAllows)
             {
                 if (deco == null) return;
                 Destroy(deco.Object);
@@ -1153,74 +1276,130 @@ namespace CastleArchitect.DualGrid
             int[] around = _state.Topology.GetVertexNeighbors(vertex);
             foreach (int next in around) edge += Vector2.Distance(gate, _grid.Vertices[next]);
             edge /= around.Length;
-            float depth = edge * 0.5f * (1f + _look.GatehouseDepthOvershoot);
+            float depth = edge * 0.5f * (isGatehouse ? 1f + _look.GatehouseDepthOvershoot : 1f);
             float width = (end - start).magnitude, pier = width * _look.PierWidth;
             float reach = width * 0.5f + pier * 0.5f;          // half span of the block, reaching into the wall stacks
             float r = width * 0.5f - pier;                     // half width of the arch opening
-            float top = _levelHeight * (1f + _look.GatehouseTopLift), spring = _look.ArchSpringHeight * _levelHeight;
+            bool blockAbove = _state.Contains(new VertexAddress(vertex, 1));
+            float top = _levelHeight * (1f + (_gatePieces != null && blockAbove ? 0f : _look.GatehouseTopLift));
+            float spring = _look.ArchSpringHeight * _levelHeight;
             float rise = _look.ArchCrownHeight * _levelHeight - spring, bar = _look.PortcullisBarThickness * _levelHeight;
+            if (_gatePieces != null)
+            {
+                // Round, never elliptical: a wide gate leaves more pier when its modelled ring needs the room above the crown.
+                r = Mathf.Max(0.05f, Mathf.Min(r, top - spring - _gatePieces.RingWidth));
+                rise = r;
+                // A skewed chord need not pass through an octagon's widest part. Fit to the actual intersection of the
+                // chord and each immediate flanking tower, rather than a grid-shaped tower's nominal half width.
+                if (isGatehouse)
+                {
+                    if (towerA == wallA || towerA == wallB) reach = Mathf.Max(reach, TowerEntry(towerA));
+                    if (towerB == wallA || towerB == wallB) reach = Mathf.Max(reach, TowerEntry(towerB));
+                }
+            }
+            float TowerEntry(int tower)
+            {
+                TowerShaft shaft = TowerShaft.At(_grid, _state.Topology, tower, _look.TowerSize);
+                Vector2 direction = along * Mathf.Sign(Vector2.Dot(shaft.Centre - centre, along));
+                float enter = 0f, leave = float.PositiveInfinity;
+                for (int face = 0; face < TowerShaft.Sides; face++)
+                {
+                    Vector2 normal = shaft.Normal(face);
+                    float speed = Vector2.Dot(direction, normal);
+                    float room = shaft.Apothem - Vector2.Dot(centre - shaft.Centre, normal);
+                    if (Mathf.Abs(speed) < 1e-6f) { if (room < 0f) return reach; continue; }
+                    float distance = room / speed;
+                    if (speed < 0f) enter = Mathf.Max(enter, distance);
+                    else leave = Mathf.Min(leave, distance);
+                }
+                return enter <= leave ? enter + 0.05f : reach;
+            }
             int segments = _look.ArchSegments;
 
             Vector3 P(float s, float d, float y) =>
                 new Vector3(centre.x + along.x * s + outward.x * d, groundY + y, centre.y + along.y * s + outward.y * d);
 
-            // The two piers: front face, back face and the jamb facing the passage.
-            for (int side = -1; side <= 1; side += 2)
+            if (_gatePieces != null)
             {
-                float inner = side * r, outer = side * reach;
-                AddQuad(_blockTriangles, P(inner, depth, 0f), P(outer, depth, 0f), P(outer, depth, top), P(inner, depth, top), n3);
-                AddQuad(_blockTriangles, P(inner, -depth, 0f), P(outer, -depth, 0f), P(outer, -depth, top), P(inner, -depth, top), -n3);
-                AddQuad(_blockTriangles, P(inner, -depth, 0f), P(inner, depth, 0f), P(inner, depth, spring), P(inner, -depth, spring), -side * u3);
-                AddQuad(_blockTriangles, P(outer, -depth, 0f), P(outer, depth, 0f), P(outer, depth, top), P(outer, -depth, top), side * u3);
-            }
-            // The segmented arch: front and back face up to the flat top, the underside, and the door filling the opening.
-            float doorDepth = depth * _look.DoorPosition;
-            AddQuad(_doorTriangles, P(-r, doorDepth, 0f), P(r, doorDepth, 0f), P(r, doorDepth, spring), P(-r, doorDepth, spring), n3);
-            AddQuad(_doorTriangles, P(-r, doorDepth, 0f), P(r, doorDepth, 0f), P(r, doorDepth, spring), P(-r, doorDepth, spring), -n3);
-            for (int i = 0; i < segments; i++)
-            {
-                float a0 = Mathf.PI * i / segments, a1 = Mathf.PI * (i + 1) / segments;
-                float x0 = -r * Mathf.Cos(a0), y0 = spring + rise * Mathf.Sin(a0);
-                float x1 = -r * Mathf.Cos(a1), y1 = spring + rise * Mathf.Sin(a1);
-                AddQuad(_blockTriangles, P(x0, depth, y0), P(x1, depth, y1), P(x1, depth, top), P(x0, depth, top), n3);
-                AddQuad(_blockTriangles, P(x0, -depth, y0), P(x1, -depth, y1), P(x1, -depth, top), P(x0, -depth, top), -n3);
-                AddQuad(_blockTriangles, P(x0, -depth, y0), P(x1, -depth, y1), P(x1, depth, y1), P(x0, depth, y0),
-                    u3 * (-(x0 + x1) * 0.5f) + Vector3.up * (spring - (y0 + y1) * 0.5f));
-                AddQuad(_doorTriangles, P(x0, doorDepth, spring), P(x1, doorDepth, spring), P(x1, doorDepth, y1), P(x0, doorDepth, y0), n3);
-                AddQuad(_doorTriangles, P(x0, doorDepth, spring), P(x1, doorDepth, spring), P(x1, doorDepth, y1), P(x0, doorDepth, y0), -n3);
-            }
-            AddQuad(_gatehouseTopTriangles, P(-reach, -depth, top), P(reach, -depth, top), P(reach, depth, top), P(-reach, depth, top), Vector3.up);
+                int blockFirst = _blockTriangles.Count;
+                _gatePieces.GetPiece(GateStonePiece.Block).Append(centre, along, outward, reach, depth, r, spring, groundY, top,
+                    _decoVertices, _decoNormals, _blockTriangles);
+                MoveFlatTop(_blockTriangles, blockFirst, _gatehouseTopTriangles, groundY + top);
+                _gatePieces.GetPiece(GateStonePiece.Ring).Append(centre, along, outward, reach, depth, r, spring, groundY, top,
+                    _decoVertices, _decoNormals, _blockTriangles);
+                if (!blockAbove && Cutaway.HiddenAbove != 0) AddGatehouseCrenels(centre, along, outward, reach, depth, top);
 
-            // The portcullis stands in the outer mouth, clear of the arch and of the door behind it: its bars stop at the arch.
-            float portcullis = depth * _look.PortcullisPosition;
-            for (int i = 0; i < _look.PortcullisUprights; i++)
-            {
-                float x = ((i + 0.5f) / _look.PortcullisUprights - 0.5f) * 2f * r;
-                float barTop = spring + rise * Mathf.Sqrt(Mathf.Max(0f, 1f - x * x / (r * r))) - bar * 0.5f;
-                AddBox(_ironTriangles, P(x, portcullis, barTop * 0.5f), u3 * (bar * 0.5f), Vector3.up * (barTop * 0.5f), n3 * (bar * 0.5f));
+                // Keep the authored timber close enough to the outer mouth to remain legible through deep/angled passages, while
+                // retaining a fixed model-space gap behind the portcullis. The procedural fallback below keeps DoorPosition.
+                float doorDepth = depth * _look.PortcullisPosition - _look.AuthoredDoorClearance * _levelHeight;
+                _gatePieces.GetPiece(GateStonePiece.Door).AppendAtDepth(centre, along, outward, reach, depth, r, spring, groundY, top,
+                    doorDepth, _decoVertices, _decoNormals, _doorTriangles);
+                _gatePieces.GetPiece(GateStonePiece.DoorBands).AppendAtDepth(centre, along, outward, reach, depth, r, spring, groundY, top,
+                    doorDepth, _decoVertices, _decoNormals, _ironTriangles);
+                if (isGatehouse) AddAuthoredPortcullis(centre, along, outward, depth, r, spring, rise, groundY, top);
             }
-            for (int j = 1; j <= _look.PortcullisCrossbars; j++)
+            else
             {
-                float y = (spring + rise * 0.6f) * j / _look.PortcullisCrossbars;
-                float fraction = y <= spring ? 0f : (y - spring) / rise;
-                float half = r * Mathf.Sqrt(Mathf.Max(0f, 1f - fraction * fraction));
-                AddBox(_ironTriangles, P(0f, portcullis, y), u3 * half, Vector3.up * (bar * 0.5f), n3 * (bar * 0.5f));
+                // Story 017 fallback, unchanged when authored walls are off: two piers and a segmented arch.
+                for (int side = -1; side <= 1; side += 2)
+                {
+                    float inner = side * r, outer = side * reach;
+                    AddQuad(_blockTriangles, P(inner, depth, 0f), P(outer, depth, 0f), P(outer, depth, top), P(inner, depth, top), n3);
+                    AddQuad(_blockTriangles, P(inner, -depth, 0f), P(outer, -depth, 0f), P(outer, -depth, top), P(inner, -depth, top), -n3);
+                    AddQuad(_blockTriangles, P(inner, -depth, 0f), P(inner, depth, 0f), P(inner, depth, spring), P(inner, -depth, spring), -side * u3);
+                    AddQuad(_blockTriangles, P(outer, -depth, 0f), P(outer, depth, 0f), P(outer, depth, top), P(outer, -depth, top), side * u3);
+                }
+                // Preserve the legacy vertex append order as well as the visible triangles: regression hashes include both.
+                float doorDepth = depth * _look.DoorPosition;
+                AddQuad(_doorTriangles, P(-r, doorDepth, 0f), P(r, doorDepth, 0f), P(r, doorDepth, spring), P(-r, doorDepth, spring), n3);
+                AddQuad(_doorTriangles, P(-r, doorDepth, 0f), P(r, doorDepth, 0f), P(r, doorDepth, spring), P(-r, doorDepth, spring), -n3);
+                for (int i = 0; i < segments; i++)
+                {
+                    float a0 = Mathf.PI * i / segments, a1 = Mathf.PI * (i + 1) / segments;
+                    float x0 = -r * Mathf.Cos(a0), y0 = spring + rise * Mathf.Sin(a0);
+                    float x1 = -r * Mathf.Cos(a1), y1 = spring + rise * Mathf.Sin(a1);
+                    AddQuad(_blockTriangles, P(x0, depth, y0), P(x1, depth, y1), P(x1, depth, top), P(x0, depth, top), n3);
+                    AddQuad(_blockTriangles, P(x0, -depth, y0), P(x1, -depth, y1), P(x1, -depth, top), P(x0, -depth, top), -n3);
+                    AddQuad(_blockTriangles, P(x0, -depth, y0), P(x1, -depth, y1), P(x1, depth, y1), P(x0, depth, y0),
+                        u3 * (-(x0 + x1) * 0.5f) + Vector3.up * (spring - (y0 + y1) * 0.5f));
+                    AddQuad(_doorTriangles, P(x0, doorDepth, spring), P(x1, doorDepth, spring), P(x1, doorDepth, y1), P(x0, doorDepth, y0), n3);
+                    AddQuad(_doorTriangles, P(x0, doorDepth, spring), P(x1, doorDepth, spring), P(x1, doorDepth, y1), P(x0, doorDepth, y0), -n3);
+                }
+                AddQuad(_gatehouseTopTriangles, P(-reach, -depth, top), P(reach, -depth, top), P(reach, depth, top), P(-reach, depth, top), Vector3.up);
+                float portcullis = depth * _look.PortcullisPosition;
+                for (int i = 0; i < _look.PortcullisUprights; i++)
+                {
+                    float x = ((i + 0.5f) / _look.PortcullisUprights - 0.5f) * 2f * r;
+                    float barTop = spring + rise * Mathf.Sqrt(Mathf.Max(0f, 1f - x * x / (r * r))) - bar * 0.5f;
+                    AddBox(_ironTriangles, P(x, portcullis, barTop * 0.5f), u3 * (bar * 0.5f), Vector3.up * (barTop * 0.5f), n3 * (bar * 0.5f));
+                }
+                for (int j = 1; j <= _look.PortcullisCrossbars; j++)
+                {
+                    float y = (spring + rise * 0.6f) * j / _look.PortcullisCrossbars;
+                    float fraction = y <= spring ? 0f : (y - spring) / rise;
+                    float half = r * Mathf.Sqrt(Mathf.Max(0f, 1f - fraction * fraction));
+                    AddBox(_ironTriangles, P(0f, portcullis, y), u3 * half, Vector3.up * (bar * 0.5f), n3 * (bar * 0.5f));
+                }
             }
 
-            // Story 019: a battered tower shows its own flare (RefreshBatter) instead of the plinth.
-            if (!_state.IsBattered(towerA)) AddPlinth(towerA, vertex, _state.GroundLevel(towerA) * _grid.TerrainLevelHeight);
-            if (!_state.IsBattered(towerB)) AddPlinth(towerB, vertex, _state.GroundLevel(towerB) * _grid.TerrainLevelHeight);
+            if (isGatehouse)
+            {
+                // Story 019: a battered tower shows its own flare (RefreshBatter) instead of the plinth.
+                if (!_state.IsBattered(towerA)) AddPlinth(towerA, vertex, _state.GroundLevel(towerA) * _grid.TerrainLevelHeight);
+                if (!_state.IsBattered(towerB)) AddPlinth(towerB, vertex, _state.GroundLevel(towerB) * _grid.TerrainLevelHeight);
+            }
 
             if (deco == null)
             {
                 var child = new GameObject();
                 child.transform.SetParent(transform, false);
-                deco = new GatehouseObject { Object = child, Mesh = new Mesh { name = "Gatehouse" } };
+                deco = new GatehouseObject { Object = child, Mesh = new Mesh { name = "Gateway" } };
                 child.AddComponent<MeshFilter>().sharedMesh = deco.Mesh;
                 child.AddComponent<MeshRenderer>();
                 _gatehouses.Add(vertex, deco);
             }
-            deco.Object.name = "Gatehouse " + vertex;
+            deco.Object.name = (isGatehouse ? "Gatehouse " : "Gate ") + vertex;
+            deco.Frame = new GatewayFrame(centre, along, outward, reach, depth, r, top, spring, _gatePieces != null ? _gatePieces.RingWidth : 0f);
             deco.Mesh.Clear();
             deco.Mesh.SetVertices(_decoVertices);
             deco.Mesh.subMeshCount = 5;
@@ -1229,13 +1408,93 @@ namespace CastleArchitect.DualGrid
             deco.Mesh.SetTriangles(_blockTriangles, 2, false);
             deco.Mesh.SetTriangles(_doorTriangles, 3, false);
             deco.Mesh.SetTriangles(_gatehouseTopTriangles, 4, false);
-            deco.Mesh.RecalculateNormals();
+            if (_gatePieces == null) deco.Mesh.RecalculateNormals();
+            else SetNormals(deco.Mesh, _decoVertices.Count, _decoNormals);
             deco.Mesh.RecalculateBounds();
             deco.Object.GetComponent<MeshRenderer>().sharedMaterials = new[]
             {
-                MaterialFor(PortcullisKey), MaterialFor(FlareKey), MaterialFor((int)CellShape.Gatehouse << 8), MaterialFor(GateKey),
-                Cutaway.HiddenAbove == 0 ? CutCapMaterial : MaterialFor((int)CellShape.Gatehouse << 8)
+                MaterialFor(PortcullisKey), MaterialFor(FlareKey), MaterialFor((int)(isGatehouse ? CellShape.Gatehouse : CellShape.Gate) << 8),
+                MaterialFor(GateKey), Cutaway.HiddenAbove == 0 ? CutCapMaterial : MaterialFor((int)(isGatehouse ? CellShape.Gatehouse : CellShape.Gate) << 8)
             };
+        }
+
+        // The authored block is one watertight mesh, but the cutaway shades the horizontal roof as a cut cap. Keep its bevel in
+        // stone and move only exactly flat roof triangles to the cap submesh; at other cuts both submeshes share the stone material.
+        private void MoveFlatTop(List<int> from, int first, List<int> to, float y)
+        {
+            const float WeldEpsilon = 1e-4f;
+            for (int i = from.Count - 3; i >= first; i -= 3)
+            {
+                if (Mathf.Abs(_decoVertices[from[i]].y - y) > WeldEpsilon ||
+                    Mathf.Abs(_decoVertices[from[i + 1]].y - y) > WeldEpsilon ||
+                    Mathf.Abs(_decoVertices[from[i + 2]].y - y) > WeldEpsilon) continue;
+                to.Add(from[i]);
+                to.Add(from[i + 1]);
+                to.Add(from[i + 2]);
+                from.RemoveRange(i, 3);
+            }
+        }
+
+        // Story 046 slice 2: authored bars are one-step raised in Build and down in Test/Review. The part inside the block is omitted,
+        // so no bar can show through the roof. The lower 55% of the door is clear in Build.
+        private void AddAuthoredPortcullis(Vector2 centre, Vector2 along, Vector2 outward, float depth, float r, float spring,
+            float rise, float ground, float top)
+        {
+            GateStoneMesh bar = _gatePieces.GetPiece(GateStonePiece.PortcullisBar);
+            Vector3 u = new Vector3(along.x, 0f, along.y), n = new Vector3(outward.x, 0f, outward.y);
+            float at = depth * _look.PortcullisPosition;
+            float crown = spring + rise;
+            float lift = _gateBuildLook ? crown * 0.55f : 0f;
+            int uprights = Mathf.Clamp(Mathf.FloorToInt(2f * r / 0.1f), 3, 5);
+            Vector3 P(float x, float y) => new Vector3(centre.x + along.x * x + outward.x * at,
+                ground + y, centre.y + along.y * x + outward.y * at);
+            for (int i = 0; i < uprights; i++)
+            {
+                float x = ((i + 0.5f) / uprights - 0.5f) * 2f * (r - 0.025f);
+                float barTop = Mathf.Min(top, spring + rise * Mathf.Sqrt(Mathf.Max(0f, 1f - x * x / (r * r)))) - 0.025f;
+                if (barTop - lift < 0.05f) continue;
+                bar.AppendBar(P(x, lift), Vector3.up, u, n, barTop - lift, _decoVertices, _decoNormals, _ironTriangles);
+            }
+            const int Crossbars = 2;
+            for (int j = 1; j <= Crossbars; j++)
+            {
+                float y = crown * j / (Crossbars + 1f) + lift;
+                if (y + 0.025f >= crown) continue;
+                float fraction = y <= spring ? 0f : (y - spring) / rise;
+                float half = r * Mathf.Sqrt(Mathf.Max(0f, 1f - fraction * fraction)) - 0.025f;
+                if (half < 0.025f) continue;
+                bar.AppendBar(P(-half, y), u, Vector3.up, n, half * 2f, _decoVertices, _decoNormals, _ironTriangles);
+            }
+        }
+
+        // Story 046 slice 1: the wall-detail crenel, repeated across both faces. Even counts leave the banner's centre line clear.
+        private void AddGatehouseCrenels(Vector2 centre, Vector2 along, Vector2 outward, float reach, float depth, float top)
+        {
+            DualWallDetailSet details = _wallModules != null ? _wallModules.Details : null;
+            if (details == null || !details.HasCrenels) return;
+            WallDetailPiece crenel = details.GetPiece(WallDetail.Crenel);
+            int count = Mathf.Max(2, _look.CrenelsPerHalfSide * 2);
+            float bottom = top - _look.CrenelSink * _levelHeight;
+            _cageHeights[0] = bottom;
+            _cageHeights[1] = top + _look.CrenelHeight * _levelHeight;
+            float halfDepth = depth * _look.CrenelDepth;
+            for (int face = -1; face <= 1; face += 2)
+            {
+                Vector2 faceNormal = outward * face;
+                float outerDistance = depth * (1f - _look.CrenelInset);
+                Vector2 outerLine = centre + faceNormal * outerDistance;
+                Vector2 innerLine = outerLine - faceNormal * halfDepth;
+                for (int i = 0; i < count; i++)
+                {
+                    float from = Mathf.Lerp(-reach, reach, (i + 0.5f - _look.CrenelWidth * 0.5f) / count);
+                    float to = Mathf.Lerp(-reach, reach, (i + 0.5f + _look.CrenelWidth * 0.5f) / count);
+                    _cage[0] = outerLine + along * from;
+                    _cage[1] = outerLine + along * to;
+                    _cage[2] = innerLine + along * from;
+                    _cage[3] = innerLine + along * to;
+                    crenel.Append(_cage, _cageHeights, _decoVertices, _decoNormals, _blockTriangles);
+                }
+            }
         }
 
         // A plinth round the base of a gatehouse tower. Round an octagon tower (story 045): the foot piece of a battered tower, as high as the
@@ -1644,7 +1903,7 @@ namespace CastleArchitect.DualGrid
                 inputs.Key3 = QuarterKey(address, inputs.Mask, quad, 3);
             }
             // A gate is an empty level-0 point: its ground quarter is marked in each cell around it.
-            if (address.Level == 0)
+            if (address.Level == 0 && _gatePieces == null)
                 for (int corner = 0; corner < 4; corner++)
                     if (!DualCellMask.Has(solid, corner) && VertexClassifier.IsGateway(ShapeOf(new VertexAddress(quad[corner], 0))))
                         inputs.GateQuarters |= 1 << corner;

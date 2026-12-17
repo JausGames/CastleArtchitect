@@ -12,7 +12,8 @@ namespace CastleArchitect.Siege
 {
     /// <summary>
     /// Screenshot and validation aid for story 017 (<c>design/game-brief.md</c>, gatehouses), started by
-    /// <see cref="SiegeDirector"/> for <c>--gatehouse-demo build|review</c> and <c>--gatehouse-validate &lt;log path&gt;</c>.
+    /// <see cref="SiegeDirector"/> for <c>--gatehouse-demo build|test|build-close|test-close|plain-straight|plain-angle|paint-1|paint-2|paint-3</c> and
+    /// <c>--gatehouse-validate &lt;log path&gt;</c>.
     /// Both stage the same castle: a gate point with a wall of three points on each side, and a tower (a block stacked on a
     /// wall point) at the end of each side. <c>build</c> frames it in Build; <c>review</c> breaches it through the siege's own
     /// strike path and frames the breach in Review. The validation writes PASS or FAIL lines for the story's rules to the
@@ -24,7 +25,7 @@ namespace CastleArchitect.Siege
     {
         private const int ChainLength = 3;            // wall points on each side of the gate, counted from the gate
         private const int SettleFrames = 5;
-        private const float CameraDistance = 3.5f, CameraPitch = 30f;
+        private const float CameraDistance = 3.5f, CameraPitch = 30f, CloseCameraDistance = 2.4f, CloseCameraPitch = 22f;
         private const float DamagedFraction = 0.6f;   // remaining health before a tower is removed in the validation
         private const float ObliqueYaw = 50f;     // the oblique demo turns the camera this far off the passage axis
         private const float FractionTolerance = 1e-4f;
@@ -38,7 +39,7 @@ namespace CastleArchitect.Siege
         private readonly StringBuilder _log = new StringBuilder();
         private bool _allPassed = true;
 
-        /// <summary>Stage <paramref name="demo"/> ("build" or "review", null for none) and, when <paramref name="logPath"/> is set, validate.</summary>
+        /// <summary>Stage a named gate look (null for none) and, when <paramref name="logPath"/> is set, validate.</summary>
         public void Begin(SiegeDirector director, string demo, string logPath)
         {
             _director = director;
@@ -53,22 +54,46 @@ namespace CastleArchitect.Siege
             _castle = _director.Placement.VertexState;
             foreach (BlockDefinition definition in _director.Placement.Palette.Definitions)
                 if (definition.Id != _castle.KeepTypeId) { _typeId = definition.Id; break; }
-            bool built = BuildLayout();
+            bool moat = _demo == "bridge-down" || _demo == "bridge-up";
+            bool built;
+            if (moat)
+            {
+                built = MoatDemoStage.BuildCastle(_castle, _typeId, true, out Drawbridge bridge);
+                _gate = bridge.Gate;
+                if (built && VertexClassifier.TryGetGateWalls(_castle, _gate, out int a, out int b))
+                { _sideA = new[] { a }; _sideB = new[] { b }; }
+            }
+            else built = BuildLayout(_demo == "plain-angle" || _demo == "plain-angle-damaged");
             if (_logPath != null) Validate(built);
             if (!built || _demo == null) yield break;
 
+            bool painting = _demo == "paint-1" || _demo == "paint-2" || _demo == "paint-3";
+            bool plain = _demo == "plain-straight" || _demo == "plain-angle" || _demo == "plain-angle-damaged" || painting;
             int tower = _demo == "oblique" ? 1 : 0; // oblique: towers on the wall points' neighbours, the wall points one block high
-            if (_logPath == null || _demo == "oblique") SetTowers(tower, tower);
+            if (!plain && !moat && (_logPath == null || _demo == "oblique")) SetTowers(tower, tower);
+            if (painting) ApplyPaintStage();
             if (_demo == "walkway") PlaceWalkway();
+            if (_demo == "cutaway") _director.Placement.Cutaway.Set(0);
             Vector2 outward = Outward();
             for (int i = 0; i < SettleFrames; i++) yield return null;
+            if (_demo == "test" || _demo == "test-close" || _demo == "bridge-up") _director.StartWave();
             if (_demo == "review") _director.BreachForDemo(_gate, outward);
+            if (_demo == "damaged" || _demo == "damaged-close" || _demo == "plain-angle-damaged")
+                _director.Health.Damage(new VertexAddress(_gate, 0), _director.Health.MaxHealthOf(new VertexAddress(_gate, 0)) * 0.6f);
+            LogGatewayGeometry(_demo);
+            if (_demo == "damaged" || _demo == "damaged-close" || _demo == "plain-angle-damaged")
+            {
+                var damage = FindFirstObjectByType<HealthDamageView>();
+                Debug.Log("[gatehouse-damage] " + (damage != null ? damage.DescribeGatewayDamage(_gate) : "no HealthDamageView"));
+                if (_director.Placement.TryGetGatewayFrame(_gate, out DualCastleView.GatewayFrame frame))
+                    Debug.Log($"[gatehouse-frame] centre={frame.Centre} along={frame.Along} outward={frame.Outward} reach={frame.Reach:F4} radius={frame.Radius:F4} depth={frame.Depth:F4} height={frame.Height:F4}");
+            }
             Frame(outward);
         }
 
         // Finds a gate point near the keep with a wall chain on two sides (the most opposite pair of its neighbours first, so the
         // wall is straight) and puts the ground blocks up. False when the grid has none.
-        private bool BuildLayout()
+        private bool BuildLayout(bool angled)
         {
             QuadTopology topology = _castle.Topology;
             GridData data = FindFirstObjectByType<GridRenderer>().Data;
@@ -91,7 +116,7 @@ namespace CastleArchitect.Siege
                         pairs.Add((i, j, Vector2.Dot((data.Vertices[neighbors[i]] - centre).normalized,
                             (data.Vertices[neighbors[j]] - centre).normalized)));
                     }
-                pairs.Sort((a, b) => a.Dot.CompareTo(b.Dot)); // most opposite first
+                pairs.Sort((a, b) => angled ? b.Dot.CompareTo(a.Dot) : a.Dot.CompareTo(b.Dot)); // straightest or most angled valid pair first
                 foreach ((int i, int j, float _) in pairs)
                 {
                     var used = new HashSet<int> { gate };
@@ -167,6 +192,14 @@ namespace CastleArchitect.Siege
             _castle.ApplyEdits(edits);
         }
 
+        // Three deterministic snapshots of ordinary painting: the last near-wall point is absent, its placement sprouts a plain
+        // gate, then painting one storey upward leaves that arch live. These make the story's intentionally eager gate rule visible.
+        private void ApplyPaintStage()
+        {
+            if (_demo == "paint-1") _castle.TryRemove(new VertexAddress(_sideB[0], 0));
+            else if (_demo == "paint-3") _castle.TryPlace(new VertexAddress(_sideA[0], 1), _typeId, 0);
+        }
+
         // Levels 1 and 2 on the two end towers (levels 0 to 2 with the wall block).
         private void RaiseTowers()
         {
@@ -214,7 +247,9 @@ namespace CastleArchitect.Siege
             Vector3 world = grid.transform.TransformDirection(new Vector3(outward.x, 0f, outward.y));
             orbit.SetTarget(focus);
             orbit.SetMinimumDistance(2f);
-            orbit.SetView(Mathf.Atan2(-world.x, -world.z) * Mathf.Rad2Deg + (_demo == "oblique" ? ObliqueYaw : 0f), CameraPitch, CameraDistance);
+            bool close = _demo == "build-close" || _demo == "test-close" || _demo == "damaged-close";
+            orbit.SetView(Mathf.Atan2(-world.x, -world.z) * Mathf.Rad2Deg + (_demo == "oblique" ? ObliqueYaw : _demo == "inside" ? 180f : 0f),
+                close ? CloseCameraPitch : CameraPitch, _demo == "far" ? 8f : close ? CloseCameraDistance : CameraDistance);
         }
 
         private void Check(string rule, bool passed)
@@ -223,11 +258,35 @@ namespace CastleArchitect.Siege
             _log.AppendLine((passed ? "PASS: " : "FAIL: ") + rule);
         }
 
+        private void LogGatewayGeometry(string look)
+        {
+            DualCastleView view = FindFirstObjectByType<DualCastleView>();
+            if (view != null && view.TryGetGatewayGeometry(_gate, out int doorTriangles, out Bounds doorBounds,
+                out int ironTriangles, out Bounds ironBounds))
+            {
+                Debug.Log($"[gatehouse-demo] {look}: door {doorTriangles} triangles at {doorBounds}; " +
+                    $"iron {ironTriangles} triangles at {ironBounds}");
+            }
+            else Debug.LogWarning($"[gatehouse-demo] {look}: gateway {_gate} has no drawn door/iron geometry");
+        }
+
+        private void CheckGatewayGeometry(DualCastleView view, string kind)
+        {
+            int doorTriangles = 0, ironTriangles = 0;
+            Bounds doorBounds = default, ironBounds = default;
+            bool found = view != null && view.TryGetGatewayGeometry(_gate, out doorTriangles, out doorBounds,
+                out ironTriangles, out ironBounds);
+            Check(kind + " draws a non-empty timber door (" + (found ? doorTriangles : 0) + " triangles, " +
+                (found ? doorBounds.ToString() : "no bounds") + ")", found && doorTriangles > 0 && doorBounds.size.y > 0.1f);
+            Check(kind + " draws non-empty iron in front of it (" + (found ? ironTriangles : 0) + " triangles, " +
+                (found ? ironBounds.ToString() : "no bounds") + ")", found && ironTriangles > 0 && ironBounds.size.y > 0.05f);
+        }
+
         private CellShape ShapeOfGate() => _castle.Classify(new VertexAddress(_gate, 0));
 
         private void Validate(bool built)
         {
-            _log.AppendLine("Story 017 gatehouse validation, " + System.DateTime.Now.ToString("yyyy-MM-dd HH:mm"));
+            _log.AppendLine("Stories 017 and 046 gateway validation, " + System.DateTime.Now.ToString("yyyy-MM-dd HH:mm"));
             if (!built)
             {
                 Check("a gate with a wall chain on each side was found on the grid", false);
@@ -236,9 +295,18 @@ namespace CastleArchitect.Siege
             {
                 var gate = new VertexAddress(_gate, 0);
                 Check("the staged gate point is a gate before any tower stands", ShapeOfGate() == CellShape.Gate);
+                DualCastleView view = FindFirstObjectByType<DualCastleView>();
+                (int gateways, int procedural) = view != null ? view.CountGatewayGeometry() : (0, 1);
+                Check("authored plain gates have zero procedural leftovers (" + gateways + " gateways, " + procedural + " procedural)",
+                    view != null && gateways > 0 && procedural == 0);
+                CheckGatewayGeometry(view, "the authored plain gate");
 
                 SetTowers(0, 0);
                 Check("a gatehouse is recognised: a tower on each wall point", ShapeOfGate() == CellShape.Gatehouse);
+                (gateways, procedural) = view != null ? view.CountGatewayGeometry() : (0, 1);
+                Check("authored gatehouses have zero procedural leftovers (" + gateways + " gateways, " + procedural + " procedural)",
+                    view != null && gateways > 0 && procedural == 0);
+                CheckGatewayGeometry(view, "the authored gatehouse");
                 float gatehouseHealth = _director.Health.MaxHealthOf(gate);
 
                 // The hover note (story 017): the placement that completes a gatehouse says so, one that does not stays silent.

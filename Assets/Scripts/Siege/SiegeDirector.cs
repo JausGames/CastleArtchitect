@@ -299,6 +299,7 @@ namespace CastleArchitect.Siege
             DecorView = gameObject.AddComponent<DecorView>();
             DecorView.Begin(this, _grid, _decorMaterial, _decorGlowMaterial);
             gameObject.AddComponent<MoatView>().Begin(this, _grid);
+            _placement.SetGateLook(Phases.Current == GamePhase.Build, Phases.Current == GamePhase.Test);
             _spawner = new WaveSpawner(_waves.Walker, _look.Walker, _walkerMaterial, _grid.transform, _grid.Data,
                 () => _tracker.Current, OnStrike);
             _spawner.EnemyRemoved += (walker, reason) => { if (reason == WalkerRemoval.Killed) _walkersKilled++; };
@@ -326,7 +327,8 @@ namespace CastleArchitect.Siege
             }
             if (pathDemo != null || pathValidate != null)
                 gameObject.AddComponent<PathPreviewDemoStage>().Begin(this, pathDemo, pathValidate);
-            // "--gatehouse-demo build|review" and "--gatehouse-validate <log path>" (story 017).
+            // "--gatehouse-demo build|test|build-close|test-close|plain-straight|plain-angle|paint-1|paint-2|paint-3" and
+            // "--gatehouse-validate <log path>" (stories 017, 046).
             string gatehouseDemo = null, gatehouseValidate = null;
             for (int i = 0; i < args.Length - 1; i++)
             {
@@ -677,6 +679,7 @@ namespace CastleArchitect.Siege
         private void OnPhaseChanged(GamePhase previous, GamePhase next)
         {
             RefreshEditingLock();
+            if (_placement != null) _placement.SetGateLook(next == GamePhase.Build, next == GamePhase.Test);
             if (_placement != null) _placement.Cutaway.SetSuspended(next == GamePhase.Test); // the whole castle shows in Test
             if (previous == GamePhase.Test && _placement != null && _placement.VertexState != null)
                 _placement.VertexState.EndSiege();

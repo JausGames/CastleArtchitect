@@ -191,8 +191,16 @@ namespace CastleArchitect.DualGrid.Editor
 
         private static string Argument(string name)
         {
+            string value = OptionalArgument(name);
+            if (value == null) throw new ArgumentException("Missing command-line argument " + name);
+            return value;
+        }
+
+        private static string OptionalArgument(string name)
+        {
             string[] args = Environment.GetCommandLineArgs();
-            return args[Array.IndexOf(args, name) + 1];
+            int index = Array.IndexOf(args, name);
+            return index >= 0 && index + 1 < args.Length ? args[index + 1] : null;
         }
 
         /// <summary>
@@ -230,9 +238,23 @@ namespace CastleArchitect.DualGrid.Editor
             // Story 045 redraws the cells at towers, the doors in a tower's face, the feet of battered towers and the wall flares that end at
             // one; every other detail stays as it was.
             var atTowers = new HashSet<string>(ReferenceSamples().SelectMany(CellsAtTowers));
+            // Story 046 removes the ground-strip marker in the four cells touching a plain gate and ends adjoining wall crenels.
+            // Exclude only those keys from the older wall-detail dump, never the complete gate-bearing sample or authored-off path.
+            var atGates = new HashSet<string>();
+            if (set.Gates != null)
+                foreach (Sample sample in ReferenceSamples())
+                    for (int point = 0; point < sample.Castle.Topology.VertexCount; point++)
+                        if (sample.Castle.Classify(new VertexAddress(point, 0)) == CellShape.Gate)
+                        {
+                            foreach (int quad in sample.Castle.Topology.GetVertexQuads(point))
+                                atGates.Add($"{sample.Name} cell {new DualCellAddress(quad, 0)} ");
+                            foreach (int next in sample.Castle.Topology.GetVertexNeighbors(point))
+                                atGates.Add($"{sample.Name} crenels {next} ");
+                        }
             bool AtTower(string line) => atTowers.Contains(line.Substring(0, line.IndexOf(line.Contains(" cell ") ? " v=" : " t=", StringComparison.Ordinal) + 1));
-            CompareReference($"authored walls on: cells away from towers, crenels, stairs and flares ({atTowers.Count} cells, door parts and flares at towers left out)",
-                ReferenceOnName, set, line => !AtTower(line));
+            bool AtGate(string line) => atGates.Contains(line.Substring(0, line.IndexOf(line.Contains(" cell ") ? " v=" : " t=", StringComparison.Ordinal) + 1));
+            CompareReference($"authored walls on: cells away from towers/gates, crenels, stairs and flares ({atTowers.Count} tower keys, {atGates.Count} gate keys left out)",
+                ReferenceOnName, set, line => !AtTower(line) && !AtGate(line));
         }
 
         // ---- AC-9: live updates of details and flares ----

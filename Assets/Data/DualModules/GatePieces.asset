@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8cc08010414086d49a5a5fa866377161, type: 3}
+  m_Name: GatePieces
+  m_EditorClassIdentifier: Assembly-CSharp::CastleArchitect.DualGrid.DualGatePieceSet
+  _slots:
+  - Piece: 0
+    Mesh: {fileID: 7983198123283673594, guid: 914cb461244e3fd44a523f55b4b5095a, type: 3}
+  - Piece: 1
+    Mesh: {fileID: -7736258493534788135, guid: 5ddddd3c069e550479438b1cea118a3b, type: 3}
+  - Piece: 2
+    Mesh: {fileID: 1615249187711511827, guid: 49f275a5ce6b43c48bf683ddee9ceacd, type: 3}
+  - Piece: 3
+    Mesh: {fileID: 7233346622497938136, guid: 8401eadfd09df53439b95d26e2326123, type: 3}
+  - Piece: 4
+    Mesh: {fileID: -6162429323894100071, guid: f97386f8756824a40b3e6e01f727f6a8, type: 3}
+  _gatehouseTriangleBudget: 1200
+  _plainGateTriangleBudget: 800
+  _maxPortcullisBars: 7
+  _modelOpeningRadius: 0.45
+  _modelSpring: 0.4
+  _ringWidth: 0.07
+  _featureReach: 0.075

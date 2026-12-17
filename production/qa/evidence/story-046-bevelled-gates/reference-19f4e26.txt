@@ -1,0 +1,341 @@
+OFF
+_accessObjects 24 17CC35FDA4D4A12C Dual Wall 0,Dual Tower door,Dual Access stone
+_accessObjects 25 FB725641559D1396 Dual Wall 0,Dual Tower door,Dual Access stone
+_accessObjects 29 F556230B105AD97C Dual Wall 0,Dual Tower door,Dual Access stone
+_accessObjects 30 FD502FBB2D2A63BF Dual Wall 0,Dual Tower door,Dual Access stone
+_accessObjects 35 D238B5A46381C5E4 Dual Wall 0,Dual Tower door,Dual Access stone
+_accessObjects 41 E669AB80F8820291 Dual Wall 0,Dual Tower door,Dual Access stone
+_accessObjects 46 7A1C367EF6E9121F Dual Wall 0,Dual Tower door,Dual Access stone
+_accessObjects 52 C6EEA7162FE921C0 Dual Wall 0,Dual Tower door,Dual Access stone
+_accessObjects 68 F9BF42CAD12EB0D0 Dual Wall 0,Dual Tower door,Dual Access stone
+_accessObjects 74 EB4BCEEA0C8E40E4 Dual Wall 0,Dual Tower door,Dual Access stone
+_accessObjects 79 86810F891BF7B0BF Dual Wall 0,Dual Tower door,Dual Access stone
+_accessObjects 85 E8BBAE35FFA2A716 Dual Wall 0,Dual Tower door,Dual Access stone
+_accessObjects 90 14EA5D648BD2EAC3 Dual Wall 0,Dual Tower door,Dual Access stone
+_accessObjects 91 B2FE9FFC6ACEAC37 Dual Wall 0,Dual Tower door,Dual Access stone
+_accessObjects 92 29B5170D85972F65 Dual Wall 0,Dual Tower door,Dual Access stone
+_accessObjects 94 04C939848FD995DD Dual Wall 0,Dual Tower door,Dual Access stone
+_accessObjects 95 34AF249C75F60711 Dual Wall 0,Dual Tower door,Dual Access stone
+_accessObjects 96 642EAAB8179CACC7 Dual Wall 0,Dual Tower door,Dual Access stone
+_gatehouses 27 14E9295573D339BD Dual Portcullis,Dual Tower flare,Dual Gatehouse 0,Dual Gate marker,Dual Gatehouse 0
+cell q11@0 ADE8AFA0EC715C71 Dual Wall 0
+cell q11@1 37056E819F4E5F62 Dual Wall 0
+cell q11@2 403970F417953ECB Dual Wall 0
+cell q11@3 E9AF986A5B6D45F4 Dual Wall 0
+cell q12@0 07C1D5B458789C44 Dual Wall 0
+cell q12@1 C29A8B6093CB05CE Dual Wall 0
+cell q12@2 26910C7C48EEC4ED Dual Wall 0
+cell q12@3 BA36DBB4DA2970AE Dual Wall 0
+cell q13@0 60B84A6E923B414D Dual Tower 0,Dual Wall 0
+cell q13@1 29869E801214C618 Dual Tower 0,Dual Wall 0
+cell q13@2 C999E742135695C5 Dual Tower 0,Dual Wall 0
+cell q13@3 BACF8FD6E6F646A5 Dual Tower 0,Dual Wall 0
+cell q13@4 7AF7EEC19EE9A147 Dual Tower 0
+cell q14@0 B61F1403E83B9811 Dual Tower 0,Dual Gate marker
+cell q14@1 93D1259D906D4FC3 Dual Tower 0
+cell q14@2 E6915BA90BC37FFB Dual Tower 0
+cell q14@3 1E93FD14F4CB9880 Dual Tower 0
+cell q14@4 E28288636BA65780 Dual Tower 0
+cell q15@0 5E183D6EFD436A65 Dual Tower 0,Dual Gate marker
+cell q15@1 B471BF75413E36B5 Dual Tower 0
+cell q15@2 ABF379012363D677 Dual Tower 0
+cell q15@3 B6E99FE924CA724F Dual Tower 0
+cell q15@4 F5DD655E22B30EBB Dual Tower 0
+cell q16@0 27ED14D9660E247D Dual Wall 0,Dual Tower 0
+cell q16@1 0E555661E8EBB923 Dual Wall 0,Dual Tower 0
+cell q16@2 F9DD2ACDA0D9C896 Dual Wall 0,Dual Tower 0
+cell q16@3 5AB4FA97EDE2ABBE Dual Wall 0,Dual Tower 0
+cell q16@4 55D9CD628D441184 Dual Tower 0
+cell q17@0 88230A7AAAE0CCCC Dual Wall 0
+cell q17@1 714A2BE3F745B4C3 Dual Wall 0
+cell q17@2 00DDEA7D368B979C Dual Wall 0
+cell q17@3 312A77E9BF2ADB6A Dual Wall 0
+cell q18@0 A98F68CFC92B46B4 Dual Wall 0
+cell q18@1 DD58AD2EF031ECE3 Dual Wall 0
+cell q18@2 84487A87FF611665 Dual Wall 0
+cell q18@3 BF79E3A8A4640021 Dual Wall 0
+cell q21@0 07A688ABD86A9EB9 Dual Wall 0
+cell q21@1 B3081AA879331AF8 Dual Wall 0
+cell q21@2 1783AF47BF2B4DA8 Dual Wall 0
+cell q21@3 F21D08FF239416BE Dual Wall 0
+cell q22@0 036020C79E1FBDDA Dual Wall 0
+cell q22@1 3FE6288DC9F3ED5E Dual Wall 0
+cell q22@2 DD5C85B346A2752F Dual Wall 0
+cell q22@3 03867A52FAE0394C Dual Wall 0
+cell q23@0 8A39169364420AD8 Dual Wall 0,Dual Tower 0
+cell q23@1 15D58E731200CA55 Dual Wall 0,Dual Tower 0
+cell q23@2 3C1EC1CCA8EDE2AB Dual Wall 0,Dual Tower 0
+cell q23@3 A4F6B92086CA8437 Dual Wall 0,Dual Tower 0
+cell q23@4 5CD7E0ADECD86851 Dual Tower 0
+cell q24@0 49FC23B482FFCF23 Dual Tower 0,Dual Gate marker
+cell q24@1 84AE0BB91EF3086C Dual Tower 0
+cell q24@2 8F2DF6809E30EBF0 Dual Tower 0
+cell q24@3 706BE799A211E038 Dual Tower 0
+cell q24@4 AA2C90892855EAAD Dual Tower 0
+cell q25@0 90A26E2F8B0AB3C5 Dual Tower 0,Dual Gate marker
+cell q25@1 6221450C2F825CC6 Dual Tower 0
+cell q25@2 7D5FC064D088A3AF Dual Tower 0
+cell q25@3 BC24E79F06AFBC7C Dual Tower 0
+cell q25@4 71D98EF86D865C19 Dual Tower 0
+cell q26@0 E171B8000C92F57F Dual Tower 0,Dual Wall 0
+cell q26@1 BB1193379E9277C5 Dual Tower 0,Dual Wall 0
+cell q26@2 E5DDE5CD98DB23D8 Dual Tower 0,Dual Wall 0
+cell q26@3 F85213079DCFEFB0 Dual Tower 0,Dual Wall 0
+cell q26@4 324562EAE11E7BD1 Dual Tower 0
+cell q27@0 8E1FD449AFF4F139 Dual Wall 0
+cell q27@1 7FC5C725B06D4EF0 Dual Wall 0
+cell q27@2 D1987B1DD9B0DDED Dual Wall 0
+cell q27@3 E88A7CA02AB0E8E1 Dual Wall 0
+cell q28@0 F232F9F95A806A2E Dual Wall 0
+cell q28@1 60A6A7191FA6F922 Dual Wall 0
+cell q28@2 C26D0BD3EE05C3EB Dual Wall 0
+cell q28@3 A1B4EAA8CEC5B41F Dual Wall 0
+cell q31@0 11EDE52F6603CD83 Dual Wall 0
+cell q31@1 90A41C89CD98F9C2 Dual Wall 0
+cell q31@2 57E92704BC215796 Dual Wall 0
+cell q31@3 D93AC6215A8E829E Dual Wall 0
+cell q32@0 BDA73DA89176E154 Dual Wall 0
+cell q32@1 75EE3D0B028364DF Dual Wall 0
+cell q32@2 D59BB23D9ED8BEF0 Dual Wall 0
+cell q32@3 892AAD339ACDE4A7 Dual Wall 0
+cell q37@0 03C9EAF14F928364 Dual Wall 0
+cell q37@1 179522F9B05BBE64 Dual Wall 0
+cell q37@2 3B0DAA1F2594B267 Dual Wall 0
+cell q37@3 29DE440136F2AE36 Dual Wall 0
+cell q38@0 241052458BCCE9AE Dual Wall 0
+cell q38@1 A77D36630365A0DD Dual Wall 0
+cell q38@2 3D33DDDDA03D5E90 Dual Wall 0
+cell q38@3 5DE50C04FD5CF5D8 Dual Wall 0
+cell q41@0 2991AAF43365AA3C Dual Wall 0,Dual Tower 0
+cell q41@1 D0BCCF1147DB39D2 Dual Wall 0,Dual Tower 0
+cell q41@2 2926C1B648AFAD8C Dual Wall 0,Dual Tower 0
+cell q41@3 2989233D3F1589FE Dual Wall 0,Dual Tower 0
+cell q41@4 0732D3778E6630F9 Dual Tower 0
+cell q42@0 BDFF565850ABA8E8 Dual Wall 0,Dual Tower 0
+cell q42@1 6CD352E12544CDF5 Dual Wall 0,Dual Tower 0
+cell q42@2 4A4BD86E6EF6E0D3 Dual Wall 0,Dual Tower 0
+cell q42@3 546F6F2FCA4D67DD Dual Wall 0,Dual Tower 0
+cell q42@4 E4B87F35D178856E Dual Tower 0
+cell q47@0 089101CD7DE3C657 Dual Wall 0,Dual Tower 0
+cell q47@1 A404C4A56DC329C1 Dual Wall 0,Dual Tower 0
+cell q47@2 071B4194CFBF8064 Dual Wall 0,Dual Tower 0
+cell q47@3 520602918D6019E9 Dual Wall 0,Dual Tower 0
+cell q47@4 652DA6743731C720 Dual Tower 0
+cell q48@0 7AE384E74FAE1E24 Dual Wall 0,Dual Tower 0
+cell q48@1 348D6378C2BA7108 Dual Wall 0,Dual Tower 0
+cell q48@2 4E763220E7528796 Dual Wall 0,Dual Tower 0
+cell q48@3 07EEF5722E928663 Dual Wall 0,Dual Tower 0
+cell q48@4 15286354BBFC01D0 Dual Tower 0
+cell q51@0 2EB1966F53047A8E Dual Tower 0,Dual Wall 0
+cell q51@1 AF2F8190BFC95D90 Dual Tower 0,Dual Wall 0
+cell q51@2 441BE8E4D28696A8 Dual Tower 0,Dual Wall 0
+cell q51@3 4B49F306A3484E7E Dual Tower 0,Dual Wall 0
+cell q51@4 6F9814D41AC27189 Dual Tower 0
+cell q52@0 18C10C4F03C64E9E Dual Tower 0,Dual Wall 0
+cell q52@1 AE7A3261AB4D8A40 Dual Tower 0,Dual Wall 0
+cell q52@2 C94C91C6D1A0730E Dual Tower 0,Dual Wall 0
+cell q52@3 A1B728854C0F5EDD Dual Tower 0,Dual Wall 0
+cell q52@4 12194E5756B589D9 Dual Tower 0
+cell q57@0 2370479DB073A9A8 Dual Tower 0,Dual Wall 0
+cell q57@1 5113F974F62F227C Dual Tower 0,Dual Wall 0
+cell q57@2 C20E7177DD445369 Dual Tower 0,Dual Wall 0
+cell q57@3 D6D769BB66359902 Dual Tower 0,Dual Wall 0
+cell q57@4 59EF8193A357ECF3 Dual Tower 0
+cell q58@0 9CD91F3F88F5CB57 Dual Tower 0,Dual Wall 0
+cell q58@1 C466949C3EEC48DF Dual Tower 0,Dual Wall 0
+cell q58@2 6A0D928ADE3265EC Dual Tower 0,Dual Wall 0
+cell q58@3 BB9DC50D7EBB2646 Dual Tower 0,Dual Wall 0
+cell q58@4 DC1913924FAAB59C Dual Tower 0
+cell q61@0 B043704422B54561 Dual Wall 0
+cell q61@1 055817B8A77B261D Dual Wall 0
+cell q61@2 BCFE27ED6F79F61E Dual Wall 0
+cell q61@3 6B8BCE1352670851 Dual Wall 0
+cell q62@0 51B42799AFCE256F Dual Wall 0
+cell q62@1 F836838FCCC13C19 Dual Wall 0
+cell q62@2 DD2F388742CBB764 Dual Wall 0
+cell q62@3 F17DDAC863E3C18A Dual Wall 0
+cell q67@0 D1C4648B2F48514C Dual Wall 0
+cell q67@1 3EEC4238947CD9ED Dual Wall 0
+cell q67@2 C3D0AF33AD432895 Dual Wall 0
+cell q67@3 7C4136228F58DD90 Dual Wall 0
+cell q68@0 A41C0130DBE5528A Dual Wall 0
+cell q68@1 B3A74D4C528C1F3F Dual Wall 0
+cell q68@2 E12B214E4E228796 Dual Wall 0
+cell q68@3 7F4148AF1353867D Dual Wall 0
+cell q71@0 6289CC94D8D345A7 Dual Wall 0
+cell q71@1 20B4A32FB06B976B Dual Wall 0
+cell q71@2 E251A09C966BB2F9 Dual Wall 0
+cell q71@3 7DAC11EE53426601 Dual Wall 0
+cell q72@0 5A7180809B898D61 Dual Wall 0
+cell q72@1 9EA93E4B1537E212 Dual Wall 0
+cell q72@2 FE175D36A2A6D338 Dual Wall 0
+cell q72@3 50625B42B4EB308D Dual Wall 0
+cell q73@0 E628EA300E45D6A6 Dual Wall 0
+cell q73@1 1405246FAEA1B446 Dual Wall 0
+cell q73@2 12EBD8926A938802 Dual Wall 0
+cell q73@3 E4DC913854CCC273 Dual Wall 0
+cell q74@0 C40D6C150E3C7F69 Dual Wall 0,Dual Gate marker
+cell q74@1 2DBD63E2C63D1323 Dual Wall 0
+cell q74@2 0B87D51CE82DA326 Dual Wall 0
+cell q74@3 2205B91DFA8F3296 Dual Wall 0
+cell q75@0 70C4431CA6F05DD2 Dual Wall 0,Dual Gate marker
+cell q75@1 EBFE58A812657B16 Dual Wall 0
+cell q75@2 3E20199BEE5658C7 Dual Wall 0
+cell q75@3 D2E9CE141722BC31 Dual Wall 0
+cell q76@0 5F3BBC636B3C60DF Dual Wall 0
+cell q76@1 251E204A6B341B0D Dual Wall 0
+cell q76@2 7E3DF4F029EFD62F Dual Wall 0
+cell q76@3 F5C046D4A682EC69 Dual Wall 0
+cell q77@0 706D63FC0AAC5C83 Dual Wall 0
+cell q77@1 2369259DC67E1482 Dual Wall 0
+cell q77@2 EA32DB2F332552F2 Dual Wall 0
+cell q77@3 4A1D6B64F473D22B Dual Wall 0
+cell q78@0 8016894B4BF86D7F Dual Wall 0
+cell q78@1 E696364094F94DCD Dual Wall 0
+cell q78@2 715D98515F83DE82 Dual Wall 0
+cell q78@3 C4E1FB009298AC7A Dual Wall 0
+cell q81@0 1C3264A5BFD1634E Dual Wall 0
+cell q81@1 CEBDE51563F28421 Dual Wall 0
+cell q81@2 C50138E1581CAAB0 Dual Wall 0
+cell q81@3 089D1AE15D96CABC Dual Wall 0
+cell q82@0 A1E3FBB89521EB63 Dual Wall 0
+cell q82@1 36F4E7C1DC828943 Dual Wall 0
+cell q82@2 6772773DBD2F6E4A Dual Wall 0
+cell q82@3 3F4310E29D8D0E03 Dual Wall 0
+cell q83@0 734CF51A0E6837DF Dual Wall 0
+cell q83@1 05D146B9341AB8E6 Dual Wall 0
+cell q83@2 0CBEAF5C1EB4050A Dual Wall 0
+cell q83@3 5C1300304E23A557 Dual Wall 0
+cell q84@0 1B42741956F256C0 Dual Wall 0,Dual Gate marker
+cell q84@1 A2E14D44316C37DD Dual Wall 0
+cell q84@2 9D351A521FC7B4FC Dual Wall 0
+cell q84@3 B69E6E807F4BBDCD Dual Wall 0
+cell q85@0 74A56265AADBBEA9 Dual Wall 0,Dual Gate marker
+cell q85@1 116F80B8A161D903 Dual Wall 0
+cell q85@2 7BA77C713CB8A92D Dual Wall 0
+cell q85@3 84B1F46AFF5583CE Dual Wall 0
+cell q86@0 B0CCF37EAE101E6A Dual Wall 0
+cell q86@1 97AF926073B2BCDA Dual Wall 0
+cell q86@2 13CFBF61388AD8A1 Dual Wall 0
+cell q86@3 8D021B387DF57D09 Dual Wall 0
+cell q87@0 2758DEA5CD05047E Dual Wall 0
+cell q87@1 E35D1D45BA644445 Dual Wall 0
+cell q87@2 FE216FBF3079B993 Dual Wall 0
+cell q87@3 968427605459791B Dual Wall 0
+cell q88@0 6C71CB70ED22ECE6 Dual Wall 0
+cell q88@1 91C80E3DE05B09C8 Dual Wall 0
+cell q88@2 B05B870FCB68EB21 Dual Wall 0
+cell q88@3 C75F7DE83A88092B Dual Wall 0
+cell q90@0 831498E1926BC489 KeepPreview
+ON-AWAY
+_accessObjects 24 3D32C775A418FE21 Dual Wall 0,Dual Tower door,Dual Access stone
+_accessObjects 30 71417343AA87A97B Dual Wall 0,Dual Tower door,Dual Access stone
+_accessObjects 35 382A0C5B1A6EF1E5 Dual Wall 0,Dual Tower door,Dual Access stone
+_accessObjects 41 A082EEFE648F1FFF Dual Wall 0,Dual Tower door,Dual Access stone
+_accessObjects 46 8D64659FF35736E9 Dual Wall 0,Dual Tower door,Dual Access stone
+_accessObjects 52 F7E686DA87DEBA0A Dual Wall 0,Dual Tower door,Dual Access stone
+_accessObjects 68 81EBD81AEAD6DE65 Dual Wall 0,Dual Tower door,Dual Access stone
+_accessObjects 74 310C0D164EC59C37 Dual Wall 0,Dual Tower door,Dual Access stone
+_accessObjects 79 7E9C0902316699B9 Dual Wall 0,Dual Tower door,Dual Access stone
+_accessObjects 85 51894D75F18F16F9 Dual Wall 0,Dual Tower door,Dual Access stone
+_accessObjects 90 4C631D90B2F4A202 Dual Wall 0,Dual Tower door,Dual Access stone
+_accessObjects 96 35BF84BFD969D307 Dual Wall 0,Dual Tower door,Dual Access stone
+_towers 57 22AA4FE27F867A53 Dual Tower 0,Dual Tower Crown 0
+_towers 63 F5473ABC7A14B095 Dual Tower 0,Dual Tower Crown 0
+cell q11@0 292627D558D6DB51 Dual Wall 0
+cell q11@1 C0D6EF7CF291B19B Dual Wall 0
+cell q11@2 A5BFA9B80374B21D Dual Wall 0
+cell q11@3 CDDF3472D6883DE8 Dual Wall 0
+cell q18@0 CB696765BB139D67 Dual Wall 0
+cell q18@1 20A9D2AE7A85AFB2 Dual Wall 0
+cell q18@2 F24C0F4C154437DD Dual Wall 0
+cell q18@3 BF349B3ED7E3EBBA Dual Wall 0
+cell q21@0 BC645E1F0613898E Dual Wall 0
+cell q21@1 B4408FFEBD40A865 Dual Wall 0
+cell q21@2 6400C4B81C4D47EB Dual Wall 0
+cell q21@3 D32DA6FE4743BA95 Dual Wall 0
+cell q28@0 0CD8A4D979C5DDBF Dual Wall 0
+cell q28@1 57DE5E203F95717C Dual Wall 0
+cell q28@2 639D43514C67BF65 Dual Wall 0
+cell q28@3 B27EFD979BC44CB8 Dual Wall 0
+cell q31@0 2F57C13B27360710 Dual Wall 0
+cell q31@1 69B10B034D3B8593 Dual Wall 0
+cell q31@2 E82D95B62E8306CB Dual Wall 0
+cell q31@3 4ABA2E4BC9EC982E Dual Wall 0
+cell q32@0 BF3A68CE5D040612 Dual Wall 0
+cell q32@1 F49046D0CEC57D19 Dual Wall 0
+cell q32@2 E1906F6A3F649DAC Dual Wall 0
+cell q32@3 AB2590915FE394F1 Dual Wall 0
+cell q37@0 0D255BC7E3A36FA3 Dual Wall 0
+cell q37@1 A425A43016798F77 Dual Wall 0
+cell q37@2 3958AE085809B3B0 Dual Wall 0
+cell q37@3 2DD7732F1BE739CF Dual Wall 0
+cell q38@0 E14556AA9A304987 Dual Wall 0
+cell q38@1 5F58DC9B7BD2AD45 Dual Wall 0
+cell q38@2 E9B58FAC9B7E7E41 Dual Wall 0
+cell q38@3 67BC48C9CA603180 Dual Wall 0
+cell q41@0 3F8833AC9A4586D3 Dual Wall 0
+cell q41@1 6A1F43228C99197E Dual Wall 0
+cell q41@2 5B1008CD9E65295D Dual Wall 0
+cell q41@3 30EC35F73C505371 Dual Wall 0
+cell q42@0 03DA5A50E8E2F67D Dual Wall 0
+cell q42@1 DA87C20B786F2081 Dual Wall 0
+cell q42@2 791D52284CA4BDAE Dual Wall 0
+cell q42@3 AACCF0E918E8FFFC Dual Wall 0
+cell q47@0 29DD176C75262264 Dual Wall 0
+cell q47@1 03B829D24744DCDA Dual Wall 0
+cell q47@2 47CAF005E4C07F0E Dual Wall 0
+cell q47@3 FD8FA5A2DF68AE97 Dual Wall 0
+cell q48@0 49C5E4AB17922FAF Dual Wall 0
+cell q48@1 E402AC1A314B489E Dual Wall 0
+cell q48@2 62F9B1216A11F3A9 Dual Wall 0
+cell q48@3 AFDB4AACA551CC23 Dual Wall 0
+cell q51@0 3809D40714928466 Dual Wall 0
+cell q51@1 D9D462FC493508C9 Dual Wall 0
+cell q51@2 EC2B7B54ED3D9C34 Dual Wall 0
+cell q51@3 806AEC55C56553F2 Dual Wall 0
+cell q52@0 802D3C9D092013E1 Dual Wall 0
+cell q52@1 28EAC3BD993379A5 Dual Wall 0
+cell q52@2 99E2610BA21BC140 Dual Wall 0
+cell q52@3 DFE4EB9D86EFE77C Dual Wall 0
+cell q57@0 A47A922EDAFD2235 Dual Wall 0
+cell q57@1 AE3BD1F9BC38C5C8 Dual Wall 0
+cell q57@2 A10DE6972505BF5D Dual Wall 0
+cell q57@3 11EF85AEED67ECCE Dual Wall 0
+cell q58@0 6437F7854769EF1D Dual Wall 0
+cell q58@1 104B8D40F9A3672C Dual Wall 0
+cell q58@2 A047DFA626CF194F Dual Wall 0
+cell q58@3 1E8909251D0CD0E3 Dual Wall 0
+cell q61@0 8494EC993D02DD57 Dual Wall 0
+cell q61@1 0DF890B7B77EDD84 Dual Wall 0
+cell q61@2 CC20096E3513E6E1 Dual Wall 0
+cell q61@3 6A54647A2F31CEB3 Dual Wall 0
+cell q62@0 31366E9356BA40A5 Dual Wall 0
+cell q62@1 6CC4579E312824DC Dual Wall 0
+cell q62@2 287D3CEB75B55402 Dual Wall 0
+cell q62@3 F927FD7084ED4B5A Dual Wall 0
+cell q67@0 009EA4180A2B460C Dual Wall 0
+cell q67@1 A0567DB6F6E92CF1 Dual Wall 0
+cell q67@2 E14DF1630E5FD901 Dual Wall 0
+cell q67@3 A45C0440AE268718 Dual Wall 0
+cell q68@0 F3ED3BF35A22B474 Dual Wall 0
+cell q68@1 F62502D15A1872A6 Dual Wall 0
+cell q68@2 4FE32E7D356F0495 Dual Wall 0
+cell q68@3 803CC88A1C67D15D Dual Wall 0
+cell q71@0 03D1F9A3AF03C339 Dual Wall 0
+cell q71@1 9FC9901CF0741D97 Dual Wall 0
+cell q71@2 2771699C882EC160 Dual Wall 0
+cell q71@3 7C53114742D4B3BE Dual Wall 0
+cell q78@0 3D3976951E862D1E Dual Wall 0
+cell q78@1 98D47E3A6047EFA8 Dual Wall 0
+cell q78@2 45B604F768E3B632 Dual Wall 0
+cell q78@3 03D1EAA7A26C3E46 Dual Wall 0
+cell q81@0 6994B4CB05B05859 Dual Wall 0
+cell q81@1 7F4245917C4CA0FC Dual Wall 0
+cell q81@2 04E9DFDC07A03672 Dual Wall 0
+cell q81@3 6504A0923037CBB6 Dual Wall 0
+cell q88@0 024AD3AB6DBE3885 Dual Wall 0
+cell q88@1 9CFF4DAB3CC9C15A Dual Wall 0
+cell q88@2 FEE19532E3037083 Dual Wall 0
+cell q88@3 713487ACC33EEA95 Dual Wall 0
+cell q90@0 831498E1926BC489 KeepPreview

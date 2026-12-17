@@ -47,9 +47,17 @@ namespace CastleArchitect.Siege.Editor
             SiegeChecks(grid, look);
             Timing(grid, look);
             Log.AppendLine(_passed ? "RESULT: PASS" : "RESULT: FAIL");
-            Directory.CreateDirectory(Path.GetDirectoryName(LogPath));
-            File.WriteAllText(LogPath, Log.ToString());
+            string output = OutputPath();
+            Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(output)));
+            File.WriteAllText(output, Log.ToString());
             UnityEngine.Debug.Log(Log.ToString());
+        }
+
+        private static string OutputPath()
+        {
+            string[] args = Environment.GetCommandLineArgs();
+            int index = Array.IndexOf(args, "-validationPath");
+            return index >= 0 && index + 1 < args.Length ? args[index + 1] : LogPath;
         }
 
         private static Material Matte => AssetDatabase.LoadAssetAtPath<Material>(SiegePreviewBuild.DecorMaterialPath);
