@@ -44,6 +44,12 @@ namespace CastleArchitect.DualGrid
         /// <summary>Half the chimney's width.</summary>
         [Range(0.08f, 0.25f)] public float ChimneyWidth = 0.15f;
 
+        /// <summary>Height of an authored chimney cap, in world units, within the original chimney top.</summary>
+        [Range(0.05f, 0.1f)] public float ChimneyCapHeight = 0.05f;
+
+        /// <summary>Cap width as a fraction of the original chimney shaft width.</summary>
+        [Range(1f, 1.6f)] public float ChimneyCapWidth = 1.25f;
+
         /// <summary>Half the width of a valley strip.</summary>
         [Range(0.02f, 0.1f)] public float ValleyWidth = 0.05f;
 
@@ -85,6 +91,9 @@ namespace CastleArchitect.DualGrid
         {
             public GameObject Object;
             public Mesh Mesh;
+            public Vector3[] OcclusionVertices;
+            public int[] OcclusionTriangles;
+            public Bounds OcclusionBounds;
             public int Level;
             public float BaseY;
             // The points the roof was planned on, with its rise above each.
@@ -97,6 +106,14 @@ namespace CastleArchitect.DualGrid
 
         private readonly GridData _grid;
         private readonly VertexCastleState _state;
+        private readonly Func<VertexAddress, CellShape> _classify;
+        private readonly Func<DualHousePieceSet> _housePieces;
+        private WallModule _featureTimber, _featureBox, _rimSource, _rimBox;
+        private float _rimSize;
+        private readonly WallModule[] _rimSections = new WallModule[4];
+        private readonly Dictionary<(Vector3 A,Vector3 B,Vector3 OA,Vector3 OB,float Size,float Lift,bool JA,bool JB),WallModule> _fittedRims = new Dictionary<(Vector3,Vector3,Vector3,Vector3,float,float,bool,bool),WallModule>();
+        private readonly HashSet<(Vector3 A,Vector3 B,Vector3 OA,Vector3 OB,float Size,float Lift,bool JA,bool JB)> _seenRims = new HashSet<(Vector3,Vector3,Vector3,Vector3,float,float,bool,bool)>();
+        private readonly Dictionary<Vector3,WallModule> _chimneyBoxes = new Dictionary<Vector3,WallModule>();
         private readonly Transform _parent;
         private readonly Material _template;
         private readonly DualHouseRoofTuning _tuning;
@@ -114,6 +131,7 @@ namespace CastleArchitect.DualGrid
         private readonly HashSet<int> _quadSet = new HashSet<int>();
         private readonly List<Edge> _edges = new List<Edge>();
         private readonly List<Vector4> _eaves = new List<Vector4>();
+        private readonly Vector2[] _gableCorners = new Vector2[4];
         private readonly Dictionary<int, float> _pointRise = new Dictionary<int, float>();
         private readonly Dictionary<long, float> _rises = new Dictionary<long, float>();
         private readonly List<Vector3> _vertices = new List<Vector3>();
@@ -123,12 +141,16 @@ namespace CastleArchitect.DualGrid
 
         /// <summary>Time the last <see cref="Rebuild"/> took, for the AC-8 comparison.</summary>
         internal double LastMilliseconds { get; private set; }
+        private double _rimMs,_chimneyMs,_uploadMs;
+        internal string FeatureTimings=>$"rim={_rimMs:F4} chimney={_chimneyMs:F4} roofupload={_uploadMs:F4}";
 
         public DualHouseRoofView(GridData grid, VertexCastleState state, Transform parent, Material template,
-            DualHouseRoofTuning tuning, float levelHeight)
+            DualHouseRoofTuning tuning, float levelHeight, Func<VertexAddress, CellShape> classify = null, Func<DualHousePieceSet> housePieces = null)
         {
             _grid = grid;
             _state = state;
+            _classify = classify ?? state.Classify;
+            _housePieces = housePieces;
             _parent = parent;
             _template = template;
             _tuning = tuning;
@@ -176,7 +198,7 @@ namespace CastleArchitect.DualGrid
         // Walkers always break a Wall first, so without this the roof would be gone before they reach it.
         private bool IsStrained(VertexAddress at)
         {
-            if (_state.Classify(at) == CellShape.House) return false;
+            if (_classify(at) == CellShape.House) return false;
             foreach (int neighbor in _state.Topology.GetVertexNeighbors(at.VertexIndex))
                 if (_state.IsDemolished(new VertexAddress(neighbor, at.Level))) return true;
             return false;
@@ -195,12 +217,70 @@ namespace CastleArchitect.DualGrid
                 roof.Points.TryGetValue(at.VertexIndex, out rise);
         }
 
+        /// <summary>Rendered roof identities and bounds used to invalidate only floor candidates touched by replaced surfaces.</summary>
+        public Dictionary<int,Bounds> OpeningRoofBounds()
+        {
+            var bounds=new Dictionary<int,Bounds>();
+            foreach(var roof in _roofAt.Values)if(roof.Mesh!=null && roof.Object.activeSelf)bounds[roof.Mesh.GetInstanceID()]=roof.OcclusionBounds;
+            return bounds;
+        }
+        private readonly HashSet<RoofObject> _occlusionVisited=new HashSet<RoofObject>();
+        private readonly Vector3[] _clipA=new Vector3[12],_clipB=new Vector3[12];
+        /// <summary>Whether an actual rendered roof triangle intersects a facade's opening rectangle, including its projection.</summary>
+        public bool CoversOpening(HouseFacade face,float bottom,float top,float halfWidth)
+        {
+            Vector2 middle=(face.A+face.B)*0.5f,along=(face.B-face.A).normalized,outward=face.Normal;
+            Vector2 radius=new Vector2(Mathf.Abs(along.x)*halfWidth+Mathf.Abs(outward.x)*0.07f,Mathf.Abs(along.y)*halfWidth+Mathf.Abs(outward.y)*0.07f);
+            var box=new Bounds(new Vector3(middle.x,(bottom+top)*0.5f,middle.y),new Vector3(radius.x*2f,top-bottom,radius.y*2f));
+            _occlusionVisited.Clear();
+            foreach(var roof in _roofAt.Values)
+            {
+                if(!_occlusionVisited.Add(roof) || roof.Mesh==null || !roof.Object.activeSelf || !roof.OcclusionBounds.Intersects(box))continue;
+                var vertices=roof.OcclusionVertices;var triangles=roof.OcclusionTriangles;
+                for(int t=0;t<triangles.Length;t+=3)
+                {
+                    Vector3 a=vertices[triangles[t]],b=vertices[triangles[t+1]],c=vertices[triangles[t+2]];
+                    if(Mathf.Max(a.y,Mathf.Max(b.y,c.y))<bottom || Mathf.Min(a.y,Mathf.Min(b.y,c.y))>top ||
+                        Mathf.Max(a.x,Mathf.Max(b.x,c.x))<box.min.x || Mathf.Min(a.x,Mathf.Min(b.x,c.x))>box.max.x ||
+                        Mathf.Max(a.z,Mathf.Max(b.z,c.z))<box.min.z || Mathf.Min(a.z,Mathf.Min(b.z,c.z))>box.max.z)continue;
+                    for(int v=0;v<3;v++)
+                    {
+                        Vector3 p=vertices[triangles[t+v]];Vector2 flat=new Vector2(p.x,p.z)-middle;
+                        _clipA[v]=new Vector3(Vector2.Dot(flat,along),p.y,Vector2.Dot(flat,outward));
+                    }
+                    int count=3;var input=_clipA;var output=_clipB;
+                    for(int axis=0;axis<3 && count>0;axis++)
+                        for(int side=0;side<2 && count>0;side++)
+                        {
+                            float lo=axis==0?-halfWidth:axis==1?bottom:-0.01f,hi=axis==0?halfWidth:axis==1?top:0.07f;
+                            float plane=side==0?lo:hi;
+                            Vector3 previous=input[count-1];float before=side==0?previous[axis]-plane:plane-previous[axis];int used=0;
+                            for(int i=0;i<count;i++)
+                            {
+                                Vector3 current=input[i];float after=side==0?current[axis]-plane:plane-current[axis];
+                                if((before>=0)!=(after>=0))output[used++]=Vector3.Lerp(previous,current,before/(before-after));
+                                if(after>=0)output[used++]=current;
+                                previous=current;before=after;
+                            }
+                            count=used;var swap=input;input=output;output=swap;
+                        }
+                    if(count>0)return true;
+                }
+            }
+            return false;
+        }
+
         /// <summary>Rebuild the roofs that <paramref name="dirtyPoints"/> or a moved cut can have changed.</summary>
         public void Rebuild(int cut, HashSet<int> dirtyPoints)
         {
-            bool full = !_initialized || cut != _cut;
+            WallModule featureTimber = _housePieces?.Invoke()?.Timber;
+            bool sourceChanged = !ReferenceEquals(featureTimber, _featureTimber);
+            bool full = !_initialized || cut != _cut || sourceChanged;
+            if(sourceChanged){_fittedRims.Clear();_seenRims.Clear();_chimneyBoxes.Clear();_featureBox=null;}
+            _featureTimber = featureTimber;
             if (!full && dirtyPoints.Count == 0) return;
             var clock = System.Diagnostics.Stopwatch.StartNew();
+            _rimMs=_chimneyMs=_uploadMs=0;
             _cut = cut;
             _initialized = true;
 
@@ -296,7 +376,7 @@ namespace CastleArchitect.DualGrid
         private bool RefreshExposed(VertexAddress at)
         {
             if (at.Level > _cut || !_state.Contains(at) || _state.Contains(new VertexAddress(at.VertexIndex, at.Level + 1)) ||
-                IsUnderRuin(at.VertexIndex, at.Level) || _state.Classify(at) != CellShape.House)
+                IsUnderRuin(at.VertexIndex, at.Level) || _classify(at) != CellShape.House)
             {
                 _exposed.Remove(at);
                 return false;
@@ -334,11 +414,14 @@ namespace CastleArchitect.DualGrid
             roof.Points = new Dictionary<int, float>(_pointRise);
             foreach (int quad in _quads) AddSurface(roof, quad);
             AddGableEnds(roof);
-            AddRim(roof);
+            long featureStart=System.Diagnostics.Stopwatch.GetTimestamp();AddRim(roof);
+            _rimMs+=(System.Diagnostics.Stopwatch.GetTimestamp()-featureStart)*1000.0/System.Diagnostics.Stopwatch.Frequency;
             var valleys = new List<(Vector2 Start, Vector2 End)>();
             foreach (int quad in valleyQuads) AddValley(roof, quad, valleys);
-            int chimneys = AddChimneys(roof, valleys);
-            Upload(roof);
+            featureStart=System.Diagnostics.Stopwatch.GetTimestamp();int chimneys = AddChimneys(roof, valleys);
+            _chimneyMs+=(System.Diagnostics.Stopwatch.GetTimestamp()-featureStart)*1000.0/System.Diagnostics.Stopwatch.Frequency;
+            featureStart=System.Diagnostics.Stopwatch.GetTimestamp();Upload(roof);
+            _uploadMs+=(System.Diagnostics.Stopwatch.GetTimestamp()-featureStart)*1000.0/System.Diagnostics.Stopwatch.Frequency;
 
             if (LogForms)
                 Debug.Log("[house-roof-demo] roof level " + roof.Level + ": " + _points.Count + " points, " + form + ", " +
@@ -645,12 +728,30 @@ namespace CastleArchitect.DualGrid
         // The plaster face of a gable, between its pitched edge and the top of the block.
         private void AddGableEnds(RoofObject roof)
         {
+            var kit=_featureTimber!=null?_housePieces?.Invoke():null;
             foreach (Edge edge in _edges)
             {
                 if (!edge.Gable || roof.Lost(edge.Inside)) continue;
+                var indices=_triangles[4 + Colour(edge.Inside, roof.Level)];int start=indices.Count;
+                if(kit!=null)
+                {
+                    Vector2 outward=Outward(edge),far=edge.B*2f-edge.A;
+                    _gableCorners[0]=edge.A-outward;_gableCorners[1]=edge.A+outward;
+                    _gableCorners[2]=far+outward;_gableCorners[3]=far-outward;
+                    float riseA=RiseAt(edge.KeyA,edge.A),riseB=RiseAt(edge.KeyB,edge.B);
+                    // Canonical side x=1,z=0..1 maps to the original gable A/B. Vary only the source
+                    // sheet's height; the shared patch helper prunes collapsed roof-tip triangles and calls
+                    // the existing wall fitter with its inverse-transpose normal transform.
+                    DualCellMeshBuilder.AppendHousePatch(kit.SidePiece(0),_gableCorners,0,
+                        v=>new Vector3(v.x,roof.BaseY+v.y*Mathf.LerpUnclamped(riseA,riseB,v.z),v.z),
+                        _vertices,indices,_normals);
+                    DualCellMeshBuilder.ActiveHouseAudit?.Record(-1,"gable",true,indices,start);
+                    continue;
+                }
                 AddFace(_triangles[4 + Colour(edge.Inside, roof.Level)], At(edge.A, roof.BaseY + RiseAt(edge.KeyA, edge.A)),
                     At(edge.B, roof.BaseY + RiseAt(edge.KeyB, edge.B)), At(edge.B, roof.BaseY), At(edge.A, roof.BaseY),
                     At(Outward(edge), 0f));
+                DualCellMeshBuilder.ActiveHouseAudit?.Record(-1,"gable",false,indices,start);
             }
         }
 
@@ -673,6 +774,7 @@ namespace CastleArchitect.DualGrid
                 endsAt[edge.KeyB] = i;
             }
             List<int> timber = _triangles[TimberKey];
+            WallModule rim = _featureTimber != null ? RimBox(size) : null;
             for (int i = 0; i < _edges.Count; i++)
             {
                 if (!drawn[i]) continue;
@@ -682,6 +784,11 @@ namespace CastleArchitect.DualGrid
                 Vector3 offsetA = At(Mitre(normal, joinsA ? Outward(_edges[before]) : normal) * size, 0f);
                 Vector3 offsetB = At(Mitre(normal, joinsB ? Outward(_edges[after]) : normal) * size, 0f);
                 Vector3 a = At(edge.A, roof.BaseY + RiseAt(edge.KeyA, edge.A)), b = At(edge.B, roof.BaseY + RiseAt(edge.KeyB, edge.B));
+                if (rim != null)
+                {
+                    AddBevelledRim(rim, timber, a, b, offsetA, offsetB, size, lift, joinsA, joinsB);
+                    continue;
+                }
                 Vector3 up = Vector3.up * lift, down = Vector3.up * (size - lift), outward = At(normal, 0f);
                 Vector3 outA = a + offsetA, outB = b + offsetB;
                 AddFace(timber, a + up, b + up, outB + up, outA + up, Vector3.up);
@@ -691,6 +798,125 @@ namespace CastleArchitect.DualGrid
                 if (!joinsA) AddFace(timber, a + up, outA + up, outA - down, a - down, a - b);
                 if (!joinsB) AddFace(timber, b + up, outB + up, outB - down, b - down, b - a);
             }
+        }
+
+        // Fit the shared authored box only once per source/section. Its flat ends allow adjacent bars to share
+        // the original story-022 mitre plane instead of introducing a notch at every outline subdivision.
+        private WallModule RimBox(float size)
+        {
+            if (ReferenceEquals(_rimSource, _featureTimber) && _rimSize == size && _rimBox != null) return _rimBox;
+            var vertices = new List<Vector3>(); var normals = new List<Vector3>(); var triangles = new List<int>();
+            DualCellMeshBuilder.AppendHouseBox(FeatureBox(), Vector3.zero, Vector2.right, 1f, size, size,
+                vertices, triangles, normals, true);
+            var useful = new List<int>();
+            for (int t = 0; t < triangles.Count; t += 3)
+                if (Vector3.Cross(vertices[triangles[t + 1]] - vertices[triangles[t]], vertices[triangles[t + 2]] - vertices[triangles[t]]).sqrMagnitude > 1e-16f)
+                { useful.Add(triangles[t]); useful.Add(triangles[t + 1]); useful.Add(triangles[t + 2]); }
+            _rimSource = _featureTimber; _rimSize = size;Array.Clear(_rimSections,0,_rimSections.Length);
+            return _rimBox = CompactRoofPiece(vertices,normals,useful);
+        }
+
+        private WallModule RimSection(WallModule rim,bool joinsA,bool joinsB)
+        {
+            int slot=(joinsA?1:0)|(joinsB?2:0);
+            if(_rimSections[slot]!=null)return _rimSections[slot];
+            var triangles=new List<int>();
+            for(int t=0;t<rim.Triangles.Length;t+=3)
+            {
+                int a=rim.Triangles[t],b=rim.Triangles[t+1],c=rim.Triangles[t+2];
+                float xa=rim.Vertices[a].x,xb=rim.Vertices[b].x,xc=rim.Vertices[c].x;
+                if(joinsA && xa>0f && xb>0f && xc>0f || joinsB && xa<0f && xb<0f && xc<0f)continue;
+                triangles.Add(a);triangles.Add(b);triangles.Add(c);
+            }
+            return _rimSections[slot]=CompactRoofPiece(rim.Vertices,rim.Normals,triangles);
+        }
+
+        // Warp the cached section into the existing rim cage. Sloped eaves and mitres shear it, so normals use
+        // the inverse transpose of that cage's Jacobian rather than a rotation of the authored box normal.
+        private void AddBevelledRim(WallModule rim, List<int> triangles, Vector3 a, Vector3 b,
+            Vector3 offsetA, Vector3 offsetB, float size, float lift, bool joinsA, bool joinsB)
+        {
+            var key=(a,b,offsetA,offsetB,size,lift,joinsA,joinsB);
+            if(_fittedRims.TryGetValue(key,out var fitted))
+            {AppendRoofPiece(fitted,Vector3.zero,triangles);return;}
+            rim=RimSection(rim,joinsA,joinsB);
+            int start = _vertices.Count, triangleStart=triangles.Count;
+            Vector3 edgeDelta=b-a,offsetDelta=offsetB-offsetA;
+            // RimBox fits width 1 with flatEnds: every section x is exactly +0.5 or -0.5, so
+            // along is exactly 0 or 1. Retain the original lerp expressions at those endpoints.
+            Vector3 pointAtA=Vector3.LerpUnclamped(a,b,0f),pointAtB=Vector3.LerpUnclamped(a,b,1f);
+            Vector3 offsetAtA=Vector3.LerpUnclamped(offsetA,offsetB,0f),offsetAtB=Vector3.LerpUnclamped(offsetA,offsetB,1f);
+            Vector3 jzAtA=offsetAtA/size,jzAtB=offsetAtB/size;
+            for (int i = 0; i < rim.Vertices.Length; i++)
+            {
+                Vector3 local = rim.Vertices[i], normal = rim.Normals[i];
+                bool atA=local.x>0f;
+                float across = local.z / size + 0.5f;
+                Vector3 offset=atA?offsetAtA:offsetAtB;
+                _vertices.Add((atA?pointAtA:pointAtB) + offset * across + Vector3.up * (local.y + lift - size * 0.5f));
+                Vector3 jx = -(edgeDelta + offsetDelta * across), jz = atA?jzAtA:jzAtB;
+                Vector3 transformed = new Vector3(jz.z*normal.x-jz.z*jx.y*normal.y-jx.z*normal.z,
+                    (jz.z*jx.x-jz.x*jx.z)*normal.y,
+                    -jz.x*normal.x+jz.x*jx.y*normal.y+jx.x*normal.z);
+                _normals.Add(transformed.normalized);
+            }
+            for (int t = 0; t < rim.Triangles.Length; t += 3)
+            {
+                int ia = rim.Triangles[t], ib = rim.Triangles[t + 1], ic = rim.Triangles[t + 2];
+                triangles.Add(start + ia); triangles.Add(start + ib); triangles.Add(start + ic);
+            }
+            // A first-seen cage is fully built now but needs no retained fitted arrays. Promote only repeated
+            // cages; this avoids allocating three arrays per edge on a newly painted footprint.
+            if(_seenRims.Count>=4096){_seenRims.Clear();_fittedRims.Clear();}
+            if(!_seenRims.Add(key))
+            {
+                var positions=new Vector3[_vertices.Count-start];var normals=new Vector3[positions.Length];
+                _vertices.CopyTo(start,positions,0,positions.Length);_normals.CopyTo(start,normals,0,normals.Length);
+                var indices=new int[triangles.Count-triangleStart];for(int i=0;i<indices.Length;i++)indices[i]=triangles[triangleStart+i]-start;
+                _fittedRims[key]=new WallModule(positions,normals,indices);
+            }
+        }
+
+        private WallModule FeatureBox()
+        {
+            if(_featureBox!=null)return _featureBox;
+            return _featureBox=_featureTimber;
+        }
+        // Share identical position/normal pairs while preserving every authored normal discontinuity.
+        // Traversing only indices also removes vertices unused after flattening the rim end rings.
+        private static WallModule CompactRoofPiece(IReadOnlyList<Vector3> vertices,IReadOnlyList<Vector3> normals,IReadOnlyList<int> triangles)
+        {
+            var remap=new Dictionary<(Vector3 Position,Vector3 Normal),int>();
+            var positions=new List<Vector3>();var directions=new List<Vector3>();var indices=new int[triangles.Count];
+            for(int t=0;t<triangles.Count;t++)
+            {
+                int source=triangles[t];var key=(vertices[source],normals[source]);
+                if(!remap.TryGetValue(key,out int index))
+                {index=positions.Count;remap.Add(key,index);positions.Add(key.Item1);directions.Add(key.Item2);}
+                indices[t]=index;
+            }
+            return new WallModule(positions.ToArray(),directions.ToArray(),indices);
+        }
+
+        private void AppendRoofPiece(WallModule piece,Vector3 centre,List<int> triangles)
+        {
+            int start=_vertices.Count;
+            if(centre.Equals(Vector3.zero))_vertices.AddRange(piece.Vertices);
+            else foreach(var p in piece.Vertices)_vertices.Add(new Vector3(p.x+centre.x,p.y+centre.y,p.z+centre.z));
+            _normals.AddRange(piece.Normals);
+            foreach(int index in piece.Triangles)triangles.Add(start+index);
+        }
+        private void AddChimneyBox(Vector3 centre,float width,float height,List<int> triangles)
+        {
+            var key=new Vector3(width,height,0f);
+            if(!_chimneyBoxes.TryGetValue(key,out var box))
+            {
+                var v=new List<Vector3>();var n=new List<Vector3>();var t=new List<int>();
+                DualCellMeshBuilder.AppendHouseBox(FeatureBox(),Vector3.zero,Vector2.right,width,width,height,v,t,n);
+                box=new WallModule(v.ToArray(),n.ToArray(),t.ToArray());
+                if(_chimneyBoxes.Count>=256)_chimneyBoxes.Clear();_chimneyBoxes[key]=box;
+            }
+            AppendRoofPiece(box,centre,triangles);
         }
 
         private static Vector2 Mitre(Vector2 normal, Vector2 other) =>
@@ -807,6 +1033,15 @@ namespace CastleArchitect.DualGrid
                 float surface = roof.BaseY + _pointRise[point];
                 // From the centre to a corner of the shaft the roof falls by at most the pitch: start below that.
                 float bottom = surface - Mathf.Min(_pointRise[point], width * 1.5f * _slope) - _levelHeight * 0.04f;
+                if (_featureTimber != null)
+                {
+                    float top = surface + _levelHeight * _tuning.ChimneyHeight;
+                    float capHeight = Mathf.Min(_tuning.ChimneyCapHeight, (top - bottom) * 0.5f);
+                    float shaftTop = top - capHeight * 0.5f;
+                    AddChimneyBox(new Vector3(p.x,(bottom+shaftTop)*0.5f,p.y),width*2f,shaftTop-bottom,triangles);
+                    AddChimneyBox(new Vector3(p.x,top-capHeight*0.5f,p.y),width*2f*_tuning.ChimneyCapWidth,capHeight,triangles);
+                    continue;
+                }
                 Vector3 a = new Vector3(p.x - width, bottom, p.y - width), b = new Vector3(p.x + width, bottom, p.y - width);
                 Vector3 c = new Vector3(p.x + width, bottom, p.y + width), d = new Vector3(p.x - width, bottom, p.y + width);
                 Vector3 up = Vector3.up * (surface + _levelHeight * _tuning.ChimneyHeight - bottom);
@@ -873,6 +1108,14 @@ namespace CastleArchitect.DualGrid
             }
             mesh.RecalculateBounds();
             roof.Mesh = mesh;
+            // The uploaded CPU buffers are still available: retain their exact submesh-order stream without
+            // reading it back through Unity's native mesh API.
+            roof.OcclusionVertices=_vertices.ToArray();
+            int indexCount=0;foreach(var indices in _triangles)indexCount+=indices.Count;
+            roof.OcclusionTriangles=new int[indexCount];
+            int indexStart=0;foreach(var indices in _triangles)
+            {indices.CopyTo(roof.OcclusionTriangles,indexStart);indexStart+=indices.Count;}
+            roof.OcclusionBounds=mesh.bounds;
             roof.Object = new GameObject("House roof");
             roof.Object.transform.SetParent(_parent, false);
             roof.Object.AddComponent<MeshFilter>().sharedMesh = mesh;

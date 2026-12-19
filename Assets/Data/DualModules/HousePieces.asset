@@ -1,0 +1,65 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3c9aa595e031cf74db6b6f9a4e4d71c1, type: 3}
+  m_Name: HousePieces
+  m_EditorClassIdentifier: Assembly-CSharp::CastleArchitect.DualGrid.DualHousePieceSet
+  _entries:
+  - Slot: 0
+    Mesh: {fileID: -6272177564367982476, guid: 1dbcc79eeca460742a2501e803d3397f, type: 3}
+  - Slot: 32768
+    Mesh: {fileID: -290942767693442289, guid: 9197cad94395c4840b74172474f17470, type: 3}
+  - Slot: 1
+    Mesh: {fileID: -2593415552979425923, guid: ddb6737c8f633be4ea4779ad031332b3, type: 3}
+  - Slot: 32769
+    Mesh: {fileID: -6711977676027246932, guid: 6c3ea934a1df63742b83640e1ccf1bee, type: 3}
+  - Slot: 2049
+    Mesh: {fileID: -9195597813677609276, guid: ed7f30c4ec4608c468b93f452ba743b3, type: 3}
+  - Slot: 34817
+    Mesh: {fileID: -5249765797645649371, guid: f9515738a22711a4baff23c5a625cebf, type: 3}
+  - Slot: 2
+    Mesh: {fileID: 8242054512535206879, guid: ae4bdb3ff2e15694bba813a57cdf1eaa, type: 3}
+  - Slot: 32770
+    Mesh: {fileID: 1377202363321924685, guid: 514defca10411d64e85ad88d047e0a2c, type: 3}
+  - Slot: 2050
+    Mesh: {fileID: -1370555675925367725, guid: 7db76bf4d90dfd143a7ee06c3332e962, type: 3}
+  - Slot: 34818
+    Mesh: {fileID: 1992295199369577225, guid: 6eae6296c580fdd48ad04eec32ad9a5f, type: 3}
+  - Slot: 83
+    Mesh: {fileID: 2933000129401895448, guid: 250f9e3673c4e9d47b54be5c74eb257c, type: 3}
+  - Slot: 32851
+    Mesh: {fileID: 3817174412954243930, guid: 077b623acb1650f4780e2f57d20a5589, type: 3}
+  - Slot: 2131
+    Mesh: {fileID: -7754166515674143150, guid: 236bd69ccefcc0844ae4591532e2e833, type: 3}
+  - Slot: 34899
+    Mesh: {fileID: 2909795297577957168, guid: 500639fa00e88284f95f0ceef557a930, type: 3}
+  - Slot: 87
+    Mesh: {fileID: -2593062659322450155, guid: edd52be7bacf95c4c984fc99e59f6f49, type: 3}
+  - Slot: 32855
+    Mesh: {fileID: -8642258140696497755, guid: 670af50e72ac2e9479b753b92d8fb93d, type: 3}
+  - Slot: 2135
+    Mesh: {fileID: 7930405010519989948, guid: 96056a57d83e29445a6d6994340f2e04, type: 3}
+  - Slot: 34903
+    Mesh: {fileID: -1275351813367882958, guid: 4b6128ce9c8c6934e9acb11edf2bddf7, type: 3}
+  _timber: {fileID: -6439657862254382666, guid: 9a3f91183eadb004b86baca705a504dd, type: 3}
+  _window: {fileID: -1343385380338071469, guid: 0a3c3a4b60b8472448d1dc1dbfb4d796, type: 3}
+  _openings:
+    WindowWidth: 0.12
+    WindowHeight: 0.15
+    Frame: 0.05
+    EndClearance: 0.055
+    WindowLift: 0.11
+    DoorSize: {x: 0.14, y: 0.24}
+    FlatAngle: 0.1
+    Glow: 0.5
+  _postWidth: 0.07
+  _postRise: 0.02
+  _bandHeight: 0.05

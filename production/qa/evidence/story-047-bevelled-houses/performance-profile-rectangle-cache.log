@@ -1,0 +1,16 @@
+Story 047 house performance, 2026-12-18 04:19
+HOUSE-OPENING-STAGES decor=0.1399 rule=1.2424 roof=0.0432 geometry=0.1017 upload=0.0471 floors-reused=3 floors-rebuilt=1 cells=1.5207 access=2.0178 roofs=2.1183 timber=0.1161
+HOUSE-OPENING-STAGES decor=0.1346 rule=0.4886 roof=0.0418 geometry=0.1068 upload=0.0297 floors-reused=3 floors-rebuilt=1 cells=1.3678 access=0.5542 roofs=0.4902 timber=0.1033
+HOUSE-OPENING-STAGES decor=0.1340 rule=0.4886 roof=0.0420 geometry=0.0995 upload=0.0308 floors-reused=3 floors-rebuilt=1 cells=1.3731 access=0.6268 roofs=0.5170 timber=0.1327
+HOUSE-OPENING-STAGES decor=0.1514 rule=0.4911 roof=0.0420 geometry=0.0987 upload=0.0308 floors-reused=3 floors-rebuilt=1 cells=1.3533 access=0.5626 roofs=0.4854 timber=0.1076
+HOUSE-OPENING-STAGES decor=0.1352 rule=0.5149 roof=0.0426 geometry=0.1006 upload=0.0330 floors-reused=3 floors-rebuilt=1 cells=1.4106 access=0.5751 roofs=0.5029 timber=0.1153
+HOUSE-OPENING-STAGES decor=0.1379 rule=0.4835 roof=0.0418 geometry=0.0973 upload=0.0283 floors-reused=3 floors-rebuilt=1 cells=1.3640 access=0.5522 roofs=0.5478 timber=0.1018
+HOUSE-OPENING-STAGES decor=0.1349 rule=0.4928 roof=0.0417 geometry=0.0990 upload=0.0282 floors-reused=3 floors-rebuilt=1 cells=1.3654 access=0.5550 roofs=0.4900 timber=0.1206
+HOUSE-OPENING-STAGES decor=0.1303 rule=0.4707 roof=0.0405 geometry=0.0980 upload=0.0267 floors-reused=3 floors-rebuilt=1 cells=1.3367 access=0.5592 roofs=0.4812 timber=0.1310
+HOUSE-OPENING-STAGES decor=0.1286 rule=0.4762 roof=0.0410 geometry=0.1005 upload=0.0274 floors-reused=3 floors-rebuilt=1 cells=1.4337 access=0.5599 roofs=0.4863 timber=0.1020
+HOUSE-OPENING-STAGES decor=0.1397 rule=0.4810 roof=0.0402 geometry=0.1315 upload=0.0287 floors-reused=3 floors-rebuilt=1 cells=1.3352 access=0.5647 roofs=0.4814 timber=0.1992
+HOUSE-PERF houses-upper=16 towers=4
+HOUSE-PERF full-rebuild-ms median=22.8997 min=22.1202 max=60.8099 n=10
+HOUSE-PERF one-block-edit-ms median=3.8531 min=3.7663 max=9.4335 view-median=3.3662 n=10
+HOUSE-PERF geometry triangles=21492 draw-calls=289: all-view-meshes 21492t/289d
+HOUSE-PERF stroke100-ms median=17.1031 min=16.0776 max=40.2444 n=25

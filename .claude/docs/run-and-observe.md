@@ -25,7 +25,9 @@ engine has a native way.
    says otherwise — using `commands.run` from `project.yaml`. Never the
    headless / batch / null-RHI flag: those exist to *skip* rendering. The one
    exception is a browser game: headless Chrome and Edge render real frames
-   (the Web row below).
+   (the Web row below). **On Windows, launch through `tools/run-hidden.ps1`**
+   (this project's `commands.run` already does): it renders real frames on a
+   hidden desktop, so the window never covers the user's or takes their focus.
 2. **Launch straight into the scene or map the story touched.** A feature that
    is only reachable through the main menu and three clicks is a feature the
    run will not reach. Stories should be written so their surface is reachable
@@ -53,7 +55,7 @@ engine has a native way.
 | `engine.name` | Launch | Capture | Output lands in | Never use | Scaffold needed |
 |---|---|---|---|---|---|
 | Godot 4 | `godot --path . --windowed --resolution 1280x720 <scene>.tscn` | `--write-movie <path>.png --quit-after <N>` | beside the given path, `<name>00000000.png` … | `--headless` | **none** |
-| Unity 6 | built player `.exe -screen-width 1280 -screen-height 720 -screen-fullscreen 0 --scene <Name>` | `ScreenCapture.CaptureScreenshot(<abs path>)` from a bootstrap script | the absolute path you pass | `-batchmode`, `-nographics` | one MonoBehaviour |
+| Unity 6 | `tools/run-hidden.ps1` + built player `.exe -screen-width 1280 -screen-height 720 -screen-fullscreen 0 --scene <Name>` | `ScreenCapture.CaptureScreenshot(<abs path>)` from a bootstrap script | the absolute path you pass | `-batchmode`, `-nographics` | one MonoBehaviour |
 | Unreal 5 | `MSYS_NO_PATHCONV=1 "<UE root>/Engine/Binaries/Win64/UnrealEditor.exe" "$(pwd -W 2>/dev/null || pwd)/<Game>.uproject" <MapURL> -game -windowed -ResX=1280 -ResY=720` | `HighResShot 1280x720 filename=<abs path>` console command | the path you pass (else `Saved/Screenshots/WindowsEditor/`) | `-nullrhi`, `-unattended` alone | one actor or `-ExecCmds` |
 | Web (a browser game) | `bash .claude/scripts/page-shot.sh <page>.html <path>.png --query <state>`; a web project's page is `dist-single/index.html`, after `npm run build:single` | the same command: headless Chrome, Edge or Chromium | the path you pass | `commands.run` (a dev server) | **none** |
 
@@ -118,8 +120,13 @@ autoload that on the wanted condition does
 editor in play mode. The player is the robust path:
 
 ```
-Builds/Win64/Game.exe -screen-width 1280 -screen-height 720 -screen-fullscreen 0 --scene Shop --screenshot C:/abs/path/shop.png --after 60
+powershell -NoProfile -ExecutionPolicy Bypass -File tools/run-hidden.ps1 Builds/Win64/Game.exe -screen-width 1280 -screen-height 720 -screen-fullscreen 0 --scene Shop --screenshot C:/abs/path/shop.png --after 60
 ```
+
+`run-hidden.ps1` returns the player's exit code, or 124 when it closed the player
+at its time limit (1800 seconds; `RUN_HIDDEN_TIMEOUT` changes it). For Unity's log on
+standard output pass `-logFile stdout`; PowerShell refuses `-logFile -`. Nobody can see
+or click that window, so a state that needs input needs a launch argument.
 
 `-screen-*` are Unity's own player arguments. `--scene`, `--screenshot` and
 `--after` are **yours**, read by the script below. The template does not ship
@@ -215,7 +222,8 @@ does not work in a `-game` launch.
 
 On Windows, PowerShell with `System.Drawing` can `CopyFromScreen` into a bitmap
 and save it. It needs a visible desktop and the game window on top, and it
-captures whatever is there — it cannot be told "the shop panel". Use it when the
+captures whatever is there — it cannot be told "the shop panel". It also takes
+over the user's screen, so ask in chat first, each time. Use it only when the
 engine-native path is unavailable, and say so in the run result. Linux CI with
 no display needs `xvfb-run` in front of the launch; `--headless` is not a
 substitute. Inside Claude Code's sandbox `xvfb-run` fails too: see below.

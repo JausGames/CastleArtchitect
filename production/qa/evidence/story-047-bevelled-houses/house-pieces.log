@@ -1,0 +1,81 @@
+Reloading external rigs...
+Reloading external metarigs...
+
+FBX export starting... 'Assets/Art/Buildings/House\\HouseBottom_0000.fbx'
+export finished in 0.0041 sec.
+HOUSE HouseBottom_0000 triangles=2 hash=6d0bfdf6a2c5137104f1f30bc51031560bded3b6
+
+FBX export starting... 'Assets/Art/Buildings/House\\HouseTop_0000.fbx'
+export finished in 0.0026 sec.
+HOUSE HouseTop_0000 triangles=2 hash=72a653c33b63274afc20ada059c9d700d816dfa3
+
+FBX export starting... 'Assets/Art/Buildings/House\\HouseBottom_0001.fbx'
+export finished in 0.0041 sec.
+HOUSE HouseBottom_0001 triangles=56 hash=489782b6c69c04a347d18ee2ff645b34f074ae2b
+
+FBX export starting... 'Assets/Art/Buildings/House\\HouseTop_0001.fbx'
+export finished in 0.0031 sec.
+HOUSE HouseTop_0001 triangles=56 hash=4cb280f815606a2cae509c118d13ad838e0c57b2
+
+FBX export starting... 'Assets/Art/Buildings/House\\HouseBottom_0801.fbx'
+export finished in 0.0030 sec.
+HOUSE HouseBottom_0801 triangles=50 hash=92eb4ba1cfc31f72699666c74f0600289ed0e957
+
+FBX export starting... 'Assets/Art/Buildings/House\\HouseTop_0801.fbx'
+export finished in 0.0040 sec.
+HOUSE HouseTop_0801 triangles=50 hash=b9edf9d6f4ced89b214b7ac226b7c84c685c0144
+
+FBX export starting... 'Assets/Art/Buildings/House\\HouseBottom_0002.fbx'
+export finished in 0.0037 sec.
+HOUSE HouseBottom_0002 triangles=56 hash=a5ac6961f2aeaaaf53eb1563c3ee0b4d6b3c6e18
+
+FBX export starting... 'Assets/Art/Buildings/House\\HouseTop_0002.fbx'
+export finished in 0.0031 sec.
+HOUSE HouseTop_0002 triangles=56 hash=6b034e5cdf2d076debaf2d6cc2c8b2e86a383407
+
+FBX export starting... 'Assets/Art/Buildings/House\\HouseBottom_0802.fbx'
+export finished in 0.0040 sec.
+HOUSE HouseBottom_0802 triangles=50 hash=73d1c6d5b8600d352d99de7c5fc33c7973c1ad1c
+
+FBX export starting... 'Assets/Art/Buildings/House\\HouseTop_0802.fbx'
+export finished in 0.0031 sec.
+HOUSE HouseTop_0802 triangles=50 hash=afdccf507d5a2cdee76d90eccb9a000733957df9
+
+FBX export starting... 'Assets/Art/Buildings/House\\HouseBottom_0053.fbx'
+export finished in 0.0036 sec.
+HOUSE HouseBottom_0053 triangles=66 hash=8dc042884de3a4decf546fa86905b118d4cc551e
+
+FBX export starting... 'Assets/Art/Buildings/House\\HouseTop_0053.fbx'
+export finished in 0.0039 sec.
+HOUSE HouseTop_0053 triangles=66 hash=defa7154649c3d30b5437094a9cb2500361b3443
+
+FBX export starting... 'Assets/Art/Buildings/House\\HouseBottom_0853.fbx'
+export finished in 0.0036 sec.
+HOUSE HouseBottom_0853 triangles=60 hash=dc1c9cd172377c16deae83c6fe950e347a9cd695
+
+FBX export starting... 'Assets/Art/Buildings/House\\HouseTop_0853.fbx'
+export finished in 0.0036 sec.
+HOUSE HouseTop_0853 triangles=60 hash=758a017006d8476caa397255b52b7116313b8a5b
+
+FBX export starting... 'Assets/Art/Buildings/House\\HouseBottom_0057.fbx'
+export finished in 0.0034 sec.
+HOUSE HouseBottom_0057 triangles=75 hash=efc6d3166b7e9f14a19275303c12806d670f0a47
+
+FBX export starting... 'Assets/Art/Buildings/House\\HouseTop_0057.fbx'
+export finished in 0.0040 sec.
+HOUSE HouseTop_0057 triangles=75 hash=ca1cdf438f832ca17828f3d61ad9b3694c1a55bf
+
+FBX export starting... 'Assets/Art/Buildings/House\\HouseBottom_0857.fbx'
+export finished in 0.0038 sec.
+HOUSE HouseBottom_0857 triangles=69 hash=7d874481a052b8f53476540dd17ab868c466e58b
+
+FBX export starting... 'Assets/Art/Buildings/House\\HouseTop_0857.fbx'
+export finished in 0.0033 sec.
+HOUSE HouseTop_0857 triangles=69 hash=b42be7323f160fc3cc54870640709732bce04dce
+
+FBX export starting... 'Assets/Art/Buildings/House\\HouseTimber.fbx'
+export finished in 0.0031 sec.
+HOUSE EXPORTED 19 pieces; largest plaster 75 triangles; zero problems; bevel 0.0500
+Blender 4.5.3 LTS (hash 67807e1800cc built 2025-09-09 01:33:33)
+
+Blender quit

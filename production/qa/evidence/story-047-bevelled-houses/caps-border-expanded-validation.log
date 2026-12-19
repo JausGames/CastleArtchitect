@@ -1,0 +1,201 @@
+PASS closed border cap regular level=0 quarter=0 mask=1 all emitted atomic edges have two opposite owners: expected True
+PASS closed border cap regular level=0 quarter=0 mask=1 authored provenance: expected 0
+PASS closed border cap regular level=0 quarter=0 mask=1 missing triangle fault rejected: expected False
+PASS closed border cap regular level=0 quarter=0 mask=1 duplicate triangle fault rejected: expected False
+PASS closed border cap regular level=0 quarter=0 mask=1 reversed triangle fault rejected: expected False
+CAP DEGENERATE t=117 a=(0.7600000, 0.0000000, 0.2400000) b=(0.7600000, 0.0000000, 0.2400000) c=(0.2400000, 0.0000000, 0.7600000)
+FAIL closed border cap regular level=0 quarter=0 mask=15 all emitted atomic edges have two opposite owners: expected True, got False
+PASS closed border cap regular level=0 quarter=0 mask=15 authored provenance: expected 0
+PASS closed border cap regular level=0 quarter=0 mask=15 missing triangle fault rejected: expected False
+PASS closed border cap regular level=0 quarter=0 mask=15 duplicate triangle fault rejected: expected False
+PASS closed border cap regular level=0 quarter=0 mask=15 reversed triangle fault rejected: expected False
+PASS closed border cap regular level=0 quarter=1 mask=2 all emitted atomic edges have two opposite owners: expected True
+PASS closed border cap regular level=0 quarter=1 mask=2 authored provenance: expected 0
+PASS closed border cap regular level=0 quarter=1 mask=2 missing triangle fault rejected: expected False
+PASS closed border cap regular level=0 quarter=1 mask=2 duplicate triangle fault rejected: expected False
+PASS closed border cap regular level=0 quarter=1 mask=2 reversed triangle fault rejected: expected False
+CAP DEGENERATE t=117 a=(0.7600000, 0.0000000, 0.2400000) b=(0.7600000, 0.0000000, 0.2400000) c=(0.2400000, 0.0000000, 0.7600000)
+FAIL closed border cap regular level=0 quarter=1 mask=15 all emitted atomic edges have two opposite owners: expected True, got False
+PASS closed border cap regular level=0 quarter=1 mask=15 authored provenance: expected 0
+PASS closed border cap regular level=0 quarter=1 mask=15 missing triangle fault rejected: expected False
+PASS closed border cap regular level=0 quarter=1 mask=15 duplicate triangle fault rejected: expected False
+PASS closed border cap regular level=0 quarter=1 mask=15 reversed triangle fault rejected: expected False
+PASS closed border cap regular level=0 quarter=2 mask=4 all emitted atomic edges have two opposite owners: expected True
+PASS closed border cap regular level=0 quarter=2 mask=4 authored provenance: expected 0
+PASS closed border cap regular level=0 quarter=2 mask=4 missing triangle fault rejected: expected False
+PASS closed border cap regular level=0 quarter=2 mask=4 duplicate triangle fault rejected: expected False
+PASS closed border cap regular level=0 quarter=2 mask=4 reversed triangle fault rejected: expected False
+CAP DEGENERATE t=117 a=(0.7600000, 0.0000000, 0.2400000) b=(0.7600000, 0.0000000, 0.2400000) c=(0.2400000, 0.0000000, 0.7600000)
+FAIL closed border cap regular level=0 quarter=2 mask=15 all emitted atomic edges have two opposite owners: expected True, got False
+PASS closed border cap regular level=0 quarter=2 mask=15 authored provenance: expected 0
+PASS closed border cap regular level=0 quarter=2 mask=15 missing triangle fault rejected: expected False
+PASS closed border cap regular level=0 quarter=2 mask=15 duplicate triangle fault rejected: expected False
+PASS closed border cap regular level=0 quarter=2 mask=15 reversed triangle fault rejected: expected False
+PASS closed border cap regular level=0 quarter=3 mask=8 all emitted atomic edges have two opposite owners: expected True
+PASS closed border cap regular level=0 quarter=3 mask=8 authored provenance: expected 0
+PASS closed border cap regular level=0 quarter=3 mask=8 missing triangle fault rejected: expected False
+PASS closed border cap regular level=0 quarter=3 mask=8 duplicate triangle fault rejected: expected False
+PASS closed border cap regular level=0 quarter=3 mask=8 reversed triangle fault rejected: expected False
+CAP DEGENERATE t=117 a=(0.7600000, 0.0000000, 0.2400000) b=(0.7600000, 0.0000000, 0.2400000) c=(0.2400000, 0.0000000, 0.7600000)
+FAIL closed border cap regular level=0 quarter=3 mask=15 all emitted atomic edges have two opposite owners: expected True, got False
+PASS closed border cap regular level=0 quarter=3 mask=15 authored provenance: expected 0
+PASS closed border cap regular level=0 quarter=3 mask=15 missing triangle fault rejected: expected False
+PASS closed border cap regular level=0 quarter=3 mask=15 duplicate triangle fault rejected: expected False
+PASS closed border cap regular level=0 quarter=3 mask=15 reversed triangle fault rejected: expected False
+PASS closed border cap regular level=1 quarter=0 mask=1 all emitted atomic edges have two opposite owners: expected True
+PASS closed border cap regular level=1 quarter=0 mask=1 authored provenance: expected 0
+PASS closed border cap regular level=1 quarter=0 mask=1 missing triangle fault rejected: expected False
+PASS closed border cap regular level=1 quarter=0 mask=1 duplicate triangle fault rejected: expected False
+PASS closed border cap regular level=1 quarter=0 mask=1 reversed triangle fault rejected: expected False
+CAP DEGENERATE t=75 a=(0.7600000, 0.3600000, 0.2400000) b=(0.7600000, 0.3600000, 0.2400000) c=(0.2400000, 0.3600000, 0.7600000)
+FAIL closed border cap regular level=1 quarter=0 mask=15 all emitted atomic edges have two opposite owners: expected True, got False
+PASS closed border cap regular level=1 quarter=0 mask=15 authored provenance: expected 0
+PASS closed border cap regular level=1 quarter=0 mask=15 missing triangle fault rejected: expected False
+PASS closed border cap regular level=1 quarter=0 mask=15 duplicate triangle fault rejected: expected False
+PASS closed border cap regular level=1 quarter=0 mask=15 reversed triangle fault rejected: expected False
+PASS closed border cap regular level=1 quarter=1 mask=2 all emitted atomic edges have two opposite owners: expected True
+PASS closed border cap regular level=1 quarter=1 mask=2 authored provenance: expected 0
+PASS closed border cap regular level=1 quarter=1 mask=2 missing triangle fault rejected: expected False
+PASS closed border cap regular level=1 quarter=1 mask=2 duplicate triangle fault rejected: expected False
+PASS closed border cap regular level=1 quarter=1 mask=2 reversed triangle fault rejected: expected False
+CAP DEGENERATE t=75 a=(0.7600000, 0.3600000, 0.2400000) b=(0.7600000, 0.3600000, 0.2400000) c=(0.2400000, 0.3600000, 0.7600000)
+FAIL closed border cap regular level=1 quarter=1 mask=15 all emitted atomic edges have two opposite owners: expected True, got False
+PASS closed border cap regular level=1 quarter=1 mask=15 authored provenance: expected 0
+PASS closed border cap regular level=1 quarter=1 mask=15 missing triangle fault rejected: expected False
+PASS closed border cap regular level=1 quarter=1 mask=15 duplicate triangle fault rejected: expected False
+PASS closed border cap regular level=1 quarter=1 mask=15 reversed triangle fault rejected: expected False
+PASS closed border cap regular level=1 quarter=2 mask=4 all emitted atomic edges have two opposite owners: expected True
+PASS closed border cap regular level=1 quarter=2 mask=4 authored provenance: expected 0
+PASS closed border cap regular level=1 quarter=2 mask=4 missing triangle fault rejected: expected False
+PASS closed border cap regular level=1 quarter=2 mask=4 duplicate triangle fault rejected: expected False
+PASS closed border cap regular level=1 quarter=2 mask=4 reversed triangle fault rejected: expected False
+CAP DEGENERATE t=75 a=(0.7600000, 0.3600000, 0.2400000) b=(0.7600000, 0.3600000, 0.2400000) c=(0.2400000, 0.3600000, 0.7600000)
+FAIL closed border cap regular level=1 quarter=2 mask=15 all emitted atomic edges have two opposite owners: expected True, got False
+PASS closed border cap regular level=1 quarter=2 mask=15 authored provenance: expected 0
+PASS closed border cap regular level=1 quarter=2 mask=15 missing triangle fault rejected: expected False
+PASS closed border cap regular level=1 quarter=2 mask=15 duplicate triangle fault rejected: expected False
+PASS closed border cap regular level=1 quarter=2 mask=15 reversed triangle fault rejected: expected False
+PASS closed border cap regular level=1 quarter=3 mask=8 all emitted atomic edges have two opposite owners: expected True
+PASS closed border cap regular level=1 quarter=3 mask=8 authored provenance: expected 0
+PASS closed border cap regular level=1 quarter=3 mask=8 missing triangle fault rejected: expected False
+PASS closed border cap regular level=1 quarter=3 mask=8 duplicate triangle fault rejected: expected False
+PASS closed border cap regular level=1 quarter=3 mask=8 reversed triangle fault rejected: expected False
+CAP DEGENERATE t=75 a=(0.7600000, 0.3600000, 0.2400000) b=(0.7600000, 0.3600000, 0.2400000) c=(0.2400000, 0.3600000, 0.7600000)
+FAIL closed border cap regular level=1 quarter=3 mask=15 all emitted atomic edges have two opposite owners: expected True, got False
+PASS closed border cap regular level=1 quarter=3 mask=15 authored provenance: expected 0
+PASS closed border cap regular level=1 quarter=3 mask=15 missing triangle fault rejected: expected False
+PASS closed border cap regular level=1 quarter=3 mask=15 duplicate triangle fault rejected: expected False
+PASS closed border cap regular level=1 quarter=3 mask=15 reversed triangle fault rejected: expected False
+PASS closed border cap warped level=0 quarter=0 mask=1 all emitted atomic edges have two opposite owners: expected True
+PASS closed border cap warped level=0 quarter=0 mask=1 authored provenance: expected 0
+PASS closed border cap warped level=0 quarter=0 mask=1 missing triangle fault rejected: expected False
+PASS closed border cap warped level=0 quarter=0 mask=1 duplicate triangle fault rejected: expected False
+PASS closed border cap warped level=0 quarter=0 mask=1 reversed triangle fault rejected: expected False
+CAP DEGENERATE t=117 a=(0.7582880, 0.0000000, 0.2284480) b=(0.7582880, 0.0000000, 0.2284480) c=(0.2382880, 0.0000000, 0.7432480)
+FAIL closed border cap warped level=0 quarter=0 mask=15 all emitted atomic edges have two opposite owners: expected True, got False
+PASS closed border cap warped level=0 quarter=0 mask=15 authored provenance: expected 0
+PASS closed border cap warped level=0 quarter=0 mask=15 missing triangle fault rejected: expected False
+PASS closed border cap warped level=0 quarter=0 mask=15 duplicate triangle fault rejected: expected False
+PASS closed border cap warped level=0 quarter=0 mask=15 reversed triangle fault rejected: expected False
+PASS closed border cap warped level=0 quarter=1 mask=2 all emitted atomic edges have two opposite owners: expected True
+PASS closed border cap warped level=0 quarter=1 mask=2 authored provenance: expected 0
+PASS closed border cap warped level=0 quarter=1 mask=2 missing triangle fault rejected: expected False
+PASS closed border cap warped level=0 quarter=1 mask=2 duplicate triangle fault rejected: expected False
+PASS closed border cap warped level=0 quarter=1 mask=2 reversed triangle fault rejected: expected False
+CAP DEGENERATE t=117 a=(0.7582880, 0.0000000, 0.2284480) b=(0.7582880, 0.0000000, 0.2284480) c=(0.2382880, 0.0000000, 0.7432480)
+FAIL closed border cap warped level=0 quarter=1 mask=15 all emitted atomic edges have two opposite owners: expected True, got False
+PASS closed border cap warped level=0 quarter=1 mask=15 authored provenance: expected 0
+PASS closed border cap warped level=0 quarter=1 mask=15 missing triangle fault rejected: expected False
+PASS closed border cap warped level=0 quarter=1 mask=15 duplicate triangle fault rejected: expected False
+PASS closed border cap warped level=0 quarter=1 mask=15 reversed triangle fault rejected: expected False
+PASS closed border cap warped level=0 quarter=2 mask=4 all emitted atomic edges have two opposite owners: expected True
+PASS closed border cap warped level=0 quarter=2 mask=4 authored provenance: expected 0
+PASS closed border cap warped level=0 quarter=2 mask=4 missing triangle fault rejected: expected False
+PASS closed border cap warped level=0 quarter=2 mask=4 duplicate triangle fault rejected: expected False
+PASS closed border cap warped level=0 quarter=2 mask=4 reversed triangle fault rejected: expected False
+CAP DEGENERATE t=117 a=(0.7582880, 0.0000000, 0.2284480) b=(0.7582880, 0.0000000, 0.2284480) c=(0.2382880, 0.0000000, 0.7432480)
+FAIL closed border cap warped level=0 quarter=2 mask=15 all emitted atomic edges have two opposite owners: expected True, got False
+PASS closed border cap warped level=0 quarter=2 mask=15 authored provenance: expected 0
+PASS closed border cap warped level=0 quarter=2 mask=15 missing triangle fault rejected: expected False
+PASS closed border cap warped level=0 quarter=2 mask=15 duplicate triangle fault rejected: expected False
+PASS closed border cap warped level=0 quarter=2 mask=15 reversed triangle fault rejected: expected False
+PASS closed border cap warped level=0 quarter=3 mask=8 all emitted atomic edges have two opposite owners: expected True
+PASS closed border cap warped level=0 quarter=3 mask=8 authored provenance: expected 0
+PASS closed border cap warped level=0 quarter=3 mask=8 missing triangle fault rejected: expected False
+PASS closed border cap warped level=0 quarter=3 mask=8 duplicate triangle fault rejected: expected False
+PASS closed border cap warped level=0 quarter=3 mask=8 reversed triangle fault rejected: expected False
+CAP DEGENERATE t=117 a=(0.7582880, 0.0000000, 0.2284480) b=(0.7582880, 0.0000000, 0.2284480) c=(0.2382880, 0.0000000, 0.7432480)
+FAIL closed border cap warped level=0 quarter=3 mask=15 all emitted atomic edges have two opposite owners: expected True, got False
+PASS closed border cap warped level=0 quarter=3 mask=15 authored provenance: expected 0
+PASS closed border cap warped level=0 quarter=3 mask=15 missing triangle fault rejected: expected False
+PASS closed border cap warped level=0 quarter=3 mask=15 duplicate triangle fault rejected: expected False
+PASS closed border cap warped level=0 quarter=3 mask=15 reversed triangle fault rejected: expected False
+PASS closed border cap warped level=1 quarter=0 mask=1 all emitted atomic edges have two opposite owners: expected True
+PASS closed border cap warped level=1 quarter=0 mask=1 authored provenance: expected 0
+PASS closed border cap warped level=1 quarter=0 mask=1 missing triangle fault rejected: expected False
+PASS closed border cap warped level=1 quarter=0 mask=1 duplicate triangle fault rejected: expected False
+PASS closed border cap warped level=1 quarter=0 mask=1 reversed triangle fault rejected: expected False
+CAP DEGENERATE t=75 a=(0.7582880, 0.3600000, 0.2284480) b=(0.7582880, 0.3600000, 0.2284480) c=(0.2382880, 0.3600000, 0.7432480)
+FAIL closed border cap warped level=1 quarter=0 mask=15 all emitted atomic edges have two opposite owners: expected True, got False
+PASS closed border cap warped level=1 quarter=0 mask=15 authored provenance: expected 0
+PASS closed border cap warped level=1 quarter=0 mask=15 missing triangle fault rejected: expected False
+PASS closed border cap warped level=1 quarter=0 mask=15 duplicate triangle fault rejected: expected False
+PASS closed border cap warped level=1 quarter=0 mask=15 reversed triangle fault rejected: expected False
+PASS closed border cap warped level=1 quarter=1 mask=2 all emitted atomic edges have two opposite owners: expected True
+PASS closed border cap warped level=1 quarter=1 mask=2 authored provenance: expected 0
+PASS closed border cap warped level=1 quarter=1 mask=2 missing triangle fault rejected: expected False
+PASS closed border cap warped level=1 quarter=1 mask=2 duplicate triangle fault rejected: expected False
+PASS closed border cap warped level=1 quarter=1 mask=2 reversed triangle fault rejected: expected False
+CAP DEGENERATE t=75 a=(0.7582880, 0.3600000, 0.2284480) b=(0.7582880, 0.3600000, 0.2284480) c=(0.2382880, 0.3600000, 0.7432480)
+FAIL closed border cap warped level=1 quarter=1 mask=15 all emitted atomic edges have two opposite owners: expected True, got False
+PASS closed border cap warped level=1 quarter=1 mask=15 authored provenance: expected 0
+PASS closed border cap warped level=1 quarter=1 mask=15 missing triangle fault rejected: expected False
+PASS closed border cap warped level=1 quarter=1 mask=15 duplicate triangle fault rejected: expected False
+PASS closed border cap warped level=1 quarter=1 mask=15 reversed triangle fault rejected: expected False
+PASS closed border cap warped level=1 quarter=2 mask=4 all emitted atomic edges have two opposite owners: expected True
+PASS closed border cap warped level=1 quarter=2 mask=4 authored provenance: expected 0
+PASS closed border cap warped level=1 quarter=2 mask=4 missing triangle fault rejected: expected False
+PASS closed border cap warped level=1 quarter=2 mask=4 duplicate triangle fault rejected: expected False
+PASS closed border cap warped level=1 quarter=2 mask=4 reversed triangle fault rejected: expected False
+CAP DEGENERATE t=75 a=(0.7582880, 0.3600000, 0.2284480) b=(0.7582880, 0.3600000, 0.2284480) c=(0.2382880, 0.3600000, 0.7432480)
+FAIL closed border cap warped level=1 quarter=2 mask=15 all emitted atomic edges have two opposite owners: expected True, got False
+PASS closed border cap warped level=1 quarter=2 mask=15 authored provenance: expected 0
+PASS closed border cap warped level=1 quarter=2 mask=15 missing triangle fault rejected: expected False
+PASS closed border cap warped level=1 quarter=2 mask=15 duplicate triangle fault rejected: expected False
+PASS closed border cap warped level=1 quarter=2 mask=15 reversed triangle fault rejected: expected False
+PASS closed border cap warped level=1 quarter=3 mask=8 all emitted atomic edges have two opposite owners: expected True
+PASS closed border cap warped level=1 quarter=3 mask=8 authored provenance: expected 0
+PASS closed border cap warped level=1 quarter=3 mask=8 missing triangle fault rejected: expected False
+PASS closed border cap warped level=1 quarter=3 mask=8 duplicate triangle fault rejected: expected False
+PASS closed border cap warped level=1 quarter=3 mask=8 reversed triangle fault rejected: expected False
+CAP DEGENERATE t=75 a=(0.7582880, 0.3600000, 0.2284480) b=(0.7582880, 0.3600000, 0.2284480) c=(0.2382880, 0.3600000, 0.7432480)
+FAIL closed border cap warped level=1 quarter=3 mask=15 all emitted atomic edges have two opposite owners: expected True, got False
+PASS closed border cap warped level=1 quarter=3 mask=15 authored provenance: expected 0
+PASS closed border cap warped level=1 quarter=3 mask=15 missing triangle fault rejected: expected False
+PASS closed border cap warped level=1 quarter=3 mask=15 duplicate triangle fault rejected: expected False
+PASS closed border cap warped level=1 quarter=3 mask=15 reversed triangle fault rejected: expected False
+CAP DEGENERATE t=300 a=(1.0000000, 0.3850000, 0.9200000) b=(1.0000000, 0.4200000, 0.9200000) c=(1.0000000, 0.4200000, 0.9200000)
+FAIL closed fractional exposed border regular step=0.18 all emitted atomic edges have two opposite owners: expected True, got False
+PASS closed fractional exposed border regular step=0.18 authored provenance: expected 0
+PASS closed fractional exposed border regular step=0.18 missing triangle fault rejected: expected False
+PASS closed fractional exposed border regular step=0.18 duplicate triangle fault rejected: expected False
+PASS closed fractional exposed border regular step=0.18 reversed triangle fault rejected: expected False
+CAP DEGENERATE t=300 a=(1.0000000, 0.4100000, 0.9200000) b=(1.0000000, 0.4800000, 0.9200000) c=(1.0000000, 0.4800000, 0.9200000)
+FAIL closed fractional exposed border regular step=0.5 all emitted atomic edges have two opposite owners: expected True, got False
+PASS closed fractional exposed border regular step=0.5 authored provenance: expected 0
+PASS closed fractional exposed border regular step=0.5 missing triangle fault rejected: expected False
+PASS closed fractional exposed border regular step=0.5 duplicate triangle fault rejected: expected False
+PASS closed fractional exposed border regular step=0.5 reversed triangle fault rejected: expected False
+CAP DEGENERATE t=300 a=(0.9811000, 0.3850000, 0.9253999) b=(0.9811000, 0.4200000, 0.9253999) c=(0.9811000, 0.4200000, 0.9254000)
+FAIL closed fractional exposed border warped step=0.18 all emitted atomic edges have two opposite owners: expected True, got False
+PASS closed fractional exposed border warped step=0.18 authored provenance: expected 0
+PASS closed fractional exposed border warped step=0.18 missing triangle fault rejected: expected False
+PASS closed fractional exposed border warped step=0.18 duplicate triangle fault rejected: expected False
+PASS closed fractional exposed border warped step=0.18 reversed triangle fault rejected: expected False
+CAP DEGENERATE t=300 a=(0.9811000, 0.4100000, 0.9253999) b=(0.9811000, 0.4800000, 0.9253999) c=(0.9811000, 0.4800000, 0.9254000)
+FAIL closed fractional exposed border warped step=0.5 all emitted atomic edges have two opposite owners: expected True, got False
+PASS closed fractional exposed border warped step=0.5 authored provenance: expected 0
+PASS closed fractional exposed border warped step=0.5 missing triangle fault rejected: expected False
+PASS closed fractional exposed border warped step=0.5 duplicate triangle fault rejected: expected False
+PASS closed fractional exposed border warped step=0.5 reversed triangle fault rejected: expected False
+RESULT FAIL 20

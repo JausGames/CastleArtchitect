@@ -1,0 +1,6 @@
+Story 047 house performance, 2026-12-18 03:11
+HOUSE-PERF houses-upper=16 towers=4
+HOUSE-PERF full-rebuild-ms median=30.6724 min=18.3120 max=33.9439 n=10
+HOUSE-PERF one-block-edit-ms median=2.5084 min=2.4024 max=8.2640 view-median=2.0418 n=10
+HOUSE-PERF geometry triangles=18420 draw-calls=286: all-view-meshes 18420t/286d
+HOUSE-PERF stroke100-ms median=16.0763 min=14.7150 max=34.8292 n=25

@@ -1,0 +1,103 @@
+Reloading external rigs...
+Reloading external metarigs...
+HOUSE DISSOLVE HouseBottom_0000 2 -> 2 triangles (boundary vertices retained)
+
+FBX export starting... 'Assets/Art/Buildings/House\\HouseBottom_0000.fbx'
+export finished in 0.0042 sec.
+HOUSE HouseBottom_0000 triangles=2 hash=1e0cbf9574c04fcfff44ed3ed6d5173d230f7d5f
+HOUSE DISSOLVE HouseTop_0000 2 -> 2 triangles (boundary vertices retained)
+
+FBX export starting... 'Assets/Art/Buildings/House\\HouseTop_0000.fbx'
+export finished in 0.0000 sec.
+HOUSE HouseTop_0000 triangles=2 hash=2598a7ae11ee508f02b143c3dc1f422517b23250
+HOUSE DISSOLVE HouseBottom_0001 56 -> 16 triangles (boundary vertices retained)
+
+FBX export starting... 'Assets/Art/Buildings/House\\HouseBottom_0001.fbx'
+export finished in 0.0044 sec.
+HOUSE HouseBottom_0001 triangles=16 hash=8b7a4ffe64a090db525b4d25b670a06d7f9ffdcf
+HOUSE DISSOLVE HouseTop_0001 56 -> 16 triangles (boundary vertices retained)
+
+FBX export starting... 'Assets/Art/Buildings/House\\HouseTop_0001.fbx'
+export finished in 0.0012 sec.
+HOUSE HouseTop_0001 triangles=16 hash=7708783ee9bdb9cb34015b07b2e68c7b61cc8489
+HOUSE DISSOLVE HouseBottom_0801 50 -> 18 triangles (boundary vertices retained)
+
+FBX export starting... 'Assets/Art/Buildings/House\\HouseBottom_0801.fbx'
+export finished in 0.0042 sec.
+HOUSE HouseBottom_0801 triangles=18 hash=2134a587dc0522e32565411d008561b53069985b
+HOUSE DISSOLVE HouseTop_0801 50 -> 18 triangles (boundary vertices retained)
+
+FBX export starting... 'Assets/Art/Buildings/House\\HouseTop_0801.fbx'
+export finished in 0.0020 sec.
+HOUSE HouseTop_0801 triangles=18 hash=f949a91476313406ed4f6b66da55e99d32942250
+HOUSE DISSOLVE HouseBottom_0002 56 -> 16 triangles (boundary vertices retained)
+
+FBX export starting... 'Assets/Art/Buildings/House\\HouseBottom_0002.fbx'
+export finished in 0.0000 sec.
+HOUSE HouseBottom_0002 triangles=16 hash=21cd0b4f77926a0504c252687fb5c20d2877bf36
+HOUSE DISSOLVE HouseTop_0002 56 -> 16 triangles (boundary vertices retained)
+
+FBX export starting... 'Assets/Art/Buildings/House\\HouseTop_0002.fbx'
+export finished in 0.0036 sec.
+HOUSE HouseTop_0002 triangles=16 hash=0aded34147b15ba530abda2ae9336d1cd45f2a82
+HOUSE DISSOLVE HouseBottom_0802 50 -> 18 triangles (boundary vertices retained)
+
+FBX export starting... 'Assets/Art/Buildings/House\\HouseBottom_0802.fbx'
+export finished in 0.0014 sec.
+HOUSE HouseBottom_0802 triangles=18 hash=ad9e02247e2c21164149a635eae1af33f282c678
+HOUSE DISSOLVE HouseTop_0802 50 -> 18 triangles (boundary vertices retained)
+
+FBX export starting... 'Assets/Art/Buildings/House\\HouseTop_0802.fbx'
+export finished in 0.0000 sec.
+HOUSE HouseTop_0802 triangles=18 hash=9341d2929d4fe6a1187274dd87b9dfb72d974c02
+HOUSE DISSOLVE HouseBottom_0053 66 -> 18 triangles (boundary vertices retained)
+
+FBX export starting... 'Assets/Art/Buildings/House\\HouseBottom_0053.fbx'
+export finished in 0.0000 sec.
+HOUSE HouseBottom_0053 triangles=18 hash=0ee955fbd14afc6389a32959c877d96c97f0b43b
+HOUSE DISSOLVE HouseTop_0053 66 -> 18 triangles (boundary vertices retained)
+
+FBX export starting... 'Assets/Art/Buildings/House\\HouseTop_0053.fbx'
+export finished in 0.0000 sec.
+HOUSE HouseTop_0053 triangles=18 hash=c123c65b4b570e01196f9d70fd61175fcb07847c
+HOUSE DISSOLVE HouseBottom_0853 60 -> 20 triangles (boundary vertices retained)
+
+FBX export starting... 'Assets/Art/Buildings/House\\HouseBottom_0853.fbx'
+export finished in 0.0044 sec.
+HOUSE HouseBottom_0853 triangles=20 hash=c924883204f863f87d30eb3e9f84710a9ba57cfa
+HOUSE DISSOLVE HouseTop_0853 60 -> 20 triangles (boundary vertices retained)
+
+FBX export starting... 'Assets/Art/Buildings/House\\HouseTop_0853.fbx'
+export finished in 0.0039 sec.
+HOUSE HouseTop_0853 triangles=20 hash=5bec9652053313ee4791897d2618fc0acc407437
+HOUSE DISSOLVE HouseBottom_0057 75 -> 23 triangles (boundary vertices retained)
+
+FBX export starting... 'Assets/Art/Buildings/House\\HouseBottom_0057.fbx'
+export finished in 0.0022 sec.
+HOUSE HouseBottom_0057 triangles=23 hash=67e7612867956f585bacfb3869cc1eed1a1146ff
+HOUSE DISSOLVE HouseTop_0057 75 -> 23 triangles (boundary vertices retained)
+
+FBX export starting... 'Assets/Art/Buildings/House\\HouseTop_0057.fbx'
+export finished in 0.0000 sec.
+HOUSE HouseTop_0057 triangles=23 hash=dac5106cd6a9305b3d9f4c0163c4f0534049342b
+HOUSE DISSOLVE HouseBottom_0857 69 -> 25 triangles (boundary vertices retained)
+
+FBX export starting... 'Assets/Art/Buildings/House\\HouseBottom_0857.fbx'
+export finished in 0.0021 sec.
+HOUSE HouseBottom_0857 triangles=25 hash=4432e31fa78a60d67665929baeb8839b488a2e61
+HOUSE DISSOLVE HouseTop_0857 69 -> 25 triangles (boundary vertices retained)
+
+FBX export starting... 'Assets/Art/Buildings/House\\HouseTop_0857.fbx'
+export finished in 0.0021 sec.
+HOUSE HouseTop_0857 triangles=25 hash=b2ee1c1926bc696781db9f0fb7c297d869df97b2
+
+FBX export starting... 'Assets/Art/Buildings/House\\HouseTimber.fbx'
+export finished in 0.0010 sec.
+
+FBX export starting... 'Assets/Art/Buildings/House\\HouseWindow.fbx'
+export finished in 0.0000 sec.
+HOUSE HouseWindow one mesh, three triangle subsets: 148 triangles (budget150)
+HOUSE EXPORTED 20 pieces; largest plaster 25 triangles; zero problems; bevel 0.0500
+Blender 4.5.3 LTS (hash 67807e1800cc built 2025-09-09 01:33:33)
+
+Blender quit

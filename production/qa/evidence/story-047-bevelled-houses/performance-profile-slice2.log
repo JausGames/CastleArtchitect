@@ -1,0 +1,16 @@
+Story 047 house performance, 2026-12-18 04:00
+HOUSE-OPENING-STAGES decor=0.2498 rule=1.7504 roof=1.1948 geometry=0.3480 upload=0.0349
+HOUSE-OPENING-STAGES decor=0.2795 rule=1.7592 roof=1.1169 geometry=0.3671 upload=0.0414
+HOUSE-OPENING-STAGES decor=0.2577 rule=1.5316 roof=1.0309 geometry=0.3877 upload=0.0382
+HOUSE-OPENING-STAGES decor=0.2648 rule=1.6538 roof=1.1503 geometry=0.3545 upload=0.0412
+HOUSE-OPENING-STAGES decor=0.3001 rule=1.4931 roof=1.0892 geometry=0.3889 upload=0.0456
+HOUSE-OPENING-STAGES decor=0.2693 rule=1.6563 roof=1.1698 geometry=0.3305 upload=0.0434
+HOUSE-OPENING-STAGES decor=0.2585 rule=1.5895 roof=1.1754 geometry=0.3352 upload=0.0392
+HOUSE-OPENING-STAGES decor=0.2591 rule=1.8183 roof=1.2512 geometry=0.3463 upload=0.0686
+HOUSE-OPENING-STAGES decor=0.2413 rule=1.5393 roof=1.0886 geometry=0.3715 upload=0.0394
+HOUSE-OPENING-STAGES decor=0.2605 rule=1.5984 roof=1.1321 geometry=0.3454 upload=0.0367
+HOUSE-PERF houses-upper=16 towers=4
+HOUSE-PERF full-rebuild-ms median=28.1341 min=26.0767 max=57.6626 n=10
+HOUSE-PERF one-block-edit-ms median=7.0401 min=6.6014 max=11.8386 view-median=6.5400 n=10
+HOUSE-PERF geometry triangles=23580 draw-calls=289: all-view-meshes 23580t/289d
+HOUSE-PERF stroke100-ms median=17.6927 min=16.5665 max=44.2644 n=25

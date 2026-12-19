@@ -55,7 +55,7 @@ Stories 014–030 in `production/epics/castle-architect/`. Each one ties the bui
 25. Save/load and blueprints (story 027)
 26. Terrain: elevation and rocks (story 028)
 27. Moat and drawbridge (story 029)
-28. Automatic decor — banners, torches, trees — placed by rule, never by the player (story 030)
+28. [x] Automatic decor — banners, torches, trees — placed by rule, never by the player (story 030)
 
 ## Out of scope — not building this
 - Separate tower, wall or gate block types: the shape is always inferred

@@ -1,0 +1,33 @@
+PASS roof bevel compact regular surfaces gables valleys exact legacy: expected True
+PASS roof bevel compact regular chimney count centres burial and original tops preserved: expected True
+PASS roof bevel compact regular nondegenerate outward authored decoration: expected True
+PASS roof bevel compact regular planted roof shape change rejected: expected False
+PASS roof bevel L regular surfaces gables valleys exact legacy: expected True
+PASS roof bevel L regular chimney count centres burial and original tops preserved: expected True
+PASS roof bevel L regular nondegenerate outward authored decoration: expected True
+PASS roof bevel L regular planted roof shape change rejected: expected False
+PASS roof bevel T regular surfaces gables valleys exact legacy: expected True
+PASS roof bevel T regular chimney count centres burial and original tops preserved: expected True
+PASS roof bevel T regular nondegenerate outward authored decoration: expected True
+PASS roof bevel T regular planted roof shape change rejected: expected False
+PASS roof bevel narrow regular surfaces gables valleys exact legacy: expected True
+PASS roof bevel narrow regular chimney count centres burial and original tops preserved: expected True
+PASS roof bevel narrow regular nondegenerate outward authored decoration: expected True
+PASS roof bevel narrow regular planted roof shape change rejected: expected False
+PASS roof bevel compact warped surfaces gables valleys exact legacy: expected True
+PASS roof bevel compact warped chimney count centres burial and original tops preserved: expected True
+PASS roof bevel compact warped nondegenerate outward authored decoration: expected True
+PASS roof bevel compact warped planted roof shape change rejected: expected False
+PASS roof bevel L warped surfaces gables valleys exact legacy: expected True
+PASS roof bevel L warped chimney count centres burial and original tops preserved: expected True
+PASS roof bevel L warped nondegenerate outward authored decoration: expected True
+PASS roof bevel L warped planted roof shape change rejected: expected False
+PASS roof bevel T warped surfaces gables valleys exact legacy: expected True
+PASS roof bevel T warped chimney count centres burial and original tops preserved: expected True
+PASS roof bevel T warped nondegenerate outward authored decoration: expected True
+PASS roof bevel T warped planted roof shape change rejected: expected False
+PASS roof bevel narrow warped surfaces gables valleys exact legacy: expected True
+PASS roof bevel narrow warped chimney count centres burial and original tops preserved: expected True
+PASS roof bevel narrow warped nondegenerate outward authored decoration: expected True
+PASS roof bevel narrow warped planted roof shape change rejected: expected False
+RESULT PASS

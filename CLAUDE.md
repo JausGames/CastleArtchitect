@@ -59,6 +59,18 @@ Every task follows: **Question -> Options -> Decision -> Draft -> Approval**
 - Started outside this file's folder? Warn first: hooks, deny rules and the
   ask-first mode load only when Claude Code starts here
 
+### Never interrupt the user's screen
+
+The user plays or works on this computer while Claude runs.
+
+- Launch every game player (the main build, previews, galleries), Unity and
+  Blender through `tools/run-hidden.ps1`, never directly. Unity with
+  `-batchmode` needs it too: it opens an invisible window that takes the focus
+- Never control the real desktop (`computer-use` tools, simulated mouse or keys)
+  or capture the screen (`CopyFromScreen`) without asking in chat first, each
+  time. Reach a state with launch arguments or a scripted demo stage instead
+- Pass this rule on in the brief of any subagent or session that runs the game
+
 See `docs/COLLABORATIVE-DESIGN-PRINCIPLE.md` for full protocol and examples.
 
 > **First session?** Say "make me a game" (`/prototype`), or run `/start` to begin

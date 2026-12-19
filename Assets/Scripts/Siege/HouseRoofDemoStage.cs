@@ -26,18 +26,25 @@ namespace CastleArchitect.Siege
             { "wide-hip", new[] { "####", "####", "####" } },
             { "wide-l", new[] { "#####", "#####", "##...", "##...", "##..." } },
             { "wide-t", new[] { "######", "######", "..##..", "..##..", "..##.." } },
+            { "steps", new[] { "###" } },
         };
 
         // The footprint of each staged situation.
         private static readonly Dictionary<string, string> PatternOf = new Dictionary<string, string>
         {
             { "wall", "hip" }, { "tower", "hip" }, { "cutaway", "hip" }, { "breach", "hip" }, { "damage", "hip" },
-            { "colours", "hip" }, { "height", "gable" }, { "wide-breach", "wide-hip" }
+            { "colours", "hip" }, { "height", "gable" }, { "wide-breach", "wide-hip" },
+            { "upper-damage", "wide-hip" }, { "upper-breach-review", "wide-hip" },
+            { "stepped", "steps" }, { "neighbour-height", "gable" },
+            { "taller-wall", "hip" }, { "lower-wall", "hip" }, { "tall-tower", "hip" },
+            { "house-cutaway", "wide-hip" }
         };
 
         /// <summary>Paint the footprint named by <paramref name="form"/>, stage what the form adds to it and frame it.</summary>
         public void Begin(SiegeDirector director, GridRenderer grid, string form)
         {
+            bool wallKit = form.StartsWith("walls-");
+            if(wallKit) form=form.Substring("walls-".Length);
             VertexCastleState state = director.Placement.VertexState;
             string[] pattern = Patterns[PatternOf.TryGetValue(form, out string named) ? named : form];
             List<int> houses = FindPlace(state, pattern);
@@ -55,7 +62,16 @@ namespace CastleArchitect.Siege
             foreach (int point in painted)
                 edits.Add(VertexEdit.Place(new VertexAddress(point, 0), typeId,
                     form == "colours" ? Mathf.Max(0, houses.IndexOf(point)) : 0));
-            if (Upper.Contains(form))
+            if(wallKit)
+                for(int level=1;level<3;level++)
+                    foreach(int point in houses)
+                    {
+                        int levels = form == "stepped" ? houses.IndexOf(point) + 1 :
+                            form == "neighbour-height" ? (houses.IndexOf(point) < houses.Count / 2 ? 2 : 3) : 3;
+                        if (level < levels) edits.Add(VertexEdit.Place(new VertexAddress(point,level),typeId,
+                            form=="colours" ? Mathf.Max(0,houses.IndexOf(point)) : 0));
+                    }
+            if (!wallKit && Upper.Contains(form))
                 foreach (int point in houses) edits.Add(VertexEdit.Place(new VertexAddress(point, 1), typeId, 0));
             state.ApplyEdits(edits);
             Stage(director, state, painted, houses, typeId, form);
@@ -73,11 +89,26 @@ namespace CastleArchitect.Siege
             float reach = 0f;
             foreach (int point in houses) reach = Mathf.Max(reach, Vector2.Distance(middle, grid.Data.Vertices[point]));
             var focus = new GameObject("House Roof Demo Focus").transform;
-            focus.position = grid.transform.TransformPoint(new Vector3(middle.x, 0.45f, middle.y));
+            focus.position = grid.transform.TransformPoint(new Vector3(middle.x, wallKit ? 0.8f : 0.45f, middle.y));
             orbit.SetTarget(focus);
             orbit.SetMinimumDistance(1f);
-            bool far = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "--house-roof-far") >= 0;
-            orbit.SetView(35f, 48f, far ? 6f : 2.8f + reach * 1.2f);
+            var args = System.Environment.GetCommandLineArgs();
+            bool far = System.Array.IndexOf(args, "--house-roof-far") >= 0;
+            float yaw = 35f, pitch = wallKit ? 24f : 48f, distance = far ? 6f : 2.8f + reach * 1.2f;
+            // QA capture override, e.g. --house-roof-camera 215,30,2.4. The staged focus stays unchanged.
+            int cameraArg = System.Array.IndexOf(args, "--house-roof-camera");
+            if (cameraArg >= 0 && cameraArg + 1 < args.Length)
+            {
+                string[] values = args[cameraArg + 1].Split(',');
+                bool Number(string value, out float parsed) => float.TryParse(value, System.Globalization.NumberStyles.Float,
+                    System.Globalization.CultureInfo.InvariantCulture, out parsed) && !float.IsNaN(parsed) && !float.IsInfinity(parsed);
+                if (values.Length == 3 && Number(values[0], out float chosenYaw) && Number(values[1], out float chosenPitch) && Number(values[2], out float chosenDistance))
+                { yaw = chosenYaw; pitch = Mathf.Clamp(chosenPitch, 10f, 89f); distance = Mathf.Max(1f, chosenDistance); }
+                else Debug.LogWarning("[house-roof-camera] expected finite yaw,pitch,distance; using default view");
+            }
+            orbit.SetView(yaw, pitch, distance);
+            Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture,
+                "[house-roof-camera] yaw={0:F2} pitch={1:F2} distance={2:F3}", yaw, pitch, distance));
         }
 
         private static void Stage(SiegeDirector director, VertexCastleState state, HashSet<int> painted, List<int> houses,
@@ -85,6 +116,62 @@ namespace CastleArchitect.Siege
         {
             switch (form)
             {
+                case "taller-wall":
+                case "lower-wall":
+                case "tall-tower":
+                    int beside = -1;
+                    foreach (int point in state.Topology.GetVertexNeighbors(houses[0]))
+                        if (!houses.Contains(point)) { beside = point; break; }
+                    int next = -1;
+                    foreach (int candidate in state.Topology.GetVertexNeighbors(beside))
+                        if (painted.Contains(candidate) && !houses.Contains(candidate) &&
+                            (next < 0 || candidate < next)) next = candidate;
+                    if (beside < 0 || form != "tall-tower" && next < 0)
+                    {
+                        Debug.LogError("[house-roof-demo] no edge-adjacent ring pair for " + form);
+                        break;
+                    }
+                    var neighbourEdits = new List<VertexEdit>();
+                    int neighbourLevels = form == "lower-wall" ? 2 : form == "taller-wall" ? 5 : 4;
+                    for (int level = 1; level < neighbourLevels; level++)
+                    {
+                        neighbourEdits.Add(VertexEdit.Place(new VertexAddress(beside, level), typeId, 0));
+                        if (form != "tall-tower") neighbourEdits.Add(VertexEdit.Place(new VertexAddress(next, level), typeId, 0));
+                    }
+                    state.ApplyEdits(neighbourEdits);
+                    CellShape neighbourShape = state.Classify(new VertexAddress(beside, 0));
+                    CellShape expectedShape = form == "tall-tower" ? CellShape.Tower : CellShape.Wall;
+                    if (neighbourShape != expectedShape || form != "tall-tower" &&
+                        state.Classify(new VertexAddress(next, 0)) != CellShape.Wall)
+                        Debug.LogError("[house-roof-demo] " + form + " expected " + expectedShape + " but got " + neighbourShape);
+                    Debug.Log("[house-roof-demo] " + form + " neighbour=" + beside + " edgeNeighbour=" + next +
+                        " levels=" + neighbourLevels + " shape=" + neighbourShape);
+                    break;
+                case "upper-damage":
+                    // This explicit story-047 fixture hits visible upper walls. The historical damage fixture stays unchanged.
+                    foreach (int index in new[] { 0, houses.Count - 1 })
+                    {
+                        var visible = new VertexAddress(houses[index], TopStorey(state, houses[index]));
+                        director.Health.Damage(visible, director.Health.MaxHealthOf(visible) * (index == 0 ? 0.4f : 0.8f));
+                        Debug.Log("[house-roof-demo] upper damage at " + visible + " tier=" + director.Health.TierAt(visible));
+                    }
+                    break;
+                case "upper-breach-review":
+                    // Use real health destruction and the director's normal end-wave path; no phase-only staging.
+                    int broken = houses[houses.Count / 2];
+                    var upperTarget = new VertexAddress(broken, TopStorey(state, broken));
+                    if (!director.StartWave()) { Debug.LogError("[house-roof-demo] could not start upper-breach wave"); break; }
+                    bool destroyed = director.Health.Damage(upperTarget, director.Health.MaxHealthOf(upperTarget));
+                    int enemiesBeforeEnd = director.Spawner.Alive.Count;
+                    bool ended = director.EndWaveForDemo();
+                    Debug.Log("[house-roof-demo] upper breach=" + upperTarget + " destroyed=" + destroyed +
+                        " blockStillPresent=" + state.Contains(upperTarget) + " demoEnd=" + ended +
+                        " actualPhase=" + director.Phases.Current + " enemiesBeforeEnd=" + enemiesBeforeEnd +
+                        " enemiesAfterEnd=" + director.Spawner.Alive.Count + "; staged direct health damage, not walker strike");
+                    break;
+                case "house-cutaway":
+                    director.Placement.Cutaway.Set(1);
+                    break;
                 case "wall":
                 case "tower":
                     // An isolated upper block turns its Wall column into a Tower; two adjacent ones stay a Wall.
@@ -129,6 +216,13 @@ namespace CastleArchitect.Siege
                     Debug.Log("[house-roof-demo] breached " + struck);
                     break;
             }
+        }
+
+        private static int TopStorey(VertexCastleState state, int point)
+        {
+            int level = 0;
+            while (state.Contains(new VertexAddress(point, level + 1))) level++;
+            return level;
         }
 
         /// <summary>The grid points the named footprint would be laid on, or null when the board has no room for it.</summary>

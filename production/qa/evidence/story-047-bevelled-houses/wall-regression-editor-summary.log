@@ -1,0 +1,4 @@
+6431631:RESULT FAIL: 1 check(s)
+6431642:InvalidOperationException: Wall seam validation failed, see C:/Unity/CastleArchitect/production/qa/evidence/story-047-bevelled-houses/wall-regression.log
+6431648:Exiting without the bug reporter. Application will terminate with return code 1Shut down.
+Full 644MB native-warning-heavy editor output retained at Logs/story047-wall-regression-editor.log (outside versioned evidence); structured check output retained in wall-regression.log.

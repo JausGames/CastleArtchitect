@@ -225,6 +225,14 @@ namespace CastleArchitect.Siege
             EndWave(WaveOutcome.Cleared);
         }
 
+        /// <summary>Screenshot aid: finish an active staged wave through the normal abort, report and Review path.</summary>
+        public bool EndWaveForDemo()
+        {
+            if (!_ready || Phases.Current != GamePhase.Test) return false;
+            EndWave(WaveOutcome.Cleared);
+            return true;
+        }
+
         /// <summary>Dismiss the lose screen and go back to Build with the castle as the wave left it.</summary>
         public void AcknowledgeLoss()
         {
@@ -276,6 +284,7 @@ namespace CastleArchitect.Siege
 
         private void OnDestroy()
         {
+            Phases.PhaseChanged -= OnHousePhaseChanged;
             if (_health != null) _health.Dispose();
             if (_tracker != null)
             {
@@ -298,6 +307,8 @@ namespace CastleArchitect.Siege
             KeepView.Begin(this, _grid);
             DecorView = gameObject.AddComponent<DecorView>();
             DecorView.Begin(this, _grid, _decorMaterial, _decorGlowMaterial);
+            Phases.PhaseChanged += OnHousePhaseChanged;
+            _placement.SetHouseLook(_decorGlowMaterial,_look.Decor,()=>Phases.Current==GamePhase.Build?null:DecorView.Decor,Phases.Current==GamePhase.Test);
             gameObject.AddComponent<MoatView>().Begin(this, _grid);
             _placement.SetGateLook(Phases.Current == GamePhase.Build, Phases.Current == GamePhase.Test);
             _spawner = new WaveSpawner(_waves.Walker, _look.Walker, _walkerMaterial, _grid.transform, _grid.Data,
@@ -676,10 +687,17 @@ namespace CastleArchitect.Siege
             else if (Phases.Current == GamePhase.Test) _spawner.RepathFrom(point => EnemyPathfinder.FindPath(castle, _pathSettings, point));
         }
 
+        // Registered after DecorView, so its Build recomputation has completed before Test freezes opening reservations.
+        private void OnHousePhaseChanged(GamePhase previous,GamePhase next)
+        {
+            if(_placement!=null && _look!=null)_placement.SetHouseLook(_decorGlowMaterial,_look.Decor,()=>next==GamePhase.Build?null:DecorView?.Decor,next==GamePhase.Test);
+        }
+
         private void OnPhaseChanged(GamePhase previous, GamePhase next)
         {
             RefreshEditingLock();
             if (_placement != null) _placement.SetGateLook(next == GamePhase.Build, next == GamePhase.Test);
+
             if (_placement != null) _placement.Cutaway.SetSuspended(next == GamePhase.Test); // the whole castle shows in Test
             if (previous == GamePhase.Test && _placement != null && _placement.VertexState != null)
                 _placement.VertexState.EndSiege();

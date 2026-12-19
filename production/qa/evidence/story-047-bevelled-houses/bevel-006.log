@@ -1,0 +1,81 @@
+Reloading external rigs...
+Reloading external metarigs...
+
+FBX export starting... '.scratch/story047-bevel-proof\\HouseBottom_0000.fbx'
+export finished in 0.0040 sec.
+HOUSE HouseBottom_0000 triangles=2 hash=6d0bfdf6a2c5137104f1f30bc51031560bded3b6
+
+FBX export starting... '.scratch/story047-bevel-proof\\HouseTop_0000.fbx'
+export finished in 0.0020 sec.
+HOUSE HouseTop_0000 triangles=2 hash=72a653c33b63274afc20ada059c9d700d816dfa3
+
+FBX export starting... '.scratch/story047-bevel-proof\\HouseBottom_0001.fbx'
+export finished in 0.0039 sec.
+HOUSE HouseBottom_0001 triangles=56 hash=1e40db943c8b0c7e1f462f911cb86c2e47a5febc
+
+FBX export starting... '.scratch/story047-bevel-proof\\HouseTop_0001.fbx'
+export finished in 0.0039 sec.
+HOUSE HouseTop_0001 triangles=56 hash=a69b95f76e3f869e677eb638143416c3e019b66a
+
+FBX export starting... '.scratch/story047-bevel-proof\\HouseBottom_0801.fbx'
+export finished in 0.0031 sec.
+HOUSE HouseBottom_0801 triangles=50 hash=1dc7e84d0eb17ae748905ec682d4bba1b4828f3f
+
+FBX export starting... '.scratch/story047-bevel-proof\\HouseTop_0801.fbx'
+export finished in 0.0031 sec.
+HOUSE HouseTop_0801 triangles=50 hash=8d9114bd7ebfd68e75d9118ece9ef716d84f0b14
+
+FBX export starting... '.scratch/story047-bevel-proof\\HouseBottom_0002.fbx'
+export finished in 0.0032 sec.
+HOUSE HouseBottom_0002 triangles=56 hash=5cb5f603b03200639f7f09bb13f2d1523e07bb45
+
+FBX export starting... '.scratch/story047-bevel-proof\\HouseTop_0002.fbx'
+export finished in 0.0035 sec.
+HOUSE HouseTop_0002 triangles=56 hash=e552b4fb906544c5d284b5485de2657f22cff0bf
+
+FBX export starting... '.scratch/story047-bevel-proof\\HouseBottom_0802.fbx'
+export finished in 0.0035 sec.
+HOUSE HouseBottom_0802 triangles=50 hash=824ede0d57b6bf80590aa54a3f19712089368b41
+
+FBX export starting... '.scratch/story047-bevel-proof\\HouseTop_0802.fbx'
+export finished in 0.0025 sec.
+HOUSE HouseTop_0802 triangles=50 hash=ccc8fc5df1a1d06a599690541dee83edc2dfb178
+
+FBX export starting... '.scratch/story047-bevel-proof\\HouseBottom_0053.fbx'
+export finished in 0.0030 sec.
+HOUSE HouseBottom_0053 triangles=66 hash=453e1f1ad81bdce724bbaa7f47185c5c26f0c31c
+
+FBX export starting... '.scratch/story047-bevel-proof\\HouseTop_0053.fbx'
+export finished in 0.0028 sec.
+HOUSE HouseTop_0053 triangles=66 hash=d49cdb32ce180fa3c20b909271ed9a78c637800b
+
+FBX export starting... '.scratch/story047-bevel-proof\\HouseBottom_0853.fbx'
+export finished in 0.0033 sec.
+HOUSE HouseBottom_0853 triangles=60 hash=cc5006782a335f5f6c8a328ec4c184c1ba52fe1d
+
+FBX export starting... '.scratch/story047-bevel-proof\\HouseTop_0853.fbx'
+export finished in 0.0032 sec.
+HOUSE HouseTop_0853 triangles=60 hash=f9f18e3180e25d0940cec409d3b3c216295e970f
+
+FBX export starting... '.scratch/story047-bevel-proof\\HouseBottom_0057.fbx'
+export finished in 0.0028 sec.
+HOUSE HouseBottom_0057 triangles=75 hash=7637e0bb4e79bdd94e069b2a1f417c88dce68e6c
+
+FBX export starting... '.scratch/story047-bevel-proof\\HouseTop_0057.fbx'
+export finished in 0.0036 sec.
+HOUSE HouseTop_0057 triangles=75 hash=cc0b7330bc9a9ad46705cbc419b7c00b5c53da6d
+
+FBX export starting... '.scratch/story047-bevel-proof\\HouseBottom_0857.fbx'
+export finished in 0.0033 sec.
+HOUSE HouseBottom_0857 triangles=69 hash=27f59a1d3e8b13afa4a7ed8cea1caed0de48ad5b
+
+FBX export starting... '.scratch/story047-bevel-proof\\HouseTop_0857.fbx'
+export finished in 0.0029 sec.
+HOUSE HouseTop_0857 triangles=69 hash=a171892648c62c952beb50daa71437f90e3925ee
+
+FBX export starting... '.scratch/story047-bevel-proof\\HouseTimber.fbx'
+export finished in 0.0027 sec.
+HOUSE EXPORTED 19 pieces; largest plaster 75 triangles; zero problems; bevel 0.0600
+Blender 4.5.3 LTS (hash 67807e1800cc built 2025-09-09 01:33:33)
+
+Blender quit

@@ -1,0 +1,180 @@
+PASS closed border cap regular level=0 quarter=0 all emitted atomic edges have two opposite owners: expected True
+PASS closed border cap regular level=0 quarter=0 authored provenance: expected 0
+PASS closed border cap regular level=0 quarter=0 missing triangle fault rejected: expected False
+PASS closed border cap regular level=0 quarter=0 duplicate triangle fault rejected: expected False
+PASS closed border cap regular level=0 quarter=0 reversed triangle fault rejected: expected False
+PASS closed border cap regular level=0 quarter=1 all emitted atomic edges have two opposite owners: expected True
+PASS closed border cap regular level=0 quarter=1 authored provenance: expected 0
+PASS closed border cap regular level=0 quarter=1 missing triangle fault rejected: expected False
+PASS closed border cap regular level=0 quarter=1 duplicate triangle fault rejected: expected False
+PASS closed border cap regular level=0 quarter=1 reversed triangle fault rejected: expected False
+PASS closed border cap regular level=0 quarter=2 all emitted atomic edges have two opposite owners: expected True
+PASS closed border cap regular level=0 quarter=2 authored provenance: expected 0
+PASS closed border cap regular level=0 quarter=2 missing triangle fault rejected: expected False
+PASS closed border cap regular level=0 quarter=2 duplicate triangle fault rejected: expected False
+PASS closed border cap regular level=0 quarter=2 reversed triangle fault rejected: expected False
+PASS closed border cap regular level=0 quarter=3 all emitted atomic edges have two opposite owners: expected True
+PASS closed border cap regular level=0 quarter=3 authored provenance: expected 0
+PASS closed border cap regular level=0 quarter=3 missing triangle fault rejected: expected False
+PASS closed border cap regular level=0 quarter=3 duplicate triangle fault rejected: expected False
+PASS closed border cap regular level=0 quarter=3 reversed triangle fault rejected: expected False
+PASS closed border cap regular level=1 quarter=0 all emitted atomic edges have two opposite owners: expected True
+PASS closed border cap regular level=1 quarter=0 authored provenance: expected 0
+PASS closed border cap regular level=1 quarter=0 missing triangle fault rejected: expected False
+PASS closed border cap regular level=1 quarter=0 duplicate triangle fault rejected: expected False
+PASS closed border cap regular level=1 quarter=0 reversed triangle fault rejected: expected False
+PASS closed border cap regular level=1 quarter=1 all emitted atomic edges have two opposite owners: expected True
+PASS closed border cap regular level=1 quarter=1 authored provenance: expected 0
+PASS closed border cap regular level=1 quarter=1 missing triangle fault rejected: expected False
+PASS closed border cap regular level=1 quarter=1 duplicate triangle fault rejected: expected False
+PASS closed border cap regular level=1 quarter=1 reversed triangle fault rejected: expected False
+PASS closed border cap regular level=1 quarter=2 all emitted atomic edges have two opposite owners: expected True
+PASS closed border cap regular level=1 quarter=2 authored provenance: expected 0
+PASS closed border cap regular level=1 quarter=2 missing triangle fault rejected: expected False
+PASS closed border cap regular level=1 quarter=2 duplicate triangle fault rejected: expected False
+PASS closed border cap regular level=1 quarter=2 reversed triangle fault rejected: expected False
+PASS closed border cap regular level=1 quarter=3 all emitted atomic edges have two opposite owners: expected True
+PASS closed border cap regular level=1 quarter=3 authored provenance: expected 0
+PASS closed border cap regular level=1 quarter=3 missing triangle fault rejected: expected False
+PASS closed border cap regular level=1 quarter=3 duplicate triangle fault rejected: expected False
+PASS closed border cap regular level=1 quarter=3 reversed triangle fault rejected: expected False
+CAP OPEN 88132,36000,24032/96640,36000,8960 owners=1 balance=-1
+CAP OPEN 22132,36000,89372/6858,36000,98687 owners=1 balance=1
+CAP OPEN 4640,36000,100040/6858,36000,98687 owners=1 balance=-1
+CAP OPEN 88132,36000,24032/89880,36000,20991 owners=1 balance=1
+CAP OPEN 95608,36000,10826/96640,36000,8960 owners=1 balance=1
+CAP OPEN 89880,36000,20991/95608,36000,10826 owners=1 balance=1
+CAP OPEN 4640,36000,100040/6858,36000,98688 owners=1 balance=1
+CAP OPEN 18680,36000,91479/22132,36000,89372 owners=1 balance=1
+CAP OPEN 18680,36000,91479/6858,36000,98688 owners=1 balance=-1
+FAIL closed border cap warped level=0 quarter=0 all emitted atomic edges have two opposite owners: expected True, got False
+PASS closed border cap warped level=0 quarter=0 authored provenance: expected 0
+PASS closed border cap warped level=0 quarter=0 missing triangle fault rejected: expected False
+PASS closed border cap warped level=0 quarter=0 duplicate triangle fault rejected: expected False
+PASS closed border cap warped level=0 quarter=0 reversed triangle fault rejected: expected False
+CAP OPEN 174018,36000,91728/191860,36000,100960 owners=1 balance=-1
+CAP OPEN 105708,36000,25728/96640,36000,8960 owners=1 balance=1
+CAP OPEN 174018,36000,91728/177540,36000,93601 owners=1 balance=1
+CAP OPEN 189598,36000,99824/191860,36000,100960 owners=1 balance=1
+CAP OPEN 177540,36000,93601/189598,36000,99824 owners=1 balance=1
+CAP OPEN 96640,36000,8960/97742,36000,11074 owners=1 balance=1
+CAP OPEN 103848,36000,22401/105708,36000,25728 owners=1 balance=1
+CAP OPEN 103848,36000,22401/97742,36000,11074 owners=1 balance=-1
+FAIL closed border cap warped level=0 quarter=1 all emitted atomic edges have two opposite owners: expected True, got False
+PASS closed border cap warped level=0 quarter=1 authored provenance: expected 0
+PASS closed border cap warped level=0 quarter=1 missing triangle fault rejected: expected False
+PASS closed border cap warped level=0 quarter=1 duplicate triangle fault rejected: expected False
+PASS closed border cap warped level=0 quarter=1 reversed triangle fault rejected: expected False
+CAP OPEN 111142,36000,175372/99860,36000,192040 owners=1 balance=-1
+CAP OPEN 177142,36000,110032/191860,36000,100960 owners=1 balance=1
+CAP OPEN 108932,36000,178679/111142,36000,175372 owners=1 balance=-1
+CAP OPEN 101302,36000,189938/99860,36000,192040 owners=1 balance=1
+CAP OPEN 101302,36000,189938/108932,36000,178679 owners=1 balance=-1
+CAP OPEN 190052,36000,102076/191860,36000,100960 owners=1 balance=-1
+CAP OPEN 177142,36000,110032/180132,36000,108191 owners=1 balance=-1
+CAP OPEN 180132,36000,108191/190052,36000,102076 owners=1 balance=-1
+FAIL closed border cap warped level=0 quarter=2 all emitted atomic edges have two opposite owners: expected True, got False
+PASS closed border cap warped level=0 quarter=2 authored provenance: expected 0
+PASS closed border cap warped level=0 quarter=2 missing triangle fault rejected: expected False
+PASS closed border cap warped level=0 quarter=2 duplicate triangle fault rejected: expected False
+PASS closed border cap warped level=0 quarter=2 reversed triangle fault rejected: expected False
+CAP OPEN 19708,36000,110868/4640,36000,100040 owners=1 balance=-1
+CAP OPEN 88018,36000,176868/99860,36000,192040 owners=1 balance=1
+CAP OPEN 16648,36000,108729/19708,36000,110868 owners=1 balance=-1
+CAP OPEN 4640,36000,100040/6492,36000,101412 owners=1 balance=-1
+CAP OPEN 16648,36000,108729/6492,36000,101412 owners=1 balance=1
+CAP OPEN 98348,36000,190162/99860,36000,192040 owners=1 balance=-1
+CAP OPEN 88018,36000,176868/90340,36000,179929 owners=1 balance=-1
+CAP OPEN 90340,36000,179929/98348,36000,190162 owners=1 balance=-1
+FAIL closed border cap warped level=0 quarter=3 all emitted atomic edges have two opposite owners: expected True, got False
+PASS closed border cap warped level=0 quarter=3 authored provenance: expected 0
+PASS closed border cap warped level=0 quarter=3 missing triangle fault rejected: expected False
+PASS closed border cap warped level=0 quarter=3 duplicate triangle fault rejected: expected False
+PASS closed border cap warped level=0 quarter=3 reversed triangle fault rejected: expected False
+CAP OPEN 88132,36000,24032/96640,36000,8960 owners=1 balance=1
+CAP OPEN 4640,36000,100040/6858,36000,98687 owners=1 balance=1
+CAP OPEN 22132,36000,89372/6858,36000,98687 owners=1 balance=-1
+CAP OPEN 88132,36000,24032/89880,36000,20991 owners=1 balance=-1
+CAP OPEN 95608,36000,10826/96640,36000,8960 owners=1 balance=-1
+CAP OPEN 89880,36000,20991/95608,36000,10826 owners=1 balance=-1
+CAP OPEN 4640,36000,100040/6858,36000,98688 owners=1 balance=-1
+CAP OPEN 18680,36000,91479/22132,36000,89372 owners=1 balance=-1
+CAP OPEN 18680,36000,91479/6858,36000,98688 owners=1 balance=1
+CAP OPEN 88132,72000,24032/96640,72000,8960 owners=1 balance=-1
+CAP OPEN 22132,72000,89372/6858,72000,98687 owners=1 balance=1
+CAP OPEN 4640,72000,100040/6858,72000,98687 owners=1 balance=-1
+CAP OPEN 88132,72000,24032/89880,72000,20991 owners=1 balance=1
+CAP OPEN 95608,72000,10826/96640,72000,8960 owners=1 balance=1
+CAP OPEN 89880,72000,20991/95608,72000,10826 owners=1 balance=1
+CAP OPEN 4640,72000,100040/6858,72000,98688 owners=1 balance=1
+CAP OPEN 18680,72000,91479/22132,72000,89372 owners=1 balance=1
+CAP OPEN 18680,72000,91479/6858,72000,98688 owners=1 balance=-1
+FAIL closed border cap warped level=1 quarter=0 all emitted atomic edges have two opposite owners: expected True, got False
+PASS closed border cap warped level=1 quarter=0 authored provenance: expected 0
+PASS closed border cap warped level=1 quarter=0 missing triangle fault rejected: expected False
+PASS closed border cap warped level=1 quarter=0 duplicate triangle fault rejected: expected False
+PASS closed border cap warped level=1 quarter=0 reversed triangle fault rejected: expected False
+CAP OPEN 174018,36000,91728/191860,36000,100960 owners=1 balance=1
+CAP OPEN 105708,36000,25728/96640,36000,8960 owners=1 balance=-1
+CAP OPEN 174018,36000,91728/177540,36000,93601 owners=1 balance=-1
+CAP OPEN 189598,36000,99824/191860,36000,100960 owners=1 balance=-1
+CAP OPEN 177540,36000,93601/189598,36000,99824 owners=1 balance=-1
+CAP OPEN 96640,36000,8960/97742,36000,11074 owners=1 balance=-1
+CAP OPEN 103848,36000,22401/105708,36000,25728 owners=1 balance=-1
+CAP OPEN 103848,36000,22401/97742,36000,11074 owners=1 balance=1
+CAP OPEN 174018,72000,91728/191860,72000,100960 owners=1 balance=-1
+CAP OPEN 105708,72000,25728/96640,72000,8960 owners=1 balance=1
+CAP OPEN 174018,72000,91728/177540,72000,93601 owners=1 balance=1
+CAP OPEN 189598,72000,99824/191860,72000,100960 owners=1 balance=1
+CAP OPEN 177540,72000,93601/189598,72000,99824 owners=1 balance=1
+CAP OPEN 96640,72000,8960/97742,72000,11074 owners=1 balance=1
+CAP OPEN 103848,72000,22401/105708,72000,25728 owners=1 balance=1
+CAP OPEN 103848,72000,22401/97742,72000,11074 owners=1 balance=-1
+FAIL closed border cap warped level=1 quarter=1 all emitted atomic edges have two opposite owners: expected True, got False
+PASS closed border cap warped level=1 quarter=1 authored provenance: expected 0
+PASS closed border cap warped level=1 quarter=1 missing triangle fault rejected: expected False
+PASS closed border cap warped level=1 quarter=1 duplicate triangle fault rejected: expected False
+PASS closed border cap warped level=1 quarter=1 reversed triangle fault rejected: expected False
+CAP OPEN 111142,36000,175372/99860,36000,192040 owners=1 balance=1
+CAP OPEN 177142,36000,110032/191860,36000,100960 owners=1 balance=-1
+CAP OPEN 108932,36000,178679/111142,36000,175372 owners=1 balance=1
+CAP OPEN 101302,36000,189938/99860,36000,192040 owners=1 balance=-1
+CAP OPEN 101302,36000,189938/108932,36000,178679 owners=1 balance=1
+CAP OPEN 190052,36000,102076/191860,36000,100960 owners=1 balance=1
+CAP OPEN 177142,36000,110032/180132,36000,108191 owners=1 balance=1
+CAP OPEN 180132,36000,108191/190052,36000,102076 owners=1 balance=1
+CAP OPEN 111142,72000,175372/99860,72000,192040 owners=1 balance=-1
+CAP OPEN 177142,72000,110032/191860,72000,100960 owners=1 balance=1
+CAP OPEN 108932,72000,178679/111142,72000,175372 owners=1 balance=-1
+CAP OPEN 101302,72000,189938/99860,72000,192040 owners=1 balance=1
+CAP OPEN 101302,72000,189938/108932,72000,178679 owners=1 balance=-1
+CAP OPEN 190052,72000,102076/191860,72000,100960 owners=1 balance=-1
+CAP OPEN 177142,72000,110032/180132,72000,108191 owners=1 balance=-1
+CAP OPEN 180132,72000,108191/190052,72000,102076 owners=1 balance=-1
+FAIL closed border cap warped level=1 quarter=2 all emitted atomic edges have two opposite owners: expected True, got False
+PASS closed border cap warped level=1 quarter=2 authored provenance: expected 0
+PASS closed border cap warped level=1 quarter=2 missing triangle fault rejected: expected False
+PASS closed border cap warped level=1 quarter=2 duplicate triangle fault rejected: expected False
+PASS closed border cap warped level=1 quarter=2 reversed triangle fault rejected: expected False
+CAP OPEN 19708,36000,110868/4640,36000,100040 owners=1 balance=1
+CAP OPEN 88018,36000,176868/99860,36000,192040 owners=1 balance=-1
+CAP OPEN 16648,36000,108729/19708,36000,110868 owners=1 balance=1
+CAP OPEN 4640,36000,100040/6492,36000,101412 owners=1 balance=1
+CAP OPEN 16648,36000,108729/6492,36000,101412 owners=1 balance=-1
+CAP OPEN 98348,36000,190162/99860,36000,192040 owners=1 balance=1
+CAP OPEN 88018,36000,176868/90340,36000,179929 owners=1 balance=1
+CAP OPEN 90340,36000,179929/98348,36000,190162 owners=1 balance=1
+CAP OPEN 19708,72000,110868/4640,72000,100040 owners=1 balance=-1
+CAP OPEN 88018,72000,176868/99860,72000,192040 owners=1 balance=1
+CAP OPEN 16648,72000,108729/19708,72000,110868 owners=1 balance=-1
+CAP OPEN 4640,72000,100040/6492,72000,101412 owners=1 balance=-1
+CAP OPEN 16648,72000,108729/6492,72000,101412 owners=1 balance=1
+CAP OPEN 98348,72000,190162/99860,72000,192040 owners=1 balance=-1
+CAP OPEN 88018,72000,176868/90340,72000,179929 owners=1 balance=-1
+CAP OPEN 90340,72000,179929/98348,72000,190162 owners=1 balance=-1
+FAIL closed border cap warped level=1 quarter=3 all emitted atomic edges have two opposite owners: expected True, got False
+PASS closed border cap warped level=1 quarter=3 authored provenance: expected 0
+PASS closed border cap warped level=1 quarter=3 missing triangle fault rejected: expected False
+PASS closed border cap warped level=1 quarter=3 duplicate triangle fault rejected: expected False
+PASS closed border cap warped level=1 quarter=3 reversed triangle fault rejected: expected False
+RESULT FAIL 8

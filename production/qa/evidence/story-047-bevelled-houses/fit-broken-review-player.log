@@ -1,0 +1,261 @@
+Mono path[0] = 'C:/Unity/CastleArchitect/Builds/SiegePreview/SiegePreview_Data/Managed'
+Mono config path = 'C:/Unity/CastleArchitect/Builds/SiegePreview/MonoBleedingEdge/etc'
+Input System module state changed to: Initialized.
+[Physics::Module] Initialized fallback backend.
+[Physics::Module] Id: 0xdecafbad
+Initialize engine version: 6000.3.10f1 (e35f0c77bd8e)
+[Subsystems] Discovering subsystems at path C:/Unity/CastleArchitect/Builds/SiegePreview/SiegePreview_Data/UnitySubsystems
+[D3D12 Device Filter] Vendor Name: NVIDIA
+[D3D12 Device Filter] Device Name: NVIDIA GeForce RTX 5070 Ti
+[D3D12 Device Filter] Driver Version: 32.0.16.2147
+[D3D12 Device Filter] Feature Level: 12.2
+[D3D12 Device Filter] Graphics Memory: 15995 MB
+[D3D12 Device Filter] Processor Count: 28
+[D3D12 Device Filter] Device Type: Discrete
+GfxDevice: creating device client; kGfxThreadingModeSplitJobs
+d3d12: failed to query info queue interface (0x80004002).
+Direct3D:
+    Version:         Direct3D 12 [level 12.2]
+    Renderer:        NVIDIA GeForce RTX 5070 Ti (ID=0x2c05)
+    Vendor:          NVIDIA
+    VRAM:            15995 MB
+    App VRAM Budget: 15227 MB
+    Driver:          32.0.16.2147
+d3d12: ERROR D3D12PipelineLibrary must be recreated due to invalid disk cache
+Begin MonoManager ReloadAssembly
+- Loaded All Assemblies, in  0.204 seconds
+- Finished resetting the current domain, in  0.002 seconds
+[Physics::Module] Selected backend.
+[Physics::Module] Name: PhysX
+[Physics::Module] Id: 0xf2b8ea05
+[Physics::Module] SDK Version: 4.1.2
+[Physics::Module] Integration Version: 1.0.0
+[Physics::Module] Threading Mode: Multi-Threaded
+<RI> Initializing input.
+Using Windows.Gaming.Input
+Input System polling thread started.
+UnloadTime: 0.378000 ms
+[house-openings] faces=0 windows=0 doors=0 blank=0
+[house-openings] faces=0 windows=0 doors=0 blank=0
+[house-openings] faces=0 windows=0 doors=0 blank=0
+[house-roof-demo] roof level 2: 12 points, Hip, 0 valleys, 3 chimneys, 0 broken; points 324,322,72,326,325,889,878,68,888,869,870,867
+[house-openings] faces=36 windows=19 doors=1 blank=16
+[house-face] group=0 point=72 level=1 floor=0.360 width=0.531 shuttered: clear walkway=1102
+[house-face] group=0 point=72 level=1 floor=0.360 width=0.401 window: clear walkway=1103
+[house-face] group=0 point=72 level=2 floor=0.720 width=0.531 shuttered: clear walkway=-1
+[house-face] group=0 point=72 level=2 floor=0.720 width=0.401 window: clear walkway=-1
+[house-face] group=0 point=322 level=1 floor=0.360 width=0.511 shuttered: clear walkway=70
+[house-face] group=0 point=322 level=1 floor=0.360 width=0.531 shuttered: clear walkway=71
+[house-face] group=0 point=322 level=2 floor=0.720 width=0.511 shuttered: clear walkway=-1
+[house-face] group=0 point=322 level=2 floor=0.720 width=0.531 shuttered: clear walkway=-1
+[house-face] group=0 point=324 level=1 floor=0.360 width=0.208 blank: narrow walkway=-1
+[house-face] group=0 point=324 level=1 floor=0.360 width=0.200 blank: narrow walkway=-1
+[house-face] group=0 point=324 level=2 floor=0.720 width=0.208 blank: narrow walkway=-1
+[house-face] group=0 point=324 level=2 floor=0.720 width=0.200 blank: narrow walkway=-1
+[house-face] group=0 point=326 level=1 floor=0.360 width=0.455 shuttered: clear walkway=70
+[house-face] group=0 point=326 level=2 floor=0.720 width=0.455 shuttered: clear walkway=-1
+[house-face] group=0 point=867 level=1 floor=0.360 width=0.259 blank: narrow walkway=-1
+[house-face] group=0 point=867 level=1 floor=0.360 width=0.266 blank: narrow walkway=-1
+[house-face] group=0 point=867 level=1 floor=0.360 width=0.522 shuttered: clear walkway=67
+[house-face] group=0 point=867 level=1 floor=0.360 width=0.556 door: wall-walk walkway=69
+[house-face] group=0 point=867 level=2 floor=0.720 width=0.259 blank: narrow walkway=-1
+[house-face] group=0 point=867 level=2 floor=0.720 width=0.266 blank: narrow walkway=-1
+[house-face] group=0 point=867 level=2 floor=0.720 width=0.522 shuttered: clear walkway=-1
+[house-face] group=0 point=867 level=2 floor=0.720 width=0.556 shuttered: clear walkway=-1
+[house-face] group=0 point=869 level=1 floor=0.360 width=0.541 shuttered: clear walkway=67
+[house-face] group=0 point=869 level=2 floor=0.720 width=0.541 shuttered: clear walkway=-1
+[house-face] group=0 point=870 level=1 floor=0.360 width=0.491 shuttered: clear walkway=69
+[house-face] group=0 point=870 level=2 floor=0.720 width=0.491 shuttered: clear walkway=-1
+[house-face] group=0 point=878 level=1 floor=0.360 width=0.233 blank: narrow walkway=-1
+[house-face] group=0 point=878 level=1 floor=0.360 width=0.205 blank: narrow walkway=-1
+[house-face] group=0 point=878 level=2 floor=0.720 width=0.233 blank: narrow walkway=-1
+[house-face] group=0 point=878 level=2 floor=0.720 width=0.205 blank: narrow walkway=-1
+[house-face] group=0 point=888 level=1 floor=0.360 width=0.454 shuttered: clear walkway=97
+[house-face] group=0 point=888 level=2 floor=0.720 width=0.454 shuttered: clear walkway=-1
+[house-face] group=0 point=889 level=1 floor=0.360 width=0.232 blank: narrow walkway=-1
+[house-face] group=0 point=889 level=1 floor=0.360 width=0.259 blank: narrow walkway=-1
+[house-face] group=0 point=889 level=2 floor=0.720 width=0.232 blank: narrow walkway=-1
+[house-face] group=0 point=889 level=2 floor=0.720 width=0.259 blank: narrow walkway=-1
+[house-openings] faces=36 windows=19 doors=1 blank=16
+[house-face] group=0 point=72 level=1 floor=0.360 width=0.531 shuttered: clear walkway=1102
+[house-face] group=0 point=72 level=1 floor=0.360 width=0.401 window: clear walkway=1103
+[house-face] group=0 point=72 level=2 floor=0.720 width=0.531 shuttered: clear walkway=-1
+[house-face] group=0 point=72 level=2 floor=0.720 width=0.401 window: clear walkway=-1
+[house-face] group=0 point=322 level=1 floor=0.360 width=0.511 shuttered: clear walkway=70
+[house-face] group=0 point=322 level=1 floor=0.360 width=0.531 shuttered: clear walkway=71
+[house-face] group=0 point=322 level=2 floor=0.720 width=0.511 shuttered: clear walkway=-1
+[house-face] group=0 point=322 level=2 floor=0.720 width=0.531 shuttered: clear walkway=-1
+[house-face] group=0 point=324 level=1 floor=0.360 width=0.208 blank: narrow walkway=-1
+[house-face] group=0 point=324 level=1 floor=0.360 width=0.200 blank: narrow walkway=-1
+[house-face] group=0 point=324 level=2 floor=0.720 width=0.208 blank: narrow walkway=-1
+[house-face] group=0 point=324 level=2 floor=0.720 width=0.200 blank: narrow walkway=-1
+[house-face] group=0 point=326 level=1 floor=0.360 width=0.455 shuttered: clear walkway=70
+[house-face] group=0 point=326 level=2 floor=0.720 width=0.455 shuttered: clear walkway=-1
+[house-face] group=0 point=867 level=1 floor=0.360 width=0.259 blank: narrow walkway=-1
+[house-face] group=0 point=867 level=1 floor=0.360 width=0.266 blank: narrow walkway=-1
+[house-face] group=0 point=867 level=1 floor=0.360 width=0.522 shuttered: clear walkway=67
+[house-face] group=0 point=867 level=1 floor=0.360 width=0.556 door: wall-walk walkway=69
+[house-face] group=0 point=867 level=2 floor=0.720 width=0.259 blank: narrow walkway=-1
+[house-face] group=0 point=867 level=2 floor=0.720 width=0.266 blank: narrow walkway=-1
+[house-face] group=0 point=867 level=2 floor=0.720 width=0.522 shuttered: clear walkway=-1
+[house-face] group=0 point=867 level=2 floor=0.720 width=0.556 shuttered: clear walkway=-1
+[house-face] group=0 point=869 level=1 floor=0.360 width=0.541 shuttered: clear walkway=67
+[house-face] group=0 point=869 level=2 floor=0.720 width=0.541 shuttered: clear walkway=-1
+[house-face] group=0 point=870 level=1 floor=0.360 width=0.491 shuttered: clear walkway=69
+[house-face] group=0 point=870 level=2 floor=0.720 width=0.491 shuttered: clear walkway=-1
+[house-face] group=0 point=878 level=1 floor=0.360 width=0.233 blank: narrow walkway=-1
+[house-face] group=0 point=878 level=1 floor=0.360 width=0.205 blank: narrow walkway=-1
+[house-face] group=0 point=878 level=2 floor=0.720 width=0.233 blank: narrow walkway=-1
+[house-face] group=0 point=878 level=2 floor=0.720 width=0.205 blank: narrow walkway=-1
+[house-face] group=0 point=888 level=1 floor=0.360 width=0.454 shuttered: clear walkway=97
+[house-face] group=0 point=888 level=2 floor=0.720 width=0.454 shuttered: clear walkway=-1
+[house-face] group=0 point=889 level=1 floor=0.360 width=0.232 blank: narrow walkway=-1
+[house-face] group=0 point=889 level=1 floor=0.360 width=0.259 blank: narrow walkway=-1
+[house-face] group=0 point=889 level=2 floor=0.720 width=0.232 blank: narrow walkway=-1
+[house-face] group=0 point=889 level=2 floor=0.720 width=0.259 blank: narrow walkway=-1
+[house-roof-demo] roof level 2: 12 points, Hip, 0 valleys, 3 chimneys, 1 broken; points 324,322,72,326,325,889,878,68,888,869,870,867
+[house-roof-demo] roof level 1: 1 points, Single, 0 valleys, 0 chimneys, 0 broken; points 68
+[house-openings] faces=44 windows=19 doors=1 blank=24
+[house-face] group=0 point=72 level=1 floor=0.360 width=0.531 shuttered: clear walkway=1102
+[house-face] group=0 point=72 level=1 floor=0.360 width=0.401 window: clear walkway=1103
+[house-face] group=0 point=72 level=2 floor=0.720 width=0.531 shuttered: clear walkway=-1
+[house-face] group=0 point=72 level=2 floor=0.720 width=0.401 window: clear walkway=-1
+[house-face] group=0 point=322 level=1 floor=0.360 width=0.511 shuttered: clear walkway=70
+[house-face] group=0 point=322 level=1 floor=0.360 width=0.531 shuttered: clear walkway=71
+[house-face] group=0 point=322 level=2 floor=0.720 width=0.511 shuttered: clear walkway=-1
+[house-face] group=0 point=322 level=2 floor=0.720 width=0.531 shuttered: clear walkway=-1
+[house-face] group=0 point=324 level=1 floor=0.360 width=0.208 blank: narrow walkway=-1
+[house-face] group=0 point=324 level=1 floor=0.360 width=0.200 blank: narrow walkway=-1
+[house-face] group=0 point=324 level=2 floor=0.720 width=0.208 blank: narrow walkway=-1
+[house-face] group=0 point=324 level=2 floor=0.720 width=0.200 blank: narrow walkway=-1
+[house-face] group=0 point=325 level=2 floor=0.720 width=0.239 blank: narrow walkway=-1
+[house-face] group=0 point=325 level=2 floor=0.720 width=0.263 blank: narrow walkway=-1
+[house-face] group=0 point=326 level=1 floor=0.360 width=0.455 shuttered: clear walkway=70
+[house-face] group=0 point=326 level=2 floor=0.720 width=0.455 shuttered: clear walkway=-1
+[house-face] group=0 point=326 level=2 floor=0.720 width=0.232 blank: narrow walkway=-1
+[house-face] group=0 point=326 level=2 floor=0.720 width=0.234 blank: narrow walkway=-1
+[house-face] group=0 point=867 level=1 floor=0.360 width=0.259 blank: narrow walkway=-1
+[house-face] group=0 point=867 level=1 floor=0.360 width=0.266 blank: narrow walkway=-1
+[house-face] group=0 point=867 level=1 floor=0.360 width=0.522 shuttered: clear walkway=67
+[house-face] group=0 point=867 level=1 floor=0.360 width=0.556 door: wall-walk walkway=69
+[house-face] group=0 point=867 level=2 floor=0.720 width=0.259 blank: narrow walkway=-1
+[house-face] group=0 point=867 level=2 floor=0.720 width=0.266 blank: narrow walkway=-1
+[house-face] group=0 point=867 level=2 floor=0.720 width=0.522 shuttered: clear walkway=-1
+[house-face] group=0 point=867 level=2 floor=0.720 width=0.556 shuttered: clear walkway=-1
+[house-face] group=0 point=869 level=1 floor=0.360 width=0.541 shuttered: clear walkway=67
+[house-face] group=0 point=869 level=2 floor=0.720 width=0.541 shuttered: clear walkway=-1
+[house-face] group=0 point=869 level=2 floor=0.720 width=0.247 blank: narrow walkway=-1
+[house-face] group=0 point=869 level=2 floor=0.720 width=0.255 blank: narrow walkway=-1
+[house-face] group=0 point=870 level=1 floor=0.360 width=0.491 shuttered: clear walkway=69
+[house-face] group=0 point=870 level=2 floor=0.720 width=0.244 blank: narrow walkway=-1
+[house-face] group=0 point=870 level=2 floor=0.720 width=0.240 blank: narrow walkway=-1
+[house-face] group=0 point=870 level=2 floor=0.720 width=0.491 shuttered: clear walkway=-1
+[house-face] group=0 point=878 level=1 floor=0.360 width=0.233 blank: narrow walkway=-1
+[house-face] group=0 point=878 level=1 floor=0.360 width=0.205 blank: narrow walkway=-1
+[house-face] group=0 point=878 level=2 floor=0.720 width=0.233 blank: narrow walkway=-1
+[house-face] group=0 point=878 level=2 floor=0.720 width=0.205 blank: narrow walkway=-1
+[house-face] group=0 point=888 level=1 floor=0.360 width=0.454 shuttered: clear walkway=97
+[house-face] group=0 point=888 level=2 floor=0.720 width=0.454 shuttered: clear walkway=-1
+[house-face] group=0 point=889 level=1 floor=0.360 width=0.232 blank: narrow walkway=-1
+[house-face] group=0 point=889 level=1 floor=0.360 width=0.259 blank: narrow walkway=-1
+[house-face] group=0 point=889 level=2 floor=0.720 width=0.232 blank: narrow walkway=-1
+[house-face] group=0 point=889 level=2 floor=0.720 width=0.259 blank: narrow walkway=-1
+[house-openings] faces=44 windows=19 doors=1 blank=24
+[house-face] group=0 point=72 level=1 floor=0.360 width=0.531 shuttered: clear walkway=1102
+[house-face] group=0 point=72 level=1 floor=0.360 width=0.401 window: clear walkway=1103
+[house-face] group=0 point=72 level=2 floor=0.720 width=0.531 shuttered: clear walkway=-1
+[house-face] group=0 point=72 level=2 floor=0.720 width=0.401 window: clear walkway=-1
+[house-face] group=0 point=322 level=1 floor=0.360 width=0.511 shuttered: clear walkway=70
+[house-face] group=0 point=322 level=1 floor=0.360 width=0.531 shuttered: clear walkway=71
+[house-face] group=0 point=322 level=2 floor=0.720 width=0.511 shuttered: clear walkway=-1
+[house-face] group=0 point=322 level=2 floor=0.720 width=0.531 shuttered: clear walkway=-1
+[house-face] group=0 point=324 level=1 floor=0.360 width=0.208 blank: narrow walkway=-1
+[house-face] group=0 point=324 level=1 floor=0.360 width=0.200 blank: narrow walkway=-1
+[house-face] group=0 point=324 level=2 floor=0.720 width=0.208 blank: narrow walkway=-1
+[house-face] group=0 point=324 level=2 floor=0.720 width=0.200 blank: narrow walkway=-1
+[house-face] group=0 point=325 level=2 floor=0.720 width=0.239 blank: narrow walkway=-1
+[house-face] group=0 point=325 level=2 floor=0.720 width=0.263 blank: narrow walkway=-1
+[house-face] group=0 point=326 level=1 floor=0.360 width=0.455 shuttered: clear walkway=70
+[house-face] group=0 point=326 level=2 floor=0.720 width=0.455 shuttered: clear walkway=-1
+[house-face] group=0 point=326 level=2 floor=0.720 width=0.232 blank: narrow walkway=-1
+[house-face] group=0 point=326 level=2 floor=0.720 width=0.234 blank: narrow walkway=-1
+[house-face] group=0 point=867 level=1 floor=0.360 width=0.259 blank: narrow walkway=-1
+[house-face] group=0 point=867 level=1 floor=0.360 width=0.266 blank: narrow walkway=-1
+[house-face] group=0 point=867 level=1 floor=0.360 width=0.522 shuttered: clear walkway=67
+[house-face] group=0 point=867 level=1 floor=0.360 width=0.556 door: wall-walk walkway=69
+[house-face] group=0 point=867 level=2 floor=0.720 width=0.259 blank: narrow walkway=-1
+[house-face] group=0 point=867 level=2 floor=0.720 width=0.266 blank: narrow walkway=-1
+[house-face] group=0 point=867 level=2 floor=0.720 width=0.522 shuttered: clear walkway=-1
+[house-face] group=0 point=867 level=2 floor=0.720 width=0.556 shuttered: clear walkway=-1
+[house-face] group=0 point=869 level=1 floor=0.360 width=0.541 shuttered: clear walkway=67
+[house-face] group=0 point=869 level=2 floor=0.720 width=0.541 shuttered: clear walkway=-1
+[house-face] group=0 point=869 level=2 floor=0.720 width=0.247 blank: narrow walkway=-1
+[house-face] group=0 point=869 level=2 floor=0.720 width=0.255 blank: narrow walkway=-1
+[house-face] group=0 point=870 level=1 floor=0.360 width=0.491 shuttered: clear walkway=69
+[house-face] group=0 point=870 level=2 floor=0.720 width=0.244 blank: narrow walkway=-1
+[house-face] group=0 point=870 level=2 floor=0.720 width=0.240 blank: narrow walkway=-1
+[house-face] group=0 point=870 level=2 floor=0.720 width=0.491 shuttered: clear walkway=-1
+[house-face] group=0 point=878 level=1 floor=0.360 width=0.233 blank: narrow walkway=-1
+[house-face] group=0 point=878 level=1 floor=0.360 width=0.205 blank: narrow walkway=-1
+[house-face] group=0 point=878 level=2 floor=0.720 width=0.233 blank: narrow walkway=-1
+[house-face] group=0 point=878 level=2 floor=0.720 width=0.205 blank: narrow walkway=-1
+[house-face] group=0 point=888 level=1 floor=0.360 width=0.454 shuttered: clear walkway=97
+[house-face] group=0 point=888 level=2 floor=0.720 width=0.454 shuttered: clear walkway=-1
+[house-face] group=0 point=889 level=1 floor=0.360 width=0.232 blank: narrow walkway=-1
+[house-face] group=0 point=889 level=1 floor=0.360 width=0.259 blank: narrow walkway=-1
+[house-face] group=0 point=889 level=2 floor=0.720 width=0.232 blank: narrow walkway=-1
+[house-face] group=0 point=889 level=2 floor=0.720 width=0.259 blank: narrow walkway=-1
+[house-openings] faces=44 windows=19 doors=1 blank=24
+[house-face] group=0 point=72 level=1 floor=0.360 width=0.531 shuttered: clear walkway=1102
+[house-face] group=0 point=72 level=1 floor=0.360 width=0.401 window: clear walkway=1103
+[house-face] group=0 point=72 level=2 floor=0.720 width=0.531 shuttered: clear walkway=-1
+[house-face] group=0 point=72 level=2 floor=0.720 width=0.401 window: clear walkway=-1
+[house-face] group=0 point=322 level=1 floor=0.360 width=0.511 shuttered: clear walkway=70
+[house-face] group=0 point=322 level=1 floor=0.360 width=0.531 shuttered: clear walkway=71
+[house-face] group=0 point=322 level=2 floor=0.720 width=0.511 shuttered: clear walkway=-1
+[house-face] group=0 point=322 level=2 floor=0.720 width=0.531 shuttered: clear walkway=-1
+[house-face] group=0 point=324 level=1 floor=0.360 width=0.208 blank: narrow walkway=-1
+[house-face] group=0 point=324 level=1 floor=0.360 width=0.200 blank: narrow walkway=-1
+[house-face] group=0 point=324 level=2 floor=0.720 width=0.208 blank: narrow walkway=-1
+[house-face] group=0 point=324 level=2 floor=0.720 width=0.200 blank: narrow walkway=-1
+[house-face] group=0 point=325 level=2 floor=0.720 width=0.239 blank: narrow walkway=-1
+[house-face] group=0 point=325 level=2 floor=0.720 width=0.263 blank: narrow walkway=-1
+[house-face] group=0 point=326 level=1 floor=0.360 width=0.455 shuttered: clear walkway=70
+[house-face] group=0 point=326 level=2 floor=0.720 width=0.455 shuttered: clear walkway=-1
+[house-face] group=0 point=326 level=2 floor=0.720 width=0.232 blank: narrow walkway=-1
+[house-face] group=0 point=326 level=2 floor=0.720 width=0.234 blank: narrow walkway=-1
+[house-face] group=0 point=867 level=1 floor=0.360 width=0.259 blank: narrow walkway=-1
+[house-face] group=0 point=867 level=1 floor=0.360 width=0.266 blank: narrow walkway=-1
+[house-face] group=0 point=867 level=1 floor=0.360 width=0.522 shuttered: clear walkway=67
+[house-face] group=0 point=867 level=1 floor=0.360 width=0.556 door: wall-walk walkway=69
+[house-face] group=0 point=867 level=2 floor=0.720 width=0.259 blank: narrow walkway=-1
+[house-face] group=0 point=867 level=2 floor=0.720 width=0.266 blank: narrow walkway=-1
+[house-face] group=0 point=867 level=2 floor=0.720 width=0.522 shuttered: clear walkway=-1
+[house-face] group=0 point=867 level=2 floor=0.720 width=0.556 shuttered: clear walkway=-1
+[house-face] group=0 point=869 level=1 floor=0.360 width=0.541 shuttered: clear walkway=67
+[house-face] group=0 point=869 level=2 floor=0.720 width=0.541 shuttered: clear walkway=-1
+[house-face] group=0 point=869 level=2 floor=0.720 width=0.247 blank: narrow walkway=-1
+[house-face] group=0 point=869 level=2 floor=0.720 width=0.255 blank: narrow walkway=-1
+[house-face] group=0 point=870 level=1 floor=0.360 width=0.491 shuttered: clear walkway=69
+[house-face] group=0 point=870 level=2 floor=0.720 width=0.244 blank: narrow walkway=-1
+[house-face] group=0 point=870 level=2 floor=0.720 width=0.240 blank: narrow walkway=-1
+[house-face] group=0 point=870 level=2 floor=0.720 width=0.491 shuttered: clear walkway=-1
+[house-face] group=0 point=878 level=1 floor=0.360 width=0.233 blank: narrow walkway=-1
+[house-face] group=0 point=878 level=1 floor=0.360 width=0.205 blank: narrow walkway=-1
+[house-face] group=0 point=878 level=2 floor=0.720 width=0.233 blank: narrow walkway=-1
+[house-face] group=0 point=878 level=2 floor=0.720 width=0.205 blank: narrow walkway=-1
+[house-face] group=0 point=888 level=1 floor=0.360 width=0.454 shuttered: clear walkway=97
+[house-face] group=0 point=888 level=2 floor=0.720 width=0.454 shuttered: clear walkway=-1
+[house-face] group=0 point=889 level=1 floor=0.360 width=0.232 blank: narrow walkway=-1
+[house-face] group=0 point=889 level=1 floor=0.360 width=0.259 blank: narrow walkway=-1
+[house-face] group=0 point=889 level=2 floor=0.720 width=0.232 blank: narrow walkway=-1
+[house-face] group=0 point=889 level=2 floor=0.720 width=0.259 blank: narrow walkway=-1
+[house-roof-demo] upper breach=v68@2 destroyed=True blockStillPresent=False demoEnd=True actualPhase=Review enemiesBeforeEnd=0 enemiesAfterEnd=0; staged direct health damage, not walker strike
+[house-roof-demo] upper-breach-review: points 324,322,326,878,72,325,68,869,889,888,870,867; painted 26, 12 houses now
+[house-roof-camera] yaw=35.00 pitch=24.00 distance=4.099
+[Physics::Module] Cleanup current backend.
+[Physics::Module] Id: 0xf2b8ea05
+Input System module state changed to: ShutdownInProgress.
+Input System polling thread stopped.
+Input System polling thread exited.
+Input System module state changed to: Shutdown.

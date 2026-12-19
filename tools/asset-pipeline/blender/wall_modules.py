@@ -238,6 +238,10 @@ def build_piece(code, top, s):
         cut1 = not m1 or (kind and not e1)
         start, end = 0.0, 1.0
         ts = {0.0, 1.0}
+        # House sources retain these columns for the same piece's selective cap-end deformation in Unity.
+        # Unset for the wall pipeline: its topology and exported coordinates remain unchanged.
+        if getattr(s, "preserve_feature_columns", False):
+            ts |= {g, taper, 1.0 - taper, 1.0 - g}
         if cut0:
             ts |= {start, start + g, start + taper}
         if cut1:

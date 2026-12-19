@@ -1,0 +1,28 @@
+Pure Python source geometry proof; no Unity/Blender launch.
+HEAD=3476f0f9473faaa69785c26e0ef4fd9d0a05ba9a
+Inputs={'quarter_width': 0.5, 'level_height': 0.36, 'bevel': 0.05, 'course_depth': 0.012, 'groove_width': 0.05, 'taper': 0.12, 'groove_taper': 0.04, 'corner_taper': 0.12, 'segments': 2}
+Piece list=tools/asset-pipeline/blender/wall_pieces.txt
+List SHA256=6605769e7ee299f6506e64603945f5ee691b1d2f6eb6ed8d926804c1d12fed99
+Old source SHA256=ae2c04850d3b013b9ee1fc3a209c476e6796a5d48053e27cec380b3369d0f8ec
+New source SHA256=3ad1df53a8e2ef20c9eff15c282ede8b939113aba6e8f914ca9cff4b8b9894c3
+WALL DEFAULT EXACT PURE GEOMETRY PASS 220 pieces; combined geometry SHA256=ad63bd7b344c5373c0cb7b2d50d3538955e668769bb090442e3dd0b93010e1d4
+Reproduce: execute old git-show HEAD:wall_modules.py and current source excluding trailing main(); for every read_pieces tuple call build_piece(top, code, SimpleNamespace(**Inputs)) and compare vertex+triangle arrays exactly.
+HOUSE RAW PASS basic=0 covered=False top=False triangles=2 SHA256=ff75acf641ffebfd50c298e6b5423bd6eab100f68790de0fec8276feb21fb0d2
+HOUSE RAW PASS basic=0 covered=False top=True triangles=2 SHA256=e13de742f1946b57d54ad02cbd5c85b7b150e4347554e8b9c1c664faf05ba832
+HOUSE RAW PASS basic=1 covered=False top=False triangles=56 SHA256=035078203bd9af48adfc0aba227220400affee528f36a8949db969d1a0577f17
+HOUSE RAW PASS basic=1 covered=False top=True triangles=56 SHA256=781fe571b1b202a5178d67b243d0844e800abfdcea940244197324ac4cf50f4e
+HOUSE RAW PASS basic=1 covered=True top=False triangles=50 SHA256=77ab958d46308af688ce5356d194d925a6059b25dccabe43cc0a7f5484983611
+HOUSE RAW PASS basic=1 covered=True top=True triangles=50 SHA256=60772666a370822f6a93f27a0118f70b606c79b9ff76af475bc067dc6e50e611
+HOUSE RAW PASS basic=2 covered=False top=False triangles=56 SHA256=ae8a1427fa266f509960c27e22d9dcdcdbb46b521dc94d684eb517cdb7b0d4e0
+HOUSE RAW PASS basic=2 covered=False top=True triangles=56 SHA256=9c06bcd644c04e3a7b8d9387905939dc6871c1c46e2f0610774c60cca61106e9
+HOUSE RAW PASS basic=2 covered=True top=False triangles=50 SHA256=8dd475c023992d2bae9cc384de81566a6de0376bf719b30cc390869864227819
+HOUSE RAW PASS basic=2 covered=True top=True triangles=50 SHA256=0ffab92599c0bddc50c2d9987354e7816ee4970f781a1b9c2500b6c433f9ffa3
+HOUSE RAW PASS basic=3 covered=False top=False triangles=106 SHA256=fe8c684f923877b933b1cbd8e2eaa8f15b2520e5a2e360734215b703eb8da34f
+HOUSE RAW PASS basic=3 covered=False top=True triangles=106 SHA256=082f58403779734ed104b14270884e819317c8ad3054d1f4c18d85b162733eab
+HOUSE RAW PASS basic=3 covered=True top=False triangles=100 SHA256=12e08877331777fc926adeec901c9e164cdf3ccf5fc2a3f348d90ecac3baeb01
+HOUSE RAW PASS basic=3 covered=True top=True triangles=100 SHA256=2dbeaca6e6ad9fc9110636c50307573d2d95bdbaeeb9f2b169133e866be759b9
+HOUSE RAW PASS basic=7 covered=False top=False triangles=99 SHA256=f3ec89bca541802f16ed5696af6c52533a60cfc3dca28dc39a4fe3595ee8835c
+HOUSE RAW PASS basic=7 covered=False top=True triangles=99 SHA256=6d2f4de3ae3e592cb6a2782ff57be2bf6219ce87bfe3cba75c40c96f5b8929a8
+HOUSE RAW PASS basic=7 covered=True top=False triangles=99 SHA256=052fc3a32a365b9a7e92247de1f8e1340daae80eb4c545aa06c131652384fa02
+HOUSE RAW PASS basic=7 covered=True top=True triangles=99 SHA256=c2aa8d838ba10c26cc1c38fbc681635b289a436eca023418113d9d480c88d240
+RESULT PASS: 220 wall pieces exact unchanged; 18 new house pieces closed; max106 triangles; source only, FBX import not yet verified.

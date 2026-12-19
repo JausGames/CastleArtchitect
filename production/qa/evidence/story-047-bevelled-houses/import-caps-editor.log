@@ -1,0 +1,579 @@
+[Licensing::Module] Trying to connect to existing licensing client channel...
+Built from '6000.3/staging' branch; Version is '6000.3.10f1 (e35f0c77bd8e) revision 14901004'; Using compiler version '194234433'; Build Type 'Release'
+OS: 'Windows 11  (10.0.26300) ProfessionalN' Language: 'en' Physical Memory: 65371 MB
+[Licensing::IpcConnector] Channel LicenseClient-Fewnz doesn't exist
+BatchMode: 1, IsHumanControllingUs: 0, StartBugReporterOnCrash: 0, Is64bit: 1
+System  architecture: x64
+Process architecture: x64
+Date: 2026-12-19T16:32:40Z
+[Licensing::Module] Successfully launched the LicensingClient (PId: 9648)
+
+COMMAND LINE ARGUMENTS:
+C:\Program Files\Unity\Hub\Editor\6000.3.10f1\Editor\Unity.exe
+-batchmode
+-quit
+-projectPath
+C:/Unity/CastleArchitect
+-executeMethod
+CastleArchitect.DualGrid.Editor.HousePieceImporter.Import
+-logFile
+C:/Unity/CastleArchitect/production/qa/evidence/story-047-bevelled-houses/import-caps-editor.log
+Successfully changed project path to: C:/Unity/CastleArchitect
+C:/Unity/CastleArchitect
+[UnityMemory] Configuration Parameters - Can be set up in boot.config
+    "memorysetup-temp-allocator-size-nav-mesh-worker=65536"
+    "memorysetup-temp-allocator-size-audio-worker=65536"
+    "memorysetup-temp-allocator-size-gfx=262144"
+    "memorysetup-allocator-temp-initial-block-size-main=262144"
+    "memorysetup-allocator-temp-initial-block-size-worker=262144"
+    "memorysetup-temp-allocator-size-background-worker=32768"
+    "memorysetup-temp-allocator-size-job-worker=262144"
+    "memorysetup-temp-allocator-size-preload-manager=33554432"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-bucket-allocator-granularity=16"
+    "memorysetup-bucket-allocator-bucket-count=8"
+    "memorysetup-bucket-allocator-block-size=33554432"
+    "memorysetup-bucket-allocator-block-count=8"
+    "memorysetup-main-allocator-block-size=16777216"
+    "memorysetup-thread-allocator-block-size=16777216"
+    "memorysetup-gfx-main-allocator-block-size=16777216"
+    "memorysetup-gfx-thread-allocator-block-size=16777216"
+    "memorysetup-cache-allocator-block-size=4194304"
+    "memorysetup-typetree-allocator-block-size=2097152"
+    "memorysetup-profiler-bucket-allocator-granularity=16"
+    "memorysetup-profiler-bucket-allocator-bucket-count=8"
+    "memorysetup-profiler-bucket-allocator-block-size=33554432"
+    "memorysetup-profiler-bucket-allocator-block-count=8"
+    "memorysetup-profiler-allocator-block-size=16777216"
+    "memorysetup-profiler-editor-allocator-block-size=1048576"
+    "memorysetup-temp-allocator-size-main=16777216"
+    "memorysetup-job-temp-allocator-block-size=2097152"
+    "memorysetup-job-temp-allocator-block-size-background=1048576"
+    "memorysetup-job-temp-allocator-reduction-small-platforms=262144"
+    "memorysetup-temp-allocator-size-cloud-worker=32768"
+Player connection [17524]  Target information:
+
+Player connection [17524]  * "[IP] 10.65.255.171 [Port] 55504 [Flags] 2 [Guid] 1386066060 [EditorId] 1386066060 [Version] 1048832 [Id] WindowsEditor(7,DESKTOP-FCELP43) [Debug] 1 [PackageName] WindowsEditor [ProjectName] Editor" 
+
+Player connection [17524]  * "[IP] 10.65.255.230 [Port] 55504 [Flags] 2 [Guid] 1386066060 [EditorId] 1386066060 [Version] 1048832 [Id] WindowsEditor(7,DESKTOP-FCELP43) [Debug] 1 [PackageName] WindowsEditor [ProjectName] Editor" 
+
+Player connection [17524] Host joined multi-casting on [225.0.0.222:54997]...
+Player connection [17524] Host joined alternative multi-casting on [225.0.0.222:34997]...
+Input System module state changed to: Initialized.
+[Physics::Module] Initialized fallback backend.
+[Physics::Module] Id: 0xdecafbad
+Starting IPC server.
+Waiting for clients to connect on \\.\pipe\Unity-LicenseClient-Fewnz, press Ctrl-C to exit.
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-Fewnz" at "2026-12-19T16:32:40.623985Z"
+[Package Manager] Connected to IPC stream "Upm-27868" after 0.2 seconds.
+[Licensing::Module] Licensing is not yet initialized.
+[Licensing::Client] Handshaking with LicensingClient:
+  Version:                 1.17.4+4293ba1
+  Session Id:              06094675c2b543beb71b6d8bff21b795
+  Correlation Id:          56f19f0006af4323dba1330d0779a5f3
+  External correlation Id: 7810958580129505400
+  Machine Id:              cHyYgABhAA54FXXTAbI/BItwWU8=
+[Licensing::Module] Successfully connected to LicensingClient on channel: "LicenseClient-Fewnz" (connect: 0.16s, validation: 0.03s, handshake: 0.57s)
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-Fewnz-notifications" at "2026-12-19T16:32:41.226317Z"
+[Licensing::Module] Connected to LicensingClient (PId: 9648, launch time: 0.00, total connection time: 0.76s)
+[Licensing::Module] Error: Access token is unavailable; failed to update
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Module] License group:
+  Id: 9071218973370-UnityPersXXXX
+  Product: Unity Personal
+  Type: Assigned
+  Expiration: Unlimited
+[Licensing::Client] Successfully updated license, isAsync: True, time: 0.01
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Module] Licensing Background thread has ended after 0.78s
+[Licensing::Module] Licensing is initialized (took 0.50s).
+[Licensing::Client] Successfully resolved entitlement details
+Library Redirect Path: Library/
+[Physics::Module] Selected backend.
+[Physics::Module] Name: PhysX
+[Physics::Module] Id: 0xf2b8ea05
+[Physics::Module] SDK Version: 4.1.2
+[Physics::Module] Integration Version: 1.0.0
+[Physics::Module] Threading Mode: Multi-Threaded
+Refreshing native plugins compatible for Editor in 0.05 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Initialize engine version: 6000.3.10f1 (e35f0c77bd8e)
+[Subsystems] Discovering subsystems at path C:/Program Files/Unity/Hub/Editor/6000.3.10f1/Editor/Data/Resources/UnitySubsystems
+[Subsystems] Discovering subsystems at path C:/Unity/CastleArchitect/Assets
+GfxDevice: creating device client; kGfxThreadingModeNonThreaded
+Direct3D:
+    Version:  Direct3D 11.0 [level 11.1]
+    Renderer: NVIDIA GeForce RTX 5070 Ti (ID=0x2c05)
+    Vendor:   NVIDIA
+    VRAM:     15995 MB
+    Driver:   32.0.16.2147
+Initialize mono
+Mono path[0] = 'C:/Program Files/Unity/Hub/Editor/6000.3.10f1/Editor/Data/Managed'
+Mono path[1] = 'C:/Program Files/Unity/Hub/Editor/6000.3.10f1/Editor/Data/MonoBleedingEdge/lib/mono/unityjit-win32'
+Mono config path = 'C:/Program Files/Unity/Hub/Editor/6000.3.10f1/Editor/Data/MonoBleedingEdge/etc'
+Using monoOptions --debugger-agent=transport=dt_socket,embedding=1,server=y,suspend=n,address=127.0.0.1:56868
+Using cacheserver namespaces - metadata:defaultmetadata, artifacts:defaultartifacts
+Using cacheserver namespaces - metadata:defaultmetadata, artifacts:defaultartifacts
+ImportWorker Server TCP listen port: 0
+AcceleratorClientConnectionCallback - disconnected - :0
+Begin MonoManager ReloadAssembly
+Registering precompiled unity dll's ...
+Register platform support module: C:/Program Files/Unity/Hub/Editor/6000.3.10f1/Editor/Data/PlaybackEngines/WindowsStandaloneSupport/UnityEditor.WindowsStandalone.Extensions.dll
+[Licensing::Client] Successfully resolved entitlement details
+Register platform support module: C:/Program Files/Unity/Hub/Editor/6000.3.10f1/Editor/Data/PlaybackEngines/MetroSupport/UnityEditor.UWP.Extensions.dll
+Registered in 0.003272 seconds.
+- Loaded All Assemblies, in  0.284 seconds
+Native extension for UWP target not found
+Native extension for WindowsStandalone target not found
+ScheduleIndexationOnStartup MainProcess:False IndexOnStartup:True
+Mono: successfully reloaded assembly
+- Finished resetting the current domain, in  0.267 seconds
+Domain Reload Profiling: 548ms
+	BeginReloadAssembly (100ms)
+		ExecutionOrderSort (0ms)
+		DisableScriptedObjects (0ms)
+		BackupInstance (0ms)
+		ReleaseScriptingObjects (0ms)
+		CreateAndSetChildDomain (15ms)
+	RebuildCommonClasses (24ms)
+	RebuildNativeTypeToScriptingClass (8ms)
+	initialDomainReloadingComplete (34ms)
+	LoadAllAssembliesAndSetupDomain (115ms)
+		LoadAssemblies (82ms)
+		RebuildTransferFunctionScriptingTraits (0ms)
+		AnalyzeDomain (113ms)
+			TypeCache.Refresh (111ms)
+				TypeCache.ScanAssembly (103ms)
+			BuildScriptInfoCaches (0ms)
+			ResolveRequiredComponents (0ms)
+	FinalizeReload (268ms)
+		ReleaseScriptCaches (0ms)
+		RebuildScriptCaches (0ms)
+		SetupLoadedEditorAssemblies (242ms)
+			LogAssemblyErrors (0ms)
+			InitializePlatformSupportModulesInManaged (33ms)
+			SetLoadedEditorAssemblies (3ms)
+			BeforeProcessingInitializeOnLoad (55ms)
+			ProcessInitializeOnLoadAttributes (100ms)
+			ProcessInitializeOnLoadMethodAttributes (51ms)
+			AfterProcessingInitializeOnLoad (0ms)
+			EditorAssembliesLoaded (0ms)
+		ExecutionOrderSort2 (0ms)
+		AwakeInstancesAfterBackupRestoration (0ms)
+[Licensing::Client] Successfully resolved entitlement details
+Application.AssetDatabase Initial Refresh Start
+Package Manager log level set to [2]
+[Package Manager] Restoring resolved packages state from cache
+[Licensing::Client] Successfully resolved entitlement details
+[Package Manager] Registered 55 packages:
+  Packages from [https://packages.unity.com]:
+    com.unity.ai.assistant@2.22.0-pre.2 (location: C:\Unity\CastleArchitect\Library\PackageCache\com.unity.ai.assistant@fc259bd10774)
+    com.unity.inputsystem@1.20.1 (location: C:\Unity\CastleArchitect\Library\PackageCache\com.unity.inputsystem@2436e68c60c4)
+    com.unity.pipeline@1.0.1 (location: C:\Unity\CastleArchitect\Library\PackageCache\com.unity.pipeline@c0af79690db1)
+    com.unity.nuget.mono-cecil@1.11.6 (location: C:\Unity\CastleArchitect\Library\PackageCache\com.unity.nuget.mono-cecil@ecb9724e46ff)
+    com.unity.nuget.newtonsoft-json@3.2.2 (location: C:\Unity\CastleArchitect\Library\PackageCache\com.unity.nuget.newtonsoft-json@4dfd81071c64)
+    com.unity.mathematics@1.3.3 (location: C:\Unity\CastleArchitect\Library\PackageCache\com.unity.mathematics@19a9377c4ffa)
+    com.unity.searcher@4.9.4 (location: C:\Unity\CastleArchitect\Library\PackageCache\com.unity.searcher@d45a78918735)
+    com.unity.burst@1.8.28 (location: C:\Unity\CastleArchitect\Library\PackageCache\com.unity.burst@07790c2d06d9)
+    com.unity.collections@2.6.2 (location: C:\Unity\CastleArchitect\Library\PackageCache\com.unity.collections@aea9d3bd5e19)
+    com.unity.test-framework.performance@3.2.0 (location: C:\Unity\CastleArchitect\Library\PackageCache\com.unity.test-framework.performance@0840f58e4562)
+  Built-in packages:
+    com.unity.multiplayer.center@1.0.1 (location: C:\Unity\CastleArchitect\Library\PackageCache\com.unity.multiplayer.center@f01f4ba8d00a)
+    com.unity.render-pipelines.universal@17.3.0 (location: C:\Unity\CastleArchitect\Library\PackageCache\com.unity.render-pipelines.universal@37e0d4fc2503)
+    com.unity.modules.accessibility@1.0.0 (location: C:\Unity\CastleArchitect\Library\PackageCache\com.unity.modules.accessibility)
+    com.unity.modules.adaptiveperformance@1.0.0 (location: C:\Unity\CastleArchitect\Library\PackageCache\com.unity.modules.adaptiveperformance)
+    com.unity.modules.ai@1.0.0 (location: C:\Unity\CastleArchitect\Library\PackageCache\com.unity.modules.ai)
+    com.unity.modules.androidjni@1.0.0 (location: C:\Unity\CastleArchitect\Library\PackageCache\com.unity.modules.androidjni)
+    com.unity.modules.animation@1.0.0 (location: C:\Unity\CastleArchitect\Library\PackageCache\com.unity.modules.animation)
+    com.unity.modules.assetbundle@1.0.0 (location: C:\Unity\CastleArchitect\Library\PackageCache\com.unity.modules.assetbundle)
+    com.unity.modules.audio@1.0.0 (location: C:\Unity\CastleArchitect\Library\PackageCache\com.unity.modules.audio)
+    com.unity.modules.cloth@1.0.0 (location: C:\Unity\CastleArchitect\Library\PackageCache\com.unity.modules.cloth)
+    com.unity.modules.director@1.0.0 (location: C:\Unity\CastleArchitect\Library\PackageCache\com.unity.modules.director)
+    com.unity.modules.imageconversion@1.0.0 (location: C:\Unity\CastleArchitect\Library\PackageCache\com.unity.modules.imageconversion)
+    com.unity.modules.imgui@1.0.0 (location: C:\Unity\CastleArchitect\Library\PackageCache\com.unity.modules.imgui)
+    com.unity.modules.jsonserialize@1.0.0 (location: C:\Unity\CastleArchitect\Library\PackageCache\com.unity.modules.jsonserialize)
+    com.unity.modules.particlesystem@1.0.0 (location: C:\Unity\CastleArchitect\Library\PackageCache\com.unity.modules.particlesystem)
+    com.unity.modules.physics@1.0.0 (location: C:\Unity\CastleArchitect\Library\PackageCache\com.unity.modules.physics)
+    com.unity.modules.physics2d@1.0.0 (location: C:\Unity\CastleArchitect\Library\PackageCache\com.unity.modules.physics2d)
+    com.unity.modules.screencapture@1.0.0 (location: C:\Unity\CastleArchitect\Library\PackageCache\com.unity.modules.screencapture)
+    com.unity.modules.terrain@1.0.0 (location: C:\Unity\CastleArchitect\Library\PackageCache\com.unity.modules.terrain)
+    com.unity.modules.terrainphysics@1.0.0 (location: C:\Unity\CastleArchitect\Library\PackageCache\com.unity.modules.terrainphysics)
+    com.unity.modules.tilemap@1.0.0 (location: C:\Unity\CastleArchitect\Library\PackageCache\com.unity.modules.tilemap)
+    com.unity.modules.ui@1.0.0 (location: C:\Unity\CastleArchitect\Library\PackageCache\com.unity.modules.ui)
+    com.unity.modules.uielements@1.0.0 (location: C:\Unity\CastleArchitect\Library\PackageCache\com.unity.modules.uielements)
+    com.unity.modules.umbra@1.0.0 (location: C:\Unity\CastleArchitect\Library\PackageCache\com.unity.modules.umbra)
+    com.unity.modules.unityanalytics@1.0.0 (location: C:\Unity\CastleArchitect\Library\PackageCache\com.unity.modules.unityanalytics)
+    com.unity.modules.unitywebrequest@1.0.0 (location: C:\Unity\CastleArchitect\Library\PackageCache\com.unity.modules.unitywebrequest)
+    com.unity.modules.unitywebrequestassetbundle@1.0.0 (location: C:\Unity\CastleArchitect\Library\PackageCache\com.unity.modules.unitywebrequestassetbundle)
+    com.unity.modules.unitywebrequestaudio@1.0.0 (location: C:\Unity\CastleArchitect\Library\PackageCache\com.unity.modules.unitywebrequestaudio)
+    com.unity.modules.unitywebrequesttexture@1.0.0 (location: C:\Unity\CastleArchitect\Library\PackageCache\com.unity.modules.unitywebrequesttexture)
+    com.unity.modules.unitywebrequestwww@1.0.0 (location: C:\Unity\CastleArchitect\Library\PackageCache\com.unity.modules.unitywebrequestwww)
+    com.unity.modules.vectorgraphics@1.0.0 (location: C:\Unity\CastleArchitect\Library\PackageCache\com.unity.modules.vectorgraphics)
+    com.unity.modules.vehicles@1.0.0 (location: C:\Unity\CastleArchitect\Library\PackageCache\com.unity.modules.vehicles)
+    com.unity.modules.video@1.0.0 (location: C:\Unity\CastleArchitect\Library\PackageCache\com.unity.modules.video)
+    com.unity.modules.vr@1.0.0 (location: C:\Unity\CastleArchitect\Library\PackageCache\com.unity.modules.vr)
+    com.unity.modules.wind@1.0.0 (location: C:\Unity\CastleArchitect\Library\PackageCache\com.unity.modules.wind)
+    com.unity.modules.xr@1.0.0 (location: C:\Unity\CastleArchitect\Library\PackageCache\com.unity.modules.xr)
+    com.unity.modules.subsystems@1.0.0 (location: C:\Unity\CastleArchitect\Library\PackageCache\com.unity.modules.subsystems)
+    com.unity.modules.hierarchycore@1.0.0 (location: C:\Unity\CastleArchitect\Library\PackageCache\com.unity.modules.hierarchycore)
+    com.unity.render-pipelines.core@17.3.0 (location: C:\Unity\CastleArchitect\Library\PackageCache\com.unity.render-pipelines.core@04ab0eefa0c3)
+    com.unity.shadergraph@17.3.0 (location: C:\Unity\CastleArchitect\Library\PackageCache\com.unity.shadergraph@c8830f61858d)
+    com.unity.render-pipelines.universal-config@17.0.3 (location: C:\Unity\CastleArchitect\Library\PackageCache\com.unity.render-pipelines.universal-config@8dc1aab4af1d)
+    com.unity.test-framework@1.6.0 (location: C:\Unity\CastleArchitect\Library\PackageCache\com.unity.test-framework@0b7a23ab2e1d)
+    com.unity.2d.sprite@1.0.0 (location: C:\Unity\CastleArchitect\Library\PackageCache\com.unity.2d.sprite@d14b9d497a24)
+    com.unity.ugui@2.0.0 (location: C:\Unity\CastleArchitect\Library\PackageCache\com.unity.ugui@bb329a87fcdc)
+    com.unity.ext.nunit@2.0.5 (location: C:\Unity\CastleArchitect\Library\PackageCache\com.unity.ext.nunit@d8c07649098d)
+[Subsystems] No new subsystems found in resolved package list.
+[Package Manager] Done registering packages in 0.01 seconds
+The GUID inside 'Assets/Scripts/DualGrid/Editor/WallSeamValidation.HouseCaps.cs.meta' cannot be extracted by the YAML Parser. Attempting to extract it via string matching instead. Please verify the file does not contain unexpected data.
+The .meta file Assets/Scripts/DualGrid/Editor/WallSeamValidation.HouseCaps.cs.meta does not have a valid GUID and its corresponding Asset file will be ignored. If this file is not malformed, please add a GUID, or delete the .meta file and it will be recreated correctly
+info: Microsoft.Hosting.Lifetime[14]
+      Now listening on: http://localhost:80
+info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Production
+info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Unity\CastleArchitect\
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/Ping application/grpc -
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'gRPC - /UnityILPP.PostProcessing/Ping'
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'gRPC - /UnityILPP.PostProcessing/Ping'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/Ping application/grpc - - 200 - application/grpc 23.2054ms
+Refreshing native plugins compatible for Editor in 0.21 ms, found 0 plugins.
+Starting: C:\Program Files\Unity\Hub\Editor\6000.3.10f1\Editor\Data\Tools\BuildPipeline\bee_backend.exe --ipc --defer-dag-verification --dagfile="Library/Bee/1900b0aEDbg.dag" --continue-on-failure --profile="Library/Bee/backend1.traceevents" ScriptAssemblies
+WorkingDir: C:/Unity/CastleArchitect
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/ConfigurePostProcessors application/grpc -
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'gRPC - /UnityILPP.PostProcessing/ConfigurePostProcessors'
+warn: Unity.ILPP.Runner.PostProcessingAssemblyLoadContext[0]
+      Assembly system.componentmodel.composition has duplicate hint path. Ignoring "C:\Program Files\Unity\Hub\Editor\6000.3.10f1\Editor\Data\NetStandard\compat\2.1.0\shims\netfx\System.ComponentModel.Composition.dll" in favor of "C:\Program Files\Unity\Hub\Editor\6000.3.10f1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\System.ComponentModel.Composition.dll"
+warn: Unity.ILPP.Runner.PostProcessingAssemblyLoadContext[0]
+      Assembly system.runtime.interopservices.windowsruntime has duplicate hint path. Ignoring "C:\Program Files\Unity\Hub\Editor\6000.3.10f1\Editor\Data\NetStandard\Extensions\2.0.0\System.Runtime.InteropServices.WindowsRuntime.dll" in favor of "C:\Program Files\Unity\Hub\Editor\6000.3.10f1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\Facades\System.Runtime.InteropServices.WindowsRuntime.dll"
+info: Unity.ILPP.Runner.PostProcessingAssemblyLoadContext[0]
+      Resolved Mono.Cecil, Version=0.11.5.0, Culture=neutral, PublicKeyToken=50cebf1cceb9d05e with Library\PackageCache\com.unity.nuget.mono-cecil@ecb9724e46ff\Mono.Cecil.dll
+info: Unity.ILPP.Runner.PostProcessingAssemblyLoadContext[0]
+      Resolved Unity.Burst.Cecil, Version=0.11.4.0, Culture=neutral, PublicKeyToken=50cebf1cceb9d05e with Library\PackageCache\com.unity.burst@07790c2d06d9\Unity.Burst.CodeGen\Unity.Burst.Cecil.dll
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'gRPC - /UnityILPP.PostProcessing/ConfigurePostProcessors'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/ConfigurePostProcessors application/grpc - - 200 - application/grpc 35.0398ms
+DisplayProgressbar: Compiling Scripts
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/PostProcessAssembly application/grpc -
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'gRPC - /UnityILPP.PostProcessing/PostProcessAssembly'
+info: Unity.ILPP.Runner.PostProcessingPipeline[0]
+      Processing assembly Library/Bee/artifacts/1900b0aEDbg.dag/Assembly-CSharp.dll, with 137 defines and 320 references
+info: Unity.ILPP.Runner.PostProcessingPipeline[0]
+      processors: Unity.Jobs.CodeGen.JobsILPostProcessor, Unity.Pipeline.CodeGen.MethodReloadInPlaceILPostProcessor, zzzUnity.Burst.CodeGen.BurstILPostProcessor
+info: Unity.ILPP.Runner.PostProcessingPipeline[0]
+      running Unity.Jobs.CodeGen.JobsILPostProcessor
+info: Unity.ILPP.Runner.PostProcessingAssemblyLoadContext[0]
+      Resolved Unity.Collections, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null with Library\Bee\artifacts\1900b0aEDbg.dag\Unity.Collections.dll
+info: Unity.ILPP.Runner.PostProcessingAssemblyLoadContext[0]
+      Resolved UnityEditor.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null with C:\Program Files\Unity\Hub\Editor\6000.3.10f1\Editor\Data\Managed\UnityEngine\UnityEditor.CoreModule.dll
+info: Unity.ILPP.Runner.PostProcessingAssemblyLoadContext[0]
+      Resolved UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null with C:\Program Files\Unity\Hub\Editor\6000.3.10f1\Editor\Data\Managed\UnityEngine\UnityEngine.CoreModule.dll
+info: Unity.ILPP.Runner.PostProcessingPipeline[0]
+      running Unity.Pipeline.CodeGen.MethodReloadInPlaceILPostProcessor
+info: Unity.ILPP.Runner.PostProcessingPipeline[0]
+      running zzzUnity.Burst.CodeGen.BurstILPostProcessor
+info: Unity.ILPP.Runner.PostProcessingAssemblyLoadContext[0]
+      Resolved Unity.Burst.Cecil.Rocks, Version=0.11.4.0, Culture=neutral, PublicKeyToken=50cebf1cceb9d05e with Library\PackageCache\com.unity.burst@07790c2d06d9\Unity.Burst.CodeGen\Unity.Burst.Cecil.Rocks.dll
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'gRPC - /UnityILPP.PostProcessing/PostProcessAssembly'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/PostProcessAssembly application/grpc - - 200 - application/grpc 326.9412ms
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/PostProcessAssembly application/grpc -
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'gRPC - /UnityILPP.PostProcessing/PostProcessAssembly'
+info: Unity.ILPP.Runner.PostProcessingPipeline[0]
+      Processing assembly Library/Bee/artifacts/1900b0aEDbg.dag/Assembly-CSharp-Editor.dll, with 135 defines and 334 references
+info: Unity.ILPP.Runner.PostProcessingPipeline[0]
+      processors: Unity.Jobs.CodeGen.JobsILPostProcessor, Unity.Pipeline.CodeGen.MethodReloadInPlaceILPostProcessor, zzzUnity.Burst.CodeGen.BurstILPostProcessor
+info: Unity.ILPP.Runner.PostProcessingPipeline[0]
+      running Unity.Jobs.CodeGen.JobsILPostProcessor
+info: Unity.ILPP.Runner.PostProcessingPipeline[0]
+      running Unity.Pipeline.CodeGen.MethodReloadInPlaceILPostProcessor
+info: Unity.ILPP.Runner.PostProcessingPipeline[0]
+      running zzzUnity.Burst.CodeGen.BurstILPostProcessor
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'gRPC - /UnityILPP.PostProcessing/PostProcessAssembly'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/PostProcessAssembly application/grpc - - 200 - application/grpc 53.5317ms
+ExitCode: 0 Duration: 2s330ms
+[ 891/1158  0s] ILPP-Configuration Library/ilpp-configuration.nevergeneratedoutput
+[1150/1158  0s] Csc Library/Bee/artifacts/1900b0aEDbg.dag/Assembly-CSharp.dll (+2 others)
+Assets\Scripts\Pathfinding\PathPreviewDemoStage.cs(12,7): warning CS0105: The using directive for 'UnityEngine' appeared previously in this namespace
+[1151/1158  0s] ILPostProcess Library/Bee/artifacts/1900b0aEDbg.dag/post-processed/Assembly-CSharp.dll (+pdb)
+Processing assembly Library/Bee/artifacts/1900b0aEDbg.dag/Assembly-CSharp.dll, with 137 defines and 320 references
+
+processors: Unity.Jobs.CodeGen.JobsILPostProcessor, Unity.Pipeline.CodeGen.MethodReloadInPlaceILPostProcessor, zzzUnity.Burst.CodeGen.BurstILPostProcessor
+
+running Unity.Jobs.CodeGen.JobsILPostProcessor
+
+running Unity.Pipeline.CodeGen.MethodReloadInPlaceILPostProcessor
+
+running zzzUnity.Burst.CodeGen.BurstILPostProcessor
+[1152/1158  0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp.pdb
+[1153/1158  0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp.dll
+[1154/1158  0s] Csc Library/Bee/artifacts/1900b0aEDbg.dag/Assembly-CSharp-Editor.dll (+2 others)
+[1155/1158  0s] ILPostProcess Library/Bee/artifacts/1900b0aEDbg.dag/post-processed/Assembly-CSharp-Editor.dll (+pdb)
+Processing assembly Library/Bee/artifacts/1900b0aEDbg.dag/Assembly-CSharp-Editor.dll, with 135 defines and 334 references
+
+processors: Unity.Jobs.CodeGen.JobsILPostProcessor, Unity.Pipeline.CodeGen.MethodReloadInPlaceILPostProcessor, zzzUnity.Burst.CodeGen.BurstILPostProcessor
+
+running Unity.Jobs.CodeGen.JobsILPostProcessor
+
+running Unity.Pipeline.CodeGen.MethodReloadInPlaceILPostProcessor
+
+running zzzUnity.Burst.CodeGen.BurstILPostProcessor
+[1156/1158  0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp-Editor.pdb
+[1157/1158  0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp-Editor.dll
+*** Tundra build success (2.31 seconds), 9 items updated, 1158 evaluated
+Assets\Scripts\Pathfinding\PathPreviewDemoStage.cs(12,7): warning CS0105: The using directive for 'UnityEngine' appeared previously in this namespace
+AssetDatabase: script compilation time: 2.721946s
+Begin MonoManager ReloadAssembly
+Symbol file LoadedFromMemory is not a mono symbol file
+- Loaded All Assemblies, in  1.205 seconds
+Refreshing native plugins compatible for Editor in 0.19 ms, found 0 plugins.
+Native extension for UWP target not found
+Native extension for WindowsStandalone target not found
+Start HTTP server: port:7800
+Refreshing native plugins compatible for Editor in 0.22 ms, found 0 plugins.
+Pipeline: Descriptor written to C:\Unity\CastleArchitect\Library\Pipeline\.unity-pipeline-port
+[Licensing::Client] Error: Code 404 while processing request (status: Found 0 entitlement groups and 0 free entitlements matching requested entitlement ids)
+[Licensing::Client] Error: Code 404 while processing request (status: Found 0 entitlement groups and 0 free entitlements matching requested entitlement ids)
+[Licensing::Client] Error: Code 404 while processing request (status: Found 0 entitlement groups and 0 free entitlements matching requested entitlement ids)
+ScheduleIndexationOnStartup MainProcess:True IndexOnStartup:True
+Mono: successfully reloaded assembly
+- Finished resetting the current domain, in  3.978 seconds
+Domain Reload Profiling: 5178ms
+	BeginReloadAssembly (241ms)
+		ExecutionOrderSort (0ms)
+		DisableScriptedObjects (8ms)
+		BackupInstance (0ms)
+		ReleaseScriptingObjects (0ms)
+		CreateAndSetChildDomain (144ms)
+	RebuildCommonClasses (23ms)
+	RebuildNativeTypeToScriptingClass (9ms)
+	initialDomainReloadingComplete (42ms)
+	LoadAllAssembliesAndSetupDomain (886ms)
+		LoadAssemblies (696ms)
+		RebuildTransferFunctionScriptingTraits (0ms)
+		AnalyzeDomain (252ms)
+			TypeCache.Refresh (209ms)
+				TypeCache.ScanAssembly (199ms)
+			BuildScriptInfoCaches (34ms)
+			ResolveRequiredComponents (6ms)
+	FinalizeReload (3978ms)
+		ReleaseScriptCaches (0ms)
+		RebuildScriptCaches (0ms)
+		SetupLoadedEditorAssemblies (3851ms)
+			LogAssemblyErrors (0ms)
+			InitializePlatformSupportModulesInManaged (15ms)
+			SetLoadedEditorAssemblies (5ms)
+			BeforeProcessingInitializeOnLoad (177ms)
+			ProcessInitializeOnLoadAttributes (3462ms)
+			ProcessInitializeOnLoadMethodAttributes (186ms)
+			AfterProcessingInitializeOnLoad (5ms)
+			EditorAssembliesLoaded (0ms)
+		ExecutionOrderSort2 (0ms)
+		AwakeInstancesAfterBackupRestoration (5ms)
+Start importing Assets/Art/Buildings/House/HouseTop_0853.fbx using Guid(500639fa00e88284f95f0ceef557a930) (FBXImporter) -> (artifact id: '42dbeb61efe451b3201d8170f87b9b60') in 0.0413794 seconds
+Start importing Assets/Art/Buildings/House/HouseTop_0002.fbx using Guid(514defca10411d64e85ad88d047e0a2c) (FBXImporter) -> (artifact id: '8e8c8a26b39af8b5ab28f9fb9aca63c4') in 0.013752 seconds
+Start importing Assets/Art/Buildings/House/HouseTop_0000.fbx using Guid(9197cad94395c4840b74172474f17470) (FBXImporter) -> (artifact id: 'a445161fd035fb22e77a9cae7358752b') in 0.0129761 seconds
+Start importing Assets/Art/Buildings/House/HouseBottom_0853.fbx using Guid(236bd69ccefcc0844ae4591532e2e833) (FBXImporter) -> (artifact id: 'e8e378293ff0c3c19e8dc9f32a5e6c92') in 0.013394 seconds
+Start importing Assets/Art/Buildings/House/HouseBottom_0053.fbx using Guid(250f9e3673c4e9d47b54be5c74eb257c) (FBXImporter) -> (artifact id: '96192401f2c3a86fb643364b9d4d117b') in 0.0134547 seconds
+Start importing Assets/Art/Buildings/House/HouseBottom_0857.fbx using Guid(96056a57d83e29445a6d6994340f2e04) (FBXImporter) -> (artifact id: '9979ecb73898c17ecd611e4cbdcfb500') in 0.0134155 seconds
+Start importing Assets/Art/Buildings/House/HouseTop_0053.fbx using Guid(077b623acb1650f4780e2f57d20a5589) (FBXImporter) -> (artifact id: 'a7e2b53a7dcc85d0afb3e05bd34acdd2') in 0.0127792 seconds
+Start importing Assets/Art/Buildings/House/HouseTop_0057.fbx using Guid(670af50e72ac2e9479b753b92d8fb93d) (FBXImporter) -> (artifact id: '61a79a8be685f67cade331615896efab') in 0.0135215 seconds
+Start importing Assets/Art/Buildings/House/HouseTop_0801.fbx using Guid(f9515738a22711a4baff23c5a625cebf) (FBXImporter) -> (artifact id: '978e89203f39b6bf8d0ee603dd338a5f') in 0.0129316 seconds
+Start importing Assets/Art/Buildings/House/HouseWindow.fbx using Guid(0a3c3a4b60b8472448d1dc1dbfb4d796) (FBXImporter) -> (artifact id: 'd2f54592a6dcfaeefa4802bb24f5dc26') in 0.0143414 seconds
+Start importing Assets/Art/Buildings/House/HouseTimber.fbx using Guid(9a3f91183eadb004b86baca705a504dd) (FBXImporter) -> (artifact id: '2c78f730c7448c91eecafe8f146bcb5f') in 0.0136149 seconds
+Start importing Assets/Art/Buildings/House/HouseTop_0857.fbx using Guid(4b6128ce9c8c6934e9acb11edf2bddf7) (FBXImporter) -> (artifact id: 'f8d95406fd73445cd0870bbd3523f6e4') in 0.0136622 seconds
+Start importing Assets/Art/Buildings/House/HouseTop_0001.fbx using Guid(6c3ea934a1df63742b83640e1ccf1bee) (FBXImporter) -> (artifact id: 'e2f131db05dcfb6e0013847a5d54bdf4') in 0.0143988 seconds
+Start importing Assets/Art/Buildings/House/HouseBottom_0000.fbx using Guid(1dbcc79eeca460742a2501e803d3397f) (FBXImporter) -> (artifact id: '408b0e2e0a4bfea4ac115c85539f49d7') in 0.0132022 seconds
+Start importing Assets/Art/Buildings/House/HouseBottom_0802.fbx using Guid(7db76bf4d90dfd143a7ee06c3332e962) (FBXImporter) -> (artifact id: 'f8bd50012f740502a6a806f9abe44a4d') in 0.0134622 seconds
+Start importing Assets/Art/Buildings/House/HouseBottom_0001.fbx using Guid(ddb6737c8f633be4ea4779ad031332b3) (FBXImporter) -> (artifact id: '74d22cfe0403372cc212dfa919cedb2f') in 0.012629 seconds
+Start importing Assets/Art/Buildings/House/HouseBottom_0057.fbx using Guid(edd52be7bacf95c4c984fc99e59f6f49) (FBXImporter) -> (artifact id: '9e9f2653f6b3a8c536986decc8872768') in 0.0128553 seconds
+Start importing Assets/Art/Buildings/House/HouseBottom_0801.fbx using Guid(ed7f30c4ec4608c468b93f452ba743b3) (FBXImporter) -> (artifact id: '1e8b3d606af48de28b31a6b4802de671') in 0.0124337 seconds
+Start importing Assets/Art/Buildings/House/HouseTop_0802.fbx using Guid(6eae6296c580fdd48ad04eec32ad9a5f) (FBXImporter) -> (artifact id: 'a7d18c8b9d3283326b5525d926d6d069') in 0.0127627 seconds
+Start importing Assets/Art/Buildings/House/HouseBottom_0002.fbx using Guid(ae4bdb3ff2e15694bba813a57cdf1eaa) (FBXImporter) -> (artifact id: 'a42b18c1c6df3890fb151bbbe76c0909') in 0.0131607 seconds
+Refreshing native plugins compatible for Editor in 0.23 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=6039098691153ef4e869522f78ed160b): Total: 8.941 seconds - Initiated by InitialRefreshV2(ForceSynchronousImport)
+	Summary:
+		Imports: total=0 (actual=0, local cache=0, cache server=0)
+		Asset DB Process Time: managed=12 ms, native=4643 ms
+		Asset DB Callback time: managed=254 ms, native=16 ms
+		Scripting: domain reloads=1, domain reload time=1206 ms, compile time=2723 ms, other=84 ms
+		Project Asset Count: scripts=1497, non-scripts=2893
+		Asset File Changes: new=0, changed=20, moved=0, deleted=0
+		Scan Filter Count: 0
+	InvokeCustomDependenciesCallbacks: 0.001ms
+	InvokePackagesCallback: 12.208ms
+	ApplyChangesToAssetFolders: 0.425ms
+	Scan: 120.222ms
+	OnSourceAssetsModified: 0.598ms
+	CategorizeAssetsWithTransientArtifact: 26.230ms
+	ProcessAssetsWithTransientArtifactChanges: 41.152ms
+	CategorizeAssets: 34.788ms
+	ImportOutOfDateAssets: 4282.234ms (1258.869ms without children)
+		ImportManagerImport: 299.265ms (1.231ms without children)
+			ImportInProcess: 298.034ms
+		CompileScripts: 2722.674ms
+		ReloadNativeAssets: 0.029ms
+		UnloadImportedAssets: 0.422ms
+		ReloadImportedAssets: 0.001ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 0.622ms
+		InitializingProgressBar: 0.004ms
+		PostProcessAllAssetNotificationsAddChangedAssets: 0.000ms
+		OnDemandSchedulerStart: 0.347ms
+	PostProcessAllAssets: 258.853ms
+	Hotreload: 1.175ms
+	GatherAllCurrentPrimaryArtifactRevisions: 0.001ms
+	UnloadStreamsBegin: 1.593ms
+	PersistCurrentRevisions: 0.218ms
+	UnloadStreamsEnd: 0.001ms
+	GenerateScriptTypeHashes: 1.823ms
+	Untracked: 4160.936ms
+
+Application.AssetDatabase Initial Refresh End
+Launched and connected shader compiler UnityShaderCompiler.exe after 0.01 seconds
+Scanning for USB devices : 1.218ms
+Initializing Unity extensions:
+[MODES] ModeService[none].Initialize
+[MODES] ModeService[none].LoadModes
+[MODES] Loading mode Default (0) for mode-current-id-CastleArchitect
+Unloading 40 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 6261 unused Assets / (4.8 MB). Loaded Objects now: 7062.
+Memory consumption went from 213.1 MB to 208.3 MB.
+Total: 12.733400 ms (FindLiveObjects: 0.379700 ms CreateObjectMapping: 0.312900 ms MarkObjects: 10.752200 ms  DeleteObjects: 1.288000 ms)
+
+Asset Pipeline Refresh (id=d3a4bfb4145b09b489f5c7418a4c4a98): Total: 0.033 seconds - Initiated by RefreshV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Buildings/House/HouseBottom_0000.fbx using Guid(1dbcc79eeca460742a2501e803d3397f) (FBXImporter) -> (artifact id: '408b0e2e0a4bfea4ac115c85539f49d7') in 0.0094237 seconds
+Refreshing native plugins compatible for Editor in 0.18 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=3b415caf3cad12f4f9b3ba08aac0b166): Total: 0.028 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Buildings/House/HouseTop_0000.fbx using Guid(9197cad94395c4840b74172474f17470) (FBXImporter) -> (artifact id: 'a445161fd035fb22e77a9cae7358752b') in 0.0103337 seconds
+Refreshing native plugins compatible for Editor in 0.18 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=c7ab830e75eb6564db88ca330e095d94): Total: 0.020 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Buildings/House/HouseBottom_0001.fbx using Guid(ddb6737c8f633be4ea4779ad031332b3) (FBXImporter) -> (artifact id: '74d22cfe0403372cc212dfa919cedb2f') in 0.0097804 seconds
+Refreshing native plugins compatible for Editor in 0.19 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=a038c52b6da874843a5841857170890b): Total: 0.020 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Buildings/House/HouseTop_0001.fbx using Guid(6c3ea934a1df63742b83640e1ccf1bee) (FBXImporter) -> (artifact id: 'e2f131db05dcfb6e0013847a5d54bdf4') in 0.0097644 seconds
+Refreshing native plugins compatible for Editor in 0.18 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=c8b8ae7af8427fa47ac740746cae10ed): Total: 0.020 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Buildings/House/HouseBottom_0801.fbx using Guid(ed7f30c4ec4608c468b93f452ba743b3) (FBXImporter) -> (artifact id: '1e8b3d606af48de28b31a6b4802de671') in 0.0163721 seconds
+Refreshing native plugins compatible for Editor in 0.18 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=d47cd2ffd29e03a4b8395566616e3e30): Total: 0.026 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Buildings/House/HouseTop_0801.fbx using Guid(f9515738a22711a4baff23c5a625cebf) (FBXImporter) -> (artifact id: '978e89203f39b6bf8d0ee603dd338a5f') in 0.0094271 seconds
+Refreshing native plugins compatible for Editor in 0.18 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=519309d2a8fdede4ba1264909f3f0131): Total: 0.019 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Buildings/House/HouseBottom_0002.fbx using Guid(ae4bdb3ff2e15694bba813a57cdf1eaa) (FBXImporter) -> (artifact id: 'a42b18c1c6df3890fb151bbbe76c0909') in 0.0097787 seconds
+Refreshing native plugins compatible for Editor in 0.18 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=d3dc11a797255fb4ca64c80cb0f616c1): Total: 0.019 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Buildings/House/HouseTop_0002.fbx using Guid(514defca10411d64e85ad88d047e0a2c) (FBXImporter) -> (artifact id: '8e8c8a26b39af8b5ab28f9fb9aca63c4') in 0.0099042 seconds
+Refreshing native plugins compatible for Editor in 0.20 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=8be0b0cd309d8f344a4d7fdf78dcf5f9): Total: 0.020 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Buildings/House/HouseBottom_0802.fbx using Guid(7db76bf4d90dfd143a7ee06c3332e962) (FBXImporter) -> (artifact id: 'f8bd50012f740502a6a806f9abe44a4d') in 0.009611 seconds
+Refreshing native plugins compatible for Editor in 0.24 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=5dbabce98980de44682d40945de64255): Total: 0.020 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Buildings/House/HouseTop_0802.fbx using Guid(6eae6296c580fdd48ad04eec32ad9a5f) (FBXImporter) -> (artifact id: 'a7d18c8b9d3283326b5525d926d6d069') in 0.0098167 seconds
+Refreshing native plugins compatible for Editor in 0.19 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=8c6fd6beb478c3b49964c74738a059a2): Total: 0.020 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Buildings/House/HouseBottom_0053.fbx using Guid(250f9e3673c4e9d47b54be5c74eb257c) (FBXImporter) -> (artifact id: '96192401f2c3a86fb643364b9d4d117b') in 0.0098331 seconds
+Refreshing native plugins compatible for Editor in 0.21 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=99273dcee0e0a8640ad3f8654c6b501f): Total: 0.020 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Buildings/House/HouseTop_0053.fbx using Guid(077b623acb1650f4780e2f57d20a5589) (FBXImporter) -> (artifact id: 'a7e2b53a7dcc85d0afb3e05bd34acdd2') in 0.0098217 seconds
+Refreshing native plugins compatible for Editor in 0.17 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=f70736d0d0f6b6948b650deb7f72163b): Total: 0.020 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Buildings/House/HouseBottom_0853.fbx using Guid(236bd69ccefcc0844ae4591532e2e833) (FBXImporter) -> (artifact id: 'e8e378293ff0c3c19e8dc9f32a5e6c92') in 0.0096652 seconds
+Refreshing native plugins compatible for Editor in 0.18 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=624b32d7956629c478d957b8ed32f814): Total: 0.019 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Buildings/House/HouseTop_0853.fbx using Guid(500639fa00e88284f95f0ceef557a930) (FBXImporter) -> (artifact id: '42dbeb61efe451b3201d8170f87b9b60') in 0.009614 seconds
+Refreshing native plugins compatible for Editor in 0.17 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=9dfa4e06e5ac50a4e9b2d4a7796bf722): Total: 0.019 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Buildings/House/HouseBottom_0057.fbx using Guid(edd52be7bacf95c4c984fc99e59f6f49) (FBXImporter) -> (artifact id: '9e9f2653f6b3a8c536986decc8872768') in 0.0095368 seconds
+Refreshing native plugins compatible for Editor in 0.17 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=83871cfb26f2d1940a6610011d7cdb43): Total: 0.019 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Buildings/House/HouseTop_0057.fbx using Guid(670af50e72ac2e9479b753b92d8fb93d) (FBXImporter) -> (artifact id: '61a79a8be685f67cade331615896efab') in 0.0096496 seconds
+Refreshing native plugins compatible for Editor in 0.18 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=33c8d3f4adfc36b4a9f6558db39ec3d4): Total: 0.019 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Buildings/House/HouseBottom_0857.fbx using Guid(96056a57d83e29445a6d6994340f2e04) (FBXImporter) -> (artifact id: '9979ecb73898c17ecd611e4cbdcfb500') in 0.009939 seconds
+Refreshing native plugins compatible for Editor in 0.18 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=d3bee0a960b3ab54e898678a542c4fe1): Total: 0.020 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Buildings/House/HouseTop_0857.fbx using Guid(4b6128ce9c8c6934e9acb11edf2bddf7) (FBXImporter) -> (artifact id: 'f8d95406fd73445cd0870bbd3523f6e4') in 0.0102326 seconds
+Refreshing native plugins compatible for Editor in 0.20 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=942737a41e7180c4abe7e1229ecc566e): Total: 0.020 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Buildings/House/HouseTimber.fbx using Guid(9a3f91183eadb004b86baca705a504dd) (FBXImporter) -> (artifact id: '2c78f730c7448c91eecafe8f146bcb5f') in 0.0099169 seconds
+Refreshing native plugins compatible for Editor in 0.18 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=e099e67f41cb9f74bbb4534c88d99e52): Total: 0.021 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Buildings/House/HouseWindow.fbx using Guid(0a3c3a4b60b8472448d1dc1dbfb4d796) (FBXImporter) -> (artifact id: 'd2f54592a6dcfaeefa4802bb24f5dc26') in 0.0101566 seconds
+Refreshing native plugins compatible for Editor in 0.18 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=3365901657898eb4791407be0cfab921): Total: 0.020 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+House pieces imported: 20 pieces; largest 148 triangles; zero problems
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+CastleArchitect.DualGrid.Editor.HousePieceImporter:Import () (at Assets/Scripts/DualGrid/Editor/HousePieceImporter.cs:45)
+
+(Filename: Assets/Scripts/DualGrid/Editor/HousePieceImporter.cs Line: 45)
+
+Batchmode quit successfully invoked - shutting down!
+Pipeline Server stopped
+Curl error 42: Callback aborted
+[Physics::Module] Cleanup current backend.
+[Physics::Module] Id: 0xf2b8ea05
+Input System module state changed to: ShutdownInProgress.
+Input System polling thread exited.
+Input System module state changed to: Shutdown.
+[Licensing::IpcConnector] LicenseClient-Fewnz-notifications channel disconnected successfully.
+[Licensing::IpcConnector] LicenseClient-Fewnz channel disconnected successfully.
+AcceleratorClientConnectionCallback - disconnected - :0
+Cleanup mono
+Shut down.
+abort_threads: Failed aborting id: 0000000000001900, mono_thread_manage will ignore it
+
+abort_threads: Failed aborting id: 0000000000004204, mono_thread_manage will ignore it
+
+abort_threads: Failed aborting id: 0000000000001900, mono_thread_manage will ignore it
+
+abort_threads: Failed aborting id: 0000000000004204, mono_thread_manage will ignore it
+
+debugger-agent: Unable to listen on 4136
+Exiting batchmode successfully now!
+Exiting without the bug reporter. Application will terminate with return code 0

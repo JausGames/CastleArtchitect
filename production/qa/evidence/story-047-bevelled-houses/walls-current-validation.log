@@ -1,0 +1,83 @@
+PASS house kit usable: expected True
+PASS mixed stone/plaster straight interface is flat and sealed: expected True
+PASS planted stone groove continuation into plaster detected: expected False
+PASS isolated timber closed topology and winding: expected True
+PASS planted timber flipped face detected: expected False
+PASS house piece 0 topology: expected True
+PASS house piece 32768 topology: expected True
+PASS house piece 1 topology: expected True
+PASS house piece 1 planted hole detected: expected True
+PASS house piece 32769 topology: expected True
+PASS house piece 32769 planted hole detected: expected True
+PASS house piece 2049 topology: expected True
+PASS house piece 2049 planted hole detected: expected True
+PASS house piece 34817 topology: expected True
+PASS house piece 34817 planted hole detected: expected True
+PASS house piece 2 topology: expected True
+PASS house piece 2 planted hole detected: expected True
+PASS house piece 32770 topology: expected True
+PASS house piece 32770 planted hole detected: expected True
+PASS house piece 2050 topology: expected True
+PASS house piece 2050 planted hole detected: expected True
+PASS house piece 34818 topology: expected True
+PASS house piece 34818 planted hole detected: expected True
+PASS house piece 83 topology: expected True
+PASS house piece 83 planted hole detected: expected True
+PASS house piece 32851 topology: expected True
+PASS house piece 32851 planted hole detected: expected True
+PASS house piece 2131 topology: expected True
+PASS house piece 2131 planted hole detected: expected True
+PASS house piece 34899 topology: expected True
+PASS house piece 34899 planted hole detected: expected True
+PASS house piece 87 topology: expected True
+PASS house piece 87 planted hole detected: expected True
+PASS house piece 32855 topology: expected True
+PASS house piece 32855 planted hole detected: expected True
+PASS house piece 2135 topology: expected True
+PASS house piece 2135 planted hole detected: expected True
+PASS house piece 34903 topology: expected True
+PASS house piece 34903 planted hole detected: expected True
+PASS house-2-regular: authored walls add no open edge beyond the procedural baseline (baseline 0): expected True
+PASS house-2-regular: flipped or doubled edges of authored walls that are not doubled in the procedural baseline (of 0, baseline 0): expected 0
+PASS house-2-regular: wall and pier quarters that stayed procedural (of 484, 0 on air): expected 0
+PASS house-2-regular: tower blocks that stayed procedural (of 20): expected 0
+INFO house-2-regular: procedural 1548 triangles, open edges 0, T-junction edges (sealed in space) 0, same-direction edges 0, non-manifold edges 0, degenerate triangles 0; authored 15906 triangles, open edges 0, T-junction edges (sealed in space) 64, same-direction edges 0, non-manifold edges 0, degenerate triangles 0; triangles 1548 -> 15906
+PASS house-2-regular live placement equals rebuild: expected True
+PASS house-2-regular planted missing cell detected: expected False
+PASS house-2-warped: authored walls add no open edge beyond the procedural baseline (baseline 0): expected True
+PASS house-2-warped: flipped or doubled edges of authored walls that are not doubled in the procedural baseline (of 0, baseline 0): expected 0
+PASS house-2-warped: wall and pier quarters that stayed procedural (of 484, 0 on air): expected 0
+PASS house-2-warped: tower blocks that stayed procedural (of 20): expected 0
+INFO house-2-warped: procedural 1548 triangles, open edges 0, T-junction edges (sealed in space) 0, same-direction edges 0, non-manifold edges 0, degenerate triangles 0; authored 15906 triangles, open edges 0, T-junction edges (sealed in space) 64, same-direction edges 0, non-manifold edges 0, degenerate triangles 0; triangles 1548 -> 15906
+PASS house-2-warped live placement equals rebuild: expected True
+PASS house-2-warped planted missing cell detected: expected False
+PASS house-3-regular: authored walls add no open edge beyond the procedural baseline (baseline 0): expected True
+PASS house-3-regular: flipped or doubled edges of authored walls that are not doubled in the procedural baseline (of 0, baseline 0): expected 0
+PASS house-3-regular: wall and pier quarters that stayed procedural (of 488, 0 on air): expected 0
+PASS house-3-regular: tower blocks that stayed procedural (of 20): expected 0
+INFO house-3-regular: procedural 1548 triangles, open edges 0, T-junction edges (sealed in space) 0, same-direction edges 0, non-manifold edges 0, degenerate triangles 0; authored 17060 triangles, open edges 0, T-junction edges (sealed in space) 68, same-direction edges 0, non-manifold edges 0, degenerate triangles 0; triangles 1548 -> 17060
+PASS house-3-regular live placement equals rebuild: expected True
+PASS house-3-regular planted missing cell detected: expected False
+PASS house-3-warped: authored walls add no open edge beyond the procedural baseline (baseline 0): expected True
+PASS house-3-warped: flipped or doubled edges of authored walls that are not doubled in the procedural baseline (of 0, baseline 0): expected 0
+PASS house-3-warped: wall and pier quarters that stayed procedural (of 488, 0 on air): expected 0
+PASS house-3-warped: tower blocks that stayed procedural (of 20): expected 0
+INFO house-3-warped: procedural 1548 triangles, open edges 0, T-junction edges (sealed in space) 0, same-direction edges 0, non-manifold edges 0, degenerate triangles 0; authored 17060 triangles, open edges 0, T-junction edges (sealed in space) 68, same-direction edges 0, non-manifold edges 0, degenerate triangles 0; triangles 1548 -> 17060
+PASS house-3-warped live placement equals rebuild: expected True
+PASS house-3-warped planted missing cell detected: expected False
+PASS house-5-regular: authored walls add no open edge beyond the procedural baseline (baseline 0): expected True
+PASS house-5-regular: flipped or doubled edges of authored walls that are not doubled in the procedural baseline (of 0, baseline 2): expected 0
+PASS house-5-regular: wall and pier quarters that stayed procedural (of 520, 0 on air): expected 0
+PASS house-5-regular: tower blocks that stayed procedural (of 20): expected 0
+INFO house-5-regular: procedural 1612 triangles, open edges 0, T-junction edges (sealed in space) 0, same-direction edges 2, non-manifold edges 2, degenerate triangles 0; first same-direction edge: (2.50, 1.80, 2.50) - (2.50, 1.44, 2.50) x2; authored 21152 triangles, open edges 0, T-junction edges (sealed in space) 86, same-direction edges 0, non-manifold edges 0, degenerate triangles 0; triangles 1612 -> 21152
+PASS house-5-regular live placement equals rebuild: expected True
+PASS house-5-regular planted missing cell detected: expected False
+PASS house-5-warped: authored walls add no open edge beyond the procedural baseline (baseline 0): expected True
+PASS house-5-warped: flipped or doubled edges of authored walls that are not doubled in the procedural baseline (of 0, baseline 2): expected 0
+PASS house-5-warped: wall and pier quarters that stayed procedural (of 520, 0 on air): expected 0
+PASS house-5-warped: tower blocks that stayed procedural (of 20): expected 0
+INFO house-5-warped: procedural 1612 triangles, open edges 0, T-junction edges (sealed in space) 0, same-direction edges 2, non-manifold edges 2, degenerate triangles 0; first same-direction edge: (2.47, 1.80, 2.48) - (2.47, 1.44, 2.48) x2; authored 21152 triangles, open edges 0, T-junction edges (sealed in space) 86, same-direction edges 0, non-manifold edges 0, degenerate triangles 0; triangles 1612 -> 21152
+PASS house-5-warped live placement equals rebuild: expected True
+PASS house-5-warped planted missing cell detected: expected False
+SCOPE slice1 only: openings, glow, roof bevels, full fit and evidence await owner wall look gate. Border and terrain-step side faces retain procedural wall-builder closure pending full coverage slice.
+RESULT PASS

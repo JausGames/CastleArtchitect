@@ -1,0 +1,16 @@
+Story 047 house performance, 2026-12-18 04:15
+HOUSE-OPENING-STAGES decor=0.1435 rule=0.7561 roof=0.0783 geometry=0.1083 upload=0.0471 cells=2.1711 access=2.0118 roofs=2.3587 timber=0.1141
+HOUSE-OPENING-STAGES decor=0.1316 rule=0.6535 roof=0.0782 geometry=0.0981 upload=0.0266 cells=1.3882 access=0.5447 roofs=0.4851 timber=0.1242
+HOUSE-OPENING-STAGES decor=0.1295 rule=0.6368 roof=0.0770 geometry=0.0974 upload=0.0261 cells=1.3584 access=0.5408 roofs=0.4782 timber=0.1071
+HOUSE-OPENING-STAGES decor=0.1333 rule=0.6601 roof=0.0781 geometry=0.1251 upload=0.0282 cells=1.3992 access=0.5558 roofs=0.5346 timber=0.2069
+HOUSE-OPENING-STAGES decor=0.1271 rule=0.6805 roof=0.0835 geometry=0.1357 upload=0.0294 cells=1.4008 access=0.5492 roofs=0.4824 timber=0.1968
+HOUSE-OPENING-STAGES decor=0.1400 rule=0.7001 roof=0.0778 geometry=0.1496 upload=0.0288 cells=1.4218 access=0.5509 roofs=0.4928 timber=0.2333
+HOUSE-OPENING-STAGES decor=0.1418 rule=0.7285 roof=0.0791 geometry=0.1341 upload=0.0331 cells=1.4185 access=0.5463 roofs=0.5034 timber=0.1953
+HOUSE-OPENING-STAGES decor=0.1354 rule=0.6773 roof=0.0778 geometry=0.1309 upload=0.0284 cells=1.4145 access=0.5542 roofs=0.4871 timber=0.2042
+HOUSE-OPENING-STAGES decor=0.1397 rule=0.6780 roof=0.0776 geometry=0.1351 upload=0.0279 cells=1.4353 access=0.5610 roofs=0.4857 timber=0.2258
+HOUSE-OPENING-STAGES decor=0.1405 rule=0.6722 roof=0.0773 geometry=0.1376 upload=0.0271 cells=1.4033 access=0.5412 roofs=0.4980 timber=0.1793
+HOUSE-PERF houses-upper=16 towers=4
+HOUSE-PERF full-rebuild-ms median=26.5168 min=25.0946 max=51.4100 n=10
+HOUSE-PERF one-block-edit-ms median=4.2203 min=3.9337 max=9.9806 view-median=3.7316 n=10
+HOUSE-PERF geometry triangles=21492 draw-calls=289: all-view-meshes 21492t/289d
+HOUSE-PERF stroke100-ms median=22.0996 min=19.5179 max=51.5683 n=25

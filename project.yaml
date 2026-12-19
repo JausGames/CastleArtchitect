@@ -57,8 +57,10 @@ naming:
   scenes: PascalCase
 
 commands:
+  # run-hidden.ps1 keeps these on a hidden desktop, so they never cover or take focus from what the user is doing
+  # (Unity does, even with -batchmode). To play the game, start the .exe directly.
   # TODO: confirm -buildTarget Win64 against Unity's command-line docs
-  build: '"C:/Program Files/Unity/Hub/Editor/6000.3.10f1/Editor/Unity.exe" -batchmode -quit -projectPath . -buildTarget Win64 -buildWindows64Player Builds/Win64/CastleArchitect.exe'
-  test: '"C:/Program Files/Unity/Hub/Editor/6000.3.10f1/Editor/Unity.exe" -batchmode -runTests -projectPath . -testPlatform EditMode -testResults test-results/editmode.xml'
-  run: 'Builds/Win64/CastleArchitect.exe -screen-width 1280 -screen-height 720 -screen-fullscreen 0'
-  smoke: '"C:/Program Files/Unity/Hub/Editor/6000.3.10f1/Editor/Unity.exe" -batchmode -quit -projectPath . -logFile -'
+  build: 'powershell -NoProfile -ExecutionPolicy Bypass -File tools/run-hidden.ps1 "C:/Program Files/Unity/Hub/Editor/6000.3.10f1/Editor/Unity.exe" -batchmode -quit -projectPath . -buildTarget Win64 -buildWindows64Player Builds/Win64/CastleArchitect.exe'
+  test: 'powershell -NoProfile -ExecutionPolicy Bypass -File tools/run-hidden.ps1 "C:/Program Files/Unity/Hub/Editor/6000.3.10f1/Editor/Unity.exe" -batchmode -runTests -projectPath . -testPlatform EditMode -testResults test-results/editmode.xml'
+  run: 'powershell -NoProfile -ExecutionPolicy Bypass -File tools/run-hidden.ps1 Builds/Win64/CastleArchitect.exe -screen-width 1280 -screen-height 720 -screen-fullscreen 0'
+  smoke: 'powershell -NoProfile -ExecutionPolicy Bypass -File tools/run-hidden.ps1 "C:/Program Files/Unity/Hub/Editor/6000.3.10f1/Editor/Unity.exe" -batchmode -quit -projectPath . -logFile stdout'

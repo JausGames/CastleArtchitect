@@ -143,8 +143,16 @@ namespace CastleArchitect.Building
             return set;
         }
 
+        /// <summary>The exact torch subset of Compute, omitting scenery planning for facade clearance queries.</summary>
+        public static DecorSet ComputeTorches(VertexCastleState castle,GridData grid,SiegeLookSettings.DecorLook look,Func<VertexAddress,CellShape> classify=null)
+        {
+            var set=new DecorSet();var points=new HashSet<int>();foreach(var block in castle.Blocks)points.Add(block.Key.VertexIndex);
+            foreach(int gate in FindGates(castle,points,classify))AddGate(castle,grid,set,gate);
+            AddWalkwayTorches(castle,set,look.torch_every_points);return set;
+        }
+
         // Empty ground points beside a ground block that are a gate or gatehouse, lowest index first.
-        private static List<int> FindGates(VertexCastleState castle, IEnumerable<int> blockPoints)
+        private static List<int> FindGates(VertexCastleState castle, IEnumerable<int> blockPoints,Func<VertexAddress,CellShape> classify=null)
         {
             var candidates = new SortedSet<int>();
             foreach (int point in blockPoints)
@@ -153,7 +161,7 @@ namespace CastleArchitect.Building
                         if (!castle.Contains(new VertexAddress(next, 0))) candidates.Add(next);
             var gates = new List<int>();
             foreach (int point in candidates)
-                if (VertexClassifier.IsGateway(castle.Classify(new VertexAddress(point, 0)))) gates.Add(point);
+                if (VertexClassifier.IsGateway(classify!=null?classify(new VertexAddress(point,0)):castle.Classify(new VertexAddress(point, 0)))) gates.Add(point);
             return gates;
         }
 

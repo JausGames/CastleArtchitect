@@ -1,0 +1,16 @@
+Story 047 house performance, 2026-12-18 14:38
+HOUSE-OPENING-STAGES  cells=1.2171 access=2.2604 roofs=2.3684 timber=0.0000
+HOUSE-OPENING-STAGES  cells=0.9879 access=0.5645 roofs=0.4775 timber=0.0000
+HOUSE-OPENING-STAGES  cells=1.0983 access=0.5748 roofs=0.5082 timber=0.0000
+HOUSE-OPENING-STAGES  cells=1.0175 access=0.5815 roofs=0.4992 timber=0.0000
+HOUSE-OPENING-STAGES  cells=0.9761 access=0.5574 roofs=0.4690 timber=0.0000
+HOUSE-OPENING-STAGES  cells=1.1556 access=0.5806 roofs=0.5982 timber=0.0000
+HOUSE-OPENING-STAGES  cells=1.1139 access=0.6118 roofs=0.6502 timber=0.0000
+HOUSE-OPENING-STAGES  cells=1.0179 access=0.5748 roofs=0.4921 timber=0.0000
+HOUSE-OPENING-STAGES  cells=0.9847 access=0.5635 roofs=0.4746 timber=0.0000
+HOUSE-OPENING-STAGES  cells=1.0000 access=0.5972 roofs=0.7241 timber=0.0000
+HOUSE-PERF houses-upper=16 towers=4
+HOUSE-PERF full-rebuild-ms median=18.4494 min=17.7111 max=33.1558 n=10
+HOUSE-PERF one-block-edit-ms median=2.6696 min=2.4902 max=7.9468 view-median=2.1820 n=10
+HOUSE-PERF geometry triangles=18420 draw-calls=286: all-view-meshes 18420t/286d
+HOUSE-PERF stroke100-ms median=15.4449 min=14.2789 max=59.7791 n=25

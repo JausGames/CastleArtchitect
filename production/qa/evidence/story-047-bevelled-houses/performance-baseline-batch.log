@@ -1,0 +1,42 @@
+Story 047 house performance, 2026-12-18 15:15
+HOUSE-OPENING-STAGES  cells=1.1124 access=2.0001 roofs=2.0722 timber=0.0000
+HOUSE-OPENING-STAGES  cells=0.9781 access=0.6455 roofs=0.4720 timber=0.0000
+HOUSE-OPENING-STAGES  cells=0.9695 access=0.5746 roofs=0.4676 timber=0.0000
+HOUSE-OPENING-STAGES  cells=0.9595 access=0.5554 roofs=0.4618 timber=0.0000
+HOUSE-OPENING-STAGES  cells=0.9625 access=0.5400 roofs=0.4653 timber=0.0000
+HOUSE-OPENING-STAGES  cells=1.0190 access=0.5557 roofs=0.4618 timber=0.0000
+HOUSE-OPENING-STAGES  cells=1.0654 access=0.5574 roofs=0.4689 timber=0.0000
+HOUSE-OPENING-STAGES  cells=1.1387 access=0.6863 roofs=0.4779 timber=0.0000
+HOUSE-OPENING-STAGES  cells=1.0497 access=0.6721 roofs=0.5065 timber=0.0000
+HOUSE-OPENING-STAGES  cells=0.9750 access=0.5555 roofs=0.4647 timber=0.0000
+HOUSE-PERF houses-upper=16 towers=4
+HOUSE-PERF full-rebuild-ms median=17.8880 min=17.4128 max=29.2787 n=10
+HOUSE-PERF one-block-edit-ms median=2.5816 min=2.4402 max=7.3512 view-median=2.0923 n=10
+HOUSE-PERF geometry triangles=18420 draw-calls=286: all-view-meshes 18420t/286d
+HOUSE-STROKE-STAGES cells=6.7433 access=2.9229 roofs=2.0482 timber=0.0000 
+HOUSE-STROKE-FEATURES raw-vertices= rim-vertices= rim-indices= cached-rims=
+HOUSE-STROKE-STAGES cells=6.9296 access=3.3289 roofs=2.0045 timber=0.0000 
+HOUSE-STROKE-STAGES cells=6.4507 access=3.0009 roofs=1.9679 timber=0.0000 
+HOUSE-STROKE-STAGES cells=6.1479 access=2.7680 roofs=1.8891 timber=0.0000 
+HOUSE-STROKE-STAGES cells=6.1231 access=2.7559 roofs=1.9049 timber=0.0000 
+HOUSE-STROKE-STAGES cells=6.3786 access=2.8467 roofs=1.9944 timber=0.0000 
+HOUSE-STROKE-STAGES cells=6.3642 access=2.7912 roofs=2.0108 timber=0.0000 
+HOUSE-STROKE-STAGES cells=7.0777 access=2.9279 roofs=2.3336 timber=0.0000 
+HOUSE-STROKE-STAGES cells=6.6101 access=2.9033 roofs=2.0021 timber=0.0000 
+HOUSE-STROKE-STAGES cells=6.2978 access=2.8887 roofs=11.4398 timber=0.0000 
+HOUSE-STROKE-STAGES cells=10.9043 access=6.4518 roofs=4.6571 timber=0.0000 
+HOUSE-STROKE-STAGES cells=11.3424 access=5.2686 roofs=6.3198 timber=0.0000 
+HOUSE-STROKE-STAGES cells=11.5564 access=5.2876 roofs=4.4609 timber=0.0000 
+HOUSE-STROKE-STAGES cells=12.6722 access=5.6163 roofs=5.1539 timber=0.0000 
+HOUSE-STROKE-STAGES cells=12.5197 access=5.2350 roofs=5.5047 timber=0.0000 
+HOUSE-STROKE-STAGES cells=7.2567 access=2.8519 roofs=1.8953 timber=0.0000 
+HOUSE-STROKE-STAGES cells=6.7879 access=2.8279 roofs=1.8735 timber=0.0000 
+HOUSE-STROKE-STAGES cells=6.5536 access=3.0718 roofs=1.8674 timber=0.0000 
+HOUSE-STROKE-STAGES cells=6.4271 access=2.8028 roofs=1.8988 timber=0.0000 
+HOUSE-STROKE-STAGES cells=6.5894 access=2.7958 roofs=2.5058 timber=0.0000 
+HOUSE-STROKE-STAGES cells=7.5380 access=2.9856 roofs=1.8946 timber=0.0000 
+HOUSE-STROKE-STAGES cells=6.3142 access=2.8281 roofs=1.8938 timber=0.0000 
+HOUSE-STROKE-STAGES cells=6.2217 access=2.8022 roofs=1.8738 timber=0.0000 
+HOUSE-STROKE-STAGES cells=6.1838 access=2.8094 roofs=1.8692 timber=0.0000 
+HOUSE-STROKE-STAGES cells=6.2371 access=2.8306 roofs=1.9117 timber=0.0000 
+HOUSE-PERF stroke100-ms median=15.4173 min=14.4811 max=35.1403 n=25

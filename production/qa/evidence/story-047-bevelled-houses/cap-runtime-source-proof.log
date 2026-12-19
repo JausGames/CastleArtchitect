@@ -1,0 +1,9 @@
+Pure Python canonical-source/deformation preflight; no Unity or Blender launch. Does not verify imported FBXs, physical world seams, or rendered appearance.
+Reproducer: .scratch/check_house_caps.py; sweep all IsValidCode codes over both halves.
+variants 876 failures 0
+
+straight profile failures 0
+
+corner profile failures 0
+
+

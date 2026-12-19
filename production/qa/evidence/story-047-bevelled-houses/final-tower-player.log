@@ -1,0 +1,96 @@
+Mono path[0] = 'C:/Unity/CastleArchitect/Builds/SiegePreview/SiegePreview_Data/Managed'
+Mono config path = 'C:/Unity/CastleArchitect/Builds/SiegePreview/MonoBleedingEdge/etc'
+Input System module state changed to: Initialized.
+[Physics::Module] Initialized fallback backend.
+[Physics::Module] Id: 0xdecafbad
+Initialize engine version: 6000.3.10f1 (e35f0c77bd8e)
+[Subsystems] Discovering subsystems at path C:/Unity/CastleArchitect/Builds/SiegePreview/SiegePreview_Data/UnitySubsystems
+[D3D12 Device Filter] Vendor Name: NVIDIA
+[D3D12 Device Filter] Device Name: NVIDIA GeForce RTX 5070 Ti
+[D3D12 Device Filter] Driver Version: 32.0.16.2147
+[D3D12 Device Filter] Feature Level: 12.2
+[D3D12 Device Filter] Graphics Memory: 15995 MB
+[D3D12 Device Filter] Processor Count: 28
+[D3D12 Device Filter] Device Type: Discrete
+GfxDevice: creating device client; kGfxThreadingModeSplitJobs
+d3d12: failed to query info queue interface (0x80004002).
+Direct3D:
+    Version:         Direct3D 12 [level 12.2]
+    Renderer:        NVIDIA GeForce RTX 5070 Ti (ID=0x2c05)
+    Vendor:          NVIDIA
+    VRAM:            15995 MB
+    App VRAM Budget: 15227 MB
+    Driver:          32.0.16.2147
+Begin MonoManager ReloadAssembly
+- Loaded All Assemblies, in  0.116 seconds
+- Finished resetting the current domain, in  0.002 seconds
+[Physics::Module] Selected backend.
+[Physics::Module] Name: PhysX
+[Physics::Module] Id: 0xf2b8ea05
+[Physics::Module] SDK Version: 4.1.2
+[Physics::Module] Integration Version: 1.0.0
+[Physics::Module] Threading Mode: Multi-Threaded
+<RI> Initializing input.
+Using Windows.Gaming.Input
+UnloadTime: 0.352600 ms
+[house-openings] faces=0 windows=0 doors=0 blank=0
+[house-openings] faces=0 windows=0 doors=0 blank=0
+[house-openings] faces=0 windows=0 doors=0 blank=0
+[house-roof-demo] roof level 2: 4 points, Hip, 0 valleys, 1 chimneys, 0 broken; points 72,324,325,322
+[house-openings] faces=24 windows=7 doors=1 blank=16
+[house-face] group=0 point=72 level=1 floor=0.360 width=0.478 shuttered: clear walkway=888
+[house-face] group=0 point=72 level=1 floor=0.360 width=0.241 blank: narrow walkway=-1
+[house-face] group=0 point=72 level=1 floor=0.360 width=0.266 blank: narrow walkway=-1
+[house-face] group=0 point=72 level=1 floor=0.360 width=0.401 window: clear walkway=1103
+[house-face] group=0 point=72 level=2 floor=0.720 width=0.478 shuttered: clear walkway=-1
+[house-face] group=0 point=72 level=2 floor=0.720 width=0.241 blank: narrow walkway=-1
+[house-face] group=0 point=72 level=2 floor=0.720 width=0.266 blank: narrow walkway=-1
+[house-face] group=0 point=72 level=2 floor=0.720 width=0.401 window: clear walkway=-1
+[house-face] group=0 point=322 level=1 floor=0.360 width=0.526 shuttered: clear walkway=68
+[house-face] group=0 point=322 level=1 floor=0.360 width=0.236 blank: narrow walkway=-1
+[house-face] group=0 point=322 level=1 floor=0.360 width=0.255 blank: narrow walkway=-1
+[house-face] group=0 point=322 level=1 floor=0.360 width=0.531 door: wall-walk walkway=71
+[house-face] group=0 point=322 level=2 floor=0.720 width=0.526 shuttered: clear walkway=-1
+[house-face] group=0 point=322 level=2 floor=0.720 width=0.236 blank: narrow walkway=-1
+[house-face] group=0 point=322 level=2 floor=0.720 width=0.255 blank: narrow walkway=-1
+[house-face] group=0 point=322 level=2 floor=0.720 width=0.531 shuttered: clear walkway=-1
+[house-face] group=0 point=324 level=1 floor=0.360 width=0.208 blank: narrow walkway=-1
+[house-face] group=0 point=324 level=1 floor=0.360 width=0.200 blank: narrow walkway=-1
+[house-face] group=0 point=324 level=2 floor=0.720 width=0.208 blank: narrow walkway=-1
+[house-face] group=0 point=324 level=2 floor=0.720 width=0.200 blank: narrow walkway=-1
+[house-face] group=0 point=325 level=1 floor=0.360 width=0.239 blank: narrow walkway=-1
+[house-face] group=0 point=325 level=1 floor=0.360 width=0.240 blank: narrow walkway=-1
+[house-face] group=0 point=325 level=2 floor=0.720 width=0.239 blank: narrow walkway=-1
+[house-face] group=0 point=325 level=2 floor=0.720 width=0.240 blank: narrow walkway=-1
+[house-roof-demo] roof level 2: 4 points, Hip, 0 valleys, 1 chimneys, 0 broken; points 72,324,325,322
+[house-openings] faces=22 windows=5 doors=1 blank=16
+[house-face] group=0 point=72 level=1 floor=0.360 width=0.266 blank: narrow walkway=-1
+[house-face] group=0 point=72 level=1 floor=0.360 width=0.401 window: clear walkway=1103
+[house-face] group=0 point=72 level=2 floor=0.720 width=0.266 blank: narrow walkway=-1
+[house-face] group=0 point=72 level=2 floor=0.720 width=0.401 window: clear walkway=-1
+[house-face] group=0 point=322 level=1 floor=0.360 width=0.526 shuttered: clear walkway=68
+[house-face] group=0 point=322 level=1 floor=0.360 width=0.236 blank: narrow walkway=-1
+[house-face] group=0 point=322 level=1 floor=0.360 width=0.255 blank: narrow walkway=-1
+[house-face] group=0 point=322 level=1 floor=0.360 width=0.531 door: wall-walk walkway=71
+[house-face] group=0 point=322 level=2 floor=0.720 width=0.526 shuttered: clear walkway=-1
+[house-face] group=0 point=322 level=2 floor=0.720 width=0.236 blank: narrow walkway=-1
+[house-face] group=0 point=322 level=2 floor=0.720 width=0.255 blank: narrow walkway=-1
+[house-face] group=0 point=322 level=2 floor=0.720 width=0.531 shuttered: clear walkway=-1
+[house-face] group=0 point=324 level=1 floor=0.360 width=0.208 blank: narrow walkway=-1
+[house-face] group=0 point=324 level=1 floor=0.360 width=0.200 blank: narrow walkway=-1
+[house-face] group=0 point=324 level=2 floor=0.720 width=0.208 blank: narrow walkway=-1
+[house-face] group=0 point=324 level=2 floor=0.720 width=0.200 blank: narrow walkway=-1
+[house-face] group=0 point=325 level=1 floor=0.360 width=0.239 blank: narrow walkway=-1
+[house-face] group=0 point=325 level=1 floor=0.360 width=0.240 blank: narrow walkway=-1
+[house-face] group=0 point=325 level=1 floor=0.360 width=0.239 blank: reserved decor/access walkway=-1
+[house-face] group=0 point=325 level=2 floor=0.720 width=0.239 blank: narrow walkway=-1
+[house-face] group=0 point=325 level=2 floor=0.720 width=0.240 blank: narrow walkway=-1
+[house-face] group=0 point=325 level=2 floor=0.720 width=0.239 blank: narrow walkway=-1
+[house-roof-demo] tall-tower neighbour=889 edgeNeighbour=888 levels=4 shape=Tower
+[house-roof-demo] tall-tower: points 72,324,325,322; painted 12, 4 houses now
+[house-roof-camera] yaw=35.00 pitch=24.00 distance=3.316
+[Physics::Module] Cleanup current backend.
+[Physics::Module] Id: 0xf2b8ea05
+Input System module state changed to: ShutdownInProgress.
+Input System polling thread exited.
+Input System module state changed to: Shutdown.

@@ -1,0 +1,123 @@
+Reloading external rigs...
+Reloading external metarigs...
+HOUSE DISSOLVE HouseBottom_0000 2 -> 2 triangles; retained 4 boundary samples; original surface max error 0.000000000
+HOUSE NORMAL HouseBottom_0000 minimum original/simplified normal dot 1.000000000
+
+FBX export starting... '.scratch/story047-bevel-004\\HouseBottom_0000.fbx'
+export finished in 0.0000 sec.
+HOUSE HouseBottom_0000 triangles=2 hash=2220b1bed1bd4e5314caa6a67d8958df64acc110
+HOUSE DISSOLVE HouseTop_0000 2 -> 2 triangles; retained 4 boundary samples; original surface max error 0.000000060
+HOUSE NORMAL HouseTop_0000 minimum original/simplified normal dot 1.000000000
+
+FBX export starting... '.scratch/story047-bevel-004\\HouseTop_0000.fbx'
+export finished in 0.0042 sec.
+HOUSE HouseTop_0000 triangles=2 hash=6972303c1c737b4d20117ecd921fa646a7582d37
+HOUSE DISSOLVE HouseBottom_0001 56 -> 56 triangles; retained 18 boundary samples; original surface max error 0.000000894
+HOUSE NORMAL HouseBottom_0001 minimum original/simplified normal dot 0.999999881
+
+FBX export starting... '.scratch/story047-bevel-004\\HouseBottom_0001.fbx'
+export finished in 0.0043 sec.
+HOUSE HouseBottom_0001 triangles=56 hash=23ed313f6003f4465e556ec37a8827639e8b1ffc
+HOUSE DISSOLVE HouseTop_0001 56 -> 56 triangles; retained 18 boundary samples; original surface max error 0.000000894
+HOUSE NORMAL HouseTop_0001 minimum original/simplified normal dot 0.999999821
+
+FBX export starting... '.scratch/story047-bevel-004\\HouseTop_0001.fbx'
+export finished in 0.0020 sec.
+HOUSE HouseTop_0001 triangles=56 hash=9df1f61da9bbc6ef182b908283677be415c88d14
+HOUSE DISSOLVE HouseBottom_0801 50 -> 18 triangles; retained 20 boundary samples; original surface max error 0.000000060
+HOUSE NORMAL HouseBottom_0801 minimum original/simplified normal dot 0.999999881
+
+FBX export starting... '.scratch/story047-bevel-004\\HouseBottom_0801.fbx'
+export finished in 0.0000 sec.
+HOUSE HouseBottom_0801 triangles=18 hash=44ecebf168afd0da5d44996cf01ed4afb6ba0ca4
+HOUSE DISSOLVE HouseTop_0801 50 -> 18 triangles; retained 20 boundary samples; original surface max error 0.000000067
+HOUSE NORMAL HouseTop_0801 minimum original/simplified normal dot 0.999999940
+
+FBX export starting... '.scratch/story047-bevel-004\\HouseTop_0801.fbx'
+export finished in 0.0000 sec.
+HOUSE HouseTop_0801 triangles=18 hash=32b55a61af2e1974f9efa1346d5d6b37e4b29574
+HOUSE DISSOLVE HouseBottom_0002 56 -> 56 triangles; retained 18 boundary samples; original surface max error 0.000000510
+HOUSE NORMAL HouseBottom_0002 minimum original/simplified normal dot 0.999999881
+
+FBX export starting... '.scratch/story047-bevel-004\\HouseBottom_0002.fbx'
+export finished in 0.0000 sec.
+HOUSE HouseBottom_0002 triangles=56 hash=a7faf6c16addd54902305da5c6b1c9728fac35ec
+HOUSE DISSOLVE HouseTop_0002 56 -> 56 triangles; retained 18 boundary samples; original surface max error 0.000000481
+HOUSE NORMAL HouseTop_0002 minimum original/simplified normal dot 0.999999821
+
+FBX export starting... '.scratch/story047-bevel-004\\HouseTop_0002.fbx'
+export finished in 0.0000 sec.
+HOUSE HouseTop_0002 triangles=56 hash=132554c1d800ebce308a1d797b6192c0fcfef072
+HOUSE DISSOLVE HouseBottom_0802 50 -> 18 triangles; retained 20 boundary samples; original surface max error 0.000000067
+HOUSE NORMAL HouseBottom_0802 minimum original/simplified normal dot 0.999999940
+
+FBX export starting... '.scratch/story047-bevel-004\\HouseBottom_0802.fbx'
+export finished in 0.0043 sec.
+HOUSE HouseBottom_0802 triangles=18 hash=86a4f0d9ba9e2389513ab6d6f7e362e1c8e0e4e6
+HOUSE DISSOLVE HouseTop_0802 50 -> 18 triangles; retained 20 boundary samples; original surface max error 0.000000119
+HOUSE NORMAL HouseTop_0802 minimum original/simplified normal dot 0.999999881
+
+FBX export starting... '.scratch/story047-bevel-004\\HouseTop_0802.fbx'
+export finished in 0.0044 sec.
+HOUSE HouseTop_0802 triangles=18 hash=8d22834dba1c8cfb5769aeb907fa46fe21138cc4
+HOUSE DISSOLVE HouseBottom_0053 106 -> 106 triangles; retained 22 boundary samples; original surface max error 0.000000360
+HOUSE NORMAL HouseBottom_0053 minimum original/simplified normal dot 0.999999881
+
+FBX export starting... '.scratch/story047-bevel-004\\HouseBottom_0053.fbx'
+export finished in 0.0043 sec.
+HOUSE HouseBottom_0053 triangles=106 hash=7990d83be99c1a7fdd4e2977e74ce8cb463a630e
+HOUSE DISSOLVE HouseTop_0053 106 -> 106 triangles; retained 22 boundary samples; original surface max error 0.000000179
+HOUSE NORMAL HouseTop_0053 minimum original/simplified normal dot 0.999999821
+
+FBX export starting... '.scratch/story047-bevel-004\\HouseTop_0053.fbx'
+export finished in 0.0020 sec.
+HOUSE HouseTop_0053 triangles=106 hash=a93ae8e84575b5d3713e3e876803beeb73512bb7
+HOUSE DISSOLVE HouseBottom_0853 100 -> 28 triangles; retained 30 boundary samples; original surface max error 0.000000107
+HOUSE NORMAL HouseBottom_0853 minimum original/simplified normal dot 0.999999881
+
+FBX export starting... '.scratch/story047-bevel-004\\HouseBottom_0853.fbx'
+export finished in 0.0041 sec.
+HOUSE HouseBottom_0853 triangles=28 hash=8b21b2efaec7c86e7bab669e3ce08ac1728bebcf
+HOUSE DISSOLVE HouseTop_0853 100 -> 28 triangles; retained 30 boundary samples; original surface max error 0.000000119
+HOUSE NORMAL HouseTop_0853 minimum original/simplified normal dot 0.999999881
+
+FBX export starting... '.scratch/story047-bevel-004\\HouseTop_0853.fbx'
+export finished in 0.0015 sec.
+HOUSE HouseTop_0853 triangles=28 hash=2906a379e2fc88167c82860f3ba73483f3ad5fb0
+HOUSE DISSOLVE HouseBottom_0057 99 -> 99 triangles; retained 21 boundary samples; original surface max error 0.000001012
+HOUSE NORMAL HouseBottom_0057 minimum original/simplified normal dot 0.999999881
+
+FBX export starting... '.scratch/story047-bevel-004\\HouseBottom_0057.fbx'
+export finished in 0.0020 sec.
+HOUSE HouseBottom_0057 triangles=99 hash=1046186560927b7ed765b735d83430b83e77790d
+HOUSE DISSOLVE HouseTop_0057 99 -> 99 triangles; retained 21 boundary samples; original surface max error 0.000001012
+HOUSE NORMAL HouseTop_0057 minimum original/simplified normal dot 0.999999881
+
+FBX export starting... '.scratch/story047-bevel-004\\HouseTop_0057.fbx'
+export finished in 0.0017 sec.
+HOUSE HouseTop_0057 triangles=99 hash=276ad03936235e783c6fe6692034bb3e58f8fc7b
+HOUSE DISSOLVE HouseBottom_0857 99 -> 31 triangles; retained 29 boundary samples; original surface max error 0.000000094
+HOUSE NORMAL HouseBottom_0857 minimum original/simplified normal dot 0.999999881
+
+FBX export starting... '.scratch/story047-bevel-004\\HouseBottom_0857.fbx'
+export finished in 0.0020 sec.
+HOUSE HouseBottom_0857 triangles=31 hash=2f39b7dd6005c00d0a3f03a3968346b342ae3427
+HOUSE DISSOLVE HouseTop_0857 99 -> 31 triangles; retained 29 boundary samples; original surface max error 0.000000119
+HOUSE NORMAL HouseTop_0857 minimum original/simplified normal dot 0.999999881
+
+FBX export starting... '.scratch/story047-bevel-004\\HouseTop_0857.fbx'
+export finished in 0.0015 sec.
+HOUSE HouseTop_0857 triangles=31 hash=e15d362a6decb4d87ddfb0a16cb6139bbfb3cdeb
+HOUSE HouseTimber triangles=44 hash=9aac9379e7da6119839cc713ad17abec13a3831d
+
+FBX export starting... '.scratch/story047-bevel-004\\HouseTimber.fbx'
+export finished in 0.0000 sec.
+
+FBX export starting... '.scratch/story047-bevel-004\\HouseWindow.fbx'
+export finished in 0.0041 sec.
+HOUSE HouseWindow triangles=148 hash=13634d7586bffcca706498d360b204ba043fca4b
+HOUSE HouseWindow one mesh, three triangle subsets: 148 triangles (budget150)
+HOUSE EXPORTED 20 pieces; largest plaster 106 triangles; zero problems; bevel 0.0400
+Blender 4.5.3 LTS (hash 67807e1800cc built 2025-09-09 01:33:33)
+
+Blender quit

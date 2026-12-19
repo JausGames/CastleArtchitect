@@ -1,0 +1,97 @@
+INFO layouts newer than the dump, not compared: batter-tower-wall-regular, batter-tower-moat-regular, batter-tower-wall-warped, batter-tower-moat-warped, tower-step-air-regular, tower-step-air-wall-regular, tower-step-air-high-regular, tower-step-air-warped, tower-step-air-wall-warped, tower-step-air-high-warped
+PASS AC-7 no module set: cells, crenels, doors, stairs and flares equal the dump of c4f2b1b (6552 cell, 795 crenels, 64 doors, 123 stone, 201 flare meshes): expected 0 different, 7735 lines
+INFO layouts newer than the dump, not compared: batter-tower-wall-regular, batter-tower-moat-regular, batter-tower-wall-warped, batter-tower-moat-warped, tower-step-air-regular, tower-step-air-wall-regular, tower-step-air-high-regular, tower-step-air-warped, tower-step-air-wall-warped, tower-step-air-high-warped
+PASS AC-7 authored walls off: cells, crenels, doors, stairs and flares equal the dump of c4f2b1b (6552 cell, 795 crenels, 64 doors, 123 stone, 201 flare meshes): expected 0 different, 7735 lines
+INFO layouts newer than the dump, not compared: batter-tower-wall-regular, batter-tower-moat-regular, batter-tower-wall-warped, batter-tower-moat-warped, tower-step-air-regular, tower-step-air-wall-regular, tower-step-air-high-regular, tower-step-air-warped, tower-step-air-wall-warped, tower-step-air-high-warped
+INFO historical house audit: 88 differing lines before house filter; 88 touch a house or its vertical selector dependency; 0 outside house influence
+  house change current: towerhouse-regular cell q71@0 v=32 s=2 BABABA0EA34E2758
+  house change current: towerhouse-regular cell q72@0 v=32 s=2 3807A6EE268B75BB
+  house change current: towerhouse-regular cell q81@0 v=32 s=2 EE85EB17A0E67CAE
+  house change current: towerhouse-regular cell q82@0 v=32 s=2 58A16F2F94DD0C5D
+  house change current: towerhouse-warped cell q71@0 v=32 s=2 094071E2AB993693
+  house change current: towerhouse-warped cell q72@0 v=32 s=2 EE3425A732A6A32E
+  house change current: towerhouse-warped cell q81@0 v=32 s=2 2D5269C8F3A91451
+  house change current: towerhouse-warped cell q82@0 v=32 s=2 297926373F50A724
+  house change current: crossing-regular cell q44@0 v=192 s=2 746DD2D7AEFC76C8
+  house change current: crossing-regular cell q45@0 v=193 s=2 4BB8F1B50F69BDD7
+  house change current: crossing-regular cell q54@0 v=193 s=2 6DBD79063B13BE71
+  house change current: crossing-regular cell q55@0 v=192 s=2 85B60770736A90EC
+  house change current: stack-house-regular cell q53@0 v=24 s=2 A288A4F0AB5FCB55
+  house change current: stack-house-regular cell q54@0 v=24 s=2 87F2CC5E86656DF2
+  house change current: stack-house-regular cell q63@0 v=32 s=2 3A339365951797BB
+  house change current: stack-house-regular cell q64@0 v=32 s=2 437AC1BCCC9BBC93
+  house change current: stack-house-regular cell q73@0 v=32 s=2 A01C7AFB31A3C219
+  house change current: stack-house-regular cell q74@0 v=32 s=2 C1E5EFACF7DDC2A4
+  house change current: crossing-warped cell q44@0 v=192 s=2 9A393211175024EE
+  house change current: crossing-warped cell q45@0 v=193 s=2 4D4D4D03D845BBFC
+  house change current: crossing-warped cell q54@0 v=193 s=2 9303023BC32AF089
+  house change current: crossing-warped cell q55@0 v=192 s=2 5C83ED27E1241D5E
+  house change current: stack-house-warped cell q53@0 v=24 s=2 C6FE607F0151203C
+  house change current: stack-house-warped cell q54@0 v=24 s=2 7B1AF525FDE7B48A
+  house change current: stack-house-warped cell q63@0 v=32 s=2 FAB8F5B1CD776A8B
+  house change current: stack-house-warped cell q64@0 v=32 s=2 E1D88DB317CF8766
+  house change current: stack-house-warped cell q73@0 v=32 s=2 1332105FD8923750
+  house change current: stack-house-warped cell q74@0 v=32 s=2 C0E64C50A0D4735A
+  house change current: generated-5 cell q0@0 v=24 s=2 D6AB4DF18884F6B6
+  house change current: generated-5 cell q0@2 v=24 s=2 D678BF8EE8EBCD0A
+  house change current: generated-5 cell q3@0 v=24 s=2 B6F51F45D25D3E6A
+  house change current: generated-5 cell q3@2 v=24 s=2 A17325F227963F19
+  house change current: generated-7 cell q1097@0 v=174 s=2 A6C9EC5487BB39A2
+  house change current: generated-7 cell q1097@2 v=213 s=2 306C6E581EE10C01
+  house change current: generated-7 cell q191@0 v=16 s=2 E35A40E59AA77F4F
+  house change current: generated-7 cell q191@2 v=16 s=2 72285848347A7E20
+  house change current: generated-7 cell q654@0 v=16 s=2 9B9AEBE783F36C49
+  house change current: generated-7 cell q654@2 v=16 s=2 4E163E7A1F83D9BD
+  house change current: generated-7 cell q828@0 v=16 s=2 FF88DE0658FC00E7
+  house change current: generated-7 cell q828@2 v=16 s=2 8F8DAE8214ECC876
+  house change current: tower-house-regular cell q54@0 v=32 s=2 262DF0B962F5F1A0
+  house change current: tower-house-regular cell q55@0 v=32 s=2 7A038443D181E12F
+  house change current: tower-house-warped cell q54@0 v=32 s=2 9560CD64FB34AC7B
+  house change current: tower-house-warped cell q55@0 v=32 s=2 697844E6BA116CAF
+  house change reference: towerhouse-regular cell q71@0 v=32 s=2 7213AA43FB1E3A39
+  house change reference: towerhouse-regular cell q72@0 v=32 s=2 A6AD6C3A4FDEF6EF
+  house change reference: towerhouse-regular cell q81@0 v=32 s=2 79D01D111A65231B
+  house change reference: towerhouse-regular cell q82@0 v=32 s=2 7D1E11D6E2EBDA3E
+  house change reference: towerhouse-warped cell q71@0 v=32 s=2 7622BE6261583FF2
+  house change reference: towerhouse-warped cell q72@0 v=32 s=2 8AE1D63F939D986D
+  house change reference: towerhouse-warped cell q81@0 v=32 s=2 E75918604037A7FF
+  house change reference: towerhouse-warped cell q82@0 v=32 s=2 7A63AF3E8D12CF9A
+  house change reference: crossing-regular cell q44@0 v=192 s=2 59DBBBA236BD2373
+  house change reference: crossing-regular cell q45@0 v=193 s=2 72A6C66FC40E21F4
+  house change reference: crossing-regular cell q54@0 v=193 s=2 E7D199AF437031A0
+  house change reference: crossing-regular cell q55@0 v=192 s=2 E5C43BCEC5B5385F
+  house change reference: stack-house-regular cell q53@0 v=24 s=2 97DF9924288873B6
+  house change reference: stack-house-regular cell q54@0 v=24 s=2 0FBC4C31D31239D2
+  house change reference: stack-house-regular cell q63@0 v=32 s=2 A48EA833CB60ADDE
+  house change reference: stack-house-regular cell q64@0 v=32 s=2 C1278BF944D28B85
+  house change reference: stack-house-regular cell q73@0 v=32 s=2 F5F45C258C84E276
+  house change reference: stack-house-regular cell q74@0 v=32 s=2 4DE0F44500768BB3
+  house change reference: crossing-warped cell q44@0 v=192 s=2 FF2FE069E98D0C30
+  house change reference: crossing-warped cell q45@0 v=193 s=2 170A419B95EB23CC
+  house change reference: crossing-warped cell q54@0 v=193 s=2 5C664A799780C128
+  house change reference: crossing-warped cell q55@0 v=192 s=2 2EC28762CFD83164
+  house change reference: stack-house-warped cell q53@0 v=24 s=2 5723BE738CECF398
+  house change reference: stack-house-warped cell q54@0 v=24 s=2 BFDF9D4A9066A8E5
+  house change reference: stack-house-warped cell q63@0 v=32 s=2 0239C768A2BAF787
+  house change reference: stack-house-warped cell q64@0 v=32 s=2 AC1967DCAE7FCE50
+  house change reference: stack-house-warped cell q73@0 v=32 s=2 0534BC6AFA950FCB
+  house change reference: stack-house-warped cell q74@0 v=32 s=2 E02379642B096CE6
+  house change reference: generated-5 cell q0@0 v=24 s=2 A414429056C38F15
+  house change reference: generated-5 cell q0@2 v=24 s=2 B901359D8EA1D76D
+  house change reference: generated-5 cell q3@0 v=24 s=2 2D52AB41A75AFF2F
+  house change reference: generated-5 cell q3@2 v=24 s=2 5071307211CA602C
+  house change reference: generated-7 cell q1097@0 v=174 s=2 A6E639A5A8B2558A
+  house change reference: generated-7 cell q1097@2 v=213 s=2 BA66995B29377E99
+  house change reference: generated-7 cell q191@0 v=16 s=2 F9C8A5C4C94E6705
+  house change reference: generated-7 cell q191@2 v=16 s=2 1BABFF10E8152B4B
+  house change reference: generated-7 cell q654@0 v=16 s=2 7F79B1C78B3BAD52
+  house change reference: generated-7 cell q654@2 v=16 s=2 A2103FE2A755BB5C
+  house change reference: generated-7 cell q828@0 v=16 s=2 F1AB8FF978C1F2E8
+  house change reference: generated-7 cell q828@2 v=16 s=2 F6E45B5082D8ACC6
+  house change reference: tower-house-regular cell q54@0 v=32 s=2 C70BE282794061CA
+  house change reference: tower-house-regular cell q55@0 v=32 s=2 22E30F45CE7DB11E
+  house change reference: tower-house-warped cell q54@0 v=32 s=2 CD7CF2E24B747B71
+  house change reference: tower-house-warped cell q55@0 v=32 s=2 352B3DADBCE3827F
+PASS AC-7 historical house filter retains an unrelated planted hash fault: expected True
+PASS AC-7 authored walls on: cells away from towers/gates/houses, unchanged crenels, stairs and flares (1476 tower keys, 16 gate keys, 96 house dependency keys left out) equal the dump of c4f2b1b (5485 cell, 795 crenels, 0 doors, 59 stone, 187 flare meshes): expected 0 different, 6526 lines
+RESULT PASS

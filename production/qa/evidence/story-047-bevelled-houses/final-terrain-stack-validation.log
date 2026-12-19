@@ -1,0 +1,757 @@
+PASS terrain stack regular levels=2 terrainUnit=0.18 step=-3 exposed world union area, orientation, normals; no hidden or doubled house face: expected True
+PASS terrain stack regular levels=2 terrainUnit=0.18 step=-3 nonempty physical coverage fixture: expected True
+PASS terrain stack regular levels=2 terrainUnit=0.18 step=-3 procedural leftovers: expected 0
+PASS terrain stack regular levels=2 terrainUnit=0.18 step=-3 planted missing physical triangle rejected: expected False
+PASS terrain stack regular levels=2 terrainUnit=0.18 step=-3 planted doubled hidden/overlapping triangle range rejected: expected False
+PASS terrain stack regular levels=2 terrainUnit=0.18 step=-3 planted procedural fallback rejected: expected False
+HOUSE-TERRAIN terrain stack regular levels=2 terrainUnit=0.18 step=-3 actualAuthoredDispatches=8 procedural=0 expectedExposedRectangles=4
+PASS terrain stack regular levels=2 terrainUnit=0.18 step=-2 exposed world union area, orientation, normals; no hidden or doubled house face: expected True
+PASS terrain stack regular levels=2 terrainUnit=0.18 step=-2 nonempty physical coverage fixture: expected True
+PASS terrain stack regular levels=2 terrainUnit=0.18 step=-2 procedural leftovers: expected 0
+PASS terrain stack regular levels=2 terrainUnit=0.18 step=-2 planted missing physical triangle rejected: expected False
+PASS terrain stack regular levels=2 terrainUnit=0.18 step=-2 planted doubled hidden/overlapping triangle range rejected: expected False
+PASS terrain stack regular levels=2 terrainUnit=0.18 step=-2 planted procedural fallback rejected: expected False
+HOUSE-TERRAIN terrain stack regular levels=2 terrainUnit=0.18 step=-2 actualAuthoredDispatches=4 procedural=0 expectedExposedRectangles=4
+PASS terrain stack regular levels=2 terrainUnit=0.18 step=-1 exposed world union area, orientation, normals; no hidden or doubled house face: expected True
+PASS terrain stack regular levels=2 terrainUnit=0.18 step=-1 nonempty physical coverage fixture: expected True
+PASS terrain stack regular levels=2 terrainUnit=0.18 step=-1 procedural leftovers: expected 0
+PASS terrain stack regular levels=2 terrainUnit=0.18 step=-1 planted missing physical triangle rejected: expected False
+PASS terrain stack regular levels=2 terrainUnit=0.18 step=-1 planted doubled hidden/overlapping triangle range rejected: expected False
+PASS terrain stack regular levels=2 terrainUnit=0.18 step=-1 planted procedural fallback rejected: expected False
+HOUSE-TERRAIN terrain stack regular levels=2 terrainUnit=0.18 step=-1 actualAuthoredDispatches=4 procedural=0 expectedExposedRectangles=4
+PASS terrain stack regular levels=2 terrainUnit=0.18 step=1 exposed world union area, orientation, normals; no hidden or doubled house face: expected True
+PASS terrain stack regular levels=2 terrainUnit=0.18 step=1 nonempty physical coverage fixture: expected True
+PASS terrain stack regular levels=2 terrainUnit=0.18 step=1 procedural leftovers: expected 0
+PASS terrain stack regular levels=2 terrainUnit=0.18 step=1 planted missing physical triangle rejected: expected False
+PASS terrain stack regular levels=2 terrainUnit=0.18 step=1 planted doubled hidden/overlapping triangle range rejected: expected False
+PASS terrain stack regular levels=2 terrainUnit=0.18 step=1 planted procedural fallback rejected: expected False
+HOUSE-TERRAIN terrain stack regular levels=2 terrainUnit=0.18 step=1 actualAuthoredDispatches=4 procedural=0 expectedExposedRectangles=4
+PASS terrain stack regular levels=2 terrainUnit=0.18 step=2 exposed world union area, orientation, normals; no hidden or doubled house face: expected True
+PASS terrain stack regular levels=2 terrainUnit=0.18 step=2 nonempty physical coverage fixture: expected True
+PASS terrain stack regular levels=2 terrainUnit=0.18 step=2 procedural leftovers: expected 0
+PASS terrain stack regular levels=2 terrainUnit=0.18 step=2 planted missing physical triangle rejected: expected False
+PASS terrain stack regular levels=2 terrainUnit=0.18 step=2 planted doubled hidden/overlapping triangle range rejected: expected False
+PASS terrain stack regular levels=2 terrainUnit=0.18 step=2 planted procedural fallback rejected: expected False
+HOUSE-TERRAIN terrain stack regular levels=2 terrainUnit=0.18 step=2 actualAuthoredDispatches=4 procedural=0 expectedExposedRectangles=4
+PASS terrain stack regular levels=2 terrainUnit=0.18 step=3 exposed world union area, orientation, normals; no hidden or doubled house face: expected True
+PASS terrain stack regular levels=2 terrainUnit=0.18 step=3 nonempty physical coverage fixture: expected True
+PASS terrain stack regular levels=2 terrainUnit=0.18 step=3 procedural leftovers: expected 0
+PASS terrain stack regular levels=2 terrainUnit=0.18 step=3 planted missing physical triangle rejected: expected False
+PASS terrain stack regular levels=2 terrainUnit=0.18 step=3 planted doubled hidden/overlapping triangle range rejected: expected False
+PASS terrain stack regular levels=2 terrainUnit=0.18 step=3 planted procedural fallback rejected: expected False
+HOUSE-TERRAIN terrain stack regular levels=2 terrainUnit=0.18 step=3 actualAuthoredDispatches=8 procedural=0 expectedExposedRectangles=4
+PASS terrain stack regular levels=2 terrainUnit=0.36 step=-3 exposed world union area, orientation, normals; no hidden or doubled house face: expected True
+PASS terrain stack regular levels=2 terrainUnit=0.36 step=-3 nonempty physical coverage fixture: expected True
+PASS terrain stack regular levels=2 terrainUnit=0.36 step=-3 procedural leftovers: expected 0
+PASS terrain stack regular levels=2 terrainUnit=0.36 step=-3 planted missing physical triangle rejected: expected False
+PASS terrain stack regular levels=2 terrainUnit=0.36 step=-3 planted doubled hidden/overlapping triangle range rejected: expected False
+PASS terrain stack regular levels=2 terrainUnit=0.36 step=-3 planted procedural fallback rejected: expected False
+HOUSE-TERRAIN terrain stack regular levels=2 terrainUnit=0.36 step=-3 actualAuthoredDispatches=8 procedural=0 expectedExposedRectangles=4
+PASS terrain stack regular levels=2 terrainUnit=0.36 step=-2 exposed world union area, orientation, normals; no hidden or doubled house face: expected True
+PASS terrain stack regular levels=2 terrainUnit=0.36 step=-2 nonempty physical coverage fixture: expected True
+PASS terrain stack regular levels=2 terrainUnit=0.36 step=-2 procedural leftovers: expected 0
+PASS terrain stack regular levels=2 terrainUnit=0.36 step=-2 planted missing physical triangle rejected: expected False
+PASS terrain stack regular levels=2 terrainUnit=0.36 step=-2 planted doubled hidden/overlapping triangle range rejected: expected False
+PASS terrain stack regular levels=2 terrainUnit=0.36 step=-2 planted procedural fallback rejected: expected False
+HOUSE-TERRAIN terrain stack regular levels=2 terrainUnit=0.36 step=-2 actualAuthoredDispatches=8 procedural=0 expectedExposedRectangles=4
+PASS terrain stack regular levels=2 terrainUnit=0.36 step=-1 exposed world union area, orientation, normals; no hidden or doubled house face: expected True
+PASS terrain stack regular levels=2 terrainUnit=0.36 step=-1 nonempty physical coverage fixture: expected True
+PASS terrain stack regular levels=2 terrainUnit=0.36 step=-1 procedural leftovers: expected 0
+PASS terrain stack regular levels=2 terrainUnit=0.36 step=-1 planted missing physical triangle rejected: expected False
+PASS terrain stack regular levels=2 terrainUnit=0.36 step=-1 planted doubled hidden/overlapping triangle range rejected: expected False
+PASS terrain stack regular levels=2 terrainUnit=0.36 step=-1 planted procedural fallback rejected: expected False
+HOUSE-TERRAIN terrain stack regular levels=2 terrainUnit=0.36 step=-1 actualAuthoredDispatches=4 procedural=0 expectedExposedRectangles=4
+PASS terrain stack regular levels=2 terrainUnit=0.36 step=1 exposed world union area, orientation, normals; no hidden or doubled house face: expected True
+PASS terrain stack regular levels=2 terrainUnit=0.36 step=1 nonempty physical coverage fixture: expected True
+PASS terrain stack regular levels=2 terrainUnit=0.36 step=1 procedural leftovers: expected 0
+PASS terrain stack regular levels=2 terrainUnit=0.36 step=1 planted missing physical triangle rejected: expected False
+PASS terrain stack regular levels=2 terrainUnit=0.36 step=1 planted doubled hidden/overlapping triangle range rejected: expected False
+PASS terrain stack regular levels=2 terrainUnit=0.36 step=1 planted procedural fallback rejected: expected False
+HOUSE-TERRAIN terrain stack regular levels=2 terrainUnit=0.36 step=1 actualAuthoredDispatches=4 procedural=0 expectedExposedRectangles=4
+PASS terrain stack regular levels=2 terrainUnit=0.36 step=2 exposed world union area, orientation, normals; no hidden or doubled house face: expected True
+PASS terrain stack regular levels=2 terrainUnit=0.36 step=2 nonempty physical coverage fixture: expected True
+PASS terrain stack regular levels=2 terrainUnit=0.36 step=2 procedural leftovers: expected 0
+PASS terrain stack regular levels=2 terrainUnit=0.36 step=2 planted missing physical triangle rejected: expected False
+PASS terrain stack regular levels=2 terrainUnit=0.36 step=2 planted doubled hidden/overlapping triangle range rejected: expected False
+PASS terrain stack regular levels=2 terrainUnit=0.36 step=2 planted procedural fallback rejected: expected False
+HOUSE-TERRAIN terrain stack regular levels=2 terrainUnit=0.36 step=2 actualAuthoredDispatches=8 procedural=0 expectedExposedRectangles=4
+PASS terrain stack regular levels=2 terrainUnit=0.36 step=3 exposed world union area, orientation, normals; no hidden or doubled house face: expected True
+PASS terrain stack regular levels=2 terrainUnit=0.36 step=3 nonempty physical coverage fixture: expected True
+PASS terrain stack regular levels=2 terrainUnit=0.36 step=3 procedural leftovers: expected 0
+PASS terrain stack regular levels=2 terrainUnit=0.36 step=3 planted missing physical triangle rejected: expected False
+PASS terrain stack regular levels=2 terrainUnit=0.36 step=3 planted doubled hidden/overlapping triangle range rejected: expected False
+PASS terrain stack regular levels=2 terrainUnit=0.36 step=3 planted procedural fallback rejected: expected False
+HOUSE-TERRAIN terrain stack regular levels=2 terrainUnit=0.36 step=3 actualAuthoredDispatches=8 procedural=0 expectedExposedRectangles=4
+PASS terrain stack regular levels=2 terrainUnit=0.5 step=-3 exposed world union area, orientation, normals; no hidden or doubled house face: expected True
+PASS terrain stack regular levels=2 terrainUnit=0.5 step=-3 nonempty physical coverage fixture: expected True
+PASS terrain stack regular levels=2 terrainUnit=0.5 step=-3 procedural leftovers: expected 0
+PASS terrain stack regular levels=2 terrainUnit=0.5 step=-3 planted missing physical triangle rejected: expected False
+PASS terrain stack regular levels=2 terrainUnit=0.5 step=-3 planted doubled hidden/overlapping triangle range rejected: expected False
+PASS terrain stack regular levels=2 terrainUnit=0.5 step=-3 planted procedural fallback rejected: expected False
+HOUSE-TERRAIN terrain stack regular levels=2 terrainUnit=0.5 step=-3 actualAuthoredDispatches=8 procedural=0 expectedExposedRectangles=4
+PASS terrain stack regular levels=2 terrainUnit=0.5 step=-2 exposed world union area, orientation, normals; no hidden or doubled house face: expected True
+PASS terrain stack regular levels=2 terrainUnit=0.5 step=-2 nonempty physical coverage fixture: expected True
+PASS terrain stack regular levels=2 terrainUnit=0.5 step=-2 procedural leftovers: expected 0
+PASS terrain stack regular levels=2 terrainUnit=0.5 step=-2 planted missing physical triangle rejected: expected False
+PASS terrain stack regular levels=2 terrainUnit=0.5 step=-2 planted doubled hidden/overlapping triangle range rejected: expected False
+PASS terrain stack regular levels=2 terrainUnit=0.5 step=-2 planted procedural fallback rejected: expected False
+HOUSE-TERRAIN terrain stack regular levels=2 terrainUnit=0.5 step=-2 actualAuthoredDispatches=8 procedural=0 expectedExposedRectangles=4
+PASS terrain stack regular levels=2 terrainUnit=0.5 step=-1 exposed world union area, orientation, normals; no hidden or doubled house face: expected True
+PASS terrain stack regular levels=2 terrainUnit=0.5 step=-1 nonempty physical coverage fixture: expected True
+PASS terrain stack regular levels=2 terrainUnit=0.5 step=-1 procedural leftovers: expected 0
+PASS terrain stack regular levels=2 terrainUnit=0.5 step=-1 planted missing physical triangle rejected: expected False
+PASS terrain stack regular levels=2 terrainUnit=0.5 step=-1 planted doubled hidden/overlapping triangle range rejected: expected False
+PASS terrain stack regular levels=2 terrainUnit=0.5 step=-1 planted procedural fallback rejected: expected False
+HOUSE-TERRAIN terrain stack regular levels=2 terrainUnit=0.5 step=-1 actualAuthoredDispatches=8 procedural=0 expectedExposedRectangles=4
+PASS terrain stack regular levels=2 terrainUnit=0.5 step=1 exposed world union area, orientation, normals; no hidden or doubled house face: expected True
+PASS terrain stack regular levels=2 terrainUnit=0.5 step=1 nonempty physical coverage fixture: expected True
+PASS terrain stack regular levels=2 terrainUnit=0.5 step=1 procedural leftovers: expected 0
+PASS terrain stack regular levels=2 terrainUnit=0.5 step=1 planted missing physical triangle rejected: expected False
+PASS terrain stack regular levels=2 terrainUnit=0.5 step=1 planted doubled hidden/overlapping triangle range rejected: expected False
+PASS terrain stack regular levels=2 terrainUnit=0.5 step=1 planted procedural fallback rejected: expected False
+HOUSE-TERRAIN terrain stack regular levels=2 terrainUnit=0.5 step=1 actualAuthoredDispatches=8 procedural=0 expectedExposedRectangles=4
+PASS terrain stack regular levels=2 terrainUnit=0.5 step=2 exposed world union area, orientation, normals; no hidden or doubled house face: expected True
+PASS terrain stack regular levels=2 terrainUnit=0.5 step=2 nonempty physical coverage fixture: expected True
+PASS terrain stack regular levels=2 terrainUnit=0.5 step=2 procedural leftovers: expected 0
+PASS terrain stack regular levels=2 terrainUnit=0.5 step=2 planted missing physical triangle rejected: expected False
+PASS terrain stack regular levels=2 terrainUnit=0.5 step=2 planted doubled hidden/overlapping triangle range rejected: expected False
+PASS terrain stack regular levels=2 terrainUnit=0.5 step=2 planted procedural fallback rejected: expected False
+HOUSE-TERRAIN terrain stack regular levels=2 terrainUnit=0.5 step=2 actualAuthoredDispatches=8 procedural=0 expectedExposedRectangles=4
+PASS terrain stack regular levels=2 terrainUnit=0.5 step=3 exposed world union area, orientation, normals; no hidden or doubled house face: expected True
+PASS terrain stack regular levels=2 terrainUnit=0.5 step=3 nonempty physical coverage fixture: expected True
+PASS terrain stack regular levels=2 terrainUnit=0.5 step=3 procedural leftovers: expected 0
+PASS terrain stack regular levels=2 terrainUnit=0.5 step=3 planted missing physical triangle rejected: expected False
+PASS terrain stack regular levels=2 terrainUnit=0.5 step=3 planted doubled hidden/overlapping triangle range rejected: expected False
+PASS terrain stack regular levels=2 terrainUnit=0.5 step=3 planted procedural fallback rejected: expected False
+HOUSE-TERRAIN terrain stack regular levels=2 terrainUnit=0.5 step=3 actualAuthoredDispatches=8 procedural=0 expectedExposedRectangles=4
+PASS terrain stack regular levels=3 terrainUnit=0.18 step=-3 exposed world union area, orientation, normals; no hidden or doubled house face: expected True
+PASS terrain stack regular levels=3 terrainUnit=0.18 step=-3 nonempty physical coverage fixture: expected True
+PASS terrain stack regular levels=3 terrainUnit=0.18 step=-3 procedural leftovers: expected 0
+PASS terrain stack regular levels=3 terrainUnit=0.18 step=-3 planted missing physical triangle rejected: expected False
+PASS terrain stack regular levels=3 terrainUnit=0.18 step=-3 planted doubled hidden/overlapping triangle range rejected: expected False
+PASS terrain stack regular levels=3 terrainUnit=0.18 step=-3 planted procedural fallback rejected: expected False
+HOUSE-TERRAIN terrain stack regular levels=3 terrainUnit=0.18 step=-3 actualAuthoredDispatches=8 procedural=0 expectedExposedRectangles=4
+PASS terrain stack regular levels=3 terrainUnit=0.18 step=-2 exposed world union area, orientation, normals; no hidden or doubled house face: expected True
+PASS terrain stack regular levels=3 terrainUnit=0.18 step=-2 nonempty physical coverage fixture: expected True
+PASS terrain stack regular levels=3 terrainUnit=0.18 step=-2 procedural leftovers: expected 0
+PASS terrain stack regular levels=3 terrainUnit=0.18 step=-2 planted missing physical triangle rejected: expected False
+PASS terrain stack regular levels=3 terrainUnit=0.18 step=-2 planted doubled hidden/overlapping triangle range rejected: expected False
+PASS terrain stack regular levels=3 terrainUnit=0.18 step=-2 planted procedural fallback rejected: expected False
+HOUSE-TERRAIN terrain stack regular levels=3 terrainUnit=0.18 step=-2 actualAuthoredDispatches=4 procedural=0 expectedExposedRectangles=4
+PASS terrain stack regular levels=3 terrainUnit=0.18 step=-1 exposed world union area, orientation, normals; no hidden or doubled house face: expected True
+PASS terrain stack regular levels=3 terrainUnit=0.18 step=-1 nonempty physical coverage fixture: expected True
+PASS terrain stack regular levels=3 terrainUnit=0.18 step=-1 procedural leftovers: expected 0
+PASS terrain stack regular levels=3 terrainUnit=0.18 step=-1 planted missing physical triangle rejected: expected False
+PASS terrain stack regular levels=3 terrainUnit=0.18 step=-1 planted doubled hidden/overlapping triangle range rejected: expected False
+PASS terrain stack regular levels=3 terrainUnit=0.18 step=-1 planted procedural fallback rejected: expected False
+HOUSE-TERRAIN terrain stack regular levels=3 terrainUnit=0.18 step=-1 actualAuthoredDispatches=4 procedural=0 expectedExposedRectangles=4
+PASS terrain stack regular levels=3 terrainUnit=0.18 step=1 exposed world union area, orientation, normals; no hidden or doubled house face: expected True
+PASS terrain stack regular levels=3 terrainUnit=0.18 step=1 nonempty physical coverage fixture: expected True
+PASS terrain stack regular levels=3 terrainUnit=0.18 step=1 procedural leftovers: expected 0
+PASS terrain stack regular levels=3 terrainUnit=0.18 step=1 planted missing physical triangle rejected: expected False
+PASS terrain stack regular levels=3 terrainUnit=0.18 step=1 planted doubled hidden/overlapping triangle range rejected: expected False
+PASS terrain stack regular levels=3 terrainUnit=0.18 step=1 planted procedural fallback rejected: expected False
+HOUSE-TERRAIN terrain stack regular levels=3 terrainUnit=0.18 step=1 actualAuthoredDispatches=4 procedural=0 expectedExposedRectangles=4
+PASS terrain stack regular levels=3 terrainUnit=0.18 step=2 exposed world union area, orientation, normals; no hidden or doubled house face: expected True
+PASS terrain stack regular levels=3 terrainUnit=0.18 step=2 nonempty physical coverage fixture: expected True
+PASS terrain stack regular levels=3 terrainUnit=0.18 step=2 procedural leftovers: expected 0
+PASS terrain stack regular levels=3 terrainUnit=0.18 step=2 planted missing physical triangle rejected: expected False
+PASS terrain stack regular levels=3 terrainUnit=0.18 step=2 planted doubled hidden/overlapping triangle range rejected: expected False
+PASS terrain stack regular levels=3 terrainUnit=0.18 step=2 planted procedural fallback rejected: expected False
+HOUSE-TERRAIN terrain stack regular levels=3 terrainUnit=0.18 step=2 actualAuthoredDispatches=4 procedural=0 expectedExposedRectangles=4
+PASS terrain stack regular levels=3 terrainUnit=0.18 step=3 exposed world union area, orientation, normals; no hidden or doubled house face: expected True
+PASS terrain stack regular levels=3 terrainUnit=0.18 step=3 nonempty physical coverage fixture: expected True
+PASS terrain stack regular levels=3 terrainUnit=0.18 step=3 procedural leftovers: expected 0
+PASS terrain stack regular levels=3 terrainUnit=0.18 step=3 planted missing physical triangle rejected: expected False
+PASS terrain stack regular levels=3 terrainUnit=0.18 step=3 planted doubled hidden/overlapping triangle range rejected: expected False
+PASS terrain stack regular levels=3 terrainUnit=0.18 step=3 planted procedural fallback rejected: expected False
+HOUSE-TERRAIN terrain stack regular levels=3 terrainUnit=0.18 step=3 actualAuthoredDispatches=8 procedural=0 expectedExposedRectangles=4
+PASS terrain stack regular levels=3 terrainUnit=0.36 step=-3 exposed world union area, orientation, normals; no hidden or doubled house face: expected True
+PASS terrain stack regular levels=3 terrainUnit=0.36 step=-3 nonempty physical coverage fixture: expected True
+PASS terrain stack regular levels=3 terrainUnit=0.36 step=-3 procedural leftovers: expected 0
+PASS terrain stack regular levels=3 terrainUnit=0.36 step=-3 planted missing physical triangle rejected: expected False
+PASS terrain stack regular levels=3 terrainUnit=0.36 step=-3 planted doubled hidden/overlapping triangle range rejected: expected False
+PASS terrain stack regular levels=3 terrainUnit=0.36 step=-3 planted procedural fallback rejected: expected False
+HOUSE-TERRAIN terrain stack regular levels=3 terrainUnit=0.36 step=-3 actualAuthoredDispatches=12 procedural=0 expectedExposedRectangles=4
+PASS terrain stack regular levels=3 terrainUnit=0.36 step=-2 exposed world union area, orientation, normals; no hidden or doubled house face: expected True
+PASS terrain stack regular levels=3 terrainUnit=0.36 step=-2 nonempty physical coverage fixture: expected True
+PASS terrain stack regular levels=3 terrainUnit=0.36 step=-2 procedural leftovers: expected 0
+PASS terrain stack regular levels=3 terrainUnit=0.36 step=-2 planted missing physical triangle rejected: expected False
+PASS terrain stack regular levels=3 terrainUnit=0.36 step=-2 planted doubled hidden/overlapping triangle range rejected: expected False
+PASS terrain stack regular levels=3 terrainUnit=0.36 step=-2 planted procedural fallback rejected: expected False
+HOUSE-TERRAIN terrain stack regular levels=3 terrainUnit=0.36 step=-2 actualAuthoredDispatches=8 procedural=0 expectedExposedRectangles=4
+PASS terrain stack regular levels=3 terrainUnit=0.36 step=-1 exposed world union area, orientation, normals; no hidden or doubled house face: expected True
+PASS terrain stack regular levels=3 terrainUnit=0.36 step=-1 nonempty physical coverage fixture: expected True
+PASS terrain stack regular levels=3 terrainUnit=0.36 step=-1 procedural leftovers: expected 0
+PASS terrain stack regular levels=3 terrainUnit=0.36 step=-1 planted missing physical triangle rejected: expected False
+PASS terrain stack regular levels=3 terrainUnit=0.36 step=-1 planted doubled hidden/overlapping triangle range rejected: expected False
+PASS terrain stack regular levels=3 terrainUnit=0.36 step=-1 planted procedural fallback rejected: expected False
+HOUSE-TERRAIN terrain stack regular levels=3 terrainUnit=0.36 step=-1 actualAuthoredDispatches=4 procedural=0 expectedExposedRectangles=4
+PASS terrain stack regular levels=3 terrainUnit=0.36 step=1 exposed world union area, orientation, normals; no hidden or doubled house face: expected True
+PASS terrain stack regular levels=3 terrainUnit=0.36 step=1 nonempty physical coverage fixture: expected True
+PASS terrain stack regular levels=3 terrainUnit=0.36 step=1 procedural leftovers: expected 0
+PASS terrain stack regular levels=3 terrainUnit=0.36 step=1 planted missing physical triangle rejected: expected False
+PASS terrain stack regular levels=3 terrainUnit=0.36 step=1 planted doubled hidden/overlapping triangle range rejected: expected False
+PASS terrain stack regular levels=3 terrainUnit=0.36 step=1 planted procedural fallback rejected: expected False
+HOUSE-TERRAIN terrain stack regular levels=3 terrainUnit=0.36 step=1 actualAuthoredDispatches=4 procedural=0 expectedExposedRectangles=4
+PASS terrain stack regular levels=3 terrainUnit=0.36 step=2 exposed world union area, orientation, normals; no hidden or doubled house face: expected True
+PASS terrain stack regular levels=3 terrainUnit=0.36 step=2 nonempty physical coverage fixture: expected True
+PASS terrain stack regular levels=3 terrainUnit=0.36 step=2 procedural leftovers: expected 0
+PASS terrain stack regular levels=3 terrainUnit=0.36 step=2 planted missing physical triangle rejected: expected False
+PASS terrain stack regular levels=3 terrainUnit=0.36 step=2 planted doubled hidden/overlapping triangle range rejected: expected False
+PASS terrain stack regular levels=3 terrainUnit=0.36 step=2 planted procedural fallback rejected: expected False
+HOUSE-TERRAIN terrain stack regular levels=3 terrainUnit=0.36 step=2 actualAuthoredDispatches=8 procedural=0 expectedExposedRectangles=4
+PASS terrain stack regular levels=3 terrainUnit=0.36 step=3 exposed world union area, orientation, normals; no hidden or doubled house face: expected True
+PASS terrain stack regular levels=3 terrainUnit=0.36 step=3 nonempty physical coverage fixture: expected True
+PASS terrain stack regular levels=3 terrainUnit=0.36 step=3 procedural leftovers: expected 0
+PASS terrain stack regular levels=3 terrainUnit=0.36 step=3 planted missing physical triangle rejected: expected False
+PASS terrain stack regular levels=3 terrainUnit=0.36 step=3 planted doubled hidden/overlapping triangle range rejected: expected False
+PASS terrain stack regular levels=3 terrainUnit=0.36 step=3 planted procedural fallback rejected: expected False
+HOUSE-TERRAIN terrain stack regular levels=3 terrainUnit=0.36 step=3 actualAuthoredDispatches=12 procedural=0 expectedExposedRectangles=4
+PASS terrain stack regular levels=3 terrainUnit=0.5 step=-3 exposed world union area, orientation, normals; no hidden or doubled house face: expected True
+PASS terrain stack regular levels=3 terrainUnit=0.5 step=-3 nonempty physical coverage fixture: expected True
+PASS terrain stack regular levels=3 terrainUnit=0.5 step=-3 procedural leftovers: expected 0
+PASS terrain stack regular levels=3 terrainUnit=0.5 step=-3 planted missing physical triangle rejected: expected False
+PASS terrain stack regular levels=3 terrainUnit=0.5 step=-3 planted doubled hidden/overlapping triangle range rejected: expected False
+PASS terrain stack regular levels=3 terrainUnit=0.5 step=-3 planted procedural fallback rejected: expected False
+HOUSE-TERRAIN terrain stack regular levels=3 terrainUnit=0.5 step=-3 actualAuthoredDispatches=12 procedural=0 expectedExposedRectangles=4
+PASS terrain stack regular levels=3 terrainUnit=0.5 step=-2 exposed world union area, orientation, normals; no hidden or doubled house face: expected True
+PASS terrain stack regular levels=3 terrainUnit=0.5 step=-2 nonempty physical coverage fixture: expected True
+PASS terrain stack regular levels=3 terrainUnit=0.5 step=-2 procedural leftovers: expected 0
+PASS terrain stack regular levels=3 terrainUnit=0.5 step=-2 planted missing physical triangle rejected: expected False
+PASS terrain stack regular levels=3 terrainUnit=0.5 step=-2 planted doubled hidden/overlapping triangle range rejected: expected False
+PASS terrain stack regular levels=3 terrainUnit=0.5 step=-2 planted procedural fallback rejected: expected False
+HOUSE-TERRAIN terrain stack regular levels=3 terrainUnit=0.5 step=-2 actualAuthoredDispatches=12 procedural=0 expectedExposedRectangles=4
+PASS terrain stack regular levels=3 terrainUnit=0.5 step=-1 exposed world union area, orientation, normals; no hidden or doubled house face: expected True
+PASS terrain stack regular levels=3 terrainUnit=0.5 step=-1 nonempty physical coverage fixture: expected True
+PASS terrain stack regular levels=3 terrainUnit=0.5 step=-1 procedural leftovers: expected 0
+PASS terrain stack regular levels=3 terrainUnit=0.5 step=-1 planted missing physical triangle rejected: expected False
+PASS terrain stack regular levels=3 terrainUnit=0.5 step=-1 planted doubled hidden/overlapping triangle range rejected: expected False
+PASS terrain stack regular levels=3 terrainUnit=0.5 step=-1 planted procedural fallback rejected: expected False
+HOUSE-TERRAIN terrain stack regular levels=3 terrainUnit=0.5 step=-1 actualAuthoredDispatches=8 procedural=0 expectedExposedRectangles=4
+PASS terrain stack regular levels=3 terrainUnit=0.5 step=1 exposed world union area, orientation, normals; no hidden or doubled house face: expected True
+PASS terrain stack regular levels=3 terrainUnit=0.5 step=1 nonempty physical coverage fixture: expected True
+PASS terrain stack regular levels=3 terrainUnit=0.5 step=1 procedural leftovers: expected 0
+PASS terrain stack regular levels=3 terrainUnit=0.5 step=1 planted missing physical triangle rejected: expected False
+PASS terrain stack regular levels=3 terrainUnit=0.5 step=1 planted doubled hidden/overlapping triangle range rejected: expected False
+PASS terrain stack regular levels=3 terrainUnit=0.5 step=1 planted procedural fallback rejected: expected False
+HOUSE-TERRAIN terrain stack regular levels=3 terrainUnit=0.5 step=1 actualAuthoredDispatches=8 procedural=0 expectedExposedRectangles=4
+PASS terrain stack regular levels=3 terrainUnit=0.5 step=2 exposed world union area, orientation, normals; no hidden or doubled house face: expected True
+PASS terrain stack regular levels=3 terrainUnit=0.5 step=2 nonempty physical coverage fixture: expected True
+PASS terrain stack regular levels=3 terrainUnit=0.5 step=2 procedural leftovers: expected 0
+PASS terrain stack regular levels=3 terrainUnit=0.5 step=2 planted missing physical triangle rejected: expected False
+PASS terrain stack regular levels=3 terrainUnit=0.5 step=2 planted doubled hidden/overlapping triangle range rejected: expected False
+PASS terrain stack regular levels=3 terrainUnit=0.5 step=2 planted procedural fallback rejected: expected False
+HOUSE-TERRAIN terrain stack regular levels=3 terrainUnit=0.5 step=2 actualAuthoredDispatches=12 procedural=0 expectedExposedRectangles=4
+PASS terrain stack regular levels=3 terrainUnit=0.5 step=3 exposed world union area, orientation, normals; no hidden or doubled house face: expected True
+PASS terrain stack regular levels=3 terrainUnit=0.5 step=3 nonempty physical coverage fixture: expected True
+PASS terrain stack regular levels=3 terrainUnit=0.5 step=3 procedural leftovers: expected 0
+PASS terrain stack regular levels=3 terrainUnit=0.5 step=3 planted missing physical triangle rejected: expected False
+PASS terrain stack regular levels=3 terrainUnit=0.5 step=3 planted doubled hidden/overlapping triangle range rejected: expected False
+PASS terrain stack regular levels=3 terrainUnit=0.5 step=3 planted procedural fallback rejected: expected False
+HOUSE-TERRAIN terrain stack regular levels=3 terrainUnit=0.5 step=3 actualAuthoredDispatches=12 procedural=0 expectedExposedRectangles=4
+PASS terrain stack regular levels=5 terrainUnit=0.18 step=-3 exposed world union area, orientation, normals; no hidden or doubled house face: expected True
+PASS terrain stack regular levels=5 terrainUnit=0.18 step=-3 nonempty physical coverage fixture: expected True
+PASS terrain stack regular levels=5 terrainUnit=0.18 step=-3 procedural leftovers: expected 0
+PASS terrain stack regular levels=5 terrainUnit=0.18 step=-3 planted missing physical triangle rejected: expected False
+PASS terrain stack regular levels=5 terrainUnit=0.18 step=-3 planted doubled hidden/overlapping triangle range rejected: expected False
+PASS terrain stack regular levels=5 terrainUnit=0.18 step=-3 planted procedural fallback rejected: expected False
+HOUSE-TERRAIN terrain stack regular levels=5 terrainUnit=0.18 step=-3 actualAuthoredDispatches=8 procedural=0 expectedExposedRectangles=4
+PASS terrain stack regular levels=5 terrainUnit=0.18 step=-2 exposed world union area, orientation, normals; no hidden or doubled house face: expected True
+PASS terrain stack regular levels=5 terrainUnit=0.18 step=-2 nonempty physical coverage fixture: expected True
+PASS terrain stack regular levels=5 terrainUnit=0.18 step=-2 procedural leftovers: expected 0
+PASS terrain stack regular levels=5 terrainUnit=0.18 step=-2 planted missing physical triangle rejected: expected False
+PASS terrain stack regular levels=5 terrainUnit=0.18 step=-2 planted doubled hidden/overlapping triangle range rejected: expected False
+PASS terrain stack regular levels=5 terrainUnit=0.18 step=-2 planted procedural fallback rejected: expected False
+HOUSE-TERRAIN terrain stack regular levels=5 terrainUnit=0.18 step=-2 actualAuthoredDispatches=4 procedural=0 expectedExposedRectangles=4
+PASS terrain stack regular levels=5 terrainUnit=0.18 step=-1 exposed world union area, orientation, normals; no hidden or doubled house face: expected True
+PASS terrain stack regular levels=5 terrainUnit=0.18 step=-1 nonempty physical coverage fixture: expected True
+PASS terrain stack regular levels=5 terrainUnit=0.18 step=-1 procedural leftovers: expected 0
+PASS terrain stack regular levels=5 terrainUnit=0.18 step=-1 planted missing physical triangle rejected: expected False
+PASS terrain stack regular levels=5 terrainUnit=0.18 step=-1 planted doubled hidden/overlapping triangle range rejected: expected False
+PASS terrain stack regular levels=5 terrainUnit=0.18 step=-1 planted procedural fallback rejected: expected False
+HOUSE-TERRAIN terrain stack regular levels=5 terrainUnit=0.18 step=-1 actualAuthoredDispatches=4 procedural=0 expectedExposedRectangles=4
+FAIL terrain stack regular levels=5 terrainUnit=0.18 step=1 exposed world union area, orientation, normals; no hidden or doubled house face: expected True, got False
+PASS terrain stack regular levels=5 terrainUnit=0.18 step=1 nonempty physical coverage fixture: expected True
+PASS terrain stack regular levels=5 terrainUnit=0.18 step=1 procedural leftovers: expected 0
+PASS terrain stack regular levels=5 terrainUnit=0.18 step=1 planted missing physical triangle rejected: expected False
+PASS terrain stack regular levels=5 terrainUnit=0.18 step=1 planted doubled hidden/overlapping triangle range rejected: expected False
+PASS terrain stack regular levels=5 terrainUnit=0.18 step=1 planted procedural fallback rejected: expected False
+HOUSE-TERRAIN terrain stack regular levels=5 terrainUnit=0.18 step=1 actualAuthoredDispatches=4 procedural=0 expectedExposedRectangles=4
+PASS terrain stack regular levels=5 terrainUnit=0.18 step=2 exposed world union area, orientation, normals; no hidden or doubled house face: expected True
+PASS terrain stack regular levels=5 terrainUnit=0.18 step=2 nonempty physical coverage fixture: expected True
+PASS terrain stack regular levels=5 terrainUnit=0.18 step=2 procedural leftovers: expected 0
+PASS terrain stack regular levels=5 terrainUnit=0.18 step=2 planted missing physical triangle rejected: expected False
+PASS terrain stack regular levels=5 terrainUnit=0.18 step=2 planted doubled hidden/overlapping triangle range rejected: expected False
+PASS terrain stack regular levels=5 terrainUnit=0.18 step=2 planted procedural fallback rejected: expected False
+HOUSE-TERRAIN terrain stack regular levels=5 terrainUnit=0.18 step=2 actualAuthoredDispatches=4 procedural=0 expectedExposedRectangles=4
+PASS terrain stack regular levels=5 terrainUnit=0.18 step=3 exposed world union area, orientation, normals; no hidden or doubled house face: expected True
+PASS terrain stack regular levels=5 terrainUnit=0.18 step=3 nonempty physical coverage fixture: expected True
+PASS terrain stack regular levels=5 terrainUnit=0.18 step=3 procedural leftovers: expected 0
+PASS terrain stack regular levels=5 terrainUnit=0.18 step=3 planted missing physical triangle rejected: expected False
+PASS terrain stack regular levels=5 terrainUnit=0.18 step=3 planted doubled hidden/overlapping triangle range rejected: expected False
+PASS terrain stack regular levels=5 terrainUnit=0.18 step=3 planted procedural fallback rejected: expected False
+HOUSE-TERRAIN terrain stack regular levels=5 terrainUnit=0.18 step=3 actualAuthoredDispatches=8 procedural=0 expectedExposedRectangles=4
+PASS terrain stack regular levels=5 terrainUnit=0.36 step=-3 exposed world union area, orientation, normals; no hidden or doubled house face: expected True
+PASS terrain stack regular levels=5 terrainUnit=0.36 step=-3 nonempty physical coverage fixture: expected True
+PASS terrain stack regular levels=5 terrainUnit=0.36 step=-3 procedural leftovers: expected 0
+PASS terrain stack regular levels=5 terrainUnit=0.36 step=-3 planted missing physical triangle rejected: expected False
+PASS terrain stack regular levels=5 terrainUnit=0.36 step=-3 planted doubled hidden/overlapping triangle range rejected: expected False
+PASS terrain stack regular levels=5 terrainUnit=0.36 step=-3 planted procedural fallback rejected: expected False
+HOUSE-TERRAIN terrain stack regular levels=5 terrainUnit=0.36 step=-3 actualAuthoredDispatches=12 procedural=0 expectedExposedRectangles=4
+PASS terrain stack regular levels=5 terrainUnit=0.36 step=-2 exposed world union area, orientation, normals; no hidden or doubled house face: expected True
+PASS terrain stack regular levels=5 terrainUnit=0.36 step=-2 nonempty physical coverage fixture: expected True
+PASS terrain stack regular levels=5 terrainUnit=0.36 step=-2 procedural leftovers: expected 0
+PASS terrain stack regular levels=5 terrainUnit=0.36 step=-2 planted missing physical triangle rejected: expected False
+PASS terrain stack regular levels=5 terrainUnit=0.36 step=-2 planted doubled hidden/overlapping triangle range rejected: expected False
+PASS terrain stack regular levels=5 terrainUnit=0.36 step=-2 planted procedural fallback rejected: expected False
+HOUSE-TERRAIN terrain stack regular levels=5 terrainUnit=0.36 step=-2 actualAuthoredDispatches=8 procedural=0 expectedExposedRectangles=4
+PASS terrain stack regular levels=5 terrainUnit=0.36 step=-1 exposed world union area, orientation, normals; no hidden or doubled house face: expected True
+PASS terrain stack regular levels=5 terrainUnit=0.36 step=-1 nonempty physical coverage fixture: expected True
+PASS terrain stack regular levels=5 terrainUnit=0.36 step=-1 procedural leftovers: expected 0
+PASS terrain stack regular levels=5 terrainUnit=0.36 step=-1 planted missing physical triangle rejected: expected False
+PASS terrain stack regular levels=5 terrainUnit=0.36 step=-1 planted doubled hidden/overlapping triangle range rejected: expected False
+PASS terrain stack regular levels=5 terrainUnit=0.36 step=-1 planted procedural fallback rejected: expected False
+HOUSE-TERRAIN terrain stack regular levels=5 terrainUnit=0.36 step=-1 actualAuthoredDispatches=4 procedural=0 expectedExposedRectangles=4
+PASS terrain stack regular levels=5 terrainUnit=0.36 step=1 exposed world union area, orientation, normals; no hidden or doubled house face: expected True
+PASS terrain stack regular levels=5 terrainUnit=0.36 step=1 nonempty physical coverage fixture: expected True
+PASS terrain stack regular levels=5 terrainUnit=0.36 step=1 procedural leftovers: expected 0
+PASS terrain stack regular levels=5 terrainUnit=0.36 step=1 planted missing physical triangle rejected: expected False
+PASS terrain stack regular levels=5 terrainUnit=0.36 step=1 planted doubled hidden/overlapping triangle range rejected: expected False
+PASS terrain stack regular levels=5 terrainUnit=0.36 step=1 planted procedural fallback rejected: expected False
+HOUSE-TERRAIN terrain stack regular levels=5 terrainUnit=0.36 step=1 actualAuthoredDispatches=4 procedural=0 expectedExposedRectangles=4
+PASS terrain stack regular levels=5 terrainUnit=0.36 step=2 exposed world union area, orientation, normals; no hidden or doubled house face: expected True
+PASS terrain stack regular levels=5 terrainUnit=0.36 step=2 nonempty physical coverage fixture: expected True
+PASS terrain stack regular levels=5 terrainUnit=0.36 step=2 procedural leftovers: expected 0
+PASS terrain stack regular levels=5 terrainUnit=0.36 step=2 planted missing physical triangle rejected: expected False
+PASS terrain stack regular levels=5 terrainUnit=0.36 step=2 planted doubled hidden/overlapping triangle range rejected: expected False
+PASS terrain stack regular levels=5 terrainUnit=0.36 step=2 planted procedural fallback rejected: expected False
+HOUSE-TERRAIN terrain stack regular levels=5 terrainUnit=0.36 step=2 actualAuthoredDispatches=8 procedural=0 expectedExposedRectangles=4
+PASS terrain stack regular levels=5 terrainUnit=0.36 step=3 exposed world union area, orientation, normals; no hidden or doubled house face: expected True
+PASS terrain stack regular levels=5 terrainUnit=0.36 step=3 nonempty physical coverage fixture: expected True
+PASS terrain stack regular levels=5 terrainUnit=0.36 step=3 procedural leftovers: expected 0
+PASS terrain stack regular levels=5 terrainUnit=0.36 step=3 planted missing physical triangle rejected: expected False
+PASS terrain stack regular levels=5 terrainUnit=0.36 step=3 planted doubled hidden/overlapping triangle range rejected: expected False
+PASS terrain stack regular levels=5 terrainUnit=0.36 step=3 planted procedural fallback rejected: expected False
+HOUSE-TERRAIN terrain stack regular levels=5 terrainUnit=0.36 step=3 actualAuthoredDispatches=12 procedural=0 expectedExposedRectangles=4
+PASS terrain stack regular levels=5 terrainUnit=0.5 step=-3 exposed world union area, orientation, normals; no hidden or doubled house face: expected True
+PASS terrain stack regular levels=5 terrainUnit=0.5 step=-3 nonempty physical coverage fixture: expected True
+PASS terrain stack regular levels=5 terrainUnit=0.5 step=-3 procedural leftovers: expected 0
+PASS terrain stack regular levels=5 terrainUnit=0.5 step=-3 planted missing physical triangle rejected: expected False
+PASS terrain stack regular levels=5 terrainUnit=0.5 step=-3 planted doubled hidden/overlapping triangle range rejected: expected False
+PASS terrain stack regular levels=5 terrainUnit=0.5 step=-3 planted procedural fallback rejected: expected False
+HOUSE-TERRAIN terrain stack regular levels=5 terrainUnit=0.5 step=-3 actualAuthoredDispatches=20 procedural=0 expectedExposedRectangles=4
+PASS terrain stack regular levels=5 terrainUnit=0.5 step=-2 exposed world union area, orientation, normals; no hidden or doubled house face: expected True
+PASS terrain stack regular levels=5 terrainUnit=0.5 step=-2 nonempty physical coverage fixture: expected True
+PASS terrain stack regular levels=5 terrainUnit=0.5 step=-2 procedural leftovers: expected 0
+PASS terrain stack regular levels=5 terrainUnit=0.5 step=-2 planted missing physical triangle rejected: expected False
+PASS terrain stack regular levels=5 terrainUnit=0.5 step=-2 planted doubled hidden/overlapping triangle range rejected: expected False
+PASS terrain stack regular levels=5 terrainUnit=0.5 step=-2 planted procedural fallback rejected: expected False
+HOUSE-TERRAIN terrain stack regular levels=5 terrainUnit=0.5 step=-2 actualAuthoredDispatches=12 procedural=0 expectedExposedRectangles=4
+PASS terrain stack regular levels=5 terrainUnit=0.5 step=-1 exposed world union area, orientation, normals; no hidden or doubled house face: expected True
+PASS terrain stack regular levels=5 terrainUnit=0.5 step=-1 nonempty physical coverage fixture: expected True
+PASS terrain stack regular levels=5 terrainUnit=0.5 step=-1 procedural leftovers: expected 0
+PASS terrain stack regular levels=5 terrainUnit=0.5 step=-1 planted missing physical triangle rejected: expected False
+PASS terrain stack regular levels=5 terrainUnit=0.5 step=-1 planted doubled hidden/overlapping triangle range rejected: expected False
+PASS terrain stack regular levels=5 terrainUnit=0.5 step=-1 planted procedural fallback rejected: expected False
+HOUSE-TERRAIN terrain stack regular levels=5 terrainUnit=0.5 step=-1 actualAuthoredDispatches=8 procedural=0 expectedExposedRectangles=4
+PASS terrain stack regular levels=5 terrainUnit=0.5 step=1 exposed world union area, orientation, normals; no hidden or doubled house face: expected True
+PASS terrain stack regular levels=5 terrainUnit=0.5 step=1 nonempty physical coverage fixture: expected True
+PASS terrain stack regular levels=5 terrainUnit=0.5 step=1 procedural leftovers: expected 0
+PASS terrain stack regular levels=5 terrainUnit=0.5 step=1 planted missing physical triangle rejected: expected False
+PASS terrain stack regular levels=5 terrainUnit=0.5 step=1 planted doubled hidden/overlapping triangle range rejected: expected False
+PASS terrain stack regular levels=5 terrainUnit=0.5 step=1 planted procedural fallback rejected: expected False
+HOUSE-TERRAIN terrain stack regular levels=5 terrainUnit=0.5 step=1 actualAuthoredDispatches=8 procedural=0 expectedExposedRectangles=4
+PASS terrain stack regular levels=5 terrainUnit=0.5 step=2 exposed world union area, orientation, normals; no hidden or doubled house face: expected True
+PASS terrain stack regular levels=5 terrainUnit=0.5 step=2 nonempty physical coverage fixture: expected True
+PASS terrain stack regular levels=5 terrainUnit=0.5 step=2 procedural leftovers: expected 0
+PASS terrain stack regular levels=5 terrainUnit=0.5 step=2 planted missing physical triangle rejected: expected False
+PASS terrain stack regular levels=5 terrainUnit=0.5 step=2 planted doubled hidden/overlapping triangle range rejected: expected False
+PASS terrain stack regular levels=5 terrainUnit=0.5 step=2 planted procedural fallback rejected: expected False
+HOUSE-TERRAIN terrain stack regular levels=5 terrainUnit=0.5 step=2 actualAuthoredDispatches=12 procedural=0 expectedExposedRectangles=4
+PASS terrain stack regular levels=5 terrainUnit=0.5 step=3 exposed world union area, orientation, normals; no hidden or doubled house face: expected True
+PASS terrain stack regular levels=5 terrainUnit=0.5 step=3 nonempty physical coverage fixture: expected True
+PASS terrain stack regular levels=5 terrainUnit=0.5 step=3 procedural leftovers: expected 0
+PASS terrain stack regular levels=5 terrainUnit=0.5 step=3 planted missing physical triangle rejected: expected False
+PASS terrain stack regular levels=5 terrainUnit=0.5 step=3 planted doubled hidden/overlapping triangle range rejected: expected False
+PASS terrain stack regular levels=5 terrainUnit=0.5 step=3 planted procedural fallback rejected: expected False
+HOUSE-TERRAIN terrain stack regular levels=5 terrainUnit=0.5 step=3 actualAuthoredDispatches=20 procedural=0 expectedExposedRectangles=4
+PASS terrain stack warped levels=2 terrainUnit=0.18 step=-3 exposed world union area, orientation, normals; no hidden or doubled house face: expected True
+PASS terrain stack warped levels=2 terrainUnit=0.18 step=-3 nonempty physical coverage fixture: expected True
+PASS terrain stack warped levels=2 terrainUnit=0.18 step=-3 procedural leftovers: expected 0
+PASS terrain stack warped levels=2 terrainUnit=0.18 step=-3 planted missing physical triangle rejected: expected False
+PASS terrain stack warped levels=2 terrainUnit=0.18 step=-3 planted doubled hidden/overlapping triangle range rejected: expected False
+PASS terrain stack warped levels=2 terrainUnit=0.18 step=-3 planted procedural fallback rejected: expected False
+HOUSE-TERRAIN terrain stack warped levels=2 terrainUnit=0.18 step=-3 actualAuthoredDispatches=8 procedural=0 expectedExposedRectangles=4
+PASS terrain stack warped levels=2 terrainUnit=0.18 step=-2 exposed world union area, orientation, normals; no hidden or doubled house face: expected True
+PASS terrain stack warped levels=2 terrainUnit=0.18 step=-2 nonempty physical coverage fixture: expected True
+PASS terrain stack warped levels=2 terrainUnit=0.18 step=-2 procedural leftovers: expected 0
+PASS terrain stack warped levels=2 terrainUnit=0.18 step=-2 planted missing physical triangle rejected: expected False
+PASS terrain stack warped levels=2 terrainUnit=0.18 step=-2 planted doubled hidden/overlapping triangle range rejected: expected False
+PASS terrain stack warped levels=2 terrainUnit=0.18 step=-2 planted procedural fallback rejected: expected False
+HOUSE-TERRAIN terrain stack warped levels=2 terrainUnit=0.18 step=-2 actualAuthoredDispatches=4 procedural=0 expectedExposedRectangles=4
+PASS terrain stack warped levels=2 terrainUnit=0.18 step=-1 exposed world union area, orientation, normals; no hidden or doubled house face: expected True
+PASS terrain stack warped levels=2 terrainUnit=0.18 step=-1 nonempty physical coverage fixture: expected True
+PASS terrain stack warped levels=2 terrainUnit=0.18 step=-1 procedural leftovers: expected 0
+PASS terrain stack warped levels=2 terrainUnit=0.18 step=-1 planted missing physical triangle rejected: expected False
+PASS terrain stack warped levels=2 terrainUnit=0.18 step=-1 planted doubled hidden/overlapping triangle range rejected: expected False
+PASS terrain stack warped levels=2 terrainUnit=0.18 step=-1 planted procedural fallback rejected: expected False
+HOUSE-TERRAIN terrain stack warped levels=2 terrainUnit=0.18 step=-1 actualAuthoredDispatches=4 procedural=0 expectedExposedRectangles=4
+PASS terrain stack warped levels=2 terrainUnit=0.18 step=1 exposed world union area, orientation, normals; no hidden or doubled house face: expected True
+PASS terrain stack warped levels=2 terrainUnit=0.18 step=1 nonempty physical coverage fixture: expected True
+PASS terrain stack warped levels=2 terrainUnit=0.18 step=1 procedural leftovers: expected 0
+PASS terrain stack warped levels=2 terrainUnit=0.18 step=1 planted missing physical triangle rejected: expected False
+PASS terrain stack warped levels=2 terrainUnit=0.18 step=1 planted doubled hidden/overlapping triangle range rejected: expected False
+PASS terrain stack warped levels=2 terrainUnit=0.18 step=1 planted procedural fallback rejected: expected False
+HOUSE-TERRAIN terrain stack warped levels=2 terrainUnit=0.18 step=1 actualAuthoredDispatches=4 procedural=0 expectedExposedRectangles=4
+PASS terrain stack warped levels=2 terrainUnit=0.18 step=2 exposed world union area, orientation, normals; no hidden or doubled house face: expected True
+PASS terrain stack warped levels=2 terrainUnit=0.18 step=2 nonempty physical coverage fixture: expected True
+PASS terrain stack warped levels=2 terrainUnit=0.18 step=2 procedural leftovers: expected 0
+PASS terrain stack warped levels=2 terrainUnit=0.18 step=2 planted missing physical triangle rejected: expected False
+PASS terrain stack warped levels=2 terrainUnit=0.18 step=2 planted doubled hidden/overlapping triangle range rejected: expected False
+PASS terrain stack warped levels=2 terrainUnit=0.18 step=2 planted procedural fallback rejected: expected False
+HOUSE-TERRAIN terrain stack warped levels=2 terrainUnit=0.18 step=2 actualAuthoredDispatches=4 procedural=0 expectedExposedRectangles=4
+PASS terrain stack warped levels=2 terrainUnit=0.18 step=3 exposed world union area, orientation, normals; no hidden or doubled house face: expected True
+PASS terrain stack warped levels=2 terrainUnit=0.18 step=3 nonempty physical coverage fixture: expected True
+PASS terrain stack warped levels=2 terrainUnit=0.18 step=3 procedural leftovers: expected 0
+PASS terrain stack warped levels=2 terrainUnit=0.18 step=3 planted missing physical triangle rejected: expected False
+PASS terrain stack warped levels=2 terrainUnit=0.18 step=3 planted doubled hidden/overlapping triangle range rejected: expected False
+PASS terrain stack warped levels=2 terrainUnit=0.18 step=3 planted procedural fallback rejected: expected False
+HOUSE-TERRAIN terrain stack warped levels=2 terrainUnit=0.18 step=3 actualAuthoredDispatches=8 procedural=0 expectedExposedRectangles=4
+PASS terrain stack warped levels=2 terrainUnit=0.36 step=-3 exposed world union area, orientation, normals; no hidden or doubled house face: expected True
+PASS terrain stack warped levels=2 terrainUnit=0.36 step=-3 nonempty physical coverage fixture: expected True
+PASS terrain stack warped levels=2 terrainUnit=0.36 step=-3 procedural leftovers: expected 0
+PASS terrain stack warped levels=2 terrainUnit=0.36 step=-3 planted missing physical triangle rejected: expected False
+PASS terrain stack warped levels=2 terrainUnit=0.36 step=-3 planted doubled hidden/overlapping triangle range rejected: expected False
+PASS terrain stack warped levels=2 terrainUnit=0.36 step=-3 planted procedural fallback rejected: expected False
+HOUSE-TERRAIN terrain stack warped levels=2 terrainUnit=0.36 step=-3 actualAuthoredDispatches=8 procedural=0 expectedExposedRectangles=4
+PASS terrain stack warped levels=2 terrainUnit=0.36 step=-2 exposed world union area, orientation, normals; no hidden or doubled house face: expected True
+PASS terrain stack warped levels=2 terrainUnit=0.36 step=-2 nonempty physical coverage fixture: expected True
+PASS terrain stack warped levels=2 terrainUnit=0.36 step=-2 procedural leftovers: expected 0
+PASS terrain stack warped levels=2 terrainUnit=0.36 step=-2 planted missing physical triangle rejected: expected False
+PASS terrain stack warped levels=2 terrainUnit=0.36 step=-2 planted doubled hidden/overlapping triangle range rejected: expected False
+PASS terrain stack warped levels=2 terrainUnit=0.36 step=-2 planted procedural fallback rejected: expected False
+HOUSE-TERRAIN terrain stack warped levels=2 terrainUnit=0.36 step=-2 actualAuthoredDispatches=8 procedural=0 expectedExposedRectangles=4
+PASS terrain stack warped levels=2 terrainUnit=0.36 step=-1 exposed world union area, orientation, normals; no hidden or doubled house face: expected True
+PASS terrain stack warped levels=2 terrainUnit=0.36 step=-1 nonempty physical coverage fixture: expected True
+PASS terrain stack warped levels=2 terrainUnit=0.36 step=-1 procedural leftovers: expected 0
+PASS terrain stack warped levels=2 terrainUnit=0.36 step=-1 planted missing physical triangle rejected: expected False
+PASS terrain stack warped levels=2 terrainUnit=0.36 step=-1 planted doubled hidden/overlapping triangle range rejected: expected False
+PASS terrain stack warped levels=2 terrainUnit=0.36 step=-1 planted procedural fallback rejected: expected False
+HOUSE-TERRAIN terrain stack warped levels=2 terrainUnit=0.36 step=-1 actualAuthoredDispatches=4 procedural=0 expectedExposedRectangles=4
+PASS terrain stack warped levels=2 terrainUnit=0.36 step=1 exposed world union area, orientation, normals; no hidden or doubled house face: expected True
+PASS terrain stack warped levels=2 terrainUnit=0.36 step=1 nonempty physical coverage fixture: expected True
+PASS terrain stack warped levels=2 terrainUnit=0.36 step=1 procedural leftovers: expected 0
+PASS terrain stack warped levels=2 terrainUnit=0.36 step=1 planted missing physical triangle rejected: expected False
+PASS terrain stack warped levels=2 terrainUnit=0.36 step=1 planted doubled hidden/overlapping triangle range rejected: expected False
+PASS terrain stack warped levels=2 terrainUnit=0.36 step=1 planted procedural fallback rejected: expected False
+HOUSE-TERRAIN terrain stack warped levels=2 terrainUnit=0.36 step=1 actualAuthoredDispatches=4 procedural=0 expectedExposedRectangles=4
+PASS terrain stack warped levels=2 terrainUnit=0.36 step=2 exposed world union area, orientation, normals; no hidden or doubled house face: expected True
+PASS terrain stack warped levels=2 terrainUnit=0.36 step=2 nonempty physical coverage fixture: expected True
+PASS terrain stack warped levels=2 terrainUnit=0.36 step=2 procedural leftovers: expected 0
+PASS terrain stack warped levels=2 terrainUnit=0.36 step=2 planted missing physical triangle rejected: expected False
+PASS terrain stack warped levels=2 terrainUnit=0.36 step=2 planted doubled hidden/overlapping triangle range rejected: expected False
+PASS terrain stack warped levels=2 terrainUnit=0.36 step=2 planted procedural fallback rejected: expected False
+HOUSE-TERRAIN terrain stack warped levels=2 terrainUnit=0.36 step=2 actualAuthoredDispatches=8 procedural=0 expectedExposedRectangles=4
+PASS terrain stack warped levels=2 terrainUnit=0.36 step=3 exposed world union area, orientation, normals; no hidden or doubled house face: expected True
+PASS terrain stack warped levels=2 terrainUnit=0.36 step=3 nonempty physical coverage fixture: expected True
+PASS terrain stack warped levels=2 terrainUnit=0.36 step=3 procedural leftovers: expected 0
+PASS terrain stack warped levels=2 terrainUnit=0.36 step=3 planted missing physical triangle rejected: expected False
+PASS terrain stack warped levels=2 terrainUnit=0.36 step=3 planted doubled hidden/overlapping triangle range rejected: expected False
+PASS terrain stack warped levels=2 terrainUnit=0.36 step=3 planted procedural fallback rejected: expected False
+HOUSE-TERRAIN terrain stack warped levels=2 terrainUnit=0.36 step=3 actualAuthoredDispatches=8 procedural=0 expectedExposedRectangles=4
+PASS terrain stack warped levels=2 terrainUnit=0.5 step=-3 exposed world union area, orientation, normals; no hidden or doubled house face: expected True
+PASS terrain stack warped levels=2 terrainUnit=0.5 step=-3 nonempty physical coverage fixture: expected True
+PASS terrain stack warped levels=2 terrainUnit=0.5 step=-3 procedural leftovers: expected 0
+PASS terrain stack warped levels=2 terrainUnit=0.5 step=-3 planted missing physical triangle rejected: expected False
+PASS terrain stack warped levels=2 terrainUnit=0.5 step=-3 planted doubled hidden/overlapping triangle range rejected: expected False
+PASS terrain stack warped levels=2 terrainUnit=0.5 step=-3 planted procedural fallback rejected: expected False
+HOUSE-TERRAIN terrain stack warped levels=2 terrainUnit=0.5 step=-3 actualAuthoredDispatches=8 procedural=0 expectedExposedRectangles=4
+PASS terrain stack warped levels=2 terrainUnit=0.5 step=-2 exposed world union area, orientation, normals; no hidden or doubled house face: expected True
+PASS terrain stack warped levels=2 terrainUnit=0.5 step=-2 nonempty physical coverage fixture: expected True
+PASS terrain stack warped levels=2 terrainUnit=0.5 step=-2 procedural leftovers: expected 0
+PASS terrain stack warped levels=2 terrainUnit=0.5 step=-2 planted missing physical triangle rejected: expected False
+PASS terrain stack warped levels=2 terrainUnit=0.5 step=-2 planted doubled hidden/overlapping triangle range rejected: expected False
+PASS terrain stack warped levels=2 terrainUnit=0.5 step=-2 planted procedural fallback rejected: expected False
+HOUSE-TERRAIN terrain stack warped levels=2 terrainUnit=0.5 step=-2 actualAuthoredDispatches=8 procedural=0 expectedExposedRectangles=4
+PASS terrain stack warped levels=2 terrainUnit=0.5 step=-1 exposed world union area, orientation, normals; no hidden or doubled house face: expected True
+PASS terrain stack warped levels=2 terrainUnit=0.5 step=-1 nonempty physical coverage fixture: expected True
+PASS terrain stack warped levels=2 terrainUnit=0.5 step=-1 procedural leftovers: expected 0
+PASS terrain stack warped levels=2 terrainUnit=0.5 step=-1 planted missing physical triangle rejected: expected False
+PASS terrain stack warped levels=2 terrainUnit=0.5 step=-1 planted doubled hidden/overlapping triangle range rejected: expected False
+PASS terrain stack warped levels=2 terrainUnit=0.5 step=-1 planted procedural fallback rejected: expected False
+HOUSE-TERRAIN terrain stack warped levels=2 terrainUnit=0.5 step=-1 actualAuthoredDispatches=8 procedural=0 expectedExposedRectangles=4
+PASS terrain stack warped levels=2 terrainUnit=0.5 step=1 exposed world union area, orientation, normals; no hidden or doubled house face: expected True
+PASS terrain stack warped levels=2 terrainUnit=0.5 step=1 nonempty physical coverage fixture: expected True
+PASS terrain stack warped levels=2 terrainUnit=0.5 step=1 procedural leftovers: expected 0
+PASS terrain stack warped levels=2 terrainUnit=0.5 step=1 planted missing physical triangle rejected: expected False
+PASS terrain stack warped levels=2 terrainUnit=0.5 step=1 planted doubled hidden/overlapping triangle range rejected: expected False
+PASS terrain stack warped levels=2 terrainUnit=0.5 step=1 planted procedural fallback rejected: expected False
+HOUSE-TERRAIN terrain stack warped levels=2 terrainUnit=0.5 step=1 actualAuthoredDispatches=8 procedural=0 expectedExposedRectangles=4
+PASS terrain stack warped levels=2 terrainUnit=0.5 step=2 exposed world union area, orientation, normals; no hidden or doubled house face: expected True
+PASS terrain stack warped levels=2 terrainUnit=0.5 step=2 nonempty physical coverage fixture: expected True
+PASS terrain stack warped levels=2 terrainUnit=0.5 step=2 procedural leftovers: expected 0
+PASS terrain stack warped levels=2 terrainUnit=0.5 step=2 planted missing physical triangle rejected: expected False
+PASS terrain stack warped levels=2 terrainUnit=0.5 step=2 planted doubled hidden/overlapping triangle range rejected: expected False
+PASS terrain stack warped levels=2 terrainUnit=0.5 step=2 planted procedural fallback rejected: expected False
+HOUSE-TERRAIN terrain stack warped levels=2 terrainUnit=0.5 step=2 actualAuthoredDispatches=8 procedural=0 expectedExposedRectangles=4
+PASS terrain stack warped levels=2 terrainUnit=0.5 step=3 exposed world union area, orientation, normals; no hidden or doubled house face: expected True
+PASS terrain stack warped levels=2 terrainUnit=0.5 step=3 nonempty physical coverage fixture: expected True
+PASS terrain stack warped levels=2 terrainUnit=0.5 step=3 procedural leftovers: expected 0
+PASS terrain stack warped levels=2 terrainUnit=0.5 step=3 planted missing physical triangle rejected: expected False
+PASS terrain stack warped levels=2 terrainUnit=0.5 step=3 planted doubled hidden/overlapping triangle range rejected: expected False
+PASS terrain stack warped levels=2 terrainUnit=0.5 step=3 planted procedural fallback rejected: expected False
+HOUSE-TERRAIN terrain stack warped levels=2 terrainUnit=0.5 step=3 actualAuthoredDispatches=8 procedural=0 expectedExposedRectangles=4
+PASS terrain stack warped levels=3 terrainUnit=0.18 step=-3 exposed world union area, orientation, normals; no hidden or doubled house face: expected True
+PASS terrain stack warped levels=3 terrainUnit=0.18 step=-3 nonempty physical coverage fixture: expected True
+PASS terrain stack warped levels=3 terrainUnit=0.18 step=-3 procedural leftovers: expected 0
+PASS terrain stack warped levels=3 terrainUnit=0.18 step=-3 planted missing physical triangle rejected: expected False
+PASS terrain stack warped levels=3 terrainUnit=0.18 step=-3 planted doubled hidden/overlapping triangle range rejected: expected False
+PASS terrain stack warped levels=3 terrainUnit=0.18 step=-3 planted procedural fallback rejected: expected False
+HOUSE-TERRAIN terrain stack warped levels=3 terrainUnit=0.18 step=-3 actualAuthoredDispatches=8 procedural=0 expectedExposedRectangles=4
+PASS terrain stack warped levels=3 terrainUnit=0.18 step=-2 exposed world union area, orientation, normals; no hidden or doubled house face: expected True
+PASS terrain stack warped levels=3 terrainUnit=0.18 step=-2 nonempty physical coverage fixture: expected True
+PASS terrain stack warped levels=3 terrainUnit=0.18 step=-2 procedural leftovers: expected 0
+PASS terrain stack warped levels=3 terrainUnit=0.18 step=-2 planted missing physical triangle rejected: expected False
+PASS terrain stack warped levels=3 terrainUnit=0.18 step=-2 planted doubled hidden/overlapping triangle range rejected: expected False
+PASS terrain stack warped levels=3 terrainUnit=0.18 step=-2 planted procedural fallback rejected: expected False
+HOUSE-TERRAIN terrain stack warped levels=3 terrainUnit=0.18 step=-2 actualAuthoredDispatches=4 procedural=0 expectedExposedRectangles=4
+PASS terrain stack warped levels=3 terrainUnit=0.18 step=-1 exposed world union area, orientation, normals; no hidden or doubled house face: expected True
+PASS terrain stack warped levels=3 terrainUnit=0.18 step=-1 nonempty physical coverage fixture: expected True
+PASS terrain stack warped levels=3 terrainUnit=0.18 step=-1 procedural leftovers: expected 0
+PASS terrain stack warped levels=3 terrainUnit=0.18 step=-1 planted missing physical triangle rejected: expected False
+PASS terrain stack warped levels=3 terrainUnit=0.18 step=-1 planted doubled hidden/overlapping triangle range rejected: expected False
+PASS terrain stack warped levels=3 terrainUnit=0.18 step=-1 planted procedural fallback rejected: expected False
+HOUSE-TERRAIN terrain stack warped levels=3 terrainUnit=0.18 step=-1 actualAuthoredDispatches=4 procedural=0 expectedExposedRectangles=4
+PASS terrain stack warped levels=3 terrainUnit=0.18 step=1 exposed world union area, orientation, normals; no hidden or doubled house face: expected True
+PASS terrain stack warped levels=3 terrainUnit=0.18 step=1 nonempty physical coverage fixture: expected True
+PASS terrain stack warped levels=3 terrainUnit=0.18 step=1 procedural leftovers: expected 0
+PASS terrain stack warped levels=3 terrainUnit=0.18 step=1 planted missing physical triangle rejected: expected False
+PASS terrain stack warped levels=3 terrainUnit=0.18 step=1 planted doubled hidden/overlapping triangle range rejected: expected False
+PASS terrain stack warped levels=3 terrainUnit=0.18 step=1 planted procedural fallback rejected: expected False
+HOUSE-TERRAIN terrain stack warped levels=3 terrainUnit=0.18 step=1 actualAuthoredDispatches=4 procedural=0 expectedExposedRectangles=4
+PASS terrain stack warped levels=3 terrainUnit=0.18 step=2 exposed world union area, orientation, normals; no hidden or doubled house face: expected True
+PASS terrain stack warped levels=3 terrainUnit=0.18 step=2 nonempty physical coverage fixture: expected True
+PASS terrain stack warped levels=3 terrainUnit=0.18 step=2 procedural leftovers: expected 0
+PASS terrain stack warped levels=3 terrainUnit=0.18 step=2 planted missing physical triangle rejected: expected False
+PASS terrain stack warped levels=3 terrainUnit=0.18 step=2 planted doubled hidden/overlapping triangle range rejected: expected False
+PASS terrain stack warped levels=3 terrainUnit=0.18 step=2 planted procedural fallback rejected: expected False
+HOUSE-TERRAIN terrain stack warped levels=3 terrainUnit=0.18 step=2 actualAuthoredDispatches=4 procedural=0 expectedExposedRectangles=4
+PASS terrain stack warped levels=3 terrainUnit=0.18 step=3 exposed world union area, orientation, normals; no hidden or doubled house face: expected True
+PASS terrain stack warped levels=3 terrainUnit=0.18 step=3 nonempty physical coverage fixture: expected True
+PASS terrain stack warped levels=3 terrainUnit=0.18 step=3 procedural leftovers: expected 0
+PASS terrain stack warped levels=3 terrainUnit=0.18 step=3 planted missing physical triangle rejected: expected False
+PASS terrain stack warped levels=3 terrainUnit=0.18 step=3 planted doubled hidden/overlapping triangle range rejected: expected False
+PASS terrain stack warped levels=3 terrainUnit=0.18 step=3 planted procedural fallback rejected: expected False
+HOUSE-TERRAIN terrain stack warped levels=3 terrainUnit=0.18 step=3 actualAuthoredDispatches=8 procedural=0 expectedExposedRectangles=4
+PASS terrain stack warped levels=3 terrainUnit=0.36 step=-3 exposed world union area, orientation, normals; no hidden or doubled house face: expected True
+PASS terrain stack warped levels=3 terrainUnit=0.36 step=-3 nonempty physical coverage fixture: expected True
+PASS terrain stack warped levels=3 terrainUnit=0.36 step=-3 procedural leftovers: expected 0
+PASS terrain stack warped levels=3 terrainUnit=0.36 step=-3 planted missing physical triangle rejected: expected False
+PASS terrain stack warped levels=3 terrainUnit=0.36 step=-3 planted doubled hidden/overlapping triangle range rejected: expected False
+PASS terrain stack warped levels=3 terrainUnit=0.36 step=-3 planted procedural fallback rejected: expected False
+HOUSE-TERRAIN terrain stack warped levels=3 terrainUnit=0.36 step=-3 actualAuthoredDispatches=12 procedural=0 expectedExposedRectangles=4
+PASS terrain stack warped levels=3 terrainUnit=0.36 step=-2 exposed world union area, orientation, normals; no hidden or doubled house face: expected True
+PASS terrain stack warped levels=3 terrainUnit=0.36 step=-2 nonempty physical coverage fixture: expected True
+PASS terrain stack warped levels=3 terrainUnit=0.36 step=-2 procedural leftovers: expected 0
+PASS terrain stack warped levels=3 terrainUnit=0.36 step=-2 planted missing physical triangle rejected: expected False
+PASS terrain stack warped levels=3 terrainUnit=0.36 step=-2 planted doubled hidden/overlapping triangle range rejected: expected False
+PASS terrain stack warped levels=3 terrainUnit=0.36 step=-2 planted procedural fallback rejected: expected False
+HOUSE-TERRAIN terrain stack warped levels=3 terrainUnit=0.36 step=-2 actualAuthoredDispatches=8 procedural=0 expectedExposedRectangles=4
+PASS terrain stack warped levels=3 terrainUnit=0.36 step=-1 exposed world union area, orientation, normals; no hidden or doubled house face: expected True
+PASS terrain stack warped levels=3 terrainUnit=0.36 step=-1 nonempty physical coverage fixture: expected True
+PASS terrain stack warped levels=3 terrainUnit=0.36 step=-1 procedural leftovers: expected 0
+PASS terrain stack warped levels=3 terrainUnit=0.36 step=-1 planted missing physical triangle rejected: expected False
+PASS terrain stack warped levels=3 terrainUnit=0.36 step=-1 planted doubled hidden/overlapping triangle range rejected: expected False
+PASS terrain stack warped levels=3 terrainUnit=0.36 step=-1 planted procedural fallback rejected: expected False
+HOUSE-TERRAIN terrain stack warped levels=3 terrainUnit=0.36 step=-1 actualAuthoredDispatches=4 procedural=0 expectedExposedRectangles=4
+PASS terrain stack warped levels=3 terrainUnit=0.36 step=1 exposed world union area, orientation, normals; no hidden or doubled house face: expected True
+PASS terrain stack warped levels=3 terrainUnit=0.36 step=1 nonempty physical coverage fixture: expected True
+PASS terrain stack warped levels=3 terrainUnit=0.36 step=1 procedural leftovers: expected 0
+PASS terrain stack warped levels=3 terrainUnit=0.36 step=1 planted missing physical triangle rejected: expected False
+PASS terrain stack warped levels=3 terrainUnit=0.36 step=1 planted doubled hidden/overlapping triangle range rejected: expected False
+PASS terrain stack warped levels=3 terrainUnit=0.36 step=1 planted procedural fallback rejected: expected False
+HOUSE-TERRAIN terrain stack warped levels=3 terrainUnit=0.36 step=1 actualAuthoredDispatches=4 procedural=0 expectedExposedRectangles=4
+PASS terrain stack warped levels=3 terrainUnit=0.36 step=2 exposed world union area, orientation, normals; no hidden or doubled house face: expected True
+PASS terrain stack warped levels=3 terrainUnit=0.36 step=2 nonempty physical coverage fixture: expected True
+PASS terrain stack warped levels=3 terrainUnit=0.36 step=2 procedural leftovers: expected 0
+PASS terrain stack warped levels=3 terrainUnit=0.36 step=2 planted missing physical triangle rejected: expected False
+PASS terrain stack warped levels=3 terrainUnit=0.36 step=2 planted doubled hidden/overlapping triangle range rejected: expected False
+PASS terrain stack warped levels=3 terrainUnit=0.36 step=2 planted procedural fallback rejected: expected False
+HOUSE-TERRAIN terrain stack warped levels=3 terrainUnit=0.36 step=2 actualAuthoredDispatches=8 procedural=0 expectedExposedRectangles=4
+PASS terrain stack warped levels=3 terrainUnit=0.36 step=3 exposed world union area, orientation, normals; no hidden or doubled house face: expected True
+PASS terrain stack warped levels=3 terrainUnit=0.36 step=3 nonempty physical coverage fixture: expected True
+PASS terrain stack warped levels=3 terrainUnit=0.36 step=3 procedural leftovers: expected 0
+PASS terrain stack warped levels=3 terrainUnit=0.36 step=3 planted missing physical triangle rejected: expected False
+PASS terrain stack warped levels=3 terrainUnit=0.36 step=3 planted doubled hidden/overlapping triangle range rejected: expected False
+PASS terrain stack warped levels=3 terrainUnit=0.36 step=3 planted procedural fallback rejected: expected False
+HOUSE-TERRAIN terrain stack warped levels=3 terrainUnit=0.36 step=3 actualAuthoredDispatches=12 procedural=0 expectedExposedRectangles=4
+PASS terrain stack warped levels=3 terrainUnit=0.5 step=-3 exposed world union area, orientation, normals; no hidden or doubled house face: expected True
+PASS terrain stack warped levels=3 terrainUnit=0.5 step=-3 nonempty physical coverage fixture: expected True
+PASS terrain stack warped levels=3 terrainUnit=0.5 step=-3 procedural leftovers: expected 0
+PASS terrain stack warped levels=3 terrainUnit=0.5 step=-3 planted missing physical triangle rejected: expected False
+PASS terrain stack warped levels=3 terrainUnit=0.5 step=-3 planted doubled hidden/overlapping triangle range rejected: expected False
+PASS terrain stack warped levels=3 terrainUnit=0.5 step=-3 planted procedural fallback rejected: expected False
+HOUSE-TERRAIN terrain stack warped levels=3 terrainUnit=0.5 step=-3 actualAuthoredDispatches=12 procedural=0 expectedExposedRectangles=4
+PASS terrain stack warped levels=3 terrainUnit=0.5 step=-2 exposed world union area, orientation, normals; no hidden or doubled house face: expected True
+PASS terrain stack warped levels=3 terrainUnit=0.5 step=-2 nonempty physical coverage fixture: expected True
+PASS terrain stack warped levels=3 terrainUnit=0.5 step=-2 procedural leftovers: expected 0
+PASS terrain stack warped levels=3 terrainUnit=0.5 step=-2 planted missing physical triangle rejected: expected False
+PASS terrain stack warped levels=3 terrainUnit=0.5 step=-2 planted doubled hidden/overlapping triangle range rejected: expected False
+PASS terrain stack warped levels=3 terrainUnit=0.5 step=-2 planted procedural fallback rejected: expected False
+HOUSE-TERRAIN terrain stack warped levels=3 terrainUnit=0.5 step=-2 actualAuthoredDispatches=12 procedural=0 expectedExposedRectangles=4
+PASS terrain stack warped levels=3 terrainUnit=0.5 step=-1 exposed world union area, orientation, normals; no hidden or doubled house face: expected True
+PASS terrain stack warped levels=3 terrainUnit=0.5 step=-1 nonempty physical coverage fixture: expected True
+PASS terrain stack warped levels=3 terrainUnit=0.5 step=-1 procedural leftovers: expected 0
+PASS terrain stack warped levels=3 terrainUnit=0.5 step=-1 planted missing physical triangle rejected: expected False
+PASS terrain stack warped levels=3 terrainUnit=0.5 step=-1 planted doubled hidden/overlapping triangle range rejected: expected False
+PASS terrain stack warped levels=3 terrainUnit=0.5 step=-1 planted procedural fallback rejected: expected False
+HOUSE-TERRAIN terrain stack warped levels=3 terrainUnit=0.5 step=-1 actualAuthoredDispatches=8 procedural=0 expectedExposedRectangles=4
+PASS terrain stack warped levels=3 terrainUnit=0.5 step=1 exposed world union area, orientation, normals; no hidden or doubled house face: expected True
+PASS terrain stack warped levels=3 terrainUnit=0.5 step=1 nonempty physical coverage fixture: expected True
+PASS terrain stack warped levels=3 terrainUnit=0.5 step=1 procedural leftovers: expected 0
+PASS terrain stack warped levels=3 terrainUnit=0.5 step=1 planted missing physical triangle rejected: expected False
+PASS terrain stack warped levels=3 terrainUnit=0.5 step=1 planted doubled hidden/overlapping triangle range rejected: expected False
+PASS terrain stack warped levels=3 terrainUnit=0.5 step=1 planted procedural fallback rejected: expected False
+HOUSE-TERRAIN terrain stack warped levels=3 terrainUnit=0.5 step=1 actualAuthoredDispatches=8 procedural=0 expectedExposedRectangles=4
+PASS terrain stack warped levels=3 terrainUnit=0.5 step=2 exposed world union area, orientation, normals; no hidden or doubled house face: expected True
+PASS terrain stack warped levels=3 terrainUnit=0.5 step=2 nonempty physical coverage fixture: expected True
+PASS terrain stack warped levels=3 terrainUnit=0.5 step=2 procedural leftovers: expected 0
+PASS terrain stack warped levels=3 terrainUnit=0.5 step=2 planted missing physical triangle rejected: expected False
+PASS terrain stack warped levels=3 terrainUnit=0.5 step=2 planted doubled hidden/overlapping triangle range rejected: expected False
+PASS terrain stack warped levels=3 terrainUnit=0.5 step=2 planted procedural fallback rejected: expected False
+HOUSE-TERRAIN terrain stack warped levels=3 terrainUnit=0.5 step=2 actualAuthoredDispatches=12 procedural=0 expectedExposedRectangles=4
+PASS terrain stack warped levels=3 terrainUnit=0.5 step=3 exposed world union area, orientation, normals; no hidden or doubled house face: expected True
+PASS terrain stack warped levels=3 terrainUnit=0.5 step=3 nonempty physical coverage fixture: expected True
+PASS terrain stack warped levels=3 terrainUnit=0.5 step=3 procedural leftovers: expected 0
+PASS terrain stack warped levels=3 terrainUnit=0.5 step=3 planted missing physical triangle rejected: expected False
+PASS terrain stack warped levels=3 terrainUnit=0.5 step=3 planted doubled hidden/overlapping triangle range rejected: expected False
+PASS terrain stack warped levels=3 terrainUnit=0.5 step=3 planted procedural fallback rejected: expected False
+HOUSE-TERRAIN terrain stack warped levels=3 terrainUnit=0.5 step=3 actualAuthoredDispatches=12 procedural=0 expectedExposedRectangles=4
+PASS terrain stack warped levels=5 terrainUnit=0.18 step=-3 exposed world union area, orientation, normals; no hidden or doubled house face: expected True
+PASS terrain stack warped levels=5 terrainUnit=0.18 step=-3 nonempty physical coverage fixture: expected True
+PASS terrain stack warped levels=5 terrainUnit=0.18 step=-3 procedural leftovers: expected 0
+PASS terrain stack warped levels=5 terrainUnit=0.18 step=-3 planted missing physical triangle rejected: expected False
+PASS terrain stack warped levels=5 terrainUnit=0.18 step=-3 planted doubled hidden/overlapping triangle range rejected: expected False
+PASS terrain stack warped levels=5 terrainUnit=0.18 step=-3 planted procedural fallback rejected: expected False
+HOUSE-TERRAIN terrain stack warped levels=5 terrainUnit=0.18 step=-3 actualAuthoredDispatches=8 procedural=0 expectedExposedRectangles=4
+PASS terrain stack warped levels=5 terrainUnit=0.18 step=-2 exposed world union area, orientation, normals; no hidden or doubled house face: expected True
+PASS terrain stack warped levels=5 terrainUnit=0.18 step=-2 nonempty physical coverage fixture: expected True
+PASS terrain stack warped levels=5 terrainUnit=0.18 step=-2 procedural leftovers: expected 0
+PASS terrain stack warped levels=5 terrainUnit=0.18 step=-2 planted missing physical triangle rejected: expected False
+PASS terrain stack warped levels=5 terrainUnit=0.18 step=-2 planted doubled hidden/overlapping triangle range rejected: expected False
+PASS terrain stack warped levels=5 terrainUnit=0.18 step=-2 planted procedural fallback rejected: expected False
+HOUSE-TERRAIN terrain stack warped levels=5 terrainUnit=0.18 step=-2 actualAuthoredDispatches=4 procedural=0 expectedExposedRectangles=4
+PASS terrain stack warped levels=5 terrainUnit=0.18 step=-1 exposed world union area, orientation, normals; no hidden or doubled house face: expected True
+PASS terrain stack warped levels=5 terrainUnit=0.18 step=-1 nonempty physical coverage fixture: expected True
+PASS terrain stack warped levels=5 terrainUnit=0.18 step=-1 procedural leftovers: expected 0
+PASS terrain stack warped levels=5 terrainUnit=0.18 step=-1 planted missing physical triangle rejected: expected False
+PASS terrain stack warped levels=5 terrainUnit=0.18 step=-1 planted doubled hidden/overlapping triangle range rejected: expected False
+PASS terrain stack warped levels=5 terrainUnit=0.18 step=-1 planted procedural fallback rejected: expected False
+HOUSE-TERRAIN terrain stack warped levels=5 terrainUnit=0.18 step=-1 actualAuthoredDispatches=4 procedural=0 expectedExposedRectangles=4
+FAIL terrain stack warped levels=5 terrainUnit=0.18 step=1 exposed world union area, orientation, normals; no hidden or doubled house face: expected True, got False
+PASS terrain stack warped levels=5 terrainUnit=0.18 step=1 nonempty physical coverage fixture: expected True
+PASS terrain stack warped levels=5 terrainUnit=0.18 step=1 procedural leftovers: expected 0
+PASS terrain stack warped levels=5 terrainUnit=0.18 step=1 planted missing physical triangle rejected: expected False
+PASS terrain stack warped levels=5 terrainUnit=0.18 step=1 planted doubled hidden/overlapping triangle range rejected: expected False
+PASS terrain stack warped levels=5 terrainUnit=0.18 step=1 planted procedural fallback rejected: expected False
+HOUSE-TERRAIN terrain stack warped levels=5 terrainUnit=0.18 step=1 actualAuthoredDispatches=4 procedural=0 expectedExposedRectangles=4
+PASS terrain stack warped levels=5 terrainUnit=0.18 step=2 exposed world union area, orientation, normals; no hidden or doubled house face: expected True
+PASS terrain stack warped levels=5 terrainUnit=0.18 step=2 nonempty physical coverage fixture: expected True
+PASS terrain stack warped levels=5 terrainUnit=0.18 step=2 procedural leftovers: expected 0
+PASS terrain stack warped levels=5 terrainUnit=0.18 step=2 planted missing physical triangle rejected: expected False
+PASS terrain stack warped levels=5 terrainUnit=0.18 step=2 planted doubled hidden/overlapping triangle range rejected: expected False
+PASS terrain stack warped levels=5 terrainUnit=0.18 step=2 planted procedural fallback rejected: expected False
+HOUSE-TERRAIN terrain stack warped levels=5 terrainUnit=0.18 step=2 actualAuthoredDispatches=4 procedural=0 expectedExposedRectangles=4
+PASS terrain stack warped levels=5 terrainUnit=0.18 step=3 exposed world union area, orientation, normals; no hidden or doubled house face: expected True
+PASS terrain stack warped levels=5 terrainUnit=0.18 step=3 nonempty physical coverage fixture: expected True
+PASS terrain stack warped levels=5 terrainUnit=0.18 step=3 procedural leftovers: expected 0
+PASS terrain stack warped levels=5 terrainUnit=0.18 step=3 planted missing physical triangle rejected: expected False
+PASS terrain stack warped levels=5 terrainUnit=0.18 step=3 planted doubled hidden/overlapping triangle range rejected: expected False
+PASS terrain stack warped levels=5 terrainUnit=0.18 step=3 planted procedural fallback rejected: expected False
+HOUSE-TERRAIN terrain stack warped levels=5 terrainUnit=0.18 step=3 actualAuthoredDispatches=8 procedural=0 expectedExposedRectangles=4
+PASS terrain stack warped levels=5 terrainUnit=0.36 step=-3 exposed world union area, orientation, normals; no hidden or doubled house face: expected True
+PASS terrain stack warped levels=5 terrainUnit=0.36 step=-3 nonempty physical coverage fixture: expected True
+PASS terrain stack warped levels=5 terrainUnit=0.36 step=-3 procedural leftovers: expected 0
+PASS terrain stack warped levels=5 terrainUnit=0.36 step=-3 planted missing physical triangle rejected: expected False
+PASS terrain stack warped levels=5 terrainUnit=0.36 step=-3 planted doubled hidden/overlapping triangle range rejected: expected False
+PASS terrain stack warped levels=5 terrainUnit=0.36 step=-3 planted procedural fallback rejected: expected False
+HOUSE-TERRAIN terrain stack warped levels=5 terrainUnit=0.36 step=-3 actualAuthoredDispatches=12 procedural=0 expectedExposedRectangles=4
+PASS terrain stack warped levels=5 terrainUnit=0.36 step=-2 exposed world union area, orientation, normals; no hidden or doubled house face: expected True
+PASS terrain stack warped levels=5 terrainUnit=0.36 step=-2 nonempty physical coverage fixture: expected True
+PASS terrain stack warped levels=5 terrainUnit=0.36 step=-2 procedural leftovers: expected 0
+PASS terrain stack warped levels=5 terrainUnit=0.36 step=-2 planted missing physical triangle rejected: expected False
+PASS terrain stack warped levels=5 terrainUnit=0.36 step=-2 planted doubled hidden/overlapping triangle range rejected: expected False
+PASS terrain stack warped levels=5 terrainUnit=0.36 step=-2 planted procedural fallback rejected: expected False
+HOUSE-TERRAIN terrain stack warped levels=5 terrainUnit=0.36 step=-2 actualAuthoredDispatches=8 procedural=0 expectedExposedRectangles=4
+PASS terrain stack warped levels=5 terrainUnit=0.36 step=-1 exposed world union area, orientation, normals; no hidden or doubled house face: expected True
+PASS terrain stack warped levels=5 terrainUnit=0.36 step=-1 nonempty physical coverage fixture: expected True
+PASS terrain stack warped levels=5 terrainUnit=0.36 step=-1 procedural leftovers: expected 0
+PASS terrain stack warped levels=5 terrainUnit=0.36 step=-1 planted missing physical triangle rejected: expected False
+PASS terrain stack warped levels=5 terrainUnit=0.36 step=-1 planted doubled hidden/overlapping triangle range rejected: expected False
+PASS terrain stack warped levels=5 terrainUnit=0.36 step=-1 planted procedural fallback rejected: expected False
+HOUSE-TERRAIN terrain stack warped levels=5 terrainUnit=0.36 step=-1 actualAuthoredDispatches=4 procedural=0 expectedExposedRectangles=4
+PASS terrain stack warped levels=5 terrainUnit=0.36 step=1 exposed world union area, orientation, normals; no hidden or doubled house face: expected True
+PASS terrain stack warped levels=5 terrainUnit=0.36 step=1 nonempty physical coverage fixture: expected True
+PASS terrain stack warped levels=5 terrainUnit=0.36 step=1 procedural leftovers: expected 0
+PASS terrain stack warped levels=5 terrainUnit=0.36 step=1 planted missing physical triangle rejected: expected False
+PASS terrain stack warped levels=5 terrainUnit=0.36 step=1 planted doubled hidden/overlapping triangle range rejected: expected False
+PASS terrain stack warped levels=5 terrainUnit=0.36 step=1 planted procedural fallback rejected: expected False
+HOUSE-TERRAIN terrain stack warped levels=5 terrainUnit=0.36 step=1 actualAuthoredDispatches=4 procedural=0 expectedExposedRectangles=4
+PASS terrain stack warped levels=5 terrainUnit=0.36 step=2 exposed world union area, orientation, normals; no hidden or doubled house face: expected True
+PASS terrain stack warped levels=5 terrainUnit=0.36 step=2 nonempty physical coverage fixture: expected True
+PASS terrain stack warped levels=5 terrainUnit=0.36 step=2 procedural leftovers: expected 0
+PASS terrain stack warped levels=5 terrainUnit=0.36 step=2 planted missing physical triangle rejected: expected False
+PASS terrain stack warped levels=5 terrainUnit=0.36 step=2 planted doubled hidden/overlapping triangle range rejected: expected False
+PASS terrain stack warped levels=5 terrainUnit=0.36 step=2 planted procedural fallback rejected: expected False
+HOUSE-TERRAIN terrain stack warped levels=5 terrainUnit=0.36 step=2 actualAuthoredDispatches=8 procedural=0 expectedExposedRectangles=4
+PASS terrain stack warped levels=5 terrainUnit=0.36 step=3 exposed world union area, orientation, normals; no hidden or doubled house face: expected True
+PASS terrain stack warped levels=5 terrainUnit=0.36 step=3 nonempty physical coverage fixture: expected True
+PASS terrain stack warped levels=5 terrainUnit=0.36 step=3 procedural leftovers: expected 0
+PASS terrain stack warped levels=5 terrainUnit=0.36 step=3 planted missing physical triangle rejected: expected False
+PASS terrain stack warped levels=5 terrainUnit=0.36 step=3 planted doubled hidden/overlapping triangle range rejected: expected False
+PASS terrain stack warped levels=5 terrainUnit=0.36 step=3 planted procedural fallback rejected: expected False
+HOUSE-TERRAIN terrain stack warped levels=5 terrainUnit=0.36 step=3 actualAuthoredDispatches=12 procedural=0 expectedExposedRectangles=4
+PASS terrain stack warped levels=5 terrainUnit=0.5 step=-3 exposed world union area, orientation, normals; no hidden or doubled house face: expected True
+PASS terrain stack warped levels=5 terrainUnit=0.5 step=-3 nonempty physical coverage fixture: expected True
+PASS terrain stack warped levels=5 terrainUnit=0.5 step=-3 procedural leftovers: expected 0
+PASS terrain stack warped levels=5 terrainUnit=0.5 step=-3 planted missing physical triangle rejected: expected False
+PASS terrain stack warped levels=5 terrainUnit=0.5 step=-3 planted doubled hidden/overlapping triangle range rejected: expected False
+PASS terrain stack warped levels=5 terrainUnit=0.5 step=-3 planted procedural fallback rejected: expected False
+HOUSE-TERRAIN terrain stack warped levels=5 terrainUnit=0.5 step=-3 actualAuthoredDispatches=20 procedural=0 expectedExposedRectangles=4
+PASS terrain stack warped levels=5 terrainUnit=0.5 step=-2 exposed world union area, orientation, normals; no hidden or doubled house face: expected True
+PASS terrain stack warped levels=5 terrainUnit=0.5 step=-2 nonempty physical coverage fixture: expected True
+PASS terrain stack warped levels=5 terrainUnit=0.5 step=-2 procedural leftovers: expected 0
+PASS terrain stack warped levels=5 terrainUnit=0.5 step=-2 planted missing physical triangle rejected: expected False
+PASS terrain stack warped levels=5 terrainUnit=0.5 step=-2 planted doubled hidden/overlapping triangle range rejected: expected False
+PASS terrain stack warped levels=5 terrainUnit=0.5 step=-2 planted procedural fallback rejected: expected False
+HOUSE-TERRAIN terrain stack warped levels=5 terrainUnit=0.5 step=-2 actualAuthoredDispatches=12 procedural=0 expectedExposedRectangles=4
+PASS terrain stack warped levels=5 terrainUnit=0.5 step=-1 exposed world union area, orientation, normals; no hidden or doubled house face: expected True
+PASS terrain stack warped levels=5 terrainUnit=0.5 step=-1 nonempty physical coverage fixture: expected True
+PASS terrain stack warped levels=5 terrainUnit=0.5 step=-1 procedural leftovers: expected 0
+PASS terrain stack warped levels=5 terrainUnit=0.5 step=-1 planted missing physical triangle rejected: expected False
+PASS terrain stack warped levels=5 terrainUnit=0.5 step=-1 planted doubled hidden/overlapping triangle range rejected: expected False
+PASS terrain stack warped levels=5 terrainUnit=0.5 step=-1 planted procedural fallback rejected: expected False
+HOUSE-TERRAIN terrain stack warped levels=5 terrainUnit=0.5 step=-1 actualAuthoredDispatches=8 procedural=0 expectedExposedRectangles=4
+PASS terrain stack warped levels=5 terrainUnit=0.5 step=1 exposed world union area, orientation, normals; no hidden or doubled house face: expected True
+PASS terrain stack warped levels=5 terrainUnit=0.5 step=1 nonempty physical coverage fixture: expected True
+PASS terrain stack warped levels=5 terrainUnit=0.5 step=1 procedural leftovers: expected 0
+PASS terrain stack warped levels=5 terrainUnit=0.5 step=1 planted missing physical triangle rejected: expected False
+PASS terrain stack warped levels=5 terrainUnit=0.5 step=1 planted doubled hidden/overlapping triangle range rejected: expected False
+PASS terrain stack warped levels=5 terrainUnit=0.5 step=1 planted procedural fallback rejected: expected False
+HOUSE-TERRAIN terrain stack warped levels=5 terrainUnit=0.5 step=1 actualAuthoredDispatches=8 procedural=0 expectedExposedRectangles=4
+PASS terrain stack warped levels=5 terrainUnit=0.5 step=2 exposed world union area, orientation, normals; no hidden or doubled house face: expected True
+PASS terrain stack warped levels=5 terrainUnit=0.5 step=2 nonempty physical coverage fixture: expected True
+PASS terrain stack warped levels=5 terrainUnit=0.5 step=2 procedural leftovers: expected 0
+PASS terrain stack warped levels=5 terrainUnit=0.5 step=2 planted missing physical triangle rejected: expected False
+PASS terrain stack warped levels=5 terrainUnit=0.5 step=2 planted doubled hidden/overlapping triangle range rejected: expected False
+PASS terrain stack warped levels=5 terrainUnit=0.5 step=2 planted procedural fallback rejected: expected False
+HOUSE-TERRAIN terrain stack warped levels=5 terrainUnit=0.5 step=2 actualAuthoredDispatches=12 procedural=0 expectedExposedRectangles=4
+PASS terrain stack warped levels=5 terrainUnit=0.5 step=3 exposed world union area, orientation, normals; no hidden or doubled house face: expected True
+PASS terrain stack warped levels=5 terrainUnit=0.5 step=3 nonempty physical coverage fixture: expected True
+PASS terrain stack warped levels=5 terrainUnit=0.5 step=3 procedural leftovers: expected 0
+PASS terrain stack warped levels=5 terrainUnit=0.5 step=3 planted missing physical triangle rejected: expected False
+PASS terrain stack warped levels=5 terrainUnit=0.5 step=3 planted doubled hidden/overlapping triangle range rejected: expected False
+PASS terrain stack warped levels=5 terrainUnit=0.5 step=3 planted procedural fallback rejected: expected False
+HOUSE-TERRAIN terrain stack warped levels=5 terrainUnit=0.5 step=3 actualAuthoredDispatches=20 procedural=0 expectedExposedRectangles=4
+RESULT FAIL 2

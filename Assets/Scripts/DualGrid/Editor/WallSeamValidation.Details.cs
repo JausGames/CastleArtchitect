@@ -214,7 +214,7 @@ namespace CastleArchitect.DualGrid.Editor
             File.WriteAllLines(folder + "/" + ReferenceOnName, ReferenceLines(AssetDatabase.LoadAssetAtPath<DualWallModuleSet>(SetPath)));
         }
 
-        private static void CompareReference(string label, string file, DualWallModuleSet set, Func<string, bool> compared)
+        private static void CompareReference(string label, string file, DualWallModuleSet set, Func<string, bool> compared, Func<string, bool> changedFamily = null)
         {
             string[] dumped = File.ReadAllLines(Folder + "/" + file);
             // Layouts added after the dump was made have no reference.
@@ -224,6 +224,25 @@ namespace CastleArchitect.DualGrid.Editor
             List<string> now = drawn.Where(line => known.Contains(SampleOf(line)) && compared(line)).ToList();
             Log.AppendLine("INFO layouts newer than the dump, not compared: " + string.Join(", ", drawn.Select(SampleOf).Distinct().Where(name => !known.Contains(name))));
             List<string> different = now.Except(reference).Concat(reference.Except(now)).ToList();
+            if (changedFamily != null)
+            {
+                // Preserve an audit of every changed historical line before applying the topology-derived scope filter.
+                // A changed hash never determines the exemption: the castle's House addresses do.
+                var acknowledged = different.Where(changedFamily).ToList();
+                Log.AppendLine($"INFO historical house audit: {different.Count} differing lines before house filter; " +
+                    $"{acknowledged.Count} touch a house or its vertical selector dependency; {different.Count - acknowledged.Count} outside house influence");
+                foreach (string line in acknowledged) Log.AppendLine("  house change " + (now.Contains(line) ? "current: " : "reference: ") + line);
+                reference = reference.Where(line => !changedFamily(line)).ToList();
+                now = now.Where(line => !changedFamily(line)).ToList();
+                different = now.Except(reference).Concat(reference.Except(now)).ToList();
+                if (now.Count > 0)
+                {
+                    // A fault planted on a retained key must still be compared, including its mesh hash.
+                    string planted = now[0] + " PLANTED-HASH-FAULT";
+                    Check("AC-7 historical house filter retains an unrelated planted hash fault", true,
+                        compared(planted) && !changedFamily(planted) && !reference.Contains(planted));
+                }
+            }
             foreach (string line in different.Take(4)) Log.AppendLine("  differs: " + line);
             string Count(string kind) => reference.Count(line => line.Contains(" " + kind + " ")) + " " + kind;
             Check($"AC-7 {label} equal the dump of c4f2b1b ({Count("cell")}, {Count("crenels")}, {Count("doors")}, {Count("stone")}, {Count("flare")} meshes)",
@@ -251,10 +270,22 @@ namespace CastleArchitect.DualGrid.Editor
                             foreach (int next in sample.Castle.Topology.GetVertexNeighbors(point))
                                 atGates.Add($"{sample.Name} crenels {next} ");
                         }
+            // Story 047 changes only cells containing a House quarter, or the cells directly above/below it whose
+            // wall-piece selector reads that House as a vertical neighbour. No decorative/access key is exempted.
+            // Keep the historical hashes intact; the story-047 exact 3476f0f OFF / ON-AWAY dump covers its newer baseline.
+            var atHouses = new HashSet<string>();
+            if (set.Houses != null)
+                foreach (Sample sample in ReferenceSamples())
+                    foreach (var block in sample.Castle.Blocks)
+                        if (sample.Castle.Classify(block.Key) == CellShape.House)
+                            foreach (int quad in sample.Castle.Topology.GetVertexQuads(block.Key.VertexIndex))
+                                for (int level = Math.Max(0, block.Key.Level - 1); level <= block.Key.Level + 1; level++)
+                                    atHouses.Add($"{sample.Name} cell {new DualCellAddress(quad, level)} ");
+            bool AtHouse(string line) => line.Contains(" cell ") && atHouses.Contains(line.Substring(0, line.IndexOf(" v=", StringComparison.Ordinal) + 1));
             bool AtTower(string line) => atTowers.Contains(line.Substring(0, line.IndexOf(line.Contains(" cell ") ? " v=" : " t=", StringComparison.Ordinal) + 1));
             bool AtGate(string line) => atGates.Contains(line.Substring(0, line.IndexOf(line.Contains(" cell ") ? " v=" : " t=", StringComparison.Ordinal) + 1));
-            CompareReference($"authored walls on: cells away from towers/gates, crenels, stairs and flares ({atTowers.Count} tower keys, {atGates.Count} gate keys left out)",
-                ReferenceOnName, set, line => !AtTower(line) && !AtGate(line));
+            CompareReference($"authored walls on: cells away from towers/gates/houses, unchanged crenels, stairs and flares ({atTowers.Count} tower keys, {atGates.Count} gate keys, {atHouses.Count} house dependency keys left out)",
+                ReferenceOnName, set, line => !AtTower(line) && !AtGate(line), AtHouse);
         }
 
         // ---- AC-9: live updates of details and flares ----

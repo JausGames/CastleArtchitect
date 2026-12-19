@@ -121,6 +121,11 @@ namespace CastleArchitect.DualGrid
         [Tooltip("Authored gatehouse stone (story 046). Empty, or with authored walls off, gatehouses are drawn procedurally.")]
         [SerializeField] private DualGatePieceSet _gates;
 
+        [SerializeField] private DualHousePieceSet _houses;
+
+        /// <summary>The plaster kit; absent with authored walls off or an incomplete kit.</summary>
+        public DualHousePieceSet Houses => _useAuthoredWall && _houses != null && _houses.IsUsable ? _houses : null;
+
         private Dictionary<int, Mesh> _meshes;
         private Dictionary<int, WallModule> _cache;
         private int _complete; // 0 not computed, 1 complete, 2 incomplete

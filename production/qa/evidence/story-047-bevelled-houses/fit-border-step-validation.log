@@ -1,0 +1,603 @@
+PASS house kit usable for side reuse: expected True
+PASS house fit regular levels=2 step=-2 level=0 actual sheet area, endpoints, heights, winding and coverage: expected True
+PASS house fit regular levels=2 step=-2 level=0 actual emitted procedural house faces: expected 0
+HOUSE-FACES house fit regular levels=2 step=-2 level=0 authoredDispatches=12 proceduralDispatches=0 triangles=216
+PASS house fit regular levels=2 step=-2 level=0 planted procedural fallback rejected: expected False
+PASS house fit regular levels=2 step=-2 level=0 planted missing triangle rejected: expected False
+PASS house fit regular levels=2 step=-2 level=0 planted degenerate triangle rejected: expected False
+PASS house fit regular levels=2 step=-2 level=1 actual sheet area, endpoints, heights, winding and coverage: expected True
+PASS house fit regular levels=2 step=-2 level=1 actual emitted procedural house faces: expected 0
+HOUSE-FACES house fit regular levels=2 step=-2 level=1 authoredDispatches=12 proceduralDispatches=0 triangles=216
+PASS house fit regular levels=2 step=-2 level=1 planted procedural fallback rejected: expected False
+PASS house fit regular levels=2 step=-2 level=1 planted missing triangle rejected: expected False
+PASS house fit regular levels=2 step=-2 level=1 planted degenerate triangle rejected: expected False
+PASS house fit regular levels=2 step=-1 level=0 actual sheet area, endpoints, heights, winding and coverage: expected True
+PASS house fit regular levels=2 step=-1 level=0 actual emitted procedural house faces: expected 0
+HOUSE-FACES house fit regular levels=2 step=-1 level=0 authoredDispatches=12 proceduralDispatches=0 triangles=216
+PASS house fit regular levels=2 step=-1 level=0 planted procedural fallback rejected: expected False
+PASS house fit regular levels=2 step=-1 level=0 planted missing triangle rejected: expected False
+PASS house fit regular levels=2 step=-1 level=0 planted degenerate triangle rejected: expected False
+PASS house fit regular levels=2 step=-1 level=1 actual sheet area, endpoints, heights, winding and coverage: expected True
+PASS house fit regular levels=2 step=-1 level=1 actual emitted procedural house faces: expected 0
+HOUSE-FACES house fit regular levels=2 step=-1 level=1 authoredDispatches=12 proceduralDispatches=0 triangles=216
+PASS house fit regular levels=2 step=-1 level=1 planted procedural fallback rejected: expected False
+PASS house fit regular levels=2 step=-1 level=1 planted missing triangle rejected: expected False
+PASS house fit regular levels=2 step=-1 level=1 planted degenerate triangle rejected: expected False
+PASS house fit regular levels=2 step=0 level=0 actual sheet area, endpoints, heights, winding and coverage: expected True
+PASS house fit regular levels=2 step=0 level=0 actual emitted procedural house faces: expected 0
+HOUSE-FACES house fit regular levels=2 step=0 level=0 authoredDispatches=8 proceduralDispatches=0 triangles=144
+PASS house fit regular levels=2 step=0 level=0 planted procedural fallback rejected: expected False
+PASS house fit regular levels=2 step=0 level=0 planted missing triangle rejected: expected False
+PASS house fit regular levels=2 step=0 level=0 planted degenerate triangle rejected: expected False
+PASS house fit regular levels=2 step=0 level=1 actual sheet area, endpoints, heights, winding and coverage: expected True
+PASS house fit regular levels=2 step=0 level=1 actual emitted procedural house faces: expected 0
+HOUSE-FACES house fit regular levels=2 step=0 level=1 authoredDispatches=8 proceduralDispatches=0 triangles=144
+PASS house fit regular levels=2 step=0 level=1 planted procedural fallback rejected: expected False
+PASS house fit regular levels=2 step=0 level=1 planted missing triangle rejected: expected False
+PASS house fit regular levels=2 step=0 level=1 planted degenerate triangle rejected: expected False
+PASS house fit regular levels=2 step=1 level=0 actual sheet area, endpoints, heights, winding and coverage: expected True
+PASS house fit regular levels=2 step=1 level=0 actual emitted procedural house faces: expected 0
+HOUSE-FACES house fit regular levels=2 step=1 level=0 authoredDispatches=12 proceduralDispatches=0 triangles=216
+PASS house fit regular levels=2 step=1 level=0 planted procedural fallback rejected: expected False
+PASS house fit regular levels=2 step=1 level=0 planted missing triangle rejected: expected False
+PASS house fit regular levels=2 step=1 level=0 planted degenerate triangle rejected: expected False
+PASS house fit regular levels=2 step=1 level=1 actual sheet area, endpoints, heights, winding and coverage: expected True
+PASS house fit regular levels=2 step=1 level=1 actual emitted procedural house faces: expected 0
+HOUSE-FACES house fit regular levels=2 step=1 level=1 authoredDispatches=12 proceduralDispatches=0 triangles=216
+PASS house fit regular levels=2 step=1 level=1 planted procedural fallback rejected: expected False
+PASS house fit regular levels=2 step=1 level=1 planted missing triangle rejected: expected False
+PASS house fit regular levels=2 step=1 level=1 planted degenerate triangle rejected: expected False
+PASS house fit regular levels=2 step=2 level=0 actual sheet area, endpoints, heights, winding and coverage: expected True
+PASS house fit regular levels=2 step=2 level=0 actual emitted procedural house faces: expected 0
+HOUSE-FACES house fit regular levels=2 step=2 level=0 authoredDispatches=12 proceduralDispatches=0 triangles=216
+PASS house fit regular levels=2 step=2 level=0 planted procedural fallback rejected: expected False
+PASS house fit regular levels=2 step=2 level=0 planted missing triangle rejected: expected False
+PASS house fit regular levels=2 step=2 level=0 planted degenerate triangle rejected: expected False
+PASS house fit regular levels=2 step=2 level=1 actual sheet area, endpoints, heights, winding and coverage: expected True
+PASS house fit regular levels=2 step=2 level=1 actual emitted procedural house faces: expected 0
+HOUSE-FACES house fit regular levels=2 step=2 level=1 authoredDispatches=12 proceduralDispatches=0 triangles=216
+PASS house fit regular levels=2 step=2 level=1 planted procedural fallback rejected: expected False
+PASS house fit regular levels=2 step=2 level=1 planted missing triangle rejected: expected False
+PASS house fit regular levels=2 step=2 level=1 planted degenerate triangle rejected: expected False
+PASS house fit regular levels=3 step=-2 level=0 actual sheet area, endpoints, heights, winding and coverage: expected True
+PASS house fit regular levels=3 step=-2 level=0 actual emitted procedural house faces: expected 0
+HOUSE-FACES house fit regular levels=3 step=-2 level=0 authoredDispatches=12 proceduralDispatches=0 triangles=216
+PASS house fit regular levels=3 step=-2 level=0 planted procedural fallback rejected: expected False
+PASS house fit regular levels=3 step=-2 level=0 planted missing triangle rejected: expected False
+PASS house fit regular levels=3 step=-2 level=0 planted degenerate triangle rejected: expected False
+PASS house fit regular levels=3 step=-2 level=1 actual sheet area, endpoints, heights, winding and coverage: expected True
+PASS house fit regular levels=3 step=-2 level=1 actual emitted procedural house faces: expected 0
+HOUSE-FACES house fit regular levels=3 step=-2 level=1 authoredDispatches=12 proceduralDispatches=0 triangles=216
+PASS house fit regular levels=3 step=-2 level=1 planted procedural fallback rejected: expected False
+PASS house fit regular levels=3 step=-2 level=1 planted missing triangle rejected: expected False
+PASS house fit regular levels=3 step=-2 level=1 planted degenerate triangle rejected: expected False
+PASS house fit regular levels=3 step=-2 level=2 actual sheet area, endpoints, heights, winding and coverage: expected True
+PASS house fit regular levels=3 step=-2 level=2 actual emitted procedural house faces: expected 0
+HOUSE-FACES house fit regular levels=3 step=-2 level=2 authoredDispatches=12 proceduralDispatches=0 triangles=216
+PASS house fit regular levels=3 step=-2 level=2 planted procedural fallback rejected: expected False
+PASS house fit regular levels=3 step=-2 level=2 planted missing triangle rejected: expected False
+PASS house fit regular levels=3 step=-2 level=2 planted degenerate triangle rejected: expected False
+PASS house fit regular levels=3 step=-1 level=0 actual sheet area, endpoints, heights, winding and coverage: expected True
+PASS house fit regular levels=3 step=-1 level=0 actual emitted procedural house faces: expected 0
+HOUSE-FACES house fit regular levels=3 step=-1 level=0 authoredDispatches=12 proceduralDispatches=0 triangles=216
+PASS house fit regular levels=3 step=-1 level=0 planted procedural fallback rejected: expected False
+PASS house fit regular levels=3 step=-1 level=0 planted missing triangle rejected: expected False
+PASS house fit regular levels=3 step=-1 level=0 planted degenerate triangle rejected: expected False
+PASS house fit regular levels=3 step=-1 level=1 actual sheet area, endpoints, heights, winding and coverage: expected True
+PASS house fit regular levels=3 step=-1 level=1 actual emitted procedural house faces: expected 0
+HOUSE-FACES house fit regular levels=3 step=-1 level=1 authoredDispatches=12 proceduralDispatches=0 triangles=216
+PASS house fit regular levels=3 step=-1 level=1 planted procedural fallback rejected: expected False
+PASS house fit regular levels=3 step=-1 level=1 planted missing triangle rejected: expected False
+PASS house fit regular levels=3 step=-1 level=1 planted degenerate triangle rejected: expected False
+PASS house fit regular levels=3 step=-1 level=2 actual sheet area, endpoints, heights, winding and coverage: expected True
+PASS house fit regular levels=3 step=-1 level=2 actual emitted procedural house faces: expected 0
+HOUSE-FACES house fit regular levels=3 step=-1 level=2 authoredDispatches=12 proceduralDispatches=0 triangles=216
+PASS house fit regular levels=3 step=-1 level=2 planted procedural fallback rejected: expected False
+PASS house fit regular levels=3 step=-1 level=2 planted missing triangle rejected: expected False
+PASS house fit regular levels=3 step=-1 level=2 planted degenerate triangle rejected: expected False
+PASS house fit regular levels=3 step=0 level=0 actual sheet area, endpoints, heights, winding and coverage: expected True
+PASS house fit regular levels=3 step=0 level=0 actual emitted procedural house faces: expected 0
+HOUSE-FACES house fit regular levels=3 step=0 level=0 authoredDispatches=8 proceduralDispatches=0 triangles=144
+PASS house fit regular levels=3 step=0 level=0 planted procedural fallback rejected: expected False
+PASS house fit regular levels=3 step=0 level=0 planted missing triangle rejected: expected False
+PASS house fit regular levels=3 step=0 level=0 planted degenerate triangle rejected: expected False
+PASS house fit regular levels=3 step=0 level=1 actual sheet area, endpoints, heights, winding and coverage: expected True
+PASS house fit regular levels=3 step=0 level=1 actual emitted procedural house faces: expected 0
+HOUSE-FACES house fit regular levels=3 step=0 level=1 authoredDispatches=8 proceduralDispatches=0 triangles=144
+PASS house fit regular levels=3 step=0 level=1 planted procedural fallback rejected: expected False
+PASS house fit regular levels=3 step=0 level=1 planted missing triangle rejected: expected False
+PASS house fit regular levels=3 step=0 level=1 planted degenerate triangle rejected: expected False
+PASS house fit regular levels=3 step=0 level=2 actual sheet area, endpoints, heights, winding and coverage: expected True
+PASS house fit regular levels=3 step=0 level=2 actual emitted procedural house faces: expected 0
+HOUSE-FACES house fit regular levels=3 step=0 level=2 authoredDispatches=8 proceduralDispatches=0 triangles=144
+PASS house fit regular levels=3 step=0 level=2 planted procedural fallback rejected: expected False
+PASS house fit regular levels=3 step=0 level=2 planted missing triangle rejected: expected False
+PASS house fit regular levels=3 step=0 level=2 planted degenerate triangle rejected: expected False
+PASS house fit regular levels=3 step=1 level=0 actual sheet area, endpoints, heights, winding and coverage: expected True
+PASS house fit regular levels=3 step=1 level=0 actual emitted procedural house faces: expected 0
+HOUSE-FACES house fit regular levels=3 step=1 level=0 authoredDispatches=12 proceduralDispatches=0 triangles=216
+PASS house fit regular levels=3 step=1 level=0 planted procedural fallback rejected: expected False
+PASS house fit regular levels=3 step=1 level=0 planted missing triangle rejected: expected False
+PASS house fit regular levels=3 step=1 level=0 planted degenerate triangle rejected: expected False
+PASS house fit regular levels=3 step=1 level=1 actual sheet area, endpoints, heights, winding and coverage: expected True
+PASS house fit regular levels=3 step=1 level=1 actual emitted procedural house faces: expected 0
+HOUSE-FACES house fit regular levels=3 step=1 level=1 authoredDispatches=12 proceduralDispatches=0 triangles=216
+PASS house fit regular levels=3 step=1 level=1 planted procedural fallback rejected: expected False
+PASS house fit regular levels=3 step=1 level=1 planted missing triangle rejected: expected False
+PASS house fit regular levels=3 step=1 level=1 planted degenerate triangle rejected: expected False
+PASS house fit regular levels=3 step=1 level=2 actual sheet area, endpoints, heights, winding and coverage: expected True
+PASS house fit regular levels=3 step=1 level=2 actual emitted procedural house faces: expected 0
+HOUSE-FACES house fit regular levels=3 step=1 level=2 authoredDispatches=12 proceduralDispatches=0 triangles=216
+PASS house fit regular levels=3 step=1 level=2 planted procedural fallback rejected: expected False
+PASS house fit regular levels=3 step=1 level=2 planted missing triangle rejected: expected False
+PASS house fit regular levels=3 step=1 level=2 planted degenerate triangle rejected: expected False
+PASS house fit regular levels=3 step=2 level=0 actual sheet area, endpoints, heights, winding and coverage: expected True
+PASS house fit regular levels=3 step=2 level=0 actual emitted procedural house faces: expected 0
+HOUSE-FACES house fit regular levels=3 step=2 level=0 authoredDispatches=12 proceduralDispatches=0 triangles=216
+PASS house fit regular levels=3 step=2 level=0 planted procedural fallback rejected: expected False
+PASS house fit regular levels=3 step=2 level=0 planted missing triangle rejected: expected False
+PASS house fit regular levels=3 step=2 level=0 planted degenerate triangle rejected: expected False
+PASS house fit regular levels=3 step=2 level=1 actual sheet area, endpoints, heights, winding and coverage: expected True
+PASS house fit regular levels=3 step=2 level=1 actual emitted procedural house faces: expected 0
+HOUSE-FACES house fit regular levels=3 step=2 level=1 authoredDispatches=12 proceduralDispatches=0 triangles=216
+PASS house fit regular levels=3 step=2 level=1 planted procedural fallback rejected: expected False
+PASS house fit regular levels=3 step=2 level=1 planted missing triangle rejected: expected False
+PASS house fit regular levels=3 step=2 level=1 planted degenerate triangle rejected: expected False
+PASS house fit regular levels=3 step=2 level=2 actual sheet area, endpoints, heights, winding and coverage: expected True
+PASS house fit regular levels=3 step=2 level=2 actual emitted procedural house faces: expected 0
+HOUSE-FACES house fit regular levels=3 step=2 level=2 authoredDispatches=12 proceduralDispatches=0 triangles=216
+PASS house fit regular levels=3 step=2 level=2 planted procedural fallback rejected: expected False
+PASS house fit regular levels=3 step=2 level=2 planted missing triangle rejected: expected False
+PASS house fit regular levels=3 step=2 level=2 planted degenerate triangle rejected: expected False
+PASS house fit regular levels=5 step=-2 level=0 actual sheet area, endpoints, heights, winding and coverage: expected True
+PASS house fit regular levels=5 step=-2 level=0 actual emitted procedural house faces: expected 0
+HOUSE-FACES house fit regular levels=5 step=-2 level=0 authoredDispatches=12 proceduralDispatches=0 triangles=216
+PASS house fit regular levels=5 step=-2 level=0 planted procedural fallback rejected: expected False
+PASS house fit regular levels=5 step=-2 level=0 planted missing triangle rejected: expected False
+PASS house fit regular levels=5 step=-2 level=0 planted degenerate triangle rejected: expected False
+PASS house fit regular levels=5 step=-2 level=1 actual sheet area, endpoints, heights, winding and coverage: expected True
+PASS house fit regular levels=5 step=-2 level=1 actual emitted procedural house faces: expected 0
+HOUSE-FACES house fit regular levels=5 step=-2 level=1 authoredDispatches=12 proceduralDispatches=0 triangles=216
+PASS house fit regular levels=5 step=-2 level=1 planted procedural fallback rejected: expected False
+PASS house fit regular levels=5 step=-2 level=1 planted missing triangle rejected: expected False
+PASS house fit regular levels=5 step=-2 level=1 planted degenerate triangle rejected: expected False
+PASS house fit regular levels=5 step=-2 level=2 actual sheet area, endpoints, heights, winding and coverage: expected True
+PASS house fit regular levels=5 step=-2 level=2 actual emitted procedural house faces: expected 0
+HOUSE-FACES house fit regular levels=5 step=-2 level=2 authoredDispatches=12 proceduralDispatches=0 triangles=216
+PASS house fit regular levels=5 step=-2 level=2 planted procedural fallback rejected: expected False
+PASS house fit regular levels=5 step=-2 level=2 planted missing triangle rejected: expected False
+PASS house fit regular levels=5 step=-2 level=2 planted degenerate triangle rejected: expected False
+PASS house fit regular levels=5 step=-2 level=3 actual sheet area, endpoints, heights, winding and coverage: expected True
+PASS house fit regular levels=5 step=-2 level=3 actual emitted procedural house faces: expected 0
+HOUSE-FACES house fit regular levels=5 step=-2 level=3 authoredDispatches=12 proceduralDispatches=0 triangles=216
+PASS house fit regular levels=5 step=-2 level=3 planted procedural fallback rejected: expected False
+PASS house fit regular levels=5 step=-2 level=3 planted missing triangle rejected: expected False
+PASS house fit regular levels=5 step=-2 level=3 planted degenerate triangle rejected: expected False
+PASS house fit regular levels=5 step=-2 level=4 actual sheet area, endpoints, heights, winding and coverage: expected True
+PASS house fit regular levels=5 step=-2 level=4 actual emitted procedural house faces: expected 0
+HOUSE-FACES house fit regular levels=5 step=-2 level=4 authoredDispatches=12 proceduralDispatches=0 triangles=216
+PASS house fit regular levels=5 step=-2 level=4 planted procedural fallback rejected: expected False
+PASS house fit regular levels=5 step=-2 level=4 planted missing triangle rejected: expected False
+PASS house fit regular levels=5 step=-2 level=4 planted degenerate triangle rejected: expected False
+PASS house fit regular levels=5 step=-1 level=0 actual sheet area, endpoints, heights, winding and coverage: expected True
+PASS house fit regular levels=5 step=-1 level=0 actual emitted procedural house faces: expected 0
+HOUSE-FACES house fit regular levels=5 step=-1 level=0 authoredDispatches=12 proceduralDispatches=0 triangles=216
+PASS house fit regular levels=5 step=-1 level=0 planted procedural fallback rejected: expected False
+PASS house fit regular levels=5 step=-1 level=0 planted missing triangle rejected: expected False
+PASS house fit regular levels=5 step=-1 level=0 planted degenerate triangle rejected: expected False
+PASS house fit regular levels=5 step=-1 level=1 actual sheet area, endpoints, heights, winding and coverage: expected True
+PASS house fit regular levels=5 step=-1 level=1 actual emitted procedural house faces: expected 0
+HOUSE-FACES house fit regular levels=5 step=-1 level=1 authoredDispatches=12 proceduralDispatches=0 triangles=216
+PASS house fit regular levels=5 step=-1 level=1 planted procedural fallback rejected: expected False
+PASS house fit regular levels=5 step=-1 level=1 planted missing triangle rejected: expected False
+PASS house fit regular levels=5 step=-1 level=1 planted degenerate triangle rejected: expected False
+PASS house fit regular levels=5 step=-1 level=2 actual sheet area, endpoints, heights, winding and coverage: expected True
+PASS house fit regular levels=5 step=-1 level=2 actual emitted procedural house faces: expected 0
+HOUSE-FACES house fit regular levels=5 step=-1 level=2 authoredDispatches=12 proceduralDispatches=0 triangles=216
+PASS house fit regular levels=5 step=-1 level=2 planted procedural fallback rejected: expected False
+PASS house fit regular levels=5 step=-1 level=2 planted missing triangle rejected: expected False
+PASS house fit regular levels=5 step=-1 level=2 planted degenerate triangle rejected: expected False
+PASS house fit regular levels=5 step=-1 level=3 actual sheet area, endpoints, heights, winding and coverage: expected True
+PASS house fit regular levels=5 step=-1 level=3 actual emitted procedural house faces: expected 0
+HOUSE-FACES house fit regular levels=5 step=-1 level=3 authoredDispatches=12 proceduralDispatches=0 triangles=216
+PASS house fit regular levels=5 step=-1 level=3 planted procedural fallback rejected: expected False
+PASS house fit regular levels=5 step=-1 level=3 planted missing triangle rejected: expected False
+PASS house fit regular levels=5 step=-1 level=3 planted degenerate triangle rejected: expected False
+PASS house fit regular levels=5 step=-1 level=4 actual sheet area, endpoints, heights, winding and coverage: expected True
+PASS house fit regular levels=5 step=-1 level=4 actual emitted procedural house faces: expected 0
+HOUSE-FACES house fit regular levels=5 step=-1 level=4 authoredDispatches=12 proceduralDispatches=0 triangles=216
+PASS house fit regular levels=5 step=-1 level=4 planted procedural fallback rejected: expected False
+PASS house fit regular levels=5 step=-1 level=4 planted missing triangle rejected: expected False
+PASS house fit regular levels=5 step=-1 level=4 planted degenerate triangle rejected: expected False
+PASS house fit regular levels=5 step=0 level=0 actual sheet area, endpoints, heights, winding and coverage: expected True
+PASS house fit regular levels=5 step=0 level=0 actual emitted procedural house faces: expected 0
+HOUSE-FACES house fit regular levels=5 step=0 level=0 authoredDispatches=8 proceduralDispatches=0 triangles=144
+PASS house fit regular levels=5 step=0 level=0 planted procedural fallback rejected: expected False
+PASS house fit regular levels=5 step=0 level=0 planted missing triangle rejected: expected False
+PASS house fit regular levels=5 step=0 level=0 planted degenerate triangle rejected: expected False
+PASS house fit regular levels=5 step=0 level=1 actual sheet area, endpoints, heights, winding and coverage: expected True
+PASS house fit regular levels=5 step=0 level=1 actual emitted procedural house faces: expected 0
+HOUSE-FACES house fit regular levels=5 step=0 level=1 authoredDispatches=8 proceduralDispatches=0 triangles=144
+PASS house fit regular levels=5 step=0 level=1 planted procedural fallback rejected: expected False
+PASS house fit regular levels=5 step=0 level=1 planted missing triangle rejected: expected False
+PASS house fit regular levels=5 step=0 level=1 planted degenerate triangle rejected: expected False
+PASS house fit regular levels=5 step=0 level=2 actual sheet area, endpoints, heights, winding and coverage: expected True
+PASS house fit regular levels=5 step=0 level=2 actual emitted procedural house faces: expected 0
+HOUSE-FACES house fit regular levels=5 step=0 level=2 authoredDispatches=8 proceduralDispatches=0 triangles=144
+PASS house fit regular levels=5 step=0 level=2 planted procedural fallback rejected: expected False
+PASS house fit regular levels=5 step=0 level=2 planted missing triangle rejected: expected False
+PASS house fit regular levels=5 step=0 level=2 planted degenerate triangle rejected: expected False
+PASS house fit regular levels=5 step=0 level=3 actual sheet area, endpoints, heights, winding and coverage: expected True
+PASS house fit regular levels=5 step=0 level=3 actual emitted procedural house faces: expected 0
+HOUSE-FACES house fit regular levels=5 step=0 level=3 authoredDispatches=8 proceduralDispatches=0 triangles=144
+PASS house fit regular levels=5 step=0 level=3 planted procedural fallback rejected: expected False
+PASS house fit regular levels=5 step=0 level=3 planted missing triangle rejected: expected False
+PASS house fit regular levels=5 step=0 level=3 planted degenerate triangle rejected: expected False
+PASS house fit regular levels=5 step=0 level=4 actual sheet area, endpoints, heights, winding and coverage: expected True
+PASS house fit regular levels=5 step=0 level=4 actual emitted procedural house faces: expected 0
+HOUSE-FACES house fit regular levels=5 step=0 level=4 authoredDispatches=8 proceduralDispatches=0 triangles=144
+PASS house fit regular levels=5 step=0 level=4 planted procedural fallback rejected: expected False
+PASS house fit regular levels=5 step=0 level=4 planted missing triangle rejected: expected False
+PASS house fit regular levels=5 step=0 level=4 planted degenerate triangle rejected: expected False
+PASS house fit regular levels=5 step=1 level=0 actual sheet area, endpoints, heights, winding and coverage: expected True
+PASS house fit regular levels=5 step=1 level=0 actual emitted procedural house faces: expected 0
+HOUSE-FACES house fit regular levels=5 step=1 level=0 authoredDispatches=12 proceduralDispatches=0 triangles=216
+PASS house fit regular levels=5 step=1 level=0 planted procedural fallback rejected: expected False
+PASS house fit regular levels=5 step=1 level=0 planted missing triangle rejected: expected False
+PASS house fit regular levels=5 step=1 level=0 planted degenerate triangle rejected: expected False
+PASS house fit regular levels=5 step=1 level=1 actual sheet area, endpoints, heights, winding and coverage: expected True
+PASS house fit regular levels=5 step=1 level=1 actual emitted procedural house faces: expected 0
+HOUSE-FACES house fit regular levels=5 step=1 level=1 authoredDispatches=12 proceduralDispatches=0 triangles=216
+PASS house fit regular levels=5 step=1 level=1 planted procedural fallback rejected: expected False
+PASS house fit regular levels=5 step=1 level=1 planted missing triangle rejected: expected False
+PASS house fit regular levels=5 step=1 level=1 planted degenerate triangle rejected: expected False
+PASS house fit regular levels=5 step=1 level=2 actual sheet area, endpoints, heights, winding and coverage: expected True
+PASS house fit regular levels=5 step=1 level=2 actual emitted procedural house faces: expected 0
+HOUSE-FACES house fit regular levels=5 step=1 level=2 authoredDispatches=12 proceduralDispatches=0 triangles=216
+PASS house fit regular levels=5 step=1 level=2 planted procedural fallback rejected: expected False
+PASS house fit regular levels=5 step=1 level=2 planted missing triangle rejected: expected False
+PASS house fit regular levels=5 step=1 level=2 planted degenerate triangle rejected: expected False
+PASS house fit regular levels=5 step=1 level=3 actual sheet area, endpoints, heights, winding and coverage: expected True
+PASS house fit regular levels=5 step=1 level=3 actual emitted procedural house faces: expected 0
+HOUSE-FACES house fit regular levels=5 step=1 level=3 authoredDispatches=12 proceduralDispatches=0 triangles=216
+PASS house fit regular levels=5 step=1 level=3 planted procedural fallback rejected: expected False
+PASS house fit regular levels=5 step=1 level=3 planted missing triangle rejected: expected False
+PASS house fit regular levels=5 step=1 level=3 planted degenerate triangle rejected: expected False
+PASS house fit regular levels=5 step=1 level=4 actual sheet area, endpoints, heights, winding and coverage: expected True
+PASS house fit regular levels=5 step=1 level=4 actual emitted procedural house faces: expected 0
+HOUSE-FACES house fit regular levels=5 step=1 level=4 authoredDispatches=12 proceduralDispatches=0 triangles=216
+PASS house fit regular levels=5 step=1 level=4 planted procedural fallback rejected: expected False
+PASS house fit regular levels=5 step=1 level=4 planted missing triangle rejected: expected False
+PASS house fit regular levels=5 step=1 level=4 planted degenerate triangle rejected: expected False
+PASS house fit regular levels=5 step=2 level=0 actual sheet area, endpoints, heights, winding and coverage: expected True
+PASS house fit regular levels=5 step=2 level=0 actual emitted procedural house faces: expected 0
+HOUSE-FACES house fit regular levels=5 step=2 level=0 authoredDispatches=12 proceduralDispatches=0 triangles=216
+PASS house fit regular levels=5 step=2 level=0 planted procedural fallback rejected: expected False
+PASS house fit regular levels=5 step=2 level=0 planted missing triangle rejected: expected False
+PASS house fit regular levels=5 step=2 level=0 planted degenerate triangle rejected: expected False
+PASS house fit regular levels=5 step=2 level=1 actual sheet area, endpoints, heights, winding and coverage: expected True
+PASS house fit regular levels=5 step=2 level=1 actual emitted procedural house faces: expected 0
+HOUSE-FACES house fit regular levels=5 step=2 level=1 authoredDispatches=12 proceduralDispatches=0 triangles=216
+PASS house fit regular levels=5 step=2 level=1 planted procedural fallback rejected: expected False
+PASS house fit regular levels=5 step=2 level=1 planted missing triangle rejected: expected False
+PASS house fit regular levels=5 step=2 level=1 planted degenerate triangle rejected: expected False
+PASS house fit regular levels=5 step=2 level=2 actual sheet area, endpoints, heights, winding and coverage: expected True
+PASS house fit regular levels=5 step=2 level=2 actual emitted procedural house faces: expected 0
+HOUSE-FACES house fit regular levels=5 step=2 level=2 authoredDispatches=12 proceduralDispatches=0 triangles=216
+PASS house fit regular levels=5 step=2 level=2 planted procedural fallback rejected: expected False
+PASS house fit regular levels=5 step=2 level=2 planted missing triangle rejected: expected False
+PASS house fit regular levels=5 step=2 level=2 planted degenerate triangle rejected: expected False
+PASS house fit regular levels=5 step=2 level=3 actual sheet area, endpoints, heights, winding and coverage: expected True
+PASS house fit regular levels=5 step=2 level=3 actual emitted procedural house faces: expected 0
+HOUSE-FACES house fit regular levels=5 step=2 level=3 authoredDispatches=12 proceduralDispatches=0 triangles=216
+PASS house fit regular levels=5 step=2 level=3 planted procedural fallback rejected: expected False
+PASS house fit regular levels=5 step=2 level=3 planted missing triangle rejected: expected False
+PASS house fit regular levels=5 step=2 level=3 planted degenerate triangle rejected: expected False
+PASS house fit regular levels=5 step=2 level=4 actual sheet area, endpoints, heights, winding and coverage: expected True
+PASS house fit regular levels=5 step=2 level=4 actual emitted procedural house faces: expected 0
+HOUSE-FACES house fit regular levels=5 step=2 level=4 authoredDispatches=12 proceduralDispatches=0 triangles=216
+PASS house fit regular levels=5 step=2 level=4 planted procedural fallback rejected: expected False
+PASS house fit regular levels=5 step=2 level=4 planted missing triangle rejected: expected False
+PASS house fit regular levels=5 step=2 level=4 planted degenerate triangle rejected: expected False
+PASS house fit warped levels=2 step=-2 level=0 actual sheet area, endpoints, heights, winding and coverage: expected True
+PASS house fit warped levels=2 step=-2 level=0 actual emitted procedural house faces: expected 0
+HOUSE-FACES house fit warped levels=2 step=-2 level=0 authoredDispatches=12 proceduralDispatches=0 triangles=216
+PASS house fit warped levels=2 step=-2 level=0 planted procedural fallback rejected: expected False
+PASS house fit warped levels=2 step=-2 level=0 planted missing triangle rejected: expected False
+PASS house fit warped levels=2 step=-2 level=0 planted degenerate triangle rejected: expected False
+PASS house fit warped levels=2 step=-2 level=1 actual sheet area, endpoints, heights, winding and coverage: expected True
+PASS house fit warped levels=2 step=-2 level=1 actual emitted procedural house faces: expected 0
+HOUSE-FACES house fit warped levels=2 step=-2 level=1 authoredDispatches=12 proceduralDispatches=0 triangles=216
+PASS house fit warped levels=2 step=-2 level=1 planted procedural fallback rejected: expected False
+PASS house fit warped levels=2 step=-2 level=1 planted missing triangle rejected: expected False
+PASS house fit warped levels=2 step=-2 level=1 planted degenerate triangle rejected: expected False
+PASS house fit warped levels=2 step=-1 level=0 actual sheet area, endpoints, heights, winding and coverage: expected True
+PASS house fit warped levels=2 step=-1 level=0 actual emitted procedural house faces: expected 0
+HOUSE-FACES house fit warped levels=2 step=-1 level=0 authoredDispatches=12 proceduralDispatches=0 triangles=216
+PASS house fit warped levels=2 step=-1 level=0 planted procedural fallback rejected: expected False
+PASS house fit warped levels=2 step=-1 level=0 planted missing triangle rejected: expected False
+PASS house fit warped levels=2 step=-1 level=0 planted degenerate triangle rejected: expected False
+PASS house fit warped levels=2 step=-1 level=1 actual sheet area, endpoints, heights, winding and coverage: expected True
+PASS house fit warped levels=2 step=-1 level=1 actual emitted procedural house faces: expected 0
+HOUSE-FACES house fit warped levels=2 step=-1 level=1 authoredDispatches=12 proceduralDispatches=0 triangles=216
+PASS house fit warped levels=2 step=-1 level=1 planted procedural fallback rejected: expected False
+PASS house fit warped levels=2 step=-1 level=1 planted missing triangle rejected: expected False
+PASS house fit warped levels=2 step=-1 level=1 planted degenerate triangle rejected: expected False
+PASS house fit warped levels=2 step=0 level=0 actual sheet area, endpoints, heights, winding and coverage: expected True
+PASS house fit warped levels=2 step=0 level=0 actual emitted procedural house faces: expected 0
+HOUSE-FACES house fit warped levels=2 step=0 level=0 authoredDispatches=8 proceduralDispatches=0 triangles=144
+PASS house fit warped levels=2 step=0 level=0 planted procedural fallback rejected: expected False
+PASS house fit warped levels=2 step=0 level=0 planted missing triangle rejected: expected False
+PASS house fit warped levels=2 step=0 level=0 planted degenerate triangle rejected: expected False
+PASS house fit warped levels=2 step=0 level=1 actual sheet area, endpoints, heights, winding and coverage: expected True
+PASS house fit warped levels=2 step=0 level=1 actual emitted procedural house faces: expected 0
+HOUSE-FACES house fit warped levels=2 step=0 level=1 authoredDispatches=8 proceduralDispatches=0 triangles=144
+PASS house fit warped levels=2 step=0 level=1 planted procedural fallback rejected: expected False
+PASS house fit warped levels=2 step=0 level=1 planted missing triangle rejected: expected False
+PASS house fit warped levels=2 step=0 level=1 planted degenerate triangle rejected: expected False
+PASS house fit warped levels=2 step=1 level=0 actual sheet area, endpoints, heights, winding and coverage: expected True
+PASS house fit warped levels=2 step=1 level=0 actual emitted procedural house faces: expected 0
+HOUSE-FACES house fit warped levels=2 step=1 level=0 authoredDispatches=12 proceduralDispatches=0 triangles=216
+PASS house fit warped levels=2 step=1 level=0 planted procedural fallback rejected: expected False
+PASS house fit warped levels=2 step=1 level=0 planted missing triangle rejected: expected False
+PASS house fit warped levels=2 step=1 level=0 planted degenerate triangle rejected: expected False
+PASS house fit warped levels=2 step=1 level=1 actual sheet area, endpoints, heights, winding and coverage: expected True
+PASS house fit warped levels=2 step=1 level=1 actual emitted procedural house faces: expected 0
+HOUSE-FACES house fit warped levels=2 step=1 level=1 authoredDispatches=12 proceduralDispatches=0 triangles=216
+PASS house fit warped levels=2 step=1 level=1 planted procedural fallback rejected: expected False
+PASS house fit warped levels=2 step=1 level=1 planted missing triangle rejected: expected False
+PASS house fit warped levels=2 step=1 level=1 planted degenerate triangle rejected: expected False
+PASS house fit warped levels=2 step=2 level=0 actual sheet area, endpoints, heights, winding and coverage: expected True
+PASS house fit warped levels=2 step=2 level=0 actual emitted procedural house faces: expected 0
+HOUSE-FACES house fit warped levels=2 step=2 level=0 authoredDispatches=12 proceduralDispatches=0 triangles=216
+PASS house fit warped levels=2 step=2 level=0 planted procedural fallback rejected: expected False
+PASS house fit warped levels=2 step=2 level=0 planted missing triangle rejected: expected False
+PASS house fit warped levels=2 step=2 level=0 planted degenerate triangle rejected: expected False
+PASS house fit warped levels=2 step=2 level=1 actual sheet area, endpoints, heights, winding and coverage: expected True
+PASS house fit warped levels=2 step=2 level=1 actual emitted procedural house faces: expected 0
+HOUSE-FACES house fit warped levels=2 step=2 level=1 authoredDispatches=12 proceduralDispatches=0 triangles=216
+PASS house fit warped levels=2 step=2 level=1 planted procedural fallback rejected: expected False
+PASS house fit warped levels=2 step=2 level=1 planted missing triangle rejected: expected False
+PASS house fit warped levels=2 step=2 level=1 planted degenerate triangle rejected: expected False
+PASS house fit warped levels=3 step=-2 level=0 actual sheet area, endpoints, heights, winding and coverage: expected True
+PASS house fit warped levels=3 step=-2 level=0 actual emitted procedural house faces: expected 0
+HOUSE-FACES house fit warped levels=3 step=-2 level=0 authoredDispatches=12 proceduralDispatches=0 triangles=216
+PASS house fit warped levels=3 step=-2 level=0 planted procedural fallback rejected: expected False
+PASS house fit warped levels=3 step=-2 level=0 planted missing triangle rejected: expected False
+PASS house fit warped levels=3 step=-2 level=0 planted degenerate triangle rejected: expected False
+PASS house fit warped levels=3 step=-2 level=1 actual sheet area, endpoints, heights, winding and coverage: expected True
+PASS house fit warped levels=3 step=-2 level=1 actual emitted procedural house faces: expected 0
+HOUSE-FACES house fit warped levels=3 step=-2 level=1 authoredDispatches=12 proceduralDispatches=0 triangles=216
+PASS house fit warped levels=3 step=-2 level=1 planted procedural fallback rejected: expected False
+PASS house fit warped levels=3 step=-2 level=1 planted missing triangle rejected: expected False
+PASS house fit warped levels=3 step=-2 level=1 planted degenerate triangle rejected: expected False
+PASS house fit warped levels=3 step=-2 level=2 actual sheet area, endpoints, heights, winding and coverage: expected True
+PASS house fit warped levels=3 step=-2 level=2 actual emitted procedural house faces: expected 0
+HOUSE-FACES house fit warped levels=3 step=-2 level=2 authoredDispatches=12 proceduralDispatches=0 triangles=216
+PASS house fit warped levels=3 step=-2 level=2 planted procedural fallback rejected: expected False
+PASS house fit warped levels=3 step=-2 level=2 planted missing triangle rejected: expected False
+PASS house fit warped levels=3 step=-2 level=2 planted degenerate triangle rejected: expected False
+PASS house fit warped levels=3 step=-1 level=0 actual sheet area, endpoints, heights, winding and coverage: expected True
+PASS house fit warped levels=3 step=-1 level=0 actual emitted procedural house faces: expected 0
+HOUSE-FACES house fit warped levels=3 step=-1 level=0 authoredDispatches=12 proceduralDispatches=0 triangles=216
+PASS house fit warped levels=3 step=-1 level=0 planted procedural fallback rejected: expected False
+PASS house fit warped levels=3 step=-1 level=0 planted missing triangle rejected: expected False
+PASS house fit warped levels=3 step=-1 level=0 planted degenerate triangle rejected: expected False
+PASS house fit warped levels=3 step=-1 level=1 actual sheet area, endpoints, heights, winding and coverage: expected True
+PASS house fit warped levels=3 step=-1 level=1 actual emitted procedural house faces: expected 0
+HOUSE-FACES house fit warped levels=3 step=-1 level=1 authoredDispatches=12 proceduralDispatches=0 triangles=216
+PASS house fit warped levels=3 step=-1 level=1 planted procedural fallback rejected: expected False
+PASS house fit warped levels=3 step=-1 level=1 planted missing triangle rejected: expected False
+PASS house fit warped levels=3 step=-1 level=1 planted degenerate triangle rejected: expected False
+PASS house fit warped levels=3 step=-1 level=2 actual sheet area, endpoints, heights, winding and coverage: expected True
+PASS house fit warped levels=3 step=-1 level=2 actual emitted procedural house faces: expected 0
+HOUSE-FACES house fit warped levels=3 step=-1 level=2 authoredDispatches=12 proceduralDispatches=0 triangles=216
+PASS house fit warped levels=3 step=-1 level=2 planted procedural fallback rejected: expected False
+PASS house fit warped levels=3 step=-1 level=2 planted missing triangle rejected: expected False
+PASS house fit warped levels=3 step=-1 level=2 planted degenerate triangle rejected: expected False
+PASS house fit warped levels=3 step=0 level=0 actual sheet area, endpoints, heights, winding and coverage: expected True
+PASS house fit warped levels=3 step=0 level=0 actual emitted procedural house faces: expected 0
+HOUSE-FACES house fit warped levels=3 step=0 level=0 authoredDispatches=8 proceduralDispatches=0 triangles=144
+PASS house fit warped levels=3 step=0 level=0 planted procedural fallback rejected: expected False
+PASS house fit warped levels=3 step=0 level=0 planted missing triangle rejected: expected False
+PASS house fit warped levels=3 step=0 level=0 planted degenerate triangle rejected: expected False
+PASS house fit warped levels=3 step=0 level=1 actual sheet area, endpoints, heights, winding and coverage: expected True
+PASS house fit warped levels=3 step=0 level=1 actual emitted procedural house faces: expected 0
+HOUSE-FACES house fit warped levels=3 step=0 level=1 authoredDispatches=8 proceduralDispatches=0 triangles=144
+PASS house fit warped levels=3 step=0 level=1 planted procedural fallback rejected: expected False
+PASS house fit warped levels=3 step=0 level=1 planted missing triangle rejected: expected False
+PASS house fit warped levels=3 step=0 level=1 planted degenerate triangle rejected: expected False
+PASS house fit warped levels=3 step=0 level=2 actual sheet area, endpoints, heights, winding and coverage: expected True
+PASS house fit warped levels=3 step=0 level=2 actual emitted procedural house faces: expected 0
+HOUSE-FACES house fit warped levels=3 step=0 level=2 authoredDispatches=8 proceduralDispatches=0 triangles=144
+PASS house fit warped levels=3 step=0 level=2 planted procedural fallback rejected: expected False
+PASS house fit warped levels=3 step=0 level=2 planted missing triangle rejected: expected False
+PASS house fit warped levels=3 step=0 level=2 planted degenerate triangle rejected: expected False
+PASS house fit warped levels=3 step=1 level=0 actual sheet area, endpoints, heights, winding and coverage: expected True
+PASS house fit warped levels=3 step=1 level=0 actual emitted procedural house faces: expected 0
+HOUSE-FACES house fit warped levels=3 step=1 level=0 authoredDispatches=12 proceduralDispatches=0 triangles=216
+PASS house fit warped levels=3 step=1 level=0 planted procedural fallback rejected: expected False
+PASS house fit warped levels=3 step=1 level=0 planted missing triangle rejected: expected False
+PASS house fit warped levels=3 step=1 level=0 planted degenerate triangle rejected: expected False
+PASS house fit warped levels=3 step=1 level=1 actual sheet area, endpoints, heights, winding and coverage: expected True
+PASS house fit warped levels=3 step=1 level=1 actual emitted procedural house faces: expected 0
+HOUSE-FACES house fit warped levels=3 step=1 level=1 authoredDispatches=12 proceduralDispatches=0 triangles=216
+PASS house fit warped levels=3 step=1 level=1 planted procedural fallback rejected: expected False
+PASS house fit warped levels=3 step=1 level=1 planted missing triangle rejected: expected False
+PASS house fit warped levels=3 step=1 level=1 planted degenerate triangle rejected: expected False
+PASS house fit warped levels=3 step=1 level=2 actual sheet area, endpoints, heights, winding and coverage: expected True
+PASS house fit warped levels=3 step=1 level=2 actual emitted procedural house faces: expected 0
+HOUSE-FACES house fit warped levels=3 step=1 level=2 authoredDispatches=12 proceduralDispatches=0 triangles=216
+PASS house fit warped levels=3 step=1 level=2 planted procedural fallback rejected: expected False
+PASS house fit warped levels=3 step=1 level=2 planted missing triangle rejected: expected False
+PASS house fit warped levels=3 step=1 level=2 planted degenerate triangle rejected: expected False
+PASS house fit warped levels=3 step=2 level=0 actual sheet area, endpoints, heights, winding and coverage: expected True
+PASS house fit warped levels=3 step=2 level=0 actual emitted procedural house faces: expected 0
+HOUSE-FACES house fit warped levels=3 step=2 level=0 authoredDispatches=12 proceduralDispatches=0 triangles=216
+PASS house fit warped levels=3 step=2 level=0 planted procedural fallback rejected: expected False
+PASS house fit warped levels=3 step=2 level=0 planted missing triangle rejected: expected False
+PASS house fit warped levels=3 step=2 level=0 planted degenerate triangle rejected: expected False
+PASS house fit warped levels=3 step=2 level=1 actual sheet area, endpoints, heights, winding and coverage: expected True
+PASS house fit warped levels=3 step=2 level=1 actual emitted procedural house faces: expected 0
+HOUSE-FACES house fit warped levels=3 step=2 level=1 authoredDispatches=12 proceduralDispatches=0 triangles=216
+PASS house fit warped levels=3 step=2 level=1 planted procedural fallback rejected: expected False
+PASS house fit warped levels=3 step=2 level=1 planted missing triangle rejected: expected False
+PASS house fit warped levels=3 step=2 level=1 planted degenerate triangle rejected: expected False
+PASS house fit warped levels=3 step=2 level=2 actual sheet area, endpoints, heights, winding and coverage: expected True
+PASS house fit warped levels=3 step=2 level=2 actual emitted procedural house faces: expected 0
+HOUSE-FACES house fit warped levels=3 step=2 level=2 authoredDispatches=12 proceduralDispatches=0 triangles=216
+PASS house fit warped levels=3 step=2 level=2 planted procedural fallback rejected: expected False
+PASS house fit warped levels=3 step=2 level=2 planted missing triangle rejected: expected False
+PASS house fit warped levels=3 step=2 level=2 planted degenerate triangle rejected: expected False
+PASS house fit warped levels=5 step=-2 level=0 actual sheet area, endpoints, heights, winding and coverage: expected True
+PASS house fit warped levels=5 step=-2 level=0 actual emitted procedural house faces: expected 0
+HOUSE-FACES house fit warped levels=5 step=-2 level=0 authoredDispatches=12 proceduralDispatches=0 triangles=216
+PASS house fit warped levels=5 step=-2 level=0 planted procedural fallback rejected: expected False
+PASS house fit warped levels=5 step=-2 level=0 planted missing triangle rejected: expected False
+PASS house fit warped levels=5 step=-2 level=0 planted degenerate triangle rejected: expected False
+PASS house fit warped levels=5 step=-2 level=1 actual sheet area, endpoints, heights, winding and coverage: expected True
+PASS house fit warped levels=5 step=-2 level=1 actual emitted procedural house faces: expected 0
+HOUSE-FACES house fit warped levels=5 step=-2 level=1 authoredDispatches=12 proceduralDispatches=0 triangles=216
+PASS house fit warped levels=5 step=-2 level=1 planted procedural fallback rejected: expected False
+PASS house fit warped levels=5 step=-2 level=1 planted missing triangle rejected: expected False
+PASS house fit warped levels=5 step=-2 level=1 planted degenerate triangle rejected: expected False
+PASS house fit warped levels=5 step=-2 level=2 actual sheet area, endpoints, heights, winding and coverage: expected True
+PASS house fit warped levels=5 step=-2 level=2 actual emitted procedural house faces: expected 0
+HOUSE-FACES house fit warped levels=5 step=-2 level=2 authoredDispatches=12 proceduralDispatches=0 triangles=216
+PASS house fit warped levels=5 step=-2 level=2 planted procedural fallback rejected: expected False
+PASS house fit warped levels=5 step=-2 level=2 planted missing triangle rejected: expected False
+PASS house fit warped levels=5 step=-2 level=2 planted degenerate triangle rejected: expected False
+PASS house fit warped levels=5 step=-2 level=3 actual sheet area, endpoints, heights, winding and coverage: expected True
+PASS house fit warped levels=5 step=-2 level=3 actual emitted procedural house faces: expected 0
+HOUSE-FACES house fit warped levels=5 step=-2 level=3 authoredDispatches=12 proceduralDispatches=0 triangles=216
+PASS house fit warped levels=5 step=-2 level=3 planted procedural fallback rejected: expected False
+PASS house fit warped levels=5 step=-2 level=3 planted missing triangle rejected: expected False
+PASS house fit warped levels=5 step=-2 level=3 planted degenerate triangle rejected: expected False
+PASS house fit warped levels=5 step=-2 level=4 actual sheet area, endpoints, heights, winding and coverage: expected True
+PASS house fit warped levels=5 step=-2 level=4 actual emitted procedural house faces: expected 0
+HOUSE-FACES house fit warped levels=5 step=-2 level=4 authoredDispatches=12 proceduralDispatches=0 triangles=216
+PASS house fit warped levels=5 step=-2 level=4 planted procedural fallback rejected: expected False
+PASS house fit warped levels=5 step=-2 level=4 planted missing triangle rejected: expected False
+PASS house fit warped levels=5 step=-2 level=4 planted degenerate triangle rejected: expected False
+PASS house fit warped levels=5 step=-1 level=0 actual sheet area, endpoints, heights, winding and coverage: expected True
+PASS house fit warped levels=5 step=-1 level=0 actual emitted procedural house faces: expected 0
+HOUSE-FACES house fit warped levels=5 step=-1 level=0 authoredDispatches=12 proceduralDispatches=0 triangles=216
+PASS house fit warped levels=5 step=-1 level=0 planted procedural fallback rejected: expected False
+PASS house fit warped levels=5 step=-1 level=0 planted missing triangle rejected: expected False
+PASS house fit warped levels=5 step=-1 level=0 planted degenerate triangle rejected: expected False
+PASS house fit warped levels=5 step=-1 level=1 actual sheet area, endpoints, heights, winding and coverage: expected True
+PASS house fit warped levels=5 step=-1 level=1 actual emitted procedural house faces: expected 0
+HOUSE-FACES house fit warped levels=5 step=-1 level=1 authoredDispatches=12 proceduralDispatches=0 triangles=216
+PASS house fit warped levels=5 step=-1 level=1 planted procedural fallback rejected: expected False
+PASS house fit warped levels=5 step=-1 level=1 planted missing triangle rejected: expected False
+PASS house fit warped levels=5 step=-1 level=1 planted degenerate triangle rejected: expected False
+PASS house fit warped levels=5 step=-1 level=2 actual sheet area, endpoints, heights, winding and coverage: expected True
+PASS house fit warped levels=5 step=-1 level=2 actual emitted procedural house faces: expected 0
+HOUSE-FACES house fit warped levels=5 step=-1 level=2 authoredDispatches=12 proceduralDispatches=0 triangles=216
+PASS house fit warped levels=5 step=-1 level=2 planted procedural fallback rejected: expected False
+PASS house fit warped levels=5 step=-1 level=2 planted missing triangle rejected: expected False
+PASS house fit warped levels=5 step=-1 level=2 planted degenerate triangle rejected: expected False
+PASS house fit warped levels=5 step=-1 level=3 actual sheet area, endpoints, heights, winding and coverage: expected True
+PASS house fit warped levels=5 step=-1 level=3 actual emitted procedural house faces: expected 0
+HOUSE-FACES house fit warped levels=5 step=-1 level=3 authoredDispatches=12 proceduralDispatches=0 triangles=216
+PASS house fit warped levels=5 step=-1 level=3 planted procedural fallback rejected: expected False
+PASS house fit warped levels=5 step=-1 level=3 planted missing triangle rejected: expected False
+PASS house fit warped levels=5 step=-1 level=3 planted degenerate triangle rejected: expected False
+PASS house fit warped levels=5 step=-1 level=4 actual sheet area, endpoints, heights, winding and coverage: expected True
+PASS house fit warped levels=5 step=-1 level=4 actual emitted procedural house faces: expected 0
+HOUSE-FACES house fit warped levels=5 step=-1 level=4 authoredDispatches=12 proceduralDispatches=0 triangles=216
+PASS house fit warped levels=5 step=-1 level=4 planted procedural fallback rejected: expected False
+PASS house fit warped levels=5 step=-1 level=4 planted missing triangle rejected: expected False
+PASS house fit warped levels=5 step=-1 level=4 planted degenerate triangle rejected: expected False
+PASS house fit warped levels=5 step=0 level=0 actual sheet area, endpoints, heights, winding and coverage: expected True
+PASS house fit warped levels=5 step=0 level=0 actual emitted procedural house faces: expected 0
+HOUSE-FACES house fit warped levels=5 step=0 level=0 authoredDispatches=8 proceduralDispatches=0 triangles=144
+PASS house fit warped levels=5 step=0 level=0 planted procedural fallback rejected: expected False
+PASS house fit warped levels=5 step=0 level=0 planted missing triangle rejected: expected False
+PASS house fit warped levels=5 step=0 level=0 planted degenerate triangle rejected: expected False
+PASS house fit warped levels=5 step=0 level=1 actual sheet area, endpoints, heights, winding and coverage: expected True
+PASS house fit warped levels=5 step=0 level=1 actual emitted procedural house faces: expected 0
+HOUSE-FACES house fit warped levels=5 step=0 level=1 authoredDispatches=8 proceduralDispatches=0 triangles=144
+PASS house fit warped levels=5 step=0 level=1 planted procedural fallback rejected: expected False
+PASS house fit warped levels=5 step=0 level=1 planted missing triangle rejected: expected False
+PASS house fit warped levels=5 step=0 level=1 planted degenerate triangle rejected: expected False
+PASS house fit warped levels=5 step=0 level=2 actual sheet area, endpoints, heights, winding and coverage: expected True
+PASS house fit warped levels=5 step=0 level=2 actual emitted procedural house faces: expected 0
+HOUSE-FACES house fit warped levels=5 step=0 level=2 authoredDispatches=8 proceduralDispatches=0 triangles=144
+PASS house fit warped levels=5 step=0 level=2 planted procedural fallback rejected: expected False
+PASS house fit warped levels=5 step=0 level=2 planted missing triangle rejected: expected False
+PASS house fit warped levels=5 step=0 level=2 planted degenerate triangle rejected: expected False
+PASS house fit warped levels=5 step=0 level=3 actual sheet area, endpoints, heights, winding and coverage: expected True
+PASS house fit warped levels=5 step=0 level=3 actual emitted procedural house faces: expected 0
+HOUSE-FACES house fit warped levels=5 step=0 level=3 authoredDispatches=8 proceduralDispatches=0 triangles=144
+PASS house fit warped levels=5 step=0 level=3 planted procedural fallback rejected: expected False
+PASS house fit warped levels=5 step=0 level=3 planted missing triangle rejected: expected False
+PASS house fit warped levels=5 step=0 level=3 planted degenerate triangle rejected: expected False
+PASS house fit warped levels=5 step=0 level=4 actual sheet area, endpoints, heights, winding and coverage: expected True
+PASS house fit warped levels=5 step=0 level=4 actual emitted procedural house faces: expected 0
+HOUSE-FACES house fit warped levels=5 step=0 level=4 authoredDispatches=8 proceduralDispatches=0 triangles=144
+PASS house fit warped levels=5 step=0 level=4 planted procedural fallback rejected: expected False
+PASS house fit warped levels=5 step=0 level=4 planted missing triangle rejected: expected False
+PASS house fit warped levels=5 step=0 level=4 planted degenerate triangle rejected: expected False
+PASS house fit warped levels=5 step=1 level=0 actual sheet area, endpoints, heights, winding and coverage: expected True
+PASS house fit warped levels=5 step=1 level=0 actual emitted procedural house faces: expected 0
+HOUSE-FACES house fit warped levels=5 step=1 level=0 authoredDispatches=12 proceduralDispatches=0 triangles=216
+PASS house fit warped levels=5 step=1 level=0 planted procedural fallback rejected: expected False
+PASS house fit warped levels=5 step=1 level=0 planted missing triangle rejected: expected False
+PASS house fit warped levels=5 step=1 level=0 planted degenerate triangle rejected: expected False
+PASS house fit warped levels=5 step=1 level=1 actual sheet area, endpoints, heights, winding and coverage: expected True
+PASS house fit warped levels=5 step=1 level=1 actual emitted procedural house faces: expected 0
+HOUSE-FACES house fit warped levels=5 step=1 level=1 authoredDispatches=12 proceduralDispatches=0 triangles=216
+PASS house fit warped levels=5 step=1 level=1 planted procedural fallback rejected: expected False
+PASS house fit warped levels=5 step=1 level=1 planted missing triangle rejected: expected False
+PASS house fit warped levels=5 step=1 level=1 planted degenerate triangle rejected: expected False
+PASS house fit warped levels=5 step=1 level=2 actual sheet area, endpoints, heights, winding and coverage: expected True
+PASS house fit warped levels=5 step=1 level=2 actual emitted procedural house faces: expected 0
+HOUSE-FACES house fit warped levels=5 step=1 level=2 authoredDispatches=12 proceduralDispatches=0 triangles=216
+PASS house fit warped levels=5 step=1 level=2 planted procedural fallback rejected: expected False
+PASS house fit warped levels=5 step=1 level=2 planted missing triangle rejected: expected False
+PASS house fit warped levels=5 step=1 level=2 planted degenerate triangle rejected: expected False
+PASS house fit warped levels=5 step=1 level=3 actual sheet area, endpoints, heights, winding and coverage: expected True
+PASS house fit warped levels=5 step=1 level=3 actual emitted procedural house faces: expected 0
+HOUSE-FACES house fit warped levels=5 step=1 level=3 authoredDispatches=12 proceduralDispatches=0 triangles=216
+PASS house fit warped levels=5 step=1 level=3 planted procedural fallback rejected: expected False
+PASS house fit warped levels=5 step=1 level=3 planted missing triangle rejected: expected False
+PASS house fit warped levels=5 step=1 level=3 planted degenerate triangle rejected: expected False
+PASS house fit warped levels=5 step=1 level=4 actual sheet area, endpoints, heights, winding and coverage: expected True
+PASS house fit warped levels=5 step=1 level=4 actual emitted procedural house faces: expected 0
+HOUSE-FACES house fit warped levels=5 step=1 level=4 authoredDispatches=12 proceduralDispatches=0 triangles=216
+PASS house fit warped levels=5 step=1 level=4 planted procedural fallback rejected: expected False
+PASS house fit warped levels=5 step=1 level=4 planted missing triangle rejected: expected False
+PASS house fit warped levels=5 step=1 level=4 planted degenerate triangle rejected: expected False
+PASS house fit warped levels=5 step=2 level=0 actual sheet area, endpoints, heights, winding and coverage: expected True
+PASS house fit warped levels=5 step=2 level=0 actual emitted procedural house faces: expected 0
+HOUSE-FACES house fit warped levels=5 step=2 level=0 authoredDispatches=12 proceduralDispatches=0 triangles=216
+PASS house fit warped levels=5 step=2 level=0 planted procedural fallback rejected: expected False
+PASS house fit warped levels=5 step=2 level=0 planted missing triangle rejected: expected False
+PASS house fit warped levels=5 step=2 level=0 planted degenerate triangle rejected: expected False
+PASS house fit warped levels=5 step=2 level=1 actual sheet area, endpoints, heights, winding and coverage: expected True
+PASS house fit warped levels=5 step=2 level=1 actual emitted procedural house faces: expected 0
+HOUSE-FACES house fit warped levels=5 step=2 level=1 authoredDispatches=12 proceduralDispatches=0 triangles=216
+PASS house fit warped levels=5 step=2 level=1 planted procedural fallback rejected: expected False
+PASS house fit warped levels=5 step=2 level=1 planted missing triangle rejected: expected False
+PASS house fit warped levels=5 step=2 level=1 planted degenerate triangle rejected: expected False
+PASS house fit warped levels=5 step=2 level=2 actual sheet area, endpoints, heights, winding and coverage: expected True
+PASS house fit warped levels=5 step=2 level=2 actual emitted procedural house faces: expected 0
+HOUSE-FACES house fit warped levels=5 step=2 level=2 authoredDispatches=12 proceduralDispatches=0 triangles=216
+PASS house fit warped levels=5 step=2 level=2 planted procedural fallback rejected: expected False
+PASS house fit warped levels=5 step=2 level=2 planted missing triangle rejected: expected False
+PASS house fit warped levels=5 step=2 level=2 planted degenerate triangle rejected: expected False
+PASS house fit warped levels=5 step=2 level=3 actual sheet area, endpoints, heights, winding and coverage: expected True
+PASS house fit warped levels=5 step=2 level=3 actual emitted procedural house faces: expected 0
+HOUSE-FACES house fit warped levels=5 step=2 level=3 authoredDispatches=12 proceduralDispatches=0 triangles=216
+PASS house fit warped levels=5 step=2 level=3 planted procedural fallback rejected: expected False
+PASS house fit warped levels=5 step=2 level=3 planted missing triangle rejected: expected False
+PASS house fit warped levels=5 step=2 level=3 planted degenerate triangle rejected: expected False
+PASS house fit warped levels=5 step=2 level=4 actual sheet area, endpoints, heights, winding and coverage: expected True
+PASS house fit warped levels=5 step=2 level=4 actual emitted procedural house faces: expected 0
+HOUSE-FACES house fit warped levels=5 step=2 level=4 authoredDispatches=12 proceduralDispatches=0 triangles=216
+PASS house fit warped levels=5 step=2 level=4 planted procedural fallback rejected: expected False
+PASS house fit warped levels=5 step=2 level=4 planted missing triangle rejected: expected False
+PASS house fit warped levels=5 step=2 level=4 planted degenerate triangle rejected: expected False
+SCOPE border/terrain milestone only; actual audit also records tower neck and procedural horizontal cap dispatches for the next milestone.
+RESULT PASS

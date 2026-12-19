@@ -1,0 +1,4 @@
+Slice 1 plaster parameter proof: bevel 0.05 versus 0.06; same wall generator core.
+Changed canonical plaster geometry hashes: 16
+HouseBottom_0001, HouseTop_0001, HouseBottom_0801, HouseTop_0801, HouseBottom_0002, HouseTop_0002, HouseBottom_0802, HouseTop_0802, HouseBottom_0053, HouseTop_0053, HouseBottom_0853, HouseTop_0853, HouseBottom_0057, HouseTop_0057, HouseBottom_0857, HouseTop_0857
+Hashes include tessellation changes and do not by themselves prove visible bevel distance. The two unchanged pieces are flat cap-only halves. Timber hash proof pending.

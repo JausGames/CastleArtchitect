@@ -1,0 +1,42 @@
+Story 047 house performance, 2026-12-18 14:50
+HOUSE-OPENING-STAGES decor=0.1123 rule=1.0509 roof=0.0629 geometry=0.2388 upload=0.0324 floors-reused=3 floors-rebuilt=1 cells=1.5496 access=1.9691 roofs=2.7486 timber=0.0820
+HOUSE-OPENING-STAGES decor=0.1071 rule=0.4010 roof=0.0614 geometry=0.1551 upload=0.0306 floors-reused=3 floors-rebuilt=1 cells=1.1350 access=0.4726 roofs=0.5268 timber=0.0758
+HOUSE-OPENING-STAGES decor=0.0967 rule=0.3546 roof=0.0617 geometry=0.1443 upload=0.0296 floors-reused=3 floors-rebuilt=1 cells=1.1561 access=0.4831 roofs=0.5164 timber=0.0839
+HOUSE-OPENING-STAGES decor=0.1006 rule=0.3469 roof=0.0618 geometry=0.1641 upload=0.0325 floors-reused=3 floors-rebuilt=1 cells=1.1348 access=0.4683 roofs=0.5014 timber=0.0720
+HOUSE-OPENING-STAGES decor=0.1063 rule=0.3372 roof=0.0612 geometry=0.1377 upload=0.0281 floors-reused=3 floors-rebuilt=1 cells=1.2415 access=0.5207 roofs=0.5554 timber=0.0707
+HOUSE-OPENING-STAGES decor=0.0957 rule=0.3486 roof=0.0610 geometry=0.1415 upload=0.0289 floors-reused=3 floors-rebuilt=1 cells=1.3829 access=0.4713 roofs=0.6080 timber=0.0786
+HOUSE-OPENING-STAGES decor=0.1114 rule=0.3783 roof=0.0623 geometry=0.2002 upload=0.0308 floors-reused=3 floors-rebuilt=1 cells=1.2401 access=0.5485 roofs=0.5527 timber=0.0746
+HOUSE-OPENING-STAGES decor=0.1145 rule=0.3896 roof=0.0629 geometry=0.1720 upload=0.0343 floors-reused=3 floors-rebuilt=1 cells=1.1574 access=0.4851 roofs=0.5425 timber=0.0825
+HOUSE-OPENING-STAGES decor=0.1029 rule=0.4367 roof=0.0691 geometry=0.1762 upload=0.0315 floors-reused=3 floors-rebuilt=1 cells=1.2272 access=0.7308 roofs=0.5357 timber=0.0696
+HOUSE-OPENING-STAGES decor=0.3596 rule=0.3651 roof=0.0614 geometry=0.1781 upload=0.0311 floors-reused=3 floors-rebuilt=1 cells=1.1355 access=0.4803 roofs=0.5598 timber=0.0786
+HOUSE-PERF houses-upper=16 towers=4
+HOUSE-PERF full-rebuild-ms median=24.9907 min=23.8379 max=36.2580 n=10
+HOUSE-PERF one-block-edit-ms median=3.7795 min=3.3997 max=10.1477 view-median=3.2117 n=10
+HOUSE-PERF geometry triangles=22112 draw-calls=289: all-view-meshes 22112t/289d
+HOUSE-STROKE-STAGES cells=7.3589 access=2.8618 roofs=2.9477 timber=0.0004 decor=0.1475 rule=0.4808 roof=0.0000 geometry=0.0036 upload=0.0011 floors-reused=0 floors-rebuilt=1
+HOUSE-STROKE-FEATURES raw-vertices=96 rim-vertices=56 rim-indices=132 cached-rims=64
+HOUSE-STROKE-STAGES cells=8.0971 access=2.8832 roofs=2.9324 timber=0.0005 decor=0.1622 rule=0.4610 roof=0.0000 geometry=0.0034 upload=0.0010 floors-reused=0 floors-rebuilt=1
+HOUSE-STROKE-STAGES cells=7.4156 access=2.9081 roofs=2.9210 timber=0.0004 decor=0.1638 rule=0.5083 roof=0.0000 geometry=0.0049 upload=0.0009 floors-reused=0 floors-rebuilt=1
+HOUSE-STROKE-STAGES cells=12.1234 access=5.3917 roofs=9.3647 timber=0.0004 decor=0.3991 rule=1.1388 roof=0.0000 geometry=0.0187 upload=0.0010 floors-reused=0 floors-rebuilt=1
+HOUSE-STROKE-STAGES cells=12.0326 access=5.7595 roofs=9.0295 timber=0.0005 decor=0.3154 rule=1.4018 roof=0.0000 geometry=0.0170 upload=0.0013 floors-reused=0 floors-rebuilt=1
+HOUSE-STROKE-STAGES cells=11.8937 access=5.1234 roofs=9.2858 timber=0.0005 decor=0.3190 rule=1.6479 roof=0.0000 geometry=0.0322 upload=0.0014 floors-reused=0 floors-rebuilt=1
+HOUSE-STROKE-STAGES cells=16.6880 access=5.4964 roofs=10.0058 timber=0.0005 decor=0.4189 rule=1.2865 roof=0.0000 geometry=0.0044 upload=0.0010 floors-reused=0 floors-rebuilt=1
+HOUSE-STROKE-STAGES cells=16.8027 access=2.9982 roofs=2.8700 timber=0.0006 decor=0.1549 rule=0.4834 roof=0.0000 geometry=0.0044 upload=0.0009 floors-reused=0 floors-rebuilt=1
+HOUSE-STROKE-STAGES cells=7.7020 access=3.3719 roofs=2.7127 timber=0.0004 decor=0.1530 rule=0.4822 roof=0.0000 geometry=0.0034 upload=0.0010 floors-reused=0 floors-rebuilt=1
+HOUSE-STROKE-STAGES cells=7.4572 access=2.9267 roofs=2.6745 timber=0.0005 decor=0.1447 rule=0.4792 roof=0.0000 geometry=0.0035 upload=0.0011 floors-reused=0 floors-rebuilt=1
+HOUSE-STROKE-STAGES cells=7.1316 access=2.9263 roofs=2.7019 timber=0.0004 decor=0.1562 rule=0.4957 roof=0.0000 geometry=0.0048 upload=0.0010 floors-reused=0 floors-rebuilt=1
+HOUSE-STROKE-STAGES cells=7.2396 access=2.9407 roofs=2.7700 timber=0.0005 decor=0.2973 rule=0.4842 roof=0.0000 geometry=0.0041 upload=0.0012 floors-reused=0 floors-rebuilt=1
+HOUSE-STROKE-STAGES cells=7.3907 access=2.8700 roofs=2.9051 timber=0.0005 decor=0.1526 rule=0.5061 roof=0.0000 geometry=0.0037 upload=0.0013 floors-reused=0 floors-rebuilt=1
+HOUSE-STROKE-STAGES cells=7.2998 access=2.8719 roofs=2.8858 timber=0.0004 decor=0.1640 rule=0.5442 roof=0.0000 geometry=0.0030 upload=0.0008 floors-reused=0 floors-rebuilt=1
+HOUSE-STROKE-STAGES cells=7.3795 access=3.0210 roofs=2.7361 timber=0.0004 decor=0.1556 rule=0.4796 roof=0.0000 geometry=0.0037 upload=0.0010 floors-reused=0 floors-rebuilt=1
+HOUSE-STROKE-STAGES cells=7.3060 access=2.7367 roofs=2.6653 timber=0.0005 decor=0.1474 rule=0.4604 roof=0.0000 geometry=0.0037 upload=0.0008 floors-reused=0 floors-rebuilt=1
+HOUSE-STROKE-STAGES cells=7.3394 access=2.8144 roofs=2.7014 timber=0.0006 decor=0.1667 rule=0.4702 roof=0.0000 geometry=0.0035 upload=0.0009 floors-reused=0 floors-rebuilt=1
+HOUSE-STROKE-STAGES cells=7.4183 access=2.9674 roofs=2.9678 timber=0.0004 decor=0.1664 rule=0.5009 roof=0.0000 geometry=0.0050 upload=0.0009 floors-reused=0 floors-rebuilt=1
+HOUSE-STROKE-STAGES cells=7.3815 access=3.0364 roofs=3.0527 timber=0.0005 decor=0.1833 rule=0.4833 roof=0.0000 geometry=0.0033 upload=0.0010 floors-reused=0 floors-rebuilt=1
+HOUSE-STROKE-STAGES cells=7.7383 access=2.8849 roofs=3.2888 timber=0.0006 decor=0.1884 rule=0.5696 roof=0.0000 geometry=0.0041 upload=0.0011 floors-reused=0 floors-rebuilt=1
+HOUSE-STROKE-STAGES cells=7.5402 access=2.9763 roofs=3.0324 timber=0.0005 decor=0.1718 rule=0.5068 roof=0.0000 geometry=0.0040 upload=0.0009 floors-reused=0 floors-rebuilt=1
+HOUSE-STROKE-STAGES cells=7.5978 access=3.7508 roofs=3.8911 timber=0.0004 decor=0.2431 rule=0.5216 roof=0.0000 geometry=0.0040 upload=0.0011 floors-reused=0 floors-rebuilt=1
+HOUSE-STROKE-STAGES cells=7.1281 access=2.8347 roofs=2.9524 timber=0.0004 decor=0.1847 rule=0.4911 roof=0.0000 geometry=0.0041 upload=0.0008 floors-reused=0 floors-rebuilt=1
+HOUSE-STROKE-STAGES cells=8.0595 access=3.1864 roofs=3.6946 timber=0.0004 decor=0.1831 rule=0.5913 roof=0.0000 geometry=0.0054 upload=0.0008 floors-reused=0 floors-rebuilt=1
+HOUSE-STROKE-STAGES cells=13.8406 access=5.7504 roofs=9.1115 timber=0.0007 decor=0.2890 rule=4.4456 roof=0.0000 geometry=0.0055 upload=0.0014 floors-reused=0 floors-rebuilt=1
+HOUSE-PERF stroke100-ms median=18.1065 min=16.9717 max=50.6560 n=25

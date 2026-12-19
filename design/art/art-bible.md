@@ -366,7 +366,28 @@ The owner approved the gatehouse stone at look gate 1 and the door, portcullis a
 | Portcullis pose | Half raised in Build; down in Test and Review; instantaneous change | Visual phase cue; no gate-opening rule |
 | Budgets | At most 1,200 triangles per gatehouse and 800 per plain gate, excluding crenels; at most 15 authored pieces | Story 046 pipeline limits |
 
-Houses and keep each get their own sheet just before that type is modelled.
+### 8.7 House modelling sheet (story 047)
+
+The owner approved the plaster walls, outer corner posts and continuous storey bands at look gate 1, and the complete house at look gate 2 on 2026-12-18. Settings are in `tools/asset-pipeline/blender/house_pieces.py`, `DualHousePieceSet` and `DualHouseRoofTuning`. Sign-off and native Build/Test, door/stair and one-level views are retained in the story 047 evidence folder.
+
+| Item | Value | Why |
+|---|---|---|
+| Wall | Smooth plaster in the existing four house colours, without stone courses | Reads as a home above the surrounding wall-walk |
+| Corner bevel | About 0.05 units, tapering at storey ends | Same starting bevel as walls; timber covers the outer corner |
+| Outer corner post | Timber, about 0.07 wide and 0.02 proud | Marks outer corners without adding the later timber-framing style |
+| Storey band | Timber, about 0.05 high and 0.02 proud; continuous across quarter joins | Separates the 0.36-unit storeys |
+| Colour boundaries | Preserve the existing split between house quarters | Recolouring keeps the four player house colours |
+| Fitting | Reuse the wall selector and module fitter; stone courses taper at plaster joins | Irregular cells must meet without a second fitting system |
+| Timber geometry | Shared bevelled box, feature distances clamped on narrow parts; one merged rendering pass | Keeps the accepted chunky proportions within the draw-call budget |
+| Kit at first gate | 18 plaster halves and one shared timber piece | Leaves one piece below the story's limit of 20 |
+| Windows | Timber frames and open shutters around a 0.12 by 0.15 clear pane; fixed modelled size, no stretching | Narrow faces lose shutters, then the window |
+| Pane glow | Shared torch flame material and hue at 0.5 strength, Test only | Warm home lights; Build and Review panes stay dark |
+| Door | One two-plank Timber door per connected House group, about 0.14 by 0.24 with a 0.05 frame | Opens onto a physically supporting wall-walk; existing access rules stay intact |
+| Roof rim | Original story 022 size and mitres, with bevelled edges fitted from the shared timber box | Keeps the accepted roof shape and chunky edge |
+| Chimney | Original shaft position, width, burial and total top; bevelled Kiln Stone with a 0.05 cap at 1.25 times shaft width | Adds a small cap without changing chimney count or roof forms |
+| Complete kit | 18 plaster halves, one shared bevelled box and one combined window mesh (20 pieces); window 148 triangles, door 160 | Meets the authored-piece and opening budgets |
+
+Horizontal plaster cap bevels and authored coverage at border/terrain-step/tower-return closures remain unfinished story requirements. Look approval does not waive final fit, damage/lifecycle checks or performance limits. The keep gets its own sheet when it is modelled.
 
 ## 9. Reference Direction
 

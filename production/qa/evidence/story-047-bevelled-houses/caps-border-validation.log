@@ -1,0 +1,81 @@
+PASS closed border cap regular level=0 quarter=0 all emitted atomic edges have two opposite owners: expected True
+PASS closed border cap regular level=0 quarter=0 authored provenance: expected 0
+PASS closed border cap regular level=0 quarter=0 missing triangle fault rejected: expected False
+PASS closed border cap regular level=0 quarter=0 duplicate triangle fault rejected: expected False
+PASS closed border cap regular level=0 quarter=0 reversed triangle fault rejected: expected False
+PASS closed border cap regular level=0 quarter=1 all emitted atomic edges have two opposite owners: expected True
+PASS closed border cap regular level=0 quarter=1 authored provenance: expected 0
+PASS closed border cap regular level=0 quarter=1 missing triangle fault rejected: expected False
+PASS closed border cap regular level=0 quarter=1 duplicate triangle fault rejected: expected False
+PASS closed border cap regular level=0 quarter=1 reversed triangle fault rejected: expected False
+PASS closed border cap regular level=0 quarter=2 all emitted atomic edges have two opposite owners: expected True
+PASS closed border cap regular level=0 quarter=2 authored provenance: expected 0
+PASS closed border cap regular level=0 quarter=2 missing triangle fault rejected: expected False
+PASS closed border cap regular level=0 quarter=2 duplicate triangle fault rejected: expected False
+PASS closed border cap regular level=0 quarter=2 reversed triangle fault rejected: expected False
+PASS closed border cap regular level=0 quarter=3 all emitted atomic edges have two opposite owners: expected True
+PASS closed border cap regular level=0 quarter=3 authored provenance: expected 0
+PASS closed border cap regular level=0 quarter=3 missing triangle fault rejected: expected False
+PASS closed border cap regular level=0 quarter=3 duplicate triangle fault rejected: expected False
+PASS closed border cap regular level=0 quarter=3 reversed triangle fault rejected: expected False
+FAIL closed border cap regular level=1 quarter=0 all emitted atomic edges have two opposite owners: expected True, got False
+PASS closed border cap regular level=1 quarter=0 authored provenance: expected 0
+PASS closed border cap regular level=1 quarter=0 missing triangle fault rejected: expected False
+PASS closed border cap regular level=1 quarter=0 duplicate triangle fault rejected: expected False
+PASS closed border cap regular level=1 quarter=0 reversed triangle fault rejected: expected False
+FAIL closed border cap regular level=1 quarter=1 all emitted atomic edges have two opposite owners: expected True, got False
+PASS closed border cap regular level=1 quarter=1 authored provenance: expected 0
+PASS closed border cap regular level=1 quarter=1 missing triangle fault rejected: expected False
+PASS closed border cap regular level=1 quarter=1 duplicate triangle fault rejected: expected False
+PASS closed border cap regular level=1 quarter=1 reversed triangle fault rejected: expected False
+FAIL closed border cap regular level=1 quarter=2 all emitted atomic edges have two opposite owners: expected True, got False
+PASS closed border cap regular level=1 quarter=2 authored provenance: expected 0
+PASS closed border cap regular level=1 quarter=2 missing triangle fault rejected: expected False
+PASS closed border cap regular level=1 quarter=2 duplicate triangle fault rejected: expected False
+PASS closed border cap regular level=1 quarter=2 reversed triangle fault rejected: expected False
+FAIL closed border cap regular level=1 quarter=3 all emitted atomic edges have two opposite owners: expected True, got False
+PASS closed border cap regular level=1 quarter=3 authored provenance: expected 0
+PASS closed border cap regular level=1 quarter=3 missing triangle fault rejected: expected False
+PASS closed border cap regular level=1 quarter=3 duplicate triangle fault rejected: expected False
+PASS closed border cap regular level=1 quarter=3 reversed triangle fault rejected: expected False
+FAIL closed border cap warped level=0 quarter=0 all emitted atomic edges have two opposite owners: expected True, got False
+PASS closed border cap warped level=0 quarter=0 authored provenance: expected 0
+PASS closed border cap warped level=0 quarter=0 missing triangle fault rejected: expected False
+PASS closed border cap warped level=0 quarter=0 duplicate triangle fault rejected: expected False
+PASS closed border cap warped level=0 quarter=0 reversed triangle fault rejected: expected False
+FAIL closed border cap warped level=0 quarter=1 all emitted atomic edges have two opposite owners: expected True, got False
+PASS closed border cap warped level=0 quarter=1 authored provenance: expected 0
+PASS closed border cap warped level=0 quarter=1 missing triangle fault rejected: expected False
+PASS closed border cap warped level=0 quarter=1 duplicate triangle fault rejected: expected False
+PASS closed border cap warped level=0 quarter=1 reversed triangle fault rejected: expected False
+FAIL closed border cap warped level=0 quarter=2 all emitted atomic edges have two opposite owners: expected True, got False
+PASS closed border cap warped level=0 quarter=2 authored provenance: expected 0
+PASS closed border cap warped level=0 quarter=2 missing triangle fault rejected: expected False
+PASS closed border cap warped level=0 quarter=2 duplicate triangle fault rejected: expected False
+PASS closed border cap warped level=0 quarter=2 reversed triangle fault rejected: expected False
+FAIL closed border cap warped level=0 quarter=3 all emitted atomic edges have two opposite owners: expected True, got False
+PASS closed border cap warped level=0 quarter=3 authored provenance: expected 0
+PASS closed border cap warped level=0 quarter=3 missing triangle fault rejected: expected False
+PASS closed border cap warped level=0 quarter=3 duplicate triangle fault rejected: expected False
+PASS closed border cap warped level=0 quarter=3 reversed triangle fault rejected: expected False
+FAIL closed border cap warped level=1 quarter=0 all emitted atomic edges have two opposite owners: expected True, got False
+PASS closed border cap warped level=1 quarter=0 authored provenance: expected 0
+PASS closed border cap warped level=1 quarter=0 missing triangle fault rejected: expected False
+PASS closed border cap warped level=1 quarter=0 duplicate triangle fault rejected: expected False
+PASS closed border cap warped level=1 quarter=0 reversed triangle fault rejected: expected False
+FAIL closed border cap warped level=1 quarter=1 all emitted atomic edges have two opposite owners: expected True, got False
+PASS closed border cap warped level=1 quarter=1 authored provenance: expected 0
+PASS closed border cap warped level=1 quarter=1 missing triangle fault rejected: expected False
+PASS closed border cap warped level=1 quarter=1 duplicate triangle fault rejected: expected False
+PASS closed border cap warped level=1 quarter=1 reversed triangle fault rejected: expected False
+FAIL closed border cap warped level=1 quarter=2 all emitted atomic edges have two opposite owners: expected True, got False
+PASS closed border cap warped level=1 quarter=2 authored provenance: expected 0
+PASS closed border cap warped level=1 quarter=2 missing triangle fault rejected: expected False
+PASS closed border cap warped level=1 quarter=2 duplicate triangle fault rejected: expected False
+PASS closed border cap warped level=1 quarter=2 reversed triangle fault rejected: expected False
+FAIL closed border cap warped level=1 quarter=3 all emitted atomic edges have two opposite owners: expected True, got False
+PASS closed border cap warped level=1 quarter=3 authored provenance: expected 0
+PASS closed border cap warped level=1 quarter=3 missing triangle fault rejected: expected False
+PASS closed border cap warped level=1 quarter=3 duplicate triangle fault rejected: expected False
+PASS closed border cap warped level=1 quarter=3 reversed triangle fault rejected: expected False
+RESULT FAIL 12

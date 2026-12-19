@@ -89,6 +89,10 @@ namespace CastleArchitect.Building
         /// <summary>Set the look-only portcullis pose and whether Test freezes gateway membership (story 046).</summary>
         public void SetGateLook(bool raised, bool freezeGateways) => _castleView.SetGateLook(raised, freezeGateways);
 
+        /// <summary>Use the torch material, phase and actual decor for authored house windows.</summary>
+        public void SetHouseLook(Material glow,CastleArchitect.Siege.SiegeLookSettings.DecorLook look,System.Func<DecorSet> decor,bool lit)
+            => _castleView.SetHouseLook(glow,look,decor,lit);
+
         /// <summary>How high the roof stands over the top of a block that carries one (<see cref="DualCastleView.TryGetRoofRise"/>).</summary>
         public bool TryGetRoofRise(VertexAddress block, out float rise) => _castleView.TryGetRoofRise(block, out rise);
 

@@ -1,0 +1,17 @@
+DIAGNOSTIC ONLY: openings disabled, not an acceptance measurement
+Story 047 house performance, 2026-12-18 04:12
+HOUSE-OPENING-STAGES  cells=2.0144 access=1.9501 roofs=2.1254 timber=0.1432
+HOUSE-OPENING-STAGES  cells=1.5098 access=0.5645 roofs=0.4773 timber=0.1200
+HOUSE-OPENING-STAGES  cells=1.5206 access=0.5755 roofs=0.5072 timber=0.1155
+HOUSE-OPENING-STAGES  cells=1.5201 access=0.5452 roofs=0.4786 timber=0.1139
+HOUSE-OPENING-STAGES  cells=1.4855 access=0.5417 roofs=0.4732 timber=0.1172
+HOUSE-OPENING-STAGES  cells=1.7619 access=0.5851 roofs=0.4852 timber=0.1105
+HOUSE-OPENING-STAGES  cells=1.5300 access=0.5470 roofs=0.4876 timber=0.1135
+HOUSE-OPENING-STAGES  cells=1.5049 access=0.5553 roofs=0.4810 timber=0.1091
+HOUSE-OPENING-STAGES  cells=1.5824 access=0.5400 roofs=0.5001 timber=0.1058
+HOUSE-OPENING-STAGES  cells=1.4662 access=0.5811 roofs=0.4853 timber=0.1620
+HOUSE-PERF houses-upper=16 towers=4
+HOUSE-PERF full-rebuild-ms median=24.0675 min=23.3990 max=40.4988 n=10
+HOUSE-PERF one-block-edit-ms median=3.2070 min=3.0997 max=8.3160 view-median=2.6954 n=10
+HOUSE-PERF geometry triangles=22988 draw-calls=287: all-view-meshes 22988t/287d
+HOUSE-PERF stroke100-ms median=16.3584 min=15.4036 max=63.5262 n=25
