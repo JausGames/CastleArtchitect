@@ -1,0 +1,42 @@
+Story 030 decor validation, 2026-12-21 17:36
+Castle: 5 pennants, 2 banners, 17 torches, 211 trees; gatehouse point 162 is Gatehouse, plain gate 462 is Gate
+PASS: AC-1 the same castle gets the same decor twice
+PASS: AC-1 a block far from the castle changes only trees near it (8 changed) and no pennant, banner or torch
+PASS: AC-1 / AC-6 undo brings back exactly the decor before the edit
+PASS: AC-2 a pennant on each tower at least 3 blocks tall (5 of 5)
+Gatehouse at point 162: walls 161 and 163, towers 161 and 163
+Gatehouse at point 187: walls 186 and 188, towers 161 and 163
+PASS: AC-3 one banner on each point classified Gatehouse (2), none on the plain gate
+PASS: AC-4 the gatehouse banner takes the colour of its lower-index wall point (2)
+PASS: AC-5 gate 162 has one torch on each wall point, on the same side
+PASS: AC-5 gate 462 has one torch on each wall point, on the same side
+PASS: AC-5 a reachable run of 10 points has 2 torch(es), at least 4 steps apart, clear of its doors
+PASS: AC-5 a reachable run of 10 points has 2 torch(es), at least 4 steps apart, clear of its doors
+PASS: AC-5 an unreachable run of 8 points has no torch
+PASS: AC-5 a reachable run of 11 points has 3 torch(es), at least 4 steps apart, clear of its doors
+PASS: AC-5 a reachable run of 5 points has 1 torch(es), at least 4 steps apart, clear of its doors
+PASS: AC-5 a reachable run of 5 points has 1 torch(es), at least 4 steps apart, clear of its doors
+NOTE: unreachable-run check ran
+PASS: AC-6 trees stand inside cells, never on a grid point
+PASS: AC-6 every tree cell has all corners clear of the castle (outside 2, courtyard 1) and no rock
+PASS: AC-6 trees stand at their cell's terrain height and no taller than tree_max_height
+PASS: AC-6 trees grow outside (201) and in the courtyard (10)
+PASS: AC-6 placing a block beside a tree removes it
+PASS: AC-6 undo brings it back
+PASS: AC-6 redo removes it again
+PASS: AC-7 Build: torches stand (17) and none is lit
+PASS: AC-9 the cutaway hides decor above the cut (3 draw calls, 2 with the cut at level 0)
+PASS: AC-9 the cut is put aside during Test: all decor draws again
+PASS: AC-9 decor has no colliders
+PASS: AC-7 Test: every torch is lit (17 of 17)
+PASS: AC-8 decor freezes in Test: a new tower grows no pennant and the set is the same
+PASS: AC-8 a pennant falls with its tower's top block
+PASS: AC-8 the gatehouse banner falls when its frame is breached (2 to 0)
+PASS: AC-8 torches go out at the breached gate and fall with their block (lit 17 to 15)
+PASS: AC-7 Review: torches stand unlit
+PASS: AC-8 Build returns: decor is computed again from the castle and nothing is lit
+AC-10 same warped 25x25 grid and 100-point filled stroke (ApplyEdits plus decor refresh), median of 25 strokes
+Without decor: 26.594 ms. With decor: 30.196 ms. Change against the same revision: 13.5%
+FAIL: AC-10 with decor 30.196 ms against commit 66a99bd 27.350 ms: 10.4% (limit +10%)
+Draw calls are measured in the player, over every pass: --decor-demo draws.
+RESULT: FAIL

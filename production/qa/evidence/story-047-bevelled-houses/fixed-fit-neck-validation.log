@@ -1,0 +1,1297 @@
+PASS house neck regular levels=2 tower=0 necks=1 step=-1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck regular levels=2 tower=0 necks=1 step=-1 actual procedural leftovers: expected 0
+PASS house neck regular levels=2 tower=0 necks=1 step=-1 planted procedural neck detected: expected False
+PASS house neck regular levels=2 tower=0 necks=1 step=-1 planted missing neck triangle detected: expected False
+PASS house neck regular levels=2 tower=0 necks=1 step=-1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck regular levels=2 tower=0 necks=1 step=-1 authored=1 procedural=0
+PASS house neck regular levels=2 tower=0 necks=1 step=0 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck regular levels=2 tower=0 necks=1 step=0 actual procedural leftovers: expected 0
+PASS house neck regular levels=2 tower=0 necks=1 step=0 planted procedural neck detected: expected False
+PASS house neck regular levels=2 tower=0 necks=1 step=0 planted missing neck triangle detected: expected False
+PASS house neck regular levels=2 tower=0 necks=1 step=0 planted degenerate neck detected: expected False
+HOUSE-NECK house neck regular levels=2 tower=0 necks=1 step=0 authored=1 procedural=0
+PASS house neck regular levels=2 tower=0 necks=1 step=1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck regular levels=2 tower=0 necks=1 step=1 actual procedural leftovers: expected 0
+PASS house neck regular levels=2 tower=0 necks=1 step=1 planted procedural neck detected: expected False
+PASS house neck regular levels=2 tower=0 necks=1 step=1 planted missing neck triangle detected: expected False
+PASS house neck regular levels=2 tower=0 necks=1 step=1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck regular levels=2 tower=0 necks=1 step=1 authored=1 procedural=0
+PASS house neck regular levels=2 tower=0 necks=2 step=-1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck regular levels=2 tower=0 necks=2 step=-1 actual procedural leftovers: expected 0
+PASS house neck regular levels=2 tower=0 necks=2 step=-1 planted procedural neck detected: expected False
+PASS house neck regular levels=2 tower=0 necks=2 step=-1 planted missing neck triangle detected: expected False
+PASS house neck regular levels=2 tower=0 necks=2 step=-1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck regular levels=2 tower=0 necks=2 step=-1 authored=1 procedural=0
+PASS house neck regular levels=2 tower=0 necks=2 step=0 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck regular levels=2 tower=0 necks=2 step=0 actual procedural leftovers: expected 0
+PASS house neck regular levels=2 tower=0 necks=2 step=0 planted procedural neck detected: expected False
+PASS house neck regular levels=2 tower=0 necks=2 step=0 planted missing neck triangle detected: expected False
+PASS house neck regular levels=2 tower=0 necks=2 step=0 planted degenerate neck detected: expected False
+HOUSE-NECK house neck regular levels=2 tower=0 necks=2 step=0 authored=1 procedural=0
+PASS house neck regular levels=2 tower=0 necks=2 step=1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck regular levels=2 tower=0 necks=2 step=1 actual procedural leftovers: expected 0
+PASS house neck regular levels=2 tower=0 necks=2 step=1 planted procedural neck detected: expected False
+PASS house neck regular levels=2 tower=0 necks=2 step=1 planted missing neck triangle detected: expected False
+PASS house neck regular levels=2 tower=0 necks=2 step=1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck regular levels=2 tower=0 necks=2 step=1 authored=1 procedural=0
+PASS house neck regular levels=2 tower=0 necks=3 step=-1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck regular levels=2 tower=0 necks=3 step=-1 actual procedural leftovers: expected 0
+PASS house neck regular levels=2 tower=0 necks=3 step=-1 planted procedural neck detected: expected False
+PASS house neck regular levels=2 tower=0 necks=3 step=-1 planted missing neck triangle detected: expected False
+PASS house neck regular levels=2 tower=0 necks=3 step=-1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck regular levels=2 tower=0 necks=3 step=-1 authored=2 procedural=0
+PASS house neck regular levels=2 tower=0 necks=3 step=0 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck regular levels=2 tower=0 necks=3 step=0 actual procedural leftovers: expected 0
+PASS house neck regular levels=2 tower=0 necks=3 step=0 planted procedural neck detected: expected False
+PASS house neck regular levels=2 tower=0 necks=3 step=0 planted missing neck triangle detected: expected False
+PASS house neck regular levels=2 tower=0 necks=3 step=0 planted degenerate neck detected: expected False
+HOUSE-NECK house neck regular levels=2 tower=0 necks=3 step=0 authored=3 procedural=0
+PASS house neck regular levels=2 tower=0 necks=3 step=1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck regular levels=2 tower=0 necks=3 step=1 actual procedural leftovers: expected 0
+PASS house neck regular levels=2 tower=0 necks=3 step=1 planted procedural neck detected: expected False
+PASS house neck regular levels=2 tower=0 necks=3 step=1 planted missing neck triangle detected: expected False
+PASS house neck regular levels=2 tower=0 necks=3 step=1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck regular levels=2 tower=0 necks=3 step=1 authored=2 procedural=0
+PASS house neck regular levels=2 tower=1 necks=1 step=-1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck regular levels=2 tower=1 necks=1 step=-1 actual procedural leftovers: expected 0
+PASS house neck regular levels=2 tower=1 necks=1 step=-1 planted procedural neck detected: expected False
+PASS house neck regular levels=2 tower=1 necks=1 step=-1 planted missing neck triangle detected: expected False
+PASS house neck regular levels=2 tower=1 necks=1 step=-1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck regular levels=2 tower=1 necks=1 step=-1 authored=1 procedural=0
+PASS house neck regular levels=2 tower=1 necks=1 step=0 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck regular levels=2 tower=1 necks=1 step=0 actual procedural leftovers: expected 0
+PASS house neck regular levels=2 tower=1 necks=1 step=0 planted procedural neck detected: expected False
+PASS house neck regular levels=2 tower=1 necks=1 step=0 planted missing neck triangle detected: expected False
+PASS house neck regular levels=2 tower=1 necks=1 step=0 planted degenerate neck detected: expected False
+HOUSE-NECK house neck regular levels=2 tower=1 necks=1 step=0 authored=1 procedural=0
+PASS house neck regular levels=2 tower=1 necks=1 step=1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck regular levels=2 tower=1 necks=1 step=1 actual procedural leftovers: expected 0
+PASS house neck regular levels=2 tower=1 necks=1 step=1 planted procedural neck detected: expected False
+PASS house neck regular levels=2 tower=1 necks=1 step=1 planted missing neck triangle detected: expected False
+PASS house neck regular levels=2 tower=1 necks=1 step=1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck regular levels=2 tower=1 necks=1 step=1 authored=1 procedural=0
+PASS house neck regular levels=2 tower=1 necks=2 step=-1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck regular levels=2 tower=1 necks=2 step=-1 actual procedural leftovers: expected 0
+PASS house neck regular levels=2 tower=1 necks=2 step=-1 planted procedural neck detected: expected False
+PASS house neck regular levels=2 tower=1 necks=2 step=-1 planted missing neck triangle detected: expected False
+PASS house neck regular levels=2 tower=1 necks=2 step=-1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck regular levels=2 tower=1 necks=2 step=-1 authored=1 procedural=0
+PASS house neck regular levels=2 tower=1 necks=2 step=0 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck regular levels=2 tower=1 necks=2 step=0 actual procedural leftovers: expected 0
+PASS house neck regular levels=2 tower=1 necks=2 step=0 planted procedural neck detected: expected False
+PASS house neck regular levels=2 tower=1 necks=2 step=0 planted missing neck triangle detected: expected False
+PASS house neck regular levels=2 tower=1 necks=2 step=0 planted degenerate neck detected: expected False
+HOUSE-NECK house neck regular levels=2 tower=1 necks=2 step=0 authored=1 procedural=0
+PASS house neck regular levels=2 tower=1 necks=2 step=1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck regular levels=2 tower=1 necks=2 step=1 actual procedural leftovers: expected 0
+PASS house neck regular levels=2 tower=1 necks=2 step=1 planted procedural neck detected: expected False
+PASS house neck regular levels=2 tower=1 necks=2 step=1 planted missing neck triangle detected: expected False
+PASS house neck regular levels=2 tower=1 necks=2 step=1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck regular levels=2 tower=1 necks=2 step=1 authored=1 procedural=0
+PASS house neck regular levels=2 tower=1 necks=3 step=-1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck regular levels=2 tower=1 necks=3 step=-1 actual procedural leftovers: expected 0
+PASS house neck regular levels=2 tower=1 necks=3 step=-1 planted procedural neck detected: expected False
+PASS house neck regular levels=2 tower=1 necks=3 step=-1 planted missing neck triangle detected: expected False
+PASS house neck regular levels=2 tower=1 necks=3 step=-1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck regular levels=2 tower=1 necks=3 step=-1 authored=2 procedural=0
+PASS house neck regular levels=2 tower=1 necks=3 step=0 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck regular levels=2 tower=1 necks=3 step=0 actual procedural leftovers: expected 0
+PASS house neck regular levels=2 tower=1 necks=3 step=0 planted procedural neck detected: expected False
+PASS house neck regular levels=2 tower=1 necks=3 step=0 planted missing neck triangle detected: expected False
+PASS house neck regular levels=2 tower=1 necks=3 step=0 planted degenerate neck detected: expected False
+HOUSE-NECK house neck regular levels=2 tower=1 necks=3 step=0 authored=3 procedural=0
+PASS house neck regular levels=2 tower=1 necks=3 step=1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck regular levels=2 tower=1 necks=3 step=1 actual procedural leftovers: expected 0
+PASS house neck regular levels=2 tower=1 necks=3 step=1 planted procedural neck detected: expected False
+PASS house neck regular levels=2 tower=1 necks=3 step=1 planted missing neck triangle detected: expected False
+PASS house neck regular levels=2 tower=1 necks=3 step=1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck regular levels=2 tower=1 necks=3 step=1 authored=2 procedural=0
+PASS house neck regular levels=2 tower=2 necks=1 step=-1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck regular levels=2 tower=2 necks=1 step=-1 actual procedural leftovers: expected 0
+PASS house neck regular levels=2 tower=2 necks=1 step=-1 planted procedural neck detected: expected False
+PASS house neck regular levels=2 tower=2 necks=1 step=-1 planted missing neck triangle detected: expected False
+PASS house neck regular levels=2 tower=2 necks=1 step=-1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck regular levels=2 tower=2 necks=1 step=-1 authored=1 procedural=0
+PASS house neck regular levels=2 tower=2 necks=1 step=0 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck regular levels=2 tower=2 necks=1 step=0 actual procedural leftovers: expected 0
+PASS house neck regular levels=2 tower=2 necks=1 step=0 planted procedural neck detected: expected False
+PASS house neck regular levels=2 tower=2 necks=1 step=0 planted missing neck triangle detected: expected False
+PASS house neck regular levels=2 tower=2 necks=1 step=0 planted degenerate neck detected: expected False
+HOUSE-NECK house neck regular levels=2 tower=2 necks=1 step=0 authored=1 procedural=0
+PASS house neck regular levels=2 tower=2 necks=1 step=1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck regular levels=2 tower=2 necks=1 step=1 actual procedural leftovers: expected 0
+PASS house neck regular levels=2 tower=2 necks=1 step=1 planted procedural neck detected: expected False
+PASS house neck regular levels=2 tower=2 necks=1 step=1 planted missing neck triangle detected: expected False
+PASS house neck regular levels=2 tower=2 necks=1 step=1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck regular levels=2 tower=2 necks=1 step=1 authored=1 procedural=0
+PASS house neck regular levels=2 tower=2 necks=2 step=-1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck regular levels=2 tower=2 necks=2 step=-1 actual procedural leftovers: expected 0
+PASS house neck regular levels=2 tower=2 necks=2 step=-1 planted procedural neck detected: expected False
+PASS house neck regular levels=2 tower=2 necks=2 step=-1 planted missing neck triangle detected: expected False
+PASS house neck regular levels=2 tower=2 necks=2 step=-1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck regular levels=2 tower=2 necks=2 step=-1 authored=1 procedural=0
+PASS house neck regular levels=2 tower=2 necks=2 step=0 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck regular levels=2 tower=2 necks=2 step=0 actual procedural leftovers: expected 0
+PASS house neck regular levels=2 tower=2 necks=2 step=0 planted procedural neck detected: expected False
+PASS house neck regular levels=2 tower=2 necks=2 step=0 planted missing neck triangle detected: expected False
+PASS house neck regular levels=2 tower=2 necks=2 step=0 planted degenerate neck detected: expected False
+HOUSE-NECK house neck regular levels=2 tower=2 necks=2 step=0 authored=1 procedural=0
+PASS house neck regular levels=2 tower=2 necks=2 step=1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck regular levels=2 tower=2 necks=2 step=1 actual procedural leftovers: expected 0
+PASS house neck regular levels=2 tower=2 necks=2 step=1 planted procedural neck detected: expected False
+PASS house neck regular levels=2 tower=2 necks=2 step=1 planted missing neck triangle detected: expected False
+PASS house neck regular levels=2 tower=2 necks=2 step=1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck regular levels=2 tower=2 necks=2 step=1 authored=1 procedural=0
+PASS house neck regular levels=2 tower=2 necks=3 step=-1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck regular levels=2 tower=2 necks=3 step=-1 actual procedural leftovers: expected 0
+PASS house neck regular levels=2 tower=2 necks=3 step=-1 planted procedural neck detected: expected False
+PASS house neck regular levels=2 tower=2 necks=3 step=-1 planted missing neck triangle detected: expected False
+PASS house neck regular levels=2 tower=2 necks=3 step=-1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck regular levels=2 tower=2 necks=3 step=-1 authored=2 procedural=0
+PASS house neck regular levels=2 tower=2 necks=3 step=0 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck regular levels=2 tower=2 necks=3 step=0 actual procedural leftovers: expected 0
+PASS house neck regular levels=2 tower=2 necks=3 step=0 planted procedural neck detected: expected False
+PASS house neck regular levels=2 tower=2 necks=3 step=0 planted missing neck triangle detected: expected False
+PASS house neck regular levels=2 tower=2 necks=3 step=0 planted degenerate neck detected: expected False
+HOUSE-NECK house neck regular levels=2 tower=2 necks=3 step=0 authored=3 procedural=0
+PASS house neck regular levels=2 tower=2 necks=3 step=1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck regular levels=2 tower=2 necks=3 step=1 actual procedural leftovers: expected 0
+PASS house neck regular levels=2 tower=2 necks=3 step=1 planted procedural neck detected: expected False
+PASS house neck regular levels=2 tower=2 necks=3 step=1 planted missing neck triangle detected: expected False
+PASS house neck regular levels=2 tower=2 necks=3 step=1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck regular levels=2 tower=2 necks=3 step=1 authored=2 procedural=0
+PASS house neck regular levels=2 tower=3 necks=1 step=-1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck regular levels=2 tower=3 necks=1 step=-1 actual procedural leftovers: expected 0
+PASS house neck regular levels=2 tower=3 necks=1 step=-1 planted procedural neck detected: expected False
+PASS house neck regular levels=2 tower=3 necks=1 step=-1 planted missing neck triangle detected: expected False
+PASS house neck regular levels=2 tower=3 necks=1 step=-1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck regular levels=2 tower=3 necks=1 step=-1 authored=1 procedural=0
+PASS house neck regular levels=2 tower=3 necks=1 step=0 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck regular levels=2 tower=3 necks=1 step=0 actual procedural leftovers: expected 0
+PASS house neck regular levels=2 tower=3 necks=1 step=0 planted procedural neck detected: expected False
+PASS house neck regular levels=2 tower=3 necks=1 step=0 planted missing neck triangle detected: expected False
+PASS house neck regular levels=2 tower=3 necks=1 step=0 planted degenerate neck detected: expected False
+HOUSE-NECK house neck regular levels=2 tower=3 necks=1 step=0 authored=1 procedural=0
+PASS house neck regular levels=2 tower=3 necks=1 step=1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck regular levels=2 tower=3 necks=1 step=1 actual procedural leftovers: expected 0
+PASS house neck regular levels=2 tower=3 necks=1 step=1 planted procedural neck detected: expected False
+PASS house neck regular levels=2 tower=3 necks=1 step=1 planted missing neck triangle detected: expected False
+PASS house neck regular levels=2 tower=3 necks=1 step=1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck regular levels=2 tower=3 necks=1 step=1 authored=1 procedural=0
+PASS house neck regular levels=2 tower=3 necks=2 step=-1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck regular levels=2 tower=3 necks=2 step=-1 actual procedural leftovers: expected 0
+PASS house neck regular levels=2 tower=3 necks=2 step=-1 planted procedural neck detected: expected False
+PASS house neck regular levels=2 tower=3 necks=2 step=-1 planted missing neck triangle detected: expected False
+PASS house neck regular levels=2 tower=3 necks=2 step=-1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck regular levels=2 tower=3 necks=2 step=-1 authored=1 procedural=0
+PASS house neck regular levels=2 tower=3 necks=2 step=0 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck regular levels=2 tower=3 necks=2 step=0 actual procedural leftovers: expected 0
+PASS house neck regular levels=2 tower=3 necks=2 step=0 planted procedural neck detected: expected False
+PASS house neck regular levels=2 tower=3 necks=2 step=0 planted missing neck triangle detected: expected False
+PASS house neck regular levels=2 tower=3 necks=2 step=0 planted degenerate neck detected: expected False
+HOUSE-NECK house neck regular levels=2 tower=3 necks=2 step=0 authored=1 procedural=0
+PASS house neck regular levels=2 tower=3 necks=2 step=1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck regular levels=2 tower=3 necks=2 step=1 actual procedural leftovers: expected 0
+PASS house neck regular levels=2 tower=3 necks=2 step=1 planted procedural neck detected: expected False
+PASS house neck regular levels=2 tower=3 necks=2 step=1 planted missing neck triangle detected: expected False
+PASS house neck regular levels=2 tower=3 necks=2 step=1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck regular levels=2 tower=3 necks=2 step=1 authored=1 procedural=0
+PASS house neck regular levels=2 tower=3 necks=3 step=-1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck regular levels=2 tower=3 necks=3 step=-1 actual procedural leftovers: expected 0
+PASS house neck regular levels=2 tower=3 necks=3 step=-1 planted procedural neck detected: expected False
+PASS house neck regular levels=2 tower=3 necks=3 step=-1 planted missing neck triangle detected: expected False
+PASS house neck regular levels=2 tower=3 necks=3 step=-1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck regular levels=2 tower=3 necks=3 step=-1 authored=2 procedural=0
+PASS house neck regular levels=2 tower=3 necks=3 step=0 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck regular levels=2 tower=3 necks=3 step=0 actual procedural leftovers: expected 0
+PASS house neck regular levels=2 tower=3 necks=3 step=0 planted procedural neck detected: expected False
+PASS house neck regular levels=2 tower=3 necks=3 step=0 planted missing neck triangle detected: expected False
+PASS house neck regular levels=2 tower=3 necks=3 step=0 planted degenerate neck detected: expected False
+HOUSE-NECK house neck regular levels=2 tower=3 necks=3 step=0 authored=3 procedural=0
+PASS house neck regular levels=2 tower=3 necks=3 step=1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck regular levels=2 tower=3 necks=3 step=1 actual procedural leftovers: expected 0
+PASS house neck regular levels=2 tower=3 necks=3 step=1 planted procedural neck detected: expected False
+PASS house neck regular levels=2 tower=3 necks=3 step=1 planted missing neck triangle detected: expected False
+PASS house neck regular levels=2 tower=3 necks=3 step=1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck regular levels=2 tower=3 necks=3 step=1 authored=2 procedural=0
+PASS house neck regular levels=3 tower=0 necks=1 step=-1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck regular levels=3 tower=0 necks=1 step=-1 actual procedural leftovers: expected 0
+PASS house neck regular levels=3 tower=0 necks=1 step=-1 planted procedural neck detected: expected False
+PASS house neck regular levels=3 tower=0 necks=1 step=-1 planted missing neck triangle detected: expected False
+PASS house neck regular levels=3 tower=0 necks=1 step=-1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck regular levels=3 tower=0 necks=1 step=-1 authored=1 procedural=0
+PASS house neck regular levels=3 tower=0 necks=1 step=0 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck regular levels=3 tower=0 necks=1 step=0 actual procedural leftovers: expected 0
+PASS house neck regular levels=3 tower=0 necks=1 step=0 planted procedural neck detected: expected False
+PASS house neck regular levels=3 tower=0 necks=1 step=0 planted missing neck triangle detected: expected False
+PASS house neck regular levels=3 tower=0 necks=1 step=0 planted degenerate neck detected: expected False
+HOUSE-NECK house neck regular levels=3 tower=0 necks=1 step=0 authored=1 procedural=0
+PASS house neck regular levels=3 tower=0 necks=1 step=1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck regular levels=3 tower=0 necks=1 step=1 actual procedural leftovers: expected 0
+PASS house neck regular levels=3 tower=0 necks=1 step=1 planted procedural neck detected: expected False
+PASS house neck regular levels=3 tower=0 necks=1 step=1 planted missing neck triangle detected: expected False
+PASS house neck regular levels=3 tower=0 necks=1 step=1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck regular levels=3 tower=0 necks=1 step=1 authored=1 procedural=0
+PASS house neck regular levels=3 tower=0 necks=2 step=-1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck regular levels=3 tower=0 necks=2 step=-1 actual procedural leftovers: expected 0
+PASS house neck regular levels=3 tower=0 necks=2 step=-1 planted procedural neck detected: expected False
+PASS house neck regular levels=3 tower=0 necks=2 step=-1 planted missing neck triangle detected: expected False
+PASS house neck regular levels=3 tower=0 necks=2 step=-1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck regular levels=3 tower=0 necks=2 step=-1 authored=1 procedural=0
+PASS house neck regular levels=3 tower=0 necks=2 step=0 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck regular levels=3 tower=0 necks=2 step=0 actual procedural leftovers: expected 0
+PASS house neck regular levels=3 tower=0 necks=2 step=0 planted procedural neck detected: expected False
+PASS house neck regular levels=3 tower=0 necks=2 step=0 planted missing neck triangle detected: expected False
+PASS house neck regular levels=3 tower=0 necks=2 step=0 planted degenerate neck detected: expected False
+HOUSE-NECK house neck regular levels=3 tower=0 necks=2 step=0 authored=1 procedural=0
+PASS house neck regular levels=3 tower=0 necks=2 step=1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck regular levels=3 tower=0 necks=2 step=1 actual procedural leftovers: expected 0
+PASS house neck regular levels=3 tower=0 necks=2 step=1 planted procedural neck detected: expected False
+PASS house neck regular levels=3 tower=0 necks=2 step=1 planted missing neck triangle detected: expected False
+PASS house neck regular levels=3 tower=0 necks=2 step=1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck regular levels=3 tower=0 necks=2 step=1 authored=1 procedural=0
+PASS house neck regular levels=3 tower=0 necks=3 step=-1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck regular levels=3 tower=0 necks=3 step=-1 actual procedural leftovers: expected 0
+PASS house neck regular levels=3 tower=0 necks=3 step=-1 planted procedural neck detected: expected False
+PASS house neck regular levels=3 tower=0 necks=3 step=-1 planted missing neck triangle detected: expected False
+PASS house neck regular levels=3 tower=0 necks=3 step=-1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck regular levels=3 tower=0 necks=3 step=-1 authored=2 procedural=0
+PASS house neck regular levels=3 tower=0 necks=3 step=0 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck regular levels=3 tower=0 necks=3 step=0 actual procedural leftovers: expected 0
+PASS house neck regular levels=3 tower=0 necks=3 step=0 planted procedural neck detected: expected False
+PASS house neck regular levels=3 tower=0 necks=3 step=0 planted missing neck triangle detected: expected False
+PASS house neck regular levels=3 tower=0 necks=3 step=0 planted degenerate neck detected: expected False
+HOUSE-NECK house neck regular levels=3 tower=0 necks=3 step=0 authored=3 procedural=0
+PASS house neck regular levels=3 tower=0 necks=3 step=1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck regular levels=3 tower=0 necks=3 step=1 actual procedural leftovers: expected 0
+PASS house neck regular levels=3 tower=0 necks=3 step=1 planted procedural neck detected: expected False
+PASS house neck regular levels=3 tower=0 necks=3 step=1 planted missing neck triangle detected: expected False
+PASS house neck regular levels=3 tower=0 necks=3 step=1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck regular levels=3 tower=0 necks=3 step=1 authored=2 procedural=0
+PASS house neck regular levels=3 tower=1 necks=1 step=-1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck regular levels=3 tower=1 necks=1 step=-1 actual procedural leftovers: expected 0
+PASS house neck regular levels=3 tower=1 necks=1 step=-1 planted procedural neck detected: expected False
+PASS house neck regular levels=3 tower=1 necks=1 step=-1 planted missing neck triangle detected: expected False
+PASS house neck regular levels=3 tower=1 necks=1 step=-1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck regular levels=3 tower=1 necks=1 step=-1 authored=1 procedural=0
+PASS house neck regular levels=3 tower=1 necks=1 step=0 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck regular levels=3 tower=1 necks=1 step=0 actual procedural leftovers: expected 0
+PASS house neck regular levels=3 tower=1 necks=1 step=0 planted procedural neck detected: expected False
+PASS house neck regular levels=3 tower=1 necks=1 step=0 planted missing neck triangle detected: expected False
+PASS house neck regular levels=3 tower=1 necks=1 step=0 planted degenerate neck detected: expected False
+HOUSE-NECK house neck regular levels=3 tower=1 necks=1 step=0 authored=1 procedural=0
+PASS house neck regular levels=3 tower=1 necks=1 step=1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck regular levels=3 tower=1 necks=1 step=1 actual procedural leftovers: expected 0
+PASS house neck regular levels=3 tower=1 necks=1 step=1 planted procedural neck detected: expected False
+PASS house neck regular levels=3 tower=1 necks=1 step=1 planted missing neck triangle detected: expected False
+PASS house neck regular levels=3 tower=1 necks=1 step=1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck regular levels=3 tower=1 necks=1 step=1 authored=1 procedural=0
+PASS house neck regular levels=3 tower=1 necks=2 step=-1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck regular levels=3 tower=1 necks=2 step=-1 actual procedural leftovers: expected 0
+PASS house neck regular levels=3 tower=1 necks=2 step=-1 planted procedural neck detected: expected False
+PASS house neck regular levels=3 tower=1 necks=2 step=-1 planted missing neck triangle detected: expected False
+PASS house neck regular levels=3 tower=1 necks=2 step=-1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck regular levels=3 tower=1 necks=2 step=-1 authored=1 procedural=0
+PASS house neck regular levels=3 tower=1 necks=2 step=0 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck regular levels=3 tower=1 necks=2 step=0 actual procedural leftovers: expected 0
+PASS house neck regular levels=3 tower=1 necks=2 step=0 planted procedural neck detected: expected False
+PASS house neck regular levels=3 tower=1 necks=2 step=0 planted missing neck triangle detected: expected False
+PASS house neck regular levels=3 tower=1 necks=2 step=0 planted degenerate neck detected: expected False
+HOUSE-NECK house neck regular levels=3 tower=1 necks=2 step=0 authored=1 procedural=0
+PASS house neck regular levels=3 tower=1 necks=2 step=1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck regular levels=3 tower=1 necks=2 step=1 actual procedural leftovers: expected 0
+PASS house neck regular levels=3 tower=1 necks=2 step=1 planted procedural neck detected: expected False
+PASS house neck regular levels=3 tower=1 necks=2 step=1 planted missing neck triangle detected: expected False
+PASS house neck regular levels=3 tower=1 necks=2 step=1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck regular levels=3 tower=1 necks=2 step=1 authored=1 procedural=0
+PASS house neck regular levels=3 tower=1 necks=3 step=-1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck regular levels=3 tower=1 necks=3 step=-1 actual procedural leftovers: expected 0
+PASS house neck regular levels=3 tower=1 necks=3 step=-1 planted procedural neck detected: expected False
+PASS house neck regular levels=3 tower=1 necks=3 step=-1 planted missing neck triangle detected: expected False
+PASS house neck regular levels=3 tower=1 necks=3 step=-1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck regular levels=3 tower=1 necks=3 step=-1 authored=2 procedural=0
+PASS house neck regular levels=3 tower=1 necks=3 step=0 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck regular levels=3 tower=1 necks=3 step=0 actual procedural leftovers: expected 0
+PASS house neck regular levels=3 tower=1 necks=3 step=0 planted procedural neck detected: expected False
+PASS house neck regular levels=3 tower=1 necks=3 step=0 planted missing neck triangle detected: expected False
+PASS house neck regular levels=3 tower=1 necks=3 step=0 planted degenerate neck detected: expected False
+HOUSE-NECK house neck regular levels=3 tower=1 necks=3 step=0 authored=3 procedural=0
+PASS house neck regular levels=3 tower=1 necks=3 step=1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck regular levels=3 tower=1 necks=3 step=1 actual procedural leftovers: expected 0
+PASS house neck regular levels=3 tower=1 necks=3 step=1 planted procedural neck detected: expected False
+PASS house neck regular levels=3 tower=1 necks=3 step=1 planted missing neck triangle detected: expected False
+PASS house neck regular levels=3 tower=1 necks=3 step=1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck regular levels=3 tower=1 necks=3 step=1 authored=2 procedural=0
+PASS house neck regular levels=3 tower=2 necks=1 step=-1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck regular levels=3 tower=2 necks=1 step=-1 actual procedural leftovers: expected 0
+PASS house neck regular levels=3 tower=2 necks=1 step=-1 planted procedural neck detected: expected False
+PASS house neck regular levels=3 tower=2 necks=1 step=-1 planted missing neck triangle detected: expected False
+PASS house neck regular levels=3 tower=2 necks=1 step=-1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck regular levels=3 tower=2 necks=1 step=-1 authored=1 procedural=0
+PASS house neck regular levels=3 tower=2 necks=1 step=0 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck regular levels=3 tower=2 necks=1 step=0 actual procedural leftovers: expected 0
+PASS house neck regular levels=3 tower=2 necks=1 step=0 planted procedural neck detected: expected False
+PASS house neck regular levels=3 tower=2 necks=1 step=0 planted missing neck triangle detected: expected False
+PASS house neck regular levels=3 tower=2 necks=1 step=0 planted degenerate neck detected: expected False
+HOUSE-NECK house neck regular levels=3 tower=2 necks=1 step=0 authored=1 procedural=0
+PASS house neck regular levels=3 tower=2 necks=1 step=1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck regular levels=3 tower=2 necks=1 step=1 actual procedural leftovers: expected 0
+PASS house neck regular levels=3 tower=2 necks=1 step=1 planted procedural neck detected: expected False
+PASS house neck regular levels=3 tower=2 necks=1 step=1 planted missing neck triangle detected: expected False
+PASS house neck regular levels=3 tower=2 necks=1 step=1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck regular levels=3 tower=2 necks=1 step=1 authored=1 procedural=0
+PASS house neck regular levels=3 tower=2 necks=2 step=-1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck regular levels=3 tower=2 necks=2 step=-1 actual procedural leftovers: expected 0
+PASS house neck regular levels=3 tower=2 necks=2 step=-1 planted procedural neck detected: expected False
+PASS house neck regular levels=3 tower=2 necks=2 step=-1 planted missing neck triangle detected: expected False
+PASS house neck regular levels=3 tower=2 necks=2 step=-1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck regular levels=3 tower=2 necks=2 step=-1 authored=1 procedural=0
+PASS house neck regular levels=3 tower=2 necks=2 step=0 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck regular levels=3 tower=2 necks=2 step=0 actual procedural leftovers: expected 0
+PASS house neck regular levels=3 tower=2 necks=2 step=0 planted procedural neck detected: expected False
+PASS house neck regular levels=3 tower=2 necks=2 step=0 planted missing neck triangle detected: expected False
+PASS house neck regular levels=3 tower=2 necks=2 step=0 planted degenerate neck detected: expected False
+HOUSE-NECK house neck regular levels=3 tower=2 necks=2 step=0 authored=1 procedural=0
+PASS house neck regular levels=3 tower=2 necks=2 step=1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck regular levels=3 tower=2 necks=2 step=1 actual procedural leftovers: expected 0
+PASS house neck regular levels=3 tower=2 necks=2 step=1 planted procedural neck detected: expected False
+PASS house neck regular levels=3 tower=2 necks=2 step=1 planted missing neck triangle detected: expected False
+PASS house neck regular levels=3 tower=2 necks=2 step=1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck regular levels=3 tower=2 necks=2 step=1 authored=1 procedural=0
+PASS house neck regular levels=3 tower=2 necks=3 step=-1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck regular levels=3 tower=2 necks=3 step=-1 actual procedural leftovers: expected 0
+PASS house neck regular levels=3 tower=2 necks=3 step=-1 planted procedural neck detected: expected False
+PASS house neck regular levels=3 tower=2 necks=3 step=-1 planted missing neck triangle detected: expected False
+PASS house neck regular levels=3 tower=2 necks=3 step=-1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck regular levels=3 tower=2 necks=3 step=-1 authored=2 procedural=0
+PASS house neck regular levels=3 tower=2 necks=3 step=0 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck regular levels=3 tower=2 necks=3 step=0 actual procedural leftovers: expected 0
+PASS house neck regular levels=3 tower=2 necks=3 step=0 planted procedural neck detected: expected False
+PASS house neck regular levels=3 tower=2 necks=3 step=0 planted missing neck triangle detected: expected False
+PASS house neck regular levels=3 tower=2 necks=3 step=0 planted degenerate neck detected: expected False
+HOUSE-NECK house neck regular levels=3 tower=2 necks=3 step=0 authored=3 procedural=0
+PASS house neck regular levels=3 tower=2 necks=3 step=1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck regular levels=3 tower=2 necks=3 step=1 actual procedural leftovers: expected 0
+PASS house neck regular levels=3 tower=2 necks=3 step=1 planted procedural neck detected: expected False
+PASS house neck regular levels=3 tower=2 necks=3 step=1 planted missing neck triangle detected: expected False
+PASS house neck regular levels=3 tower=2 necks=3 step=1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck regular levels=3 tower=2 necks=3 step=1 authored=2 procedural=0
+PASS house neck regular levels=3 tower=3 necks=1 step=-1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck regular levels=3 tower=3 necks=1 step=-1 actual procedural leftovers: expected 0
+PASS house neck regular levels=3 tower=3 necks=1 step=-1 planted procedural neck detected: expected False
+PASS house neck regular levels=3 tower=3 necks=1 step=-1 planted missing neck triangle detected: expected False
+PASS house neck regular levels=3 tower=3 necks=1 step=-1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck regular levels=3 tower=3 necks=1 step=-1 authored=1 procedural=0
+PASS house neck regular levels=3 tower=3 necks=1 step=0 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck regular levels=3 tower=3 necks=1 step=0 actual procedural leftovers: expected 0
+PASS house neck regular levels=3 tower=3 necks=1 step=0 planted procedural neck detected: expected False
+PASS house neck regular levels=3 tower=3 necks=1 step=0 planted missing neck triangle detected: expected False
+PASS house neck regular levels=3 tower=3 necks=1 step=0 planted degenerate neck detected: expected False
+HOUSE-NECK house neck regular levels=3 tower=3 necks=1 step=0 authored=1 procedural=0
+PASS house neck regular levels=3 tower=3 necks=1 step=1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck regular levels=3 tower=3 necks=1 step=1 actual procedural leftovers: expected 0
+PASS house neck regular levels=3 tower=3 necks=1 step=1 planted procedural neck detected: expected False
+PASS house neck regular levels=3 tower=3 necks=1 step=1 planted missing neck triangle detected: expected False
+PASS house neck regular levels=3 tower=3 necks=1 step=1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck regular levels=3 tower=3 necks=1 step=1 authored=1 procedural=0
+PASS house neck regular levels=3 tower=3 necks=2 step=-1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck regular levels=3 tower=3 necks=2 step=-1 actual procedural leftovers: expected 0
+PASS house neck regular levels=3 tower=3 necks=2 step=-1 planted procedural neck detected: expected False
+PASS house neck regular levels=3 tower=3 necks=2 step=-1 planted missing neck triangle detected: expected False
+PASS house neck regular levels=3 tower=3 necks=2 step=-1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck regular levels=3 tower=3 necks=2 step=-1 authored=1 procedural=0
+PASS house neck regular levels=3 tower=3 necks=2 step=0 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck regular levels=3 tower=3 necks=2 step=0 actual procedural leftovers: expected 0
+PASS house neck regular levels=3 tower=3 necks=2 step=0 planted procedural neck detected: expected False
+PASS house neck regular levels=3 tower=3 necks=2 step=0 planted missing neck triangle detected: expected False
+PASS house neck regular levels=3 tower=3 necks=2 step=0 planted degenerate neck detected: expected False
+HOUSE-NECK house neck regular levels=3 tower=3 necks=2 step=0 authored=1 procedural=0
+PASS house neck regular levels=3 tower=3 necks=2 step=1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck regular levels=3 tower=3 necks=2 step=1 actual procedural leftovers: expected 0
+PASS house neck regular levels=3 tower=3 necks=2 step=1 planted procedural neck detected: expected False
+PASS house neck regular levels=3 tower=3 necks=2 step=1 planted missing neck triangle detected: expected False
+PASS house neck regular levels=3 tower=3 necks=2 step=1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck regular levels=3 tower=3 necks=2 step=1 authored=1 procedural=0
+PASS house neck regular levels=3 tower=3 necks=3 step=-1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck regular levels=3 tower=3 necks=3 step=-1 actual procedural leftovers: expected 0
+PASS house neck regular levels=3 tower=3 necks=3 step=-1 planted procedural neck detected: expected False
+PASS house neck regular levels=3 tower=3 necks=3 step=-1 planted missing neck triangle detected: expected False
+PASS house neck regular levels=3 tower=3 necks=3 step=-1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck regular levels=3 tower=3 necks=3 step=-1 authored=2 procedural=0
+PASS house neck regular levels=3 tower=3 necks=3 step=0 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck regular levels=3 tower=3 necks=3 step=0 actual procedural leftovers: expected 0
+PASS house neck regular levels=3 tower=3 necks=3 step=0 planted procedural neck detected: expected False
+PASS house neck regular levels=3 tower=3 necks=3 step=0 planted missing neck triangle detected: expected False
+PASS house neck regular levels=3 tower=3 necks=3 step=0 planted degenerate neck detected: expected False
+HOUSE-NECK house neck regular levels=3 tower=3 necks=3 step=0 authored=3 procedural=0
+PASS house neck regular levels=3 tower=3 necks=3 step=1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck regular levels=3 tower=3 necks=3 step=1 actual procedural leftovers: expected 0
+PASS house neck regular levels=3 tower=3 necks=3 step=1 planted procedural neck detected: expected False
+PASS house neck regular levels=3 tower=3 necks=3 step=1 planted missing neck triangle detected: expected False
+PASS house neck regular levels=3 tower=3 necks=3 step=1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck regular levels=3 tower=3 necks=3 step=1 authored=2 procedural=0
+PASS house neck regular levels=5 tower=0 necks=1 step=-1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck regular levels=5 tower=0 necks=1 step=-1 actual procedural leftovers: expected 0
+PASS house neck regular levels=5 tower=0 necks=1 step=-1 planted procedural neck detected: expected False
+PASS house neck regular levels=5 tower=0 necks=1 step=-1 planted missing neck triangle detected: expected False
+PASS house neck regular levels=5 tower=0 necks=1 step=-1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck regular levels=5 tower=0 necks=1 step=-1 authored=1 procedural=0
+PASS house neck regular levels=5 tower=0 necks=1 step=0 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck regular levels=5 tower=0 necks=1 step=0 actual procedural leftovers: expected 0
+PASS house neck regular levels=5 tower=0 necks=1 step=0 planted procedural neck detected: expected False
+PASS house neck regular levels=5 tower=0 necks=1 step=0 planted missing neck triangle detected: expected False
+PASS house neck regular levels=5 tower=0 necks=1 step=0 planted degenerate neck detected: expected False
+HOUSE-NECK house neck regular levels=5 tower=0 necks=1 step=0 authored=1 procedural=0
+PASS house neck regular levels=5 tower=0 necks=1 step=1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck regular levels=5 tower=0 necks=1 step=1 actual procedural leftovers: expected 0
+PASS house neck regular levels=5 tower=0 necks=1 step=1 planted procedural neck detected: expected False
+PASS house neck regular levels=5 tower=0 necks=1 step=1 planted missing neck triangle detected: expected False
+PASS house neck regular levels=5 tower=0 necks=1 step=1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck regular levels=5 tower=0 necks=1 step=1 authored=1 procedural=0
+PASS house neck regular levels=5 tower=0 necks=2 step=-1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck regular levels=5 tower=0 necks=2 step=-1 actual procedural leftovers: expected 0
+PASS house neck regular levels=5 tower=0 necks=2 step=-1 planted procedural neck detected: expected False
+PASS house neck regular levels=5 tower=0 necks=2 step=-1 planted missing neck triangle detected: expected False
+PASS house neck regular levels=5 tower=0 necks=2 step=-1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck regular levels=5 tower=0 necks=2 step=-1 authored=1 procedural=0
+PASS house neck regular levels=5 tower=0 necks=2 step=0 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck regular levels=5 tower=0 necks=2 step=0 actual procedural leftovers: expected 0
+PASS house neck regular levels=5 tower=0 necks=2 step=0 planted procedural neck detected: expected False
+PASS house neck regular levels=5 tower=0 necks=2 step=0 planted missing neck triangle detected: expected False
+PASS house neck regular levels=5 tower=0 necks=2 step=0 planted degenerate neck detected: expected False
+HOUSE-NECK house neck regular levels=5 tower=0 necks=2 step=0 authored=1 procedural=0
+PASS house neck regular levels=5 tower=0 necks=2 step=1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck regular levels=5 tower=0 necks=2 step=1 actual procedural leftovers: expected 0
+PASS house neck regular levels=5 tower=0 necks=2 step=1 planted procedural neck detected: expected False
+PASS house neck regular levels=5 tower=0 necks=2 step=1 planted missing neck triangle detected: expected False
+PASS house neck regular levels=5 tower=0 necks=2 step=1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck regular levels=5 tower=0 necks=2 step=1 authored=1 procedural=0
+PASS house neck regular levels=5 tower=0 necks=3 step=-1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck regular levels=5 tower=0 necks=3 step=-1 actual procedural leftovers: expected 0
+PASS house neck regular levels=5 tower=0 necks=3 step=-1 planted procedural neck detected: expected False
+PASS house neck regular levels=5 tower=0 necks=3 step=-1 planted missing neck triangle detected: expected False
+PASS house neck regular levels=5 tower=0 necks=3 step=-1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck regular levels=5 tower=0 necks=3 step=-1 authored=2 procedural=0
+PASS house neck regular levels=5 tower=0 necks=3 step=0 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck regular levels=5 tower=0 necks=3 step=0 actual procedural leftovers: expected 0
+PASS house neck regular levels=5 tower=0 necks=3 step=0 planted procedural neck detected: expected False
+PASS house neck regular levels=5 tower=0 necks=3 step=0 planted missing neck triangle detected: expected False
+PASS house neck regular levels=5 tower=0 necks=3 step=0 planted degenerate neck detected: expected False
+HOUSE-NECK house neck regular levels=5 tower=0 necks=3 step=0 authored=3 procedural=0
+PASS house neck regular levels=5 tower=0 necks=3 step=1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck regular levels=5 tower=0 necks=3 step=1 actual procedural leftovers: expected 0
+PASS house neck regular levels=5 tower=0 necks=3 step=1 planted procedural neck detected: expected False
+PASS house neck regular levels=5 tower=0 necks=3 step=1 planted missing neck triangle detected: expected False
+PASS house neck regular levels=5 tower=0 necks=3 step=1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck regular levels=5 tower=0 necks=3 step=1 authored=2 procedural=0
+PASS house neck regular levels=5 tower=1 necks=1 step=-1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck regular levels=5 tower=1 necks=1 step=-1 actual procedural leftovers: expected 0
+PASS house neck regular levels=5 tower=1 necks=1 step=-1 planted procedural neck detected: expected False
+PASS house neck regular levels=5 tower=1 necks=1 step=-1 planted missing neck triangle detected: expected False
+PASS house neck regular levels=5 tower=1 necks=1 step=-1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck regular levels=5 tower=1 necks=1 step=-1 authored=1 procedural=0
+PASS house neck regular levels=5 tower=1 necks=1 step=0 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck regular levels=5 tower=1 necks=1 step=0 actual procedural leftovers: expected 0
+PASS house neck regular levels=5 tower=1 necks=1 step=0 planted procedural neck detected: expected False
+PASS house neck regular levels=5 tower=1 necks=1 step=0 planted missing neck triangle detected: expected False
+PASS house neck regular levels=5 tower=1 necks=1 step=0 planted degenerate neck detected: expected False
+HOUSE-NECK house neck regular levels=5 tower=1 necks=1 step=0 authored=1 procedural=0
+PASS house neck regular levels=5 tower=1 necks=1 step=1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck regular levels=5 tower=1 necks=1 step=1 actual procedural leftovers: expected 0
+PASS house neck regular levels=5 tower=1 necks=1 step=1 planted procedural neck detected: expected False
+PASS house neck regular levels=5 tower=1 necks=1 step=1 planted missing neck triangle detected: expected False
+PASS house neck regular levels=5 tower=1 necks=1 step=1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck regular levels=5 tower=1 necks=1 step=1 authored=1 procedural=0
+PASS house neck regular levels=5 tower=1 necks=2 step=-1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck regular levels=5 tower=1 necks=2 step=-1 actual procedural leftovers: expected 0
+PASS house neck regular levels=5 tower=1 necks=2 step=-1 planted procedural neck detected: expected False
+PASS house neck regular levels=5 tower=1 necks=2 step=-1 planted missing neck triangle detected: expected False
+PASS house neck regular levels=5 tower=1 necks=2 step=-1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck regular levels=5 tower=1 necks=2 step=-1 authored=1 procedural=0
+PASS house neck regular levels=5 tower=1 necks=2 step=0 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck regular levels=5 tower=1 necks=2 step=0 actual procedural leftovers: expected 0
+PASS house neck regular levels=5 tower=1 necks=2 step=0 planted procedural neck detected: expected False
+PASS house neck regular levels=5 tower=1 necks=2 step=0 planted missing neck triangle detected: expected False
+PASS house neck regular levels=5 tower=1 necks=2 step=0 planted degenerate neck detected: expected False
+HOUSE-NECK house neck regular levels=5 tower=1 necks=2 step=0 authored=1 procedural=0
+PASS house neck regular levels=5 tower=1 necks=2 step=1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck regular levels=5 tower=1 necks=2 step=1 actual procedural leftovers: expected 0
+PASS house neck regular levels=5 tower=1 necks=2 step=1 planted procedural neck detected: expected False
+PASS house neck regular levels=5 tower=1 necks=2 step=1 planted missing neck triangle detected: expected False
+PASS house neck regular levels=5 tower=1 necks=2 step=1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck regular levels=5 tower=1 necks=2 step=1 authored=1 procedural=0
+PASS house neck regular levels=5 tower=1 necks=3 step=-1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck regular levels=5 tower=1 necks=3 step=-1 actual procedural leftovers: expected 0
+PASS house neck regular levels=5 tower=1 necks=3 step=-1 planted procedural neck detected: expected False
+PASS house neck regular levels=5 tower=1 necks=3 step=-1 planted missing neck triangle detected: expected False
+PASS house neck regular levels=5 tower=1 necks=3 step=-1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck regular levels=5 tower=1 necks=3 step=-1 authored=2 procedural=0
+PASS house neck regular levels=5 tower=1 necks=3 step=0 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck regular levels=5 tower=1 necks=3 step=0 actual procedural leftovers: expected 0
+PASS house neck regular levels=5 tower=1 necks=3 step=0 planted procedural neck detected: expected False
+PASS house neck regular levels=5 tower=1 necks=3 step=0 planted missing neck triangle detected: expected False
+PASS house neck regular levels=5 tower=1 necks=3 step=0 planted degenerate neck detected: expected False
+HOUSE-NECK house neck regular levels=5 tower=1 necks=3 step=0 authored=3 procedural=0
+PASS house neck regular levels=5 tower=1 necks=3 step=1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck regular levels=5 tower=1 necks=3 step=1 actual procedural leftovers: expected 0
+PASS house neck regular levels=5 tower=1 necks=3 step=1 planted procedural neck detected: expected False
+PASS house neck regular levels=5 tower=1 necks=3 step=1 planted missing neck triangle detected: expected False
+PASS house neck regular levels=5 tower=1 necks=3 step=1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck regular levels=5 tower=1 necks=3 step=1 authored=2 procedural=0
+PASS house neck regular levels=5 tower=2 necks=1 step=-1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck regular levels=5 tower=2 necks=1 step=-1 actual procedural leftovers: expected 0
+PASS house neck regular levels=5 tower=2 necks=1 step=-1 planted procedural neck detected: expected False
+PASS house neck regular levels=5 tower=2 necks=1 step=-1 planted missing neck triangle detected: expected False
+PASS house neck regular levels=5 tower=2 necks=1 step=-1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck regular levels=5 tower=2 necks=1 step=-1 authored=1 procedural=0
+PASS house neck regular levels=5 tower=2 necks=1 step=0 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck regular levels=5 tower=2 necks=1 step=0 actual procedural leftovers: expected 0
+PASS house neck regular levels=5 tower=2 necks=1 step=0 planted procedural neck detected: expected False
+PASS house neck regular levels=5 tower=2 necks=1 step=0 planted missing neck triangle detected: expected False
+PASS house neck regular levels=5 tower=2 necks=1 step=0 planted degenerate neck detected: expected False
+HOUSE-NECK house neck regular levels=5 tower=2 necks=1 step=0 authored=1 procedural=0
+PASS house neck regular levels=5 tower=2 necks=1 step=1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck regular levels=5 tower=2 necks=1 step=1 actual procedural leftovers: expected 0
+PASS house neck regular levels=5 tower=2 necks=1 step=1 planted procedural neck detected: expected False
+PASS house neck regular levels=5 tower=2 necks=1 step=1 planted missing neck triangle detected: expected False
+PASS house neck regular levels=5 tower=2 necks=1 step=1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck regular levels=5 tower=2 necks=1 step=1 authored=1 procedural=0
+PASS house neck regular levels=5 tower=2 necks=2 step=-1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck regular levels=5 tower=2 necks=2 step=-1 actual procedural leftovers: expected 0
+PASS house neck regular levels=5 tower=2 necks=2 step=-1 planted procedural neck detected: expected False
+PASS house neck regular levels=5 tower=2 necks=2 step=-1 planted missing neck triangle detected: expected False
+PASS house neck regular levels=5 tower=2 necks=2 step=-1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck regular levels=5 tower=2 necks=2 step=-1 authored=1 procedural=0
+PASS house neck regular levels=5 tower=2 necks=2 step=0 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck regular levels=5 tower=2 necks=2 step=0 actual procedural leftovers: expected 0
+PASS house neck regular levels=5 tower=2 necks=2 step=0 planted procedural neck detected: expected False
+PASS house neck regular levels=5 tower=2 necks=2 step=0 planted missing neck triangle detected: expected False
+PASS house neck regular levels=5 tower=2 necks=2 step=0 planted degenerate neck detected: expected False
+HOUSE-NECK house neck regular levels=5 tower=2 necks=2 step=0 authored=1 procedural=0
+PASS house neck regular levels=5 tower=2 necks=2 step=1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck regular levels=5 tower=2 necks=2 step=1 actual procedural leftovers: expected 0
+PASS house neck regular levels=5 tower=2 necks=2 step=1 planted procedural neck detected: expected False
+PASS house neck regular levels=5 tower=2 necks=2 step=1 planted missing neck triangle detected: expected False
+PASS house neck regular levels=5 tower=2 necks=2 step=1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck regular levels=5 tower=2 necks=2 step=1 authored=1 procedural=0
+PASS house neck regular levels=5 tower=2 necks=3 step=-1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck regular levels=5 tower=2 necks=3 step=-1 actual procedural leftovers: expected 0
+PASS house neck regular levels=5 tower=2 necks=3 step=-1 planted procedural neck detected: expected False
+PASS house neck regular levels=5 tower=2 necks=3 step=-1 planted missing neck triangle detected: expected False
+PASS house neck regular levels=5 tower=2 necks=3 step=-1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck regular levels=5 tower=2 necks=3 step=-1 authored=2 procedural=0
+PASS house neck regular levels=5 tower=2 necks=3 step=0 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck regular levels=5 tower=2 necks=3 step=0 actual procedural leftovers: expected 0
+PASS house neck regular levels=5 tower=2 necks=3 step=0 planted procedural neck detected: expected False
+PASS house neck regular levels=5 tower=2 necks=3 step=0 planted missing neck triangle detected: expected False
+PASS house neck regular levels=5 tower=2 necks=3 step=0 planted degenerate neck detected: expected False
+HOUSE-NECK house neck regular levels=5 tower=2 necks=3 step=0 authored=3 procedural=0
+PASS house neck regular levels=5 tower=2 necks=3 step=1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck regular levels=5 tower=2 necks=3 step=1 actual procedural leftovers: expected 0
+PASS house neck regular levels=5 tower=2 necks=3 step=1 planted procedural neck detected: expected False
+PASS house neck regular levels=5 tower=2 necks=3 step=1 planted missing neck triangle detected: expected False
+PASS house neck regular levels=5 tower=2 necks=3 step=1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck regular levels=5 tower=2 necks=3 step=1 authored=2 procedural=0
+PASS house neck regular levels=5 tower=3 necks=1 step=-1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck regular levels=5 tower=3 necks=1 step=-1 actual procedural leftovers: expected 0
+PASS house neck regular levels=5 tower=3 necks=1 step=-1 planted procedural neck detected: expected False
+PASS house neck regular levels=5 tower=3 necks=1 step=-1 planted missing neck triangle detected: expected False
+PASS house neck regular levels=5 tower=3 necks=1 step=-1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck regular levels=5 tower=3 necks=1 step=-1 authored=1 procedural=0
+PASS house neck regular levels=5 tower=3 necks=1 step=0 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck regular levels=5 tower=3 necks=1 step=0 actual procedural leftovers: expected 0
+PASS house neck regular levels=5 tower=3 necks=1 step=0 planted procedural neck detected: expected False
+PASS house neck regular levels=5 tower=3 necks=1 step=0 planted missing neck triangle detected: expected False
+PASS house neck regular levels=5 tower=3 necks=1 step=0 planted degenerate neck detected: expected False
+HOUSE-NECK house neck regular levels=5 tower=3 necks=1 step=0 authored=1 procedural=0
+PASS house neck regular levels=5 tower=3 necks=1 step=1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck regular levels=5 tower=3 necks=1 step=1 actual procedural leftovers: expected 0
+PASS house neck regular levels=5 tower=3 necks=1 step=1 planted procedural neck detected: expected False
+PASS house neck regular levels=5 tower=3 necks=1 step=1 planted missing neck triangle detected: expected False
+PASS house neck regular levels=5 tower=3 necks=1 step=1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck regular levels=5 tower=3 necks=1 step=1 authored=1 procedural=0
+PASS house neck regular levels=5 tower=3 necks=2 step=-1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck regular levels=5 tower=3 necks=2 step=-1 actual procedural leftovers: expected 0
+PASS house neck regular levels=5 tower=3 necks=2 step=-1 planted procedural neck detected: expected False
+PASS house neck regular levels=5 tower=3 necks=2 step=-1 planted missing neck triangle detected: expected False
+PASS house neck regular levels=5 tower=3 necks=2 step=-1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck regular levels=5 tower=3 necks=2 step=-1 authored=1 procedural=0
+PASS house neck regular levels=5 tower=3 necks=2 step=0 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck regular levels=5 tower=3 necks=2 step=0 actual procedural leftovers: expected 0
+PASS house neck regular levels=5 tower=3 necks=2 step=0 planted procedural neck detected: expected False
+PASS house neck regular levels=5 tower=3 necks=2 step=0 planted missing neck triangle detected: expected False
+PASS house neck regular levels=5 tower=3 necks=2 step=0 planted degenerate neck detected: expected False
+HOUSE-NECK house neck regular levels=5 tower=3 necks=2 step=0 authored=1 procedural=0
+PASS house neck regular levels=5 tower=3 necks=2 step=1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck regular levels=5 tower=3 necks=2 step=1 actual procedural leftovers: expected 0
+PASS house neck regular levels=5 tower=3 necks=2 step=1 planted procedural neck detected: expected False
+PASS house neck regular levels=5 tower=3 necks=2 step=1 planted missing neck triangle detected: expected False
+PASS house neck regular levels=5 tower=3 necks=2 step=1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck regular levels=5 tower=3 necks=2 step=1 authored=1 procedural=0
+PASS house neck regular levels=5 tower=3 necks=3 step=-1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck regular levels=5 tower=3 necks=3 step=-1 actual procedural leftovers: expected 0
+PASS house neck regular levels=5 tower=3 necks=3 step=-1 planted procedural neck detected: expected False
+PASS house neck regular levels=5 tower=3 necks=3 step=-1 planted missing neck triangle detected: expected False
+PASS house neck regular levels=5 tower=3 necks=3 step=-1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck regular levels=5 tower=3 necks=3 step=-1 authored=2 procedural=0
+PASS house neck regular levels=5 tower=3 necks=3 step=0 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck regular levels=5 tower=3 necks=3 step=0 actual procedural leftovers: expected 0
+PASS house neck regular levels=5 tower=3 necks=3 step=0 planted procedural neck detected: expected False
+PASS house neck regular levels=5 tower=3 necks=3 step=0 planted missing neck triangle detected: expected False
+PASS house neck regular levels=5 tower=3 necks=3 step=0 planted degenerate neck detected: expected False
+HOUSE-NECK house neck regular levels=5 tower=3 necks=3 step=0 authored=3 procedural=0
+PASS house neck regular levels=5 tower=3 necks=3 step=1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck regular levels=5 tower=3 necks=3 step=1 actual procedural leftovers: expected 0
+PASS house neck regular levels=5 tower=3 necks=3 step=1 planted procedural neck detected: expected False
+PASS house neck regular levels=5 tower=3 necks=3 step=1 planted missing neck triangle detected: expected False
+PASS house neck regular levels=5 tower=3 necks=3 step=1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck regular levels=5 tower=3 necks=3 step=1 authored=2 procedural=0
+PASS house neck warped levels=2 tower=0 necks=1 step=-1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck warped levels=2 tower=0 necks=1 step=-1 actual procedural leftovers: expected 0
+PASS house neck warped levels=2 tower=0 necks=1 step=-1 planted procedural neck detected: expected False
+PASS house neck warped levels=2 tower=0 necks=1 step=-1 planted missing neck triangle detected: expected False
+PASS house neck warped levels=2 tower=0 necks=1 step=-1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck warped levels=2 tower=0 necks=1 step=-1 authored=1 procedural=0
+PASS house neck warped levels=2 tower=0 necks=1 step=0 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck warped levels=2 tower=0 necks=1 step=0 actual procedural leftovers: expected 0
+PASS house neck warped levels=2 tower=0 necks=1 step=0 planted procedural neck detected: expected False
+PASS house neck warped levels=2 tower=0 necks=1 step=0 planted missing neck triangle detected: expected False
+PASS house neck warped levels=2 tower=0 necks=1 step=0 planted degenerate neck detected: expected False
+HOUSE-NECK house neck warped levels=2 tower=0 necks=1 step=0 authored=1 procedural=0
+PASS house neck warped levels=2 tower=0 necks=1 step=1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck warped levels=2 tower=0 necks=1 step=1 actual procedural leftovers: expected 0
+PASS house neck warped levels=2 tower=0 necks=1 step=1 planted procedural neck detected: expected False
+PASS house neck warped levels=2 tower=0 necks=1 step=1 planted missing neck triangle detected: expected False
+PASS house neck warped levels=2 tower=0 necks=1 step=1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck warped levels=2 tower=0 necks=1 step=1 authored=1 procedural=0
+PASS house neck warped levels=2 tower=0 necks=2 step=-1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck warped levels=2 tower=0 necks=2 step=-1 actual procedural leftovers: expected 0
+PASS house neck warped levels=2 tower=0 necks=2 step=-1 planted procedural neck detected: expected False
+PASS house neck warped levels=2 tower=0 necks=2 step=-1 planted missing neck triangle detected: expected False
+PASS house neck warped levels=2 tower=0 necks=2 step=-1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck warped levels=2 tower=0 necks=2 step=-1 authored=1 procedural=0
+PASS house neck warped levels=2 tower=0 necks=2 step=0 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck warped levels=2 tower=0 necks=2 step=0 actual procedural leftovers: expected 0
+PASS house neck warped levels=2 tower=0 necks=2 step=0 planted procedural neck detected: expected False
+PASS house neck warped levels=2 tower=0 necks=2 step=0 planted missing neck triangle detected: expected False
+PASS house neck warped levels=2 tower=0 necks=2 step=0 planted degenerate neck detected: expected False
+HOUSE-NECK house neck warped levels=2 tower=0 necks=2 step=0 authored=1 procedural=0
+PASS house neck warped levels=2 tower=0 necks=2 step=1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck warped levels=2 tower=0 necks=2 step=1 actual procedural leftovers: expected 0
+PASS house neck warped levels=2 tower=0 necks=2 step=1 planted procedural neck detected: expected False
+PASS house neck warped levels=2 tower=0 necks=2 step=1 planted missing neck triangle detected: expected False
+PASS house neck warped levels=2 tower=0 necks=2 step=1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck warped levels=2 tower=0 necks=2 step=1 authored=1 procedural=0
+PASS house neck warped levels=2 tower=0 necks=3 step=-1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck warped levels=2 tower=0 necks=3 step=-1 actual procedural leftovers: expected 0
+PASS house neck warped levels=2 tower=0 necks=3 step=-1 planted procedural neck detected: expected False
+PASS house neck warped levels=2 tower=0 necks=3 step=-1 planted missing neck triangle detected: expected False
+PASS house neck warped levels=2 tower=0 necks=3 step=-1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck warped levels=2 tower=0 necks=3 step=-1 authored=2 procedural=0
+PASS house neck warped levels=2 tower=0 necks=3 step=0 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck warped levels=2 tower=0 necks=3 step=0 actual procedural leftovers: expected 0
+PASS house neck warped levels=2 tower=0 necks=3 step=0 planted procedural neck detected: expected False
+PASS house neck warped levels=2 tower=0 necks=3 step=0 planted missing neck triangle detected: expected False
+PASS house neck warped levels=2 tower=0 necks=3 step=0 planted degenerate neck detected: expected False
+HOUSE-NECK house neck warped levels=2 tower=0 necks=3 step=0 authored=3 procedural=0
+PASS house neck warped levels=2 tower=0 necks=3 step=1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck warped levels=2 tower=0 necks=3 step=1 actual procedural leftovers: expected 0
+PASS house neck warped levels=2 tower=0 necks=3 step=1 planted procedural neck detected: expected False
+PASS house neck warped levels=2 tower=0 necks=3 step=1 planted missing neck triangle detected: expected False
+PASS house neck warped levels=2 tower=0 necks=3 step=1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck warped levels=2 tower=0 necks=3 step=1 authored=2 procedural=0
+PASS house neck warped levels=2 tower=1 necks=1 step=-1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck warped levels=2 tower=1 necks=1 step=-1 actual procedural leftovers: expected 0
+PASS house neck warped levels=2 tower=1 necks=1 step=-1 planted procedural neck detected: expected False
+PASS house neck warped levels=2 tower=1 necks=1 step=-1 planted missing neck triangle detected: expected False
+PASS house neck warped levels=2 tower=1 necks=1 step=-1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck warped levels=2 tower=1 necks=1 step=-1 authored=1 procedural=0
+PASS house neck warped levels=2 tower=1 necks=1 step=0 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck warped levels=2 tower=1 necks=1 step=0 actual procedural leftovers: expected 0
+PASS house neck warped levels=2 tower=1 necks=1 step=0 planted procedural neck detected: expected False
+PASS house neck warped levels=2 tower=1 necks=1 step=0 planted missing neck triangle detected: expected False
+PASS house neck warped levels=2 tower=1 necks=1 step=0 planted degenerate neck detected: expected False
+HOUSE-NECK house neck warped levels=2 tower=1 necks=1 step=0 authored=1 procedural=0
+PASS house neck warped levels=2 tower=1 necks=1 step=1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck warped levels=2 tower=1 necks=1 step=1 actual procedural leftovers: expected 0
+PASS house neck warped levels=2 tower=1 necks=1 step=1 planted procedural neck detected: expected False
+PASS house neck warped levels=2 tower=1 necks=1 step=1 planted missing neck triangle detected: expected False
+PASS house neck warped levels=2 tower=1 necks=1 step=1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck warped levels=2 tower=1 necks=1 step=1 authored=1 procedural=0
+PASS house neck warped levels=2 tower=1 necks=2 step=-1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck warped levels=2 tower=1 necks=2 step=-1 actual procedural leftovers: expected 0
+PASS house neck warped levels=2 tower=1 necks=2 step=-1 planted procedural neck detected: expected False
+PASS house neck warped levels=2 tower=1 necks=2 step=-1 planted missing neck triangle detected: expected False
+PASS house neck warped levels=2 tower=1 necks=2 step=-1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck warped levels=2 tower=1 necks=2 step=-1 authored=1 procedural=0
+PASS house neck warped levels=2 tower=1 necks=2 step=0 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck warped levels=2 tower=1 necks=2 step=0 actual procedural leftovers: expected 0
+PASS house neck warped levels=2 tower=1 necks=2 step=0 planted procedural neck detected: expected False
+PASS house neck warped levels=2 tower=1 necks=2 step=0 planted missing neck triangle detected: expected False
+PASS house neck warped levels=2 tower=1 necks=2 step=0 planted degenerate neck detected: expected False
+HOUSE-NECK house neck warped levels=2 tower=1 necks=2 step=0 authored=1 procedural=0
+PASS house neck warped levels=2 tower=1 necks=2 step=1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck warped levels=2 tower=1 necks=2 step=1 actual procedural leftovers: expected 0
+PASS house neck warped levels=2 tower=1 necks=2 step=1 planted procedural neck detected: expected False
+PASS house neck warped levels=2 tower=1 necks=2 step=1 planted missing neck triangle detected: expected False
+PASS house neck warped levels=2 tower=1 necks=2 step=1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck warped levels=2 tower=1 necks=2 step=1 authored=1 procedural=0
+PASS house neck warped levels=2 tower=1 necks=3 step=-1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck warped levels=2 tower=1 necks=3 step=-1 actual procedural leftovers: expected 0
+PASS house neck warped levels=2 tower=1 necks=3 step=-1 planted procedural neck detected: expected False
+PASS house neck warped levels=2 tower=1 necks=3 step=-1 planted missing neck triangle detected: expected False
+PASS house neck warped levels=2 tower=1 necks=3 step=-1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck warped levels=2 tower=1 necks=3 step=-1 authored=2 procedural=0
+PASS house neck warped levels=2 tower=1 necks=3 step=0 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck warped levels=2 tower=1 necks=3 step=0 actual procedural leftovers: expected 0
+PASS house neck warped levels=2 tower=1 necks=3 step=0 planted procedural neck detected: expected False
+PASS house neck warped levels=2 tower=1 necks=3 step=0 planted missing neck triangle detected: expected False
+PASS house neck warped levels=2 tower=1 necks=3 step=0 planted degenerate neck detected: expected False
+HOUSE-NECK house neck warped levels=2 tower=1 necks=3 step=0 authored=3 procedural=0
+PASS house neck warped levels=2 tower=1 necks=3 step=1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck warped levels=2 tower=1 necks=3 step=1 actual procedural leftovers: expected 0
+PASS house neck warped levels=2 tower=1 necks=3 step=1 planted procedural neck detected: expected False
+PASS house neck warped levels=2 tower=1 necks=3 step=1 planted missing neck triangle detected: expected False
+PASS house neck warped levels=2 tower=1 necks=3 step=1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck warped levels=2 tower=1 necks=3 step=1 authored=2 procedural=0
+PASS house neck warped levels=2 tower=2 necks=1 step=-1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck warped levels=2 tower=2 necks=1 step=-1 actual procedural leftovers: expected 0
+PASS house neck warped levels=2 tower=2 necks=1 step=-1 planted procedural neck detected: expected False
+PASS house neck warped levels=2 tower=2 necks=1 step=-1 planted missing neck triangle detected: expected False
+PASS house neck warped levels=2 tower=2 necks=1 step=-1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck warped levels=2 tower=2 necks=1 step=-1 authored=1 procedural=0
+PASS house neck warped levels=2 tower=2 necks=1 step=0 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck warped levels=2 tower=2 necks=1 step=0 actual procedural leftovers: expected 0
+PASS house neck warped levels=2 tower=2 necks=1 step=0 planted procedural neck detected: expected False
+PASS house neck warped levels=2 tower=2 necks=1 step=0 planted missing neck triangle detected: expected False
+PASS house neck warped levels=2 tower=2 necks=1 step=0 planted degenerate neck detected: expected False
+HOUSE-NECK house neck warped levels=2 tower=2 necks=1 step=0 authored=1 procedural=0
+PASS house neck warped levels=2 tower=2 necks=1 step=1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck warped levels=2 tower=2 necks=1 step=1 actual procedural leftovers: expected 0
+PASS house neck warped levels=2 tower=2 necks=1 step=1 planted procedural neck detected: expected False
+PASS house neck warped levels=2 tower=2 necks=1 step=1 planted missing neck triangle detected: expected False
+PASS house neck warped levels=2 tower=2 necks=1 step=1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck warped levels=2 tower=2 necks=1 step=1 authored=1 procedural=0
+PASS house neck warped levels=2 tower=2 necks=2 step=-1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck warped levels=2 tower=2 necks=2 step=-1 actual procedural leftovers: expected 0
+PASS house neck warped levels=2 tower=2 necks=2 step=-1 planted procedural neck detected: expected False
+PASS house neck warped levels=2 tower=2 necks=2 step=-1 planted missing neck triangle detected: expected False
+PASS house neck warped levels=2 tower=2 necks=2 step=-1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck warped levels=2 tower=2 necks=2 step=-1 authored=1 procedural=0
+PASS house neck warped levels=2 tower=2 necks=2 step=0 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck warped levels=2 tower=2 necks=2 step=0 actual procedural leftovers: expected 0
+PASS house neck warped levels=2 tower=2 necks=2 step=0 planted procedural neck detected: expected False
+PASS house neck warped levels=2 tower=2 necks=2 step=0 planted missing neck triangle detected: expected False
+PASS house neck warped levels=2 tower=2 necks=2 step=0 planted degenerate neck detected: expected False
+HOUSE-NECK house neck warped levels=2 tower=2 necks=2 step=0 authored=1 procedural=0
+PASS house neck warped levels=2 tower=2 necks=2 step=1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck warped levels=2 tower=2 necks=2 step=1 actual procedural leftovers: expected 0
+PASS house neck warped levels=2 tower=2 necks=2 step=1 planted procedural neck detected: expected False
+PASS house neck warped levels=2 tower=2 necks=2 step=1 planted missing neck triangle detected: expected False
+PASS house neck warped levels=2 tower=2 necks=2 step=1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck warped levels=2 tower=2 necks=2 step=1 authored=1 procedural=0
+PASS house neck warped levels=2 tower=2 necks=3 step=-1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck warped levels=2 tower=2 necks=3 step=-1 actual procedural leftovers: expected 0
+PASS house neck warped levels=2 tower=2 necks=3 step=-1 planted procedural neck detected: expected False
+PASS house neck warped levels=2 tower=2 necks=3 step=-1 planted missing neck triangle detected: expected False
+PASS house neck warped levels=2 tower=2 necks=3 step=-1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck warped levels=2 tower=2 necks=3 step=-1 authored=2 procedural=0
+PASS house neck warped levels=2 tower=2 necks=3 step=0 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck warped levels=2 tower=2 necks=3 step=0 actual procedural leftovers: expected 0
+PASS house neck warped levels=2 tower=2 necks=3 step=0 planted procedural neck detected: expected False
+PASS house neck warped levels=2 tower=2 necks=3 step=0 planted missing neck triangle detected: expected False
+PASS house neck warped levels=2 tower=2 necks=3 step=0 planted degenerate neck detected: expected False
+HOUSE-NECK house neck warped levels=2 tower=2 necks=3 step=0 authored=3 procedural=0
+PASS house neck warped levels=2 tower=2 necks=3 step=1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck warped levels=2 tower=2 necks=3 step=1 actual procedural leftovers: expected 0
+PASS house neck warped levels=2 tower=2 necks=3 step=1 planted procedural neck detected: expected False
+PASS house neck warped levels=2 tower=2 necks=3 step=1 planted missing neck triangle detected: expected False
+PASS house neck warped levels=2 tower=2 necks=3 step=1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck warped levels=2 tower=2 necks=3 step=1 authored=2 procedural=0
+PASS house neck warped levels=2 tower=3 necks=1 step=-1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck warped levels=2 tower=3 necks=1 step=-1 actual procedural leftovers: expected 0
+PASS house neck warped levels=2 tower=3 necks=1 step=-1 planted procedural neck detected: expected False
+PASS house neck warped levels=2 tower=3 necks=1 step=-1 planted missing neck triangle detected: expected False
+PASS house neck warped levels=2 tower=3 necks=1 step=-1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck warped levels=2 tower=3 necks=1 step=-1 authored=1 procedural=0
+PASS house neck warped levels=2 tower=3 necks=1 step=0 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck warped levels=2 tower=3 necks=1 step=0 actual procedural leftovers: expected 0
+PASS house neck warped levels=2 tower=3 necks=1 step=0 planted procedural neck detected: expected False
+PASS house neck warped levels=2 tower=3 necks=1 step=0 planted missing neck triangle detected: expected False
+PASS house neck warped levels=2 tower=3 necks=1 step=0 planted degenerate neck detected: expected False
+HOUSE-NECK house neck warped levels=2 tower=3 necks=1 step=0 authored=1 procedural=0
+PASS house neck warped levels=2 tower=3 necks=1 step=1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck warped levels=2 tower=3 necks=1 step=1 actual procedural leftovers: expected 0
+PASS house neck warped levels=2 tower=3 necks=1 step=1 planted procedural neck detected: expected False
+PASS house neck warped levels=2 tower=3 necks=1 step=1 planted missing neck triangle detected: expected False
+PASS house neck warped levels=2 tower=3 necks=1 step=1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck warped levels=2 tower=3 necks=1 step=1 authored=1 procedural=0
+PASS house neck warped levels=2 tower=3 necks=2 step=-1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck warped levels=2 tower=3 necks=2 step=-1 actual procedural leftovers: expected 0
+PASS house neck warped levels=2 tower=3 necks=2 step=-1 planted procedural neck detected: expected False
+PASS house neck warped levels=2 tower=3 necks=2 step=-1 planted missing neck triangle detected: expected False
+PASS house neck warped levels=2 tower=3 necks=2 step=-1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck warped levels=2 tower=3 necks=2 step=-1 authored=1 procedural=0
+PASS house neck warped levels=2 tower=3 necks=2 step=0 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck warped levels=2 tower=3 necks=2 step=0 actual procedural leftovers: expected 0
+PASS house neck warped levels=2 tower=3 necks=2 step=0 planted procedural neck detected: expected False
+PASS house neck warped levels=2 tower=3 necks=2 step=0 planted missing neck triangle detected: expected False
+PASS house neck warped levels=2 tower=3 necks=2 step=0 planted degenerate neck detected: expected False
+HOUSE-NECK house neck warped levels=2 tower=3 necks=2 step=0 authored=1 procedural=0
+PASS house neck warped levels=2 tower=3 necks=2 step=1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck warped levels=2 tower=3 necks=2 step=1 actual procedural leftovers: expected 0
+PASS house neck warped levels=2 tower=3 necks=2 step=1 planted procedural neck detected: expected False
+PASS house neck warped levels=2 tower=3 necks=2 step=1 planted missing neck triangle detected: expected False
+PASS house neck warped levels=2 tower=3 necks=2 step=1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck warped levels=2 tower=3 necks=2 step=1 authored=1 procedural=0
+PASS house neck warped levels=2 tower=3 necks=3 step=-1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck warped levels=2 tower=3 necks=3 step=-1 actual procedural leftovers: expected 0
+PASS house neck warped levels=2 tower=3 necks=3 step=-1 planted procedural neck detected: expected False
+PASS house neck warped levels=2 tower=3 necks=3 step=-1 planted missing neck triangle detected: expected False
+PASS house neck warped levels=2 tower=3 necks=3 step=-1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck warped levels=2 tower=3 necks=3 step=-1 authored=2 procedural=0
+PASS house neck warped levels=2 tower=3 necks=3 step=0 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck warped levels=2 tower=3 necks=3 step=0 actual procedural leftovers: expected 0
+PASS house neck warped levels=2 tower=3 necks=3 step=0 planted procedural neck detected: expected False
+PASS house neck warped levels=2 tower=3 necks=3 step=0 planted missing neck triangle detected: expected False
+PASS house neck warped levels=2 tower=3 necks=3 step=0 planted degenerate neck detected: expected False
+HOUSE-NECK house neck warped levels=2 tower=3 necks=3 step=0 authored=3 procedural=0
+PASS house neck warped levels=2 tower=3 necks=3 step=1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck warped levels=2 tower=3 necks=3 step=1 actual procedural leftovers: expected 0
+PASS house neck warped levels=2 tower=3 necks=3 step=1 planted procedural neck detected: expected False
+PASS house neck warped levels=2 tower=3 necks=3 step=1 planted missing neck triangle detected: expected False
+PASS house neck warped levels=2 tower=3 necks=3 step=1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck warped levels=2 tower=3 necks=3 step=1 authored=2 procedural=0
+PASS house neck warped levels=3 tower=0 necks=1 step=-1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck warped levels=3 tower=0 necks=1 step=-1 actual procedural leftovers: expected 0
+PASS house neck warped levels=3 tower=0 necks=1 step=-1 planted procedural neck detected: expected False
+PASS house neck warped levels=3 tower=0 necks=1 step=-1 planted missing neck triangle detected: expected False
+PASS house neck warped levels=3 tower=0 necks=1 step=-1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck warped levels=3 tower=0 necks=1 step=-1 authored=1 procedural=0
+PASS house neck warped levels=3 tower=0 necks=1 step=0 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck warped levels=3 tower=0 necks=1 step=0 actual procedural leftovers: expected 0
+PASS house neck warped levels=3 tower=0 necks=1 step=0 planted procedural neck detected: expected False
+PASS house neck warped levels=3 tower=0 necks=1 step=0 planted missing neck triangle detected: expected False
+PASS house neck warped levels=3 tower=0 necks=1 step=0 planted degenerate neck detected: expected False
+HOUSE-NECK house neck warped levels=3 tower=0 necks=1 step=0 authored=1 procedural=0
+PASS house neck warped levels=3 tower=0 necks=1 step=1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck warped levels=3 tower=0 necks=1 step=1 actual procedural leftovers: expected 0
+PASS house neck warped levels=3 tower=0 necks=1 step=1 planted procedural neck detected: expected False
+PASS house neck warped levels=3 tower=0 necks=1 step=1 planted missing neck triangle detected: expected False
+PASS house neck warped levels=3 tower=0 necks=1 step=1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck warped levels=3 tower=0 necks=1 step=1 authored=1 procedural=0
+PASS house neck warped levels=3 tower=0 necks=2 step=-1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck warped levels=3 tower=0 necks=2 step=-1 actual procedural leftovers: expected 0
+PASS house neck warped levels=3 tower=0 necks=2 step=-1 planted procedural neck detected: expected False
+PASS house neck warped levels=3 tower=0 necks=2 step=-1 planted missing neck triangle detected: expected False
+PASS house neck warped levels=3 tower=0 necks=2 step=-1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck warped levels=3 tower=0 necks=2 step=-1 authored=1 procedural=0
+PASS house neck warped levels=3 tower=0 necks=2 step=0 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck warped levels=3 tower=0 necks=2 step=0 actual procedural leftovers: expected 0
+PASS house neck warped levels=3 tower=0 necks=2 step=0 planted procedural neck detected: expected False
+PASS house neck warped levels=3 tower=0 necks=2 step=0 planted missing neck triangle detected: expected False
+PASS house neck warped levels=3 tower=0 necks=2 step=0 planted degenerate neck detected: expected False
+HOUSE-NECK house neck warped levels=3 tower=0 necks=2 step=0 authored=1 procedural=0
+PASS house neck warped levels=3 tower=0 necks=2 step=1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck warped levels=3 tower=0 necks=2 step=1 actual procedural leftovers: expected 0
+PASS house neck warped levels=3 tower=0 necks=2 step=1 planted procedural neck detected: expected False
+PASS house neck warped levels=3 tower=0 necks=2 step=1 planted missing neck triangle detected: expected False
+PASS house neck warped levels=3 tower=0 necks=2 step=1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck warped levels=3 tower=0 necks=2 step=1 authored=1 procedural=0
+PASS house neck warped levels=3 tower=0 necks=3 step=-1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck warped levels=3 tower=0 necks=3 step=-1 actual procedural leftovers: expected 0
+PASS house neck warped levels=3 tower=0 necks=3 step=-1 planted procedural neck detected: expected False
+PASS house neck warped levels=3 tower=0 necks=3 step=-1 planted missing neck triangle detected: expected False
+PASS house neck warped levels=3 tower=0 necks=3 step=-1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck warped levels=3 tower=0 necks=3 step=-1 authored=2 procedural=0
+PASS house neck warped levels=3 tower=0 necks=3 step=0 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck warped levels=3 tower=0 necks=3 step=0 actual procedural leftovers: expected 0
+PASS house neck warped levels=3 tower=0 necks=3 step=0 planted procedural neck detected: expected False
+PASS house neck warped levels=3 tower=0 necks=3 step=0 planted missing neck triangle detected: expected False
+PASS house neck warped levels=3 tower=0 necks=3 step=0 planted degenerate neck detected: expected False
+HOUSE-NECK house neck warped levels=3 tower=0 necks=3 step=0 authored=3 procedural=0
+PASS house neck warped levels=3 tower=0 necks=3 step=1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck warped levels=3 tower=0 necks=3 step=1 actual procedural leftovers: expected 0
+PASS house neck warped levels=3 tower=0 necks=3 step=1 planted procedural neck detected: expected False
+PASS house neck warped levels=3 tower=0 necks=3 step=1 planted missing neck triangle detected: expected False
+PASS house neck warped levels=3 tower=0 necks=3 step=1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck warped levels=3 tower=0 necks=3 step=1 authored=2 procedural=0
+PASS house neck warped levels=3 tower=1 necks=1 step=-1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck warped levels=3 tower=1 necks=1 step=-1 actual procedural leftovers: expected 0
+PASS house neck warped levels=3 tower=1 necks=1 step=-1 planted procedural neck detected: expected False
+PASS house neck warped levels=3 tower=1 necks=1 step=-1 planted missing neck triangle detected: expected False
+PASS house neck warped levels=3 tower=1 necks=1 step=-1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck warped levels=3 tower=1 necks=1 step=-1 authored=1 procedural=0
+PASS house neck warped levels=3 tower=1 necks=1 step=0 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck warped levels=3 tower=1 necks=1 step=0 actual procedural leftovers: expected 0
+PASS house neck warped levels=3 tower=1 necks=1 step=0 planted procedural neck detected: expected False
+PASS house neck warped levels=3 tower=1 necks=1 step=0 planted missing neck triangle detected: expected False
+PASS house neck warped levels=3 tower=1 necks=1 step=0 planted degenerate neck detected: expected False
+HOUSE-NECK house neck warped levels=3 tower=1 necks=1 step=0 authored=1 procedural=0
+PASS house neck warped levels=3 tower=1 necks=1 step=1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck warped levels=3 tower=1 necks=1 step=1 actual procedural leftovers: expected 0
+PASS house neck warped levels=3 tower=1 necks=1 step=1 planted procedural neck detected: expected False
+PASS house neck warped levels=3 tower=1 necks=1 step=1 planted missing neck triangle detected: expected False
+PASS house neck warped levels=3 tower=1 necks=1 step=1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck warped levels=3 tower=1 necks=1 step=1 authored=1 procedural=0
+PASS house neck warped levels=3 tower=1 necks=2 step=-1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck warped levels=3 tower=1 necks=2 step=-1 actual procedural leftovers: expected 0
+PASS house neck warped levels=3 tower=1 necks=2 step=-1 planted procedural neck detected: expected False
+PASS house neck warped levels=3 tower=1 necks=2 step=-1 planted missing neck triangle detected: expected False
+PASS house neck warped levels=3 tower=1 necks=2 step=-1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck warped levels=3 tower=1 necks=2 step=-1 authored=1 procedural=0
+PASS house neck warped levels=3 tower=1 necks=2 step=0 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck warped levels=3 tower=1 necks=2 step=0 actual procedural leftovers: expected 0
+PASS house neck warped levels=3 tower=1 necks=2 step=0 planted procedural neck detected: expected False
+PASS house neck warped levels=3 tower=1 necks=2 step=0 planted missing neck triangle detected: expected False
+PASS house neck warped levels=3 tower=1 necks=2 step=0 planted degenerate neck detected: expected False
+HOUSE-NECK house neck warped levels=3 tower=1 necks=2 step=0 authored=1 procedural=0
+PASS house neck warped levels=3 tower=1 necks=2 step=1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck warped levels=3 tower=1 necks=2 step=1 actual procedural leftovers: expected 0
+PASS house neck warped levels=3 tower=1 necks=2 step=1 planted procedural neck detected: expected False
+PASS house neck warped levels=3 tower=1 necks=2 step=1 planted missing neck triangle detected: expected False
+PASS house neck warped levels=3 tower=1 necks=2 step=1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck warped levels=3 tower=1 necks=2 step=1 authored=1 procedural=0
+PASS house neck warped levels=3 tower=1 necks=3 step=-1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck warped levels=3 tower=1 necks=3 step=-1 actual procedural leftovers: expected 0
+PASS house neck warped levels=3 tower=1 necks=3 step=-1 planted procedural neck detected: expected False
+PASS house neck warped levels=3 tower=1 necks=3 step=-1 planted missing neck triangle detected: expected False
+PASS house neck warped levels=3 tower=1 necks=3 step=-1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck warped levels=3 tower=1 necks=3 step=-1 authored=2 procedural=0
+PASS house neck warped levels=3 tower=1 necks=3 step=0 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck warped levels=3 tower=1 necks=3 step=0 actual procedural leftovers: expected 0
+PASS house neck warped levels=3 tower=1 necks=3 step=0 planted procedural neck detected: expected False
+PASS house neck warped levels=3 tower=1 necks=3 step=0 planted missing neck triangle detected: expected False
+PASS house neck warped levels=3 tower=1 necks=3 step=0 planted degenerate neck detected: expected False
+HOUSE-NECK house neck warped levels=3 tower=1 necks=3 step=0 authored=3 procedural=0
+PASS house neck warped levels=3 tower=1 necks=3 step=1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck warped levels=3 tower=1 necks=3 step=1 actual procedural leftovers: expected 0
+PASS house neck warped levels=3 tower=1 necks=3 step=1 planted procedural neck detected: expected False
+PASS house neck warped levels=3 tower=1 necks=3 step=1 planted missing neck triangle detected: expected False
+PASS house neck warped levels=3 tower=1 necks=3 step=1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck warped levels=3 tower=1 necks=3 step=1 authored=2 procedural=0
+PASS house neck warped levels=3 tower=2 necks=1 step=-1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck warped levels=3 tower=2 necks=1 step=-1 actual procedural leftovers: expected 0
+PASS house neck warped levels=3 tower=2 necks=1 step=-1 planted procedural neck detected: expected False
+PASS house neck warped levels=3 tower=2 necks=1 step=-1 planted missing neck triangle detected: expected False
+PASS house neck warped levels=3 tower=2 necks=1 step=-1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck warped levels=3 tower=2 necks=1 step=-1 authored=1 procedural=0
+PASS house neck warped levels=3 tower=2 necks=1 step=0 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck warped levels=3 tower=2 necks=1 step=0 actual procedural leftovers: expected 0
+PASS house neck warped levels=3 tower=2 necks=1 step=0 planted procedural neck detected: expected False
+PASS house neck warped levels=3 tower=2 necks=1 step=0 planted missing neck triangle detected: expected False
+PASS house neck warped levels=3 tower=2 necks=1 step=0 planted degenerate neck detected: expected False
+HOUSE-NECK house neck warped levels=3 tower=2 necks=1 step=0 authored=1 procedural=0
+PASS house neck warped levels=3 tower=2 necks=1 step=1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck warped levels=3 tower=2 necks=1 step=1 actual procedural leftovers: expected 0
+PASS house neck warped levels=3 tower=2 necks=1 step=1 planted procedural neck detected: expected False
+PASS house neck warped levels=3 tower=2 necks=1 step=1 planted missing neck triangle detected: expected False
+PASS house neck warped levels=3 tower=2 necks=1 step=1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck warped levels=3 tower=2 necks=1 step=1 authored=1 procedural=0
+PASS house neck warped levels=3 tower=2 necks=2 step=-1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck warped levels=3 tower=2 necks=2 step=-1 actual procedural leftovers: expected 0
+PASS house neck warped levels=3 tower=2 necks=2 step=-1 planted procedural neck detected: expected False
+PASS house neck warped levels=3 tower=2 necks=2 step=-1 planted missing neck triangle detected: expected False
+PASS house neck warped levels=3 tower=2 necks=2 step=-1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck warped levels=3 tower=2 necks=2 step=-1 authored=1 procedural=0
+PASS house neck warped levels=3 tower=2 necks=2 step=0 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck warped levels=3 tower=2 necks=2 step=0 actual procedural leftovers: expected 0
+PASS house neck warped levels=3 tower=2 necks=2 step=0 planted procedural neck detected: expected False
+PASS house neck warped levels=3 tower=2 necks=2 step=0 planted missing neck triangle detected: expected False
+PASS house neck warped levels=3 tower=2 necks=2 step=0 planted degenerate neck detected: expected False
+HOUSE-NECK house neck warped levels=3 tower=2 necks=2 step=0 authored=1 procedural=0
+PASS house neck warped levels=3 tower=2 necks=2 step=1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck warped levels=3 tower=2 necks=2 step=1 actual procedural leftovers: expected 0
+PASS house neck warped levels=3 tower=2 necks=2 step=1 planted procedural neck detected: expected False
+PASS house neck warped levels=3 tower=2 necks=2 step=1 planted missing neck triangle detected: expected False
+PASS house neck warped levels=3 tower=2 necks=2 step=1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck warped levels=3 tower=2 necks=2 step=1 authored=1 procedural=0
+PASS house neck warped levels=3 tower=2 necks=3 step=-1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck warped levels=3 tower=2 necks=3 step=-1 actual procedural leftovers: expected 0
+PASS house neck warped levels=3 tower=2 necks=3 step=-1 planted procedural neck detected: expected False
+PASS house neck warped levels=3 tower=2 necks=3 step=-1 planted missing neck triangle detected: expected False
+PASS house neck warped levels=3 tower=2 necks=3 step=-1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck warped levels=3 tower=2 necks=3 step=-1 authored=2 procedural=0
+PASS house neck warped levels=3 tower=2 necks=3 step=0 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck warped levels=3 tower=2 necks=3 step=0 actual procedural leftovers: expected 0
+PASS house neck warped levels=3 tower=2 necks=3 step=0 planted procedural neck detected: expected False
+PASS house neck warped levels=3 tower=2 necks=3 step=0 planted missing neck triangle detected: expected False
+PASS house neck warped levels=3 tower=2 necks=3 step=0 planted degenerate neck detected: expected False
+HOUSE-NECK house neck warped levels=3 tower=2 necks=3 step=0 authored=3 procedural=0
+PASS house neck warped levels=3 tower=2 necks=3 step=1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck warped levels=3 tower=2 necks=3 step=1 actual procedural leftovers: expected 0
+PASS house neck warped levels=3 tower=2 necks=3 step=1 planted procedural neck detected: expected False
+PASS house neck warped levels=3 tower=2 necks=3 step=1 planted missing neck triangle detected: expected False
+PASS house neck warped levels=3 tower=2 necks=3 step=1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck warped levels=3 tower=2 necks=3 step=1 authored=2 procedural=0
+PASS house neck warped levels=3 tower=3 necks=1 step=-1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck warped levels=3 tower=3 necks=1 step=-1 actual procedural leftovers: expected 0
+PASS house neck warped levels=3 tower=3 necks=1 step=-1 planted procedural neck detected: expected False
+PASS house neck warped levels=3 tower=3 necks=1 step=-1 planted missing neck triangle detected: expected False
+PASS house neck warped levels=3 tower=3 necks=1 step=-1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck warped levels=3 tower=3 necks=1 step=-1 authored=1 procedural=0
+PASS house neck warped levels=3 tower=3 necks=1 step=0 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck warped levels=3 tower=3 necks=1 step=0 actual procedural leftovers: expected 0
+PASS house neck warped levels=3 tower=3 necks=1 step=0 planted procedural neck detected: expected False
+PASS house neck warped levels=3 tower=3 necks=1 step=0 planted missing neck triangle detected: expected False
+PASS house neck warped levels=3 tower=3 necks=1 step=0 planted degenerate neck detected: expected False
+HOUSE-NECK house neck warped levels=3 tower=3 necks=1 step=0 authored=1 procedural=0
+PASS house neck warped levels=3 tower=3 necks=1 step=1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck warped levels=3 tower=3 necks=1 step=1 actual procedural leftovers: expected 0
+PASS house neck warped levels=3 tower=3 necks=1 step=1 planted procedural neck detected: expected False
+PASS house neck warped levels=3 tower=3 necks=1 step=1 planted missing neck triangle detected: expected False
+PASS house neck warped levels=3 tower=3 necks=1 step=1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck warped levels=3 tower=3 necks=1 step=1 authored=1 procedural=0
+PASS house neck warped levels=3 tower=3 necks=2 step=-1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck warped levels=3 tower=3 necks=2 step=-1 actual procedural leftovers: expected 0
+PASS house neck warped levels=3 tower=3 necks=2 step=-1 planted procedural neck detected: expected False
+PASS house neck warped levels=3 tower=3 necks=2 step=-1 planted missing neck triangle detected: expected False
+PASS house neck warped levels=3 tower=3 necks=2 step=-1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck warped levels=3 tower=3 necks=2 step=-1 authored=1 procedural=0
+PASS house neck warped levels=3 tower=3 necks=2 step=0 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck warped levels=3 tower=3 necks=2 step=0 actual procedural leftovers: expected 0
+PASS house neck warped levels=3 tower=3 necks=2 step=0 planted procedural neck detected: expected False
+PASS house neck warped levels=3 tower=3 necks=2 step=0 planted missing neck triangle detected: expected False
+PASS house neck warped levels=3 tower=3 necks=2 step=0 planted degenerate neck detected: expected False
+HOUSE-NECK house neck warped levels=3 tower=3 necks=2 step=0 authored=1 procedural=0
+PASS house neck warped levels=3 tower=3 necks=2 step=1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck warped levels=3 tower=3 necks=2 step=1 actual procedural leftovers: expected 0
+PASS house neck warped levels=3 tower=3 necks=2 step=1 planted procedural neck detected: expected False
+PASS house neck warped levels=3 tower=3 necks=2 step=1 planted missing neck triangle detected: expected False
+PASS house neck warped levels=3 tower=3 necks=2 step=1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck warped levels=3 tower=3 necks=2 step=1 authored=1 procedural=0
+PASS house neck warped levels=3 tower=3 necks=3 step=-1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck warped levels=3 tower=3 necks=3 step=-1 actual procedural leftovers: expected 0
+PASS house neck warped levels=3 tower=3 necks=3 step=-1 planted procedural neck detected: expected False
+PASS house neck warped levels=3 tower=3 necks=3 step=-1 planted missing neck triangle detected: expected False
+PASS house neck warped levels=3 tower=3 necks=3 step=-1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck warped levels=3 tower=3 necks=3 step=-1 authored=2 procedural=0
+PASS house neck warped levels=3 tower=3 necks=3 step=0 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck warped levels=3 tower=3 necks=3 step=0 actual procedural leftovers: expected 0
+PASS house neck warped levels=3 tower=3 necks=3 step=0 planted procedural neck detected: expected False
+PASS house neck warped levels=3 tower=3 necks=3 step=0 planted missing neck triangle detected: expected False
+PASS house neck warped levels=3 tower=3 necks=3 step=0 planted degenerate neck detected: expected False
+HOUSE-NECK house neck warped levels=3 tower=3 necks=3 step=0 authored=3 procedural=0
+PASS house neck warped levels=3 tower=3 necks=3 step=1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck warped levels=3 tower=3 necks=3 step=1 actual procedural leftovers: expected 0
+PASS house neck warped levels=3 tower=3 necks=3 step=1 planted procedural neck detected: expected False
+PASS house neck warped levels=3 tower=3 necks=3 step=1 planted missing neck triangle detected: expected False
+PASS house neck warped levels=3 tower=3 necks=3 step=1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck warped levels=3 tower=3 necks=3 step=1 authored=2 procedural=0
+PASS house neck warped levels=5 tower=0 necks=1 step=-1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck warped levels=5 tower=0 necks=1 step=-1 actual procedural leftovers: expected 0
+PASS house neck warped levels=5 tower=0 necks=1 step=-1 planted procedural neck detected: expected False
+PASS house neck warped levels=5 tower=0 necks=1 step=-1 planted missing neck triangle detected: expected False
+PASS house neck warped levels=5 tower=0 necks=1 step=-1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck warped levels=5 tower=0 necks=1 step=-1 authored=1 procedural=0
+PASS house neck warped levels=5 tower=0 necks=1 step=0 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck warped levels=5 tower=0 necks=1 step=0 actual procedural leftovers: expected 0
+PASS house neck warped levels=5 tower=0 necks=1 step=0 planted procedural neck detected: expected False
+PASS house neck warped levels=5 tower=0 necks=1 step=0 planted missing neck triangle detected: expected False
+PASS house neck warped levels=5 tower=0 necks=1 step=0 planted degenerate neck detected: expected False
+HOUSE-NECK house neck warped levels=5 tower=0 necks=1 step=0 authored=1 procedural=0
+PASS house neck warped levels=5 tower=0 necks=1 step=1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck warped levels=5 tower=0 necks=1 step=1 actual procedural leftovers: expected 0
+PASS house neck warped levels=5 tower=0 necks=1 step=1 planted procedural neck detected: expected False
+PASS house neck warped levels=5 tower=0 necks=1 step=1 planted missing neck triangle detected: expected False
+PASS house neck warped levels=5 tower=0 necks=1 step=1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck warped levels=5 tower=0 necks=1 step=1 authored=1 procedural=0
+PASS house neck warped levels=5 tower=0 necks=2 step=-1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck warped levels=5 tower=0 necks=2 step=-1 actual procedural leftovers: expected 0
+PASS house neck warped levels=5 tower=0 necks=2 step=-1 planted procedural neck detected: expected False
+PASS house neck warped levels=5 tower=0 necks=2 step=-1 planted missing neck triangle detected: expected False
+PASS house neck warped levels=5 tower=0 necks=2 step=-1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck warped levels=5 tower=0 necks=2 step=-1 authored=1 procedural=0
+PASS house neck warped levels=5 tower=0 necks=2 step=0 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck warped levels=5 tower=0 necks=2 step=0 actual procedural leftovers: expected 0
+PASS house neck warped levels=5 tower=0 necks=2 step=0 planted procedural neck detected: expected False
+PASS house neck warped levels=5 tower=0 necks=2 step=0 planted missing neck triangle detected: expected False
+PASS house neck warped levels=5 tower=0 necks=2 step=0 planted degenerate neck detected: expected False
+HOUSE-NECK house neck warped levels=5 tower=0 necks=2 step=0 authored=1 procedural=0
+PASS house neck warped levels=5 tower=0 necks=2 step=1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck warped levels=5 tower=0 necks=2 step=1 actual procedural leftovers: expected 0
+PASS house neck warped levels=5 tower=0 necks=2 step=1 planted procedural neck detected: expected False
+PASS house neck warped levels=5 tower=0 necks=2 step=1 planted missing neck triangle detected: expected False
+PASS house neck warped levels=5 tower=0 necks=2 step=1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck warped levels=5 tower=0 necks=2 step=1 authored=1 procedural=0
+PASS house neck warped levels=5 tower=0 necks=3 step=-1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck warped levels=5 tower=0 necks=3 step=-1 actual procedural leftovers: expected 0
+PASS house neck warped levels=5 tower=0 necks=3 step=-1 planted procedural neck detected: expected False
+PASS house neck warped levels=5 tower=0 necks=3 step=-1 planted missing neck triangle detected: expected False
+PASS house neck warped levels=5 tower=0 necks=3 step=-1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck warped levels=5 tower=0 necks=3 step=-1 authored=2 procedural=0
+PASS house neck warped levels=5 tower=0 necks=3 step=0 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck warped levels=5 tower=0 necks=3 step=0 actual procedural leftovers: expected 0
+PASS house neck warped levels=5 tower=0 necks=3 step=0 planted procedural neck detected: expected False
+PASS house neck warped levels=5 tower=0 necks=3 step=0 planted missing neck triangle detected: expected False
+PASS house neck warped levels=5 tower=0 necks=3 step=0 planted degenerate neck detected: expected False
+HOUSE-NECK house neck warped levels=5 tower=0 necks=3 step=0 authored=3 procedural=0
+PASS house neck warped levels=5 tower=0 necks=3 step=1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck warped levels=5 tower=0 necks=3 step=1 actual procedural leftovers: expected 0
+PASS house neck warped levels=5 tower=0 necks=3 step=1 planted procedural neck detected: expected False
+PASS house neck warped levels=5 tower=0 necks=3 step=1 planted missing neck triangle detected: expected False
+PASS house neck warped levels=5 tower=0 necks=3 step=1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck warped levels=5 tower=0 necks=3 step=1 authored=2 procedural=0
+PASS house neck warped levels=5 tower=1 necks=1 step=-1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck warped levels=5 tower=1 necks=1 step=-1 actual procedural leftovers: expected 0
+PASS house neck warped levels=5 tower=1 necks=1 step=-1 planted procedural neck detected: expected False
+PASS house neck warped levels=5 tower=1 necks=1 step=-1 planted missing neck triangle detected: expected False
+PASS house neck warped levels=5 tower=1 necks=1 step=-1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck warped levels=5 tower=1 necks=1 step=-1 authored=1 procedural=0
+PASS house neck warped levels=5 tower=1 necks=1 step=0 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck warped levels=5 tower=1 necks=1 step=0 actual procedural leftovers: expected 0
+PASS house neck warped levels=5 tower=1 necks=1 step=0 planted procedural neck detected: expected False
+PASS house neck warped levels=5 tower=1 necks=1 step=0 planted missing neck triangle detected: expected False
+PASS house neck warped levels=5 tower=1 necks=1 step=0 planted degenerate neck detected: expected False
+HOUSE-NECK house neck warped levels=5 tower=1 necks=1 step=0 authored=1 procedural=0
+PASS house neck warped levels=5 tower=1 necks=1 step=1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck warped levels=5 tower=1 necks=1 step=1 actual procedural leftovers: expected 0
+PASS house neck warped levels=5 tower=1 necks=1 step=1 planted procedural neck detected: expected False
+PASS house neck warped levels=5 tower=1 necks=1 step=1 planted missing neck triangle detected: expected False
+PASS house neck warped levels=5 tower=1 necks=1 step=1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck warped levels=5 tower=1 necks=1 step=1 authored=1 procedural=0
+PASS house neck warped levels=5 tower=1 necks=2 step=-1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck warped levels=5 tower=1 necks=2 step=-1 actual procedural leftovers: expected 0
+PASS house neck warped levels=5 tower=1 necks=2 step=-1 planted procedural neck detected: expected False
+PASS house neck warped levels=5 tower=1 necks=2 step=-1 planted missing neck triangle detected: expected False
+PASS house neck warped levels=5 tower=1 necks=2 step=-1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck warped levels=5 tower=1 necks=2 step=-1 authored=1 procedural=0
+PASS house neck warped levels=5 tower=1 necks=2 step=0 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck warped levels=5 tower=1 necks=2 step=0 actual procedural leftovers: expected 0
+PASS house neck warped levels=5 tower=1 necks=2 step=0 planted procedural neck detected: expected False
+PASS house neck warped levels=5 tower=1 necks=2 step=0 planted missing neck triangle detected: expected False
+PASS house neck warped levels=5 tower=1 necks=2 step=0 planted degenerate neck detected: expected False
+HOUSE-NECK house neck warped levels=5 tower=1 necks=2 step=0 authored=1 procedural=0
+PASS house neck warped levels=5 tower=1 necks=2 step=1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck warped levels=5 tower=1 necks=2 step=1 actual procedural leftovers: expected 0
+PASS house neck warped levels=5 tower=1 necks=2 step=1 planted procedural neck detected: expected False
+PASS house neck warped levels=5 tower=1 necks=2 step=1 planted missing neck triangle detected: expected False
+PASS house neck warped levels=5 tower=1 necks=2 step=1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck warped levels=5 tower=1 necks=2 step=1 authored=1 procedural=0
+PASS house neck warped levels=5 tower=1 necks=3 step=-1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck warped levels=5 tower=1 necks=3 step=-1 actual procedural leftovers: expected 0
+PASS house neck warped levels=5 tower=1 necks=3 step=-1 planted procedural neck detected: expected False
+PASS house neck warped levels=5 tower=1 necks=3 step=-1 planted missing neck triangle detected: expected False
+PASS house neck warped levels=5 tower=1 necks=3 step=-1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck warped levels=5 tower=1 necks=3 step=-1 authored=2 procedural=0
+PASS house neck warped levels=5 tower=1 necks=3 step=0 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck warped levels=5 tower=1 necks=3 step=0 actual procedural leftovers: expected 0
+PASS house neck warped levels=5 tower=1 necks=3 step=0 planted procedural neck detected: expected False
+PASS house neck warped levels=5 tower=1 necks=3 step=0 planted missing neck triangle detected: expected False
+PASS house neck warped levels=5 tower=1 necks=3 step=0 planted degenerate neck detected: expected False
+HOUSE-NECK house neck warped levels=5 tower=1 necks=3 step=0 authored=3 procedural=0
+PASS house neck warped levels=5 tower=1 necks=3 step=1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck warped levels=5 tower=1 necks=3 step=1 actual procedural leftovers: expected 0
+PASS house neck warped levels=5 tower=1 necks=3 step=1 planted procedural neck detected: expected False
+PASS house neck warped levels=5 tower=1 necks=3 step=1 planted missing neck triangle detected: expected False
+PASS house neck warped levels=5 tower=1 necks=3 step=1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck warped levels=5 tower=1 necks=3 step=1 authored=2 procedural=0
+PASS house neck warped levels=5 tower=2 necks=1 step=-1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck warped levels=5 tower=2 necks=1 step=-1 actual procedural leftovers: expected 0
+PASS house neck warped levels=5 tower=2 necks=1 step=-1 planted procedural neck detected: expected False
+PASS house neck warped levels=5 tower=2 necks=1 step=-1 planted missing neck triangle detected: expected False
+PASS house neck warped levels=5 tower=2 necks=1 step=-1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck warped levels=5 tower=2 necks=1 step=-1 authored=1 procedural=0
+PASS house neck warped levels=5 tower=2 necks=1 step=0 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck warped levels=5 tower=2 necks=1 step=0 actual procedural leftovers: expected 0
+PASS house neck warped levels=5 tower=2 necks=1 step=0 planted procedural neck detected: expected False
+PASS house neck warped levels=5 tower=2 necks=1 step=0 planted missing neck triangle detected: expected False
+PASS house neck warped levels=5 tower=2 necks=1 step=0 planted degenerate neck detected: expected False
+HOUSE-NECK house neck warped levels=5 tower=2 necks=1 step=0 authored=1 procedural=0
+PASS house neck warped levels=5 tower=2 necks=1 step=1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck warped levels=5 tower=2 necks=1 step=1 actual procedural leftovers: expected 0
+PASS house neck warped levels=5 tower=2 necks=1 step=1 planted procedural neck detected: expected False
+PASS house neck warped levels=5 tower=2 necks=1 step=1 planted missing neck triangle detected: expected False
+PASS house neck warped levels=5 tower=2 necks=1 step=1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck warped levels=5 tower=2 necks=1 step=1 authored=1 procedural=0
+PASS house neck warped levels=5 tower=2 necks=2 step=-1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck warped levels=5 tower=2 necks=2 step=-1 actual procedural leftovers: expected 0
+PASS house neck warped levels=5 tower=2 necks=2 step=-1 planted procedural neck detected: expected False
+PASS house neck warped levels=5 tower=2 necks=2 step=-1 planted missing neck triangle detected: expected False
+PASS house neck warped levels=5 tower=2 necks=2 step=-1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck warped levels=5 tower=2 necks=2 step=-1 authored=1 procedural=0
+PASS house neck warped levels=5 tower=2 necks=2 step=0 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck warped levels=5 tower=2 necks=2 step=0 actual procedural leftovers: expected 0
+PASS house neck warped levels=5 tower=2 necks=2 step=0 planted procedural neck detected: expected False
+PASS house neck warped levels=5 tower=2 necks=2 step=0 planted missing neck triangle detected: expected False
+PASS house neck warped levels=5 tower=2 necks=2 step=0 planted degenerate neck detected: expected False
+HOUSE-NECK house neck warped levels=5 tower=2 necks=2 step=0 authored=1 procedural=0
+PASS house neck warped levels=5 tower=2 necks=2 step=1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck warped levels=5 tower=2 necks=2 step=1 actual procedural leftovers: expected 0
+PASS house neck warped levels=5 tower=2 necks=2 step=1 planted procedural neck detected: expected False
+PASS house neck warped levels=5 tower=2 necks=2 step=1 planted missing neck triangle detected: expected False
+PASS house neck warped levels=5 tower=2 necks=2 step=1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck warped levels=5 tower=2 necks=2 step=1 authored=1 procedural=0
+PASS house neck warped levels=5 tower=2 necks=3 step=-1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck warped levels=5 tower=2 necks=3 step=-1 actual procedural leftovers: expected 0
+PASS house neck warped levels=5 tower=2 necks=3 step=-1 planted procedural neck detected: expected False
+PASS house neck warped levels=5 tower=2 necks=3 step=-1 planted missing neck triangle detected: expected False
+PASS house neck warped levels=5 tower=2 necks=3 step=-1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck warped levels=5 tower=2 necks=3 step=-1 authored=2 procedural=0
+PASS house neck warped levels=5 tower=2 necks=3 step=0 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck warped levels=5 tower=2 necks=3 step=0 actual procedural leftovers: expected 0
+PASS house neck warped levels=5 tower=2 necks=3 step=0 planted procedural neck detected: expected False
+PASS house neck warped levels=5 tower=2 necks=3 step=0 planted missing neck triangle detected: expected False
+PASS house neck warped levels=5 tower=2 necks=3 step=0 planted degenerate neck detected: expected False
+HOUSE-NECK house neck warped levels=5 tower=2 necks=3 step=0 authored=3 procedural=0
+PASS house neck warped levels=5 tower=2 necks=3 step=1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck warped levels=5 tower=2 necks=3 step=1 actual procedural leftovers: expected 0
+PASS house neck warped levels=5 tower=2 necks=3 step=1 planted procedural neck detected: expected False
+PASS house neck warped levels=5 tower=2 necks=3 step=1 planted missing neck triangle detected: expected False
+PASS house neck warped levels=5 tower=2 necks=3 step=1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck warped levels=5 tower=2 necks=3 step=1 authored=2 procedural=0
+PASS house neck warped levels=5 tower=3 necks=1 step=-1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck warped levels=5 tower=3 necks=1 step=-1 actual procedural leftovers: expected 0
+PASS house neck warped levels=5 tower=3 necks=1 step=-1 planted procedural neck detected: expected False
+PASS house neck warped levels=5 tower=3 necks=1 step=-1 planted missing neck triangle detected: expected False
+PASS house neck warped levels=5 tower=3 necks=1 step=-1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck warped levels=5 tower=3 necks=1 step=-1 authored=1 procedural=0
+PASS house neck warped levels=5 tower=3 necks=1 step=0 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck warped levels=5 tower=3 necks=1 step=0 actual procedural leftovers: expected 0
+PASS house neck warped levels=5 tower=3 necks=1 step=0 planted procedural neck detected: expected False
+PASS house neck warped levels=5 tower=3 necks=1 step=0 planted missing neck triangle detected: expected False
+PASS house neck warped levels=5 tower=3 necks=1 step=0 planted degenerate neck detected: expected False
+HOUSE-NECK house neck warped levels=5 tower=3 necks=1 step=0 authored=1 procedural=0
+PASS house neck warped levels=5 tower=3 necks=1 step=1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck warped levels=5 tower=3 necks=1 step=1 actual procedural leftovers: expected 0
+PASS house neck warped levels=5 tower=3 necks=1 step=1 planted procedural neck detected: expected False
+PASS house neck warped levels=5 tower=3 necks=1 step=1 planted missing neck triangle detected: expected False
+PASS house neck warped levels=5 tower=3 necks=1 step=1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck warped levels=5 tower=3 necks=1 step=1 authored=1 procedural=0
+PASS house neck warped levels=5 tower=3 necks=2 step=-1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck warped levels=5 tower=3 necks=2 step=-1 actual procedural leftovers: expected 0
+PASS house neck warped levels=5 tower=3 necks=2 step=-1 planted procedural neck detected: expected False
+PASS house neck warped levels=5 tower=3 necks=2 step=-1 planted missing neck triangle detected: expected False
+PASS house neck warped levels=5 tower=3 necks=2 step=-1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck warped levels=5 tower=3 necks=2 step=-1 authored=1 procedural=0
+PASS house neck warped levels=5 tower=3 necks=2 step=0 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck warped levels=5 tower=3 necks=2 step=0 actual procedural leftovers: expected 0
+PASS house neck warped levels=5 tower=3 necks=2 step=0 planted procedural neck detected: expected False
+PASS house neck warped levels=5 tower=3 necks=2 step=0 planted missing neck triangle detected: expected False
+PASS house neck warped levels=5 tower=3 necks=2 step=0 planted degenerate neck detected: expected False
+HOUSE-NECK house neck warped levels=5 tower=3 necks=2 step=0 authored=1 procedural=0
+PASS house neck warped levels=5 tower=3 necks=2 step=1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck warped levels=5 tower=3 necks=2 step=1 actual procedural leftovers: expected 0
+PASS house neck warped levels=5 tower=3 necks=2 step=1 planted procedural neck detected: expected False
+PASS house neck warped levels=5 tower=3 necks=2 step=1 planted missing neck triangle detected: expected False
+PASS house neck warped levels=5 tower=3 necks=2 step=1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck warped levels=5 tower=3 necks=2 step=1 authored=1 procedural=0
+PASS house neck warped levels=5 tower=3 necks=3 step=-1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck warped levels=5 tower=3 necks=3 step=-1 actual procedural leftovers: expected 0
+PASS house neck warped levels=5 tower=3 necks=3 step=-1 planted procedural neck detected: expected False
+PASS house neck warped levels=5 tower=3 necks=3 step=-1 planted missing neck triangle detected: expected False
+PASS house neck warped levels=5 tower=3 necks=3 step=-1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck warped levels=5 tower=3 necks=3 step=-1 authored=2 procedural=0
+PASS house neck warped levels=5 tower=3 necks=3 step=0 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck warped levels=5 tower=3 necks=3 step=0 actual procedural leftovers: expected 0
+PASS house neck warped levels=5 tower=3 necks=3 step=0 planted procedural neck detected: expected False
+PASS house neck warped levels=5 tower=3 necks=3 step=0 planted missing neck triangle detected: expected False
+PASS house neck warped levels=5 tower=3 necks=3 step=0 planted degenerate neck detected: expected False
+HOUSE-NECK house neck warped levels=5 tower=3 necks=3 step=0 authored=3 procedural=0
+PASS house neck warped levels=5 tower=3 necks=3 step=1 physical area, perimeter, orientation and normals match legacy: expected True
+PASS house neck warped levels=5 tower=3 necks=3 step=1 actual procedural leftovers: expected 0
+PASS house neck warped levels=5 tower=3 necks=3 step=1 planted procedural neck detected: expected False
+PASS house neck warped levels=5 tower=3 necks=3 step=1 planted missing neck triangle detected: expected False
+PASS house neck warped levels=5 tower=3 necks=3 step=1 planted degenerate neck detected: expected False
+HOUSE-NECK house neck warped levels=5 tower=3 necks=3 step=1 authored=2 procedural=0
+RESULT PASS

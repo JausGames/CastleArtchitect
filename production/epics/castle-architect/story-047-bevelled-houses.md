@@ -1,12 +1,12 @@
 # Story 047: Bevelled houses
 
 > **Epic**: castle-architect
-> **Status**: In Progress
+> **Status**: Complete
 > **Layer**: Presentation
 > **Type**: Visual/Feel
 > **Estimate**: L
 > **Manifest Version**: N/A (minimal — no control manifest)
-> **Last Updated**: 2026-12-19
+> **Last Updated**: 2026-12-21
 
 ## Context
 
@@ -87,36 +87,38 @@ Work to do:
 
 ## Acceptance Criteria
 
-- [ ] AC-1 **Coverage:** with authored walls on, every visible house wall is drawn from pieces, except parts sliced by the cutaway.
+- [x] AC-1 **Coverage:** with authored walls on, every visible house wall is drawn from pieces, except parts sliced by the cutaway.
   The validation log counts procedural leftovers: 0 in every sample.
-- [ ] AC-2 **Seams:** no open edge and no flipped or doubled face in the pieces, and no gap where a house meets its neighbours. On
+- [x] AC-2 **Seams:** no open edge and no flipped or doubled face in the pieces, and no gap where a house meets its neighbours. On
   regular and warped cells, for: houses of 2, 3 and 5 levels; narrow, compact, L and T shapes; a house beside a taller wall, a lower wall, an octagon
   tower and another house; an overhang; a terrain step; a courtyard; and the grid border.
-- [ ] AC-3 **Windows:** no window or shutter is cut by a corner, roof, wall, stair or another opening. Each sample's log lists faces, windows, and
+- [x] AC-3 **Windows:** no window or shutter is cut by a corner, roof, wall, stair or another opening. Each sample's log lists faces, windows, and
   faces left blank with the reason. The same castle always gives the same windows.
-- [ ] AC-4 **Doors:** at most one door per house, always with its foot on a wall top. `AccessRule` gives the same runs, tower doors and stairs as
+- [x] AC-4 **Doors:** at most one door per house, always with its foot on a wall top. `AccessRule` gives the same runs, tower doors and stairs as
   before.
-- [ ] AC-5 **Glow:** windows are dark in Build and Review and lit in Test; correct after a wave ends, after a restore and after loading. In Test,
+- [x] AC-5 **Glow:** windows are dark in Build and Review and lit in Test; correct after a wave ends, after a restore and after loading. In Test,
   enemies, damage marks and the keep still stand out, checked in grey and in the three colour-blind views of story 010.
-- [ ] AC-6 **Roofs:** roof forms, chimney count and chimney positions equal those of story 022 for the same castles. Rims and chimneys join
+- [x] AC-6 **Roofs:** roof forms, chimney count and chimney positions equal those of story 022 for the same castles. Rims and chimneys join
   the roof without gaps or floating parts.
-- [ ] AC-7 **Siege and fit:** a broken house leaves no floating post, window, door, rim or chimney, and broken roofs still show
+- [x] AC-7 **Siege and fit:** a broken house leaves no floating post, window, door, rim or chimney, and broken roofs still show
   their torn edge. Damage marks and rubble on houses can be seen, not buried. Torches and hover preview sit correctly.
-- [ ] AC-8 **Pipeline:** one command regenerates every piece, and changing a bevel setting changes every piece that has one. Keep the
+  *Accepted limit (owner, 2026-12-21): rubble is never drawn on a broken house, because the existing breach rule clears a breach where an access
+  stair forms and records none above ground level. See Implementation progress and `owner-signoff.md`.*
+- [x] AC-8 **Pipeline:** one command regenerates every piece, and changing a bevel setting changes every piece that has one. Keep the
   output as a log. The importer reports the piece count, the largest triangle count and zero problems. A window has at most 150 triangles
   and a door at most 200.
-- [ ] AC-9 **Live updates:** after placing, removing, recolouring, undo, redo, load, siege destruction and moving the cutaway, house walls, openings, rims and
+- [x] AC-9 **Live updates:** after placing, removing, recolouring, undo, redo, load, siege destruction and moving the cutaway, house walls, openings, rims and
   chimneys equal those of a full rebuild of the same castle.
-- [ ] AC-10 **Regression:**
+- [x] AC-10 **Regression:**
   - With authored walls off, every mesh matches the commit of story 046.
   - With authored walls on, everything that does not touch a house matches it.
   - `WallSeamValidation`, `AccessValidation`, `DecorValidation` and the house roof tests pass.
   - Each new check is proven once against a planted fault.
 - [x] AC-11 **Feel:** the owner approves the look twice: the walls after slice 1, and the complete house after slice 3.
-- [ ] AC-12 **Performance:** measured before and after on the four-tower ring of story 045 with a 3-level house of at least 12 house points inside.
+- [x] AC-12 **Performance:** measured before and after on the four-tower ring of story 045 with a 3-level house of at least 12 house points inside.
   Record full rebuild, one-block edit, triangles and draw calls. If a one-block edit takes more than 1.25 times as long as
   before, or draw calls rise by more than 10, stop and tell the owner. The 100-point stroke of story 022 stays within 10% of its time before this story.
-- [ ] AC-13 **Evidence:** screenshots from the siege scene, kept in `production/qa/evidence/story-047-bevelled-houses/`:
+- [x] AC-13 **Evidence:** screenshots from the siege scene, kept in `production/qa/evidence/story-047-bevelled-houses/`:
   - a house from near and from far, in Build and during a wave
   - a window, the door and the roof edge close up
   - the four house colours
@@ -182,11 +184,94 @@ Launch the game, Unity and Blender only through `tools/run-hidden.ps1` (`CLAUDE.
 **Required evidence**: `validation.log`, performance figures, retained screenshots and owner sign-off in
 `production/qa/evidence/story-047-bevelled-houses/`
 
-**Status**: [ ] In Progress. Both owner look gates approved; final performance passes. Latest terrain-stack validation has two failures; final exact regression comparison and evidence review remain pending.
+**Status**: [x] Created: `production/qa/evidence/story-047-bevelled-houses-evidence.md` and `production/qa/evidence/story-047-bevelled-houses/`. Both owner look gates approved; every automated check passes after the 2026-12-21 terrain-stack fix; all 13 criteria met, AC-7 with the owner-accepted rubble limit (2026-12-21).
 
 ## Implementation progress
 
-### Current state — 2026-12-19, commit checkpoint
+### Current state — 2026-12-21, terrain fix and re-verification on a new machine
+
+**Terrain-stack fix.** The two `final-terrain-stack-validation.log` failures (five-level houses, terrain unit 0.18, step +1, regular and warped) were a real
+builder bug. A neighbour's occupancy span is computed as `ground+(level+1)*h`, the quarter's own top as `ground+level*h+h`; in float32 these differed by one
+ulp at five levels (1.98 against 1.98000014). The slab loop then ended at 1.98, the exact `head==top` test failed, the storey mask's continuation was not
+applied, and a top-cap bevel was emitted inside the continuing house. `DualCellMeshBuilder` now snaps neighbour boundaries within 1e-5 of the quarter's
+own bottom or top, or of each other, and probes above/below at the same tolerance. The runtime view builds spans the same way, so stepped-terrain houses
+were affected in play as well as in the fixture. `fixed-terrain-stack-validation.log`: 648 PASS. `rerun-terrain-stack-validation.log` keeps the failing
+diagnostics from before the fix.
+
+**Re-verification after the fix** (this machine, fresh import):
+
+| Check | Result | Evidence |
+|---|---|---|
+| Terrain stacks | 648 PASS | `fixed-terrain-stack-validation.log` |
+| Border/terrain fit | 501 PASS | `fixed-fit-border-step-validation.log` |
+| Closed-shell caps | 120 PASS | `fixed-caps-border-validation.log` |
+| Tower necks | 1,080 PASS | `fixed-fit-neck-validation.log` |
+| Canonical caps | 847 PASS | `fixed-caps-canonical-validation.log` |
+| Coverage and live updates | 552 PASS | `fixed-full-coverage-validation.log` |
+| Openings | 400 PASS | `fixed-openings-validation.log` |
+| Roof/gable geometry | 92 PASS | `fixed-roof-gable-validation.log` |
+| Lifecycle | 92 PASS | `fixed-lifecycle-validation.log` |
+| House pieces/fitting | 125 PASS | `fixed-house-validation.log` |
+| Inherited walls | 2,232 PASS | `fixed-wall-regression.log` |
+| Access | 83 PASS | `fixed-access-validation.log` |
+| Legacy roof tests | 46 passed, 0 failed | `fixed-roof-tests.xml` |
+| Exact story-046 dump (authored off, and authored on away from houses) | Identical SHA-256 `25623EE6…0D74EA` | `fixed-current-roofs-reference.txt` vs `reference-roofs-3476f0f.txt` |
+| Decor timing, paired | +1.8% median (limit +10%) | `decor-paired-measurement.log` |
+
+**Performance.** The house performance fixtures use flat grids (`SquareGrid(warped, null)`), where `houseOccupancy` is null and the changed code never
+runs, so the 2026-12-19 paired AC-12 result still describes the measured path. It was not re-measured on this machine.
+
+**Decor timing.** This machine runs editor timings about 2.6 times slower than the one that recorded the 12.537 ms `66a99bd` baseline, so that absolute
+value no longer applies (`fixed-decor-with-baseline.log`: 33.632 ms, FAIL). `66a99bd` was re-measured here in a worktree with `HouseRoofPerformanceValidation`
+(27.974 and 27.350 ms; `decor-baseline-66a99bd-run1/2.txt`). One run against 27.350 ms failed at +12.6% (`fixed-decor-local-baseline.log`). Single
+pairs vary by about ±14%, so five alternating pairs were run: +9.9%, −9.9%, +1.8%, +13.7%, −1.5%; median +1.8%, which passes, matching +2.1% on the old
+machine. The single-run failures stay retained; the paired median supersedes them.
+
+**Authored walls off.** `final-walls-off.png` (player built with `BuildSiegePlayerWallsOff`, `--house-roof-demo hip`) shows the house drawn as before
+this story: procedural walls, the story-022 rim and chimney. With walls off the demo stage puts the house at level 0 and uses pitch 48°, so it is not
+framed like the walls-on captures. The asset toggle was restored after the build.
+
+**Final screenshot review (2026-12-21).** All 21 `final-*` captures were inspected with their player logs; every log has zero errors and
+exceptions, and its staging line matches the intended form, neighbour class (Wall, Tower) and damage tier. Every AC-13 item is covered; the evidence
+report lists what each image shows. Observations, none blocking:
+
+- **Cutaway:** the cut storey shows bare plaster. `DualHouseOpeningView` draws openings only below the cut (`face.Level<cut`), by design; no rule in this
+  story or the art bible says otherwise. The owner may want windows kept on the cut storey.
+- **Stepped one-point houses** show almost no windows: each bent face stretch is 0.23 to 0.26 units wide, and rule 3 leaves faces that narrow blank, with
+  the reason logged.
+- **Colours:** the roof shows four distinct tints and the plaster shows rose and sage clearly; cream `#E5CDB8` and grey-beige `#D6C8B7` are hard to tell
+  apart in shade, as the palette's low contrast implies.
+
+**AC-5 and AC-7 captures (2026-12-21).** A fresh player build gave:
+
+- **AC-5, met.** `ac5-walkers-1200.png` (`--house-roof-demo walls-hip --siege-phase test --house-roof-far --after 1200`): four walkers approach
+  just behind the lit house, with a tower firing. In its grey, protan, deutan and tritan views the walkers read as dark teardrop silhouettes; in protan
+  and deutan they are blue on olive ground, and in grey and tritan they are close in value to the trees but distinct in shape. The small panes do not
+  overpower them. The views were made with `simulate-vision.ps1`, a port of `simulate-vision.py` (this machine has no numpy or Pillow). Re-run on
+  `final-damage-test.png`, it reproduces all four Python views exactly (0 of 921,600 pixels differ).
+- **AC-7, hover: shown.** `HouseRoofDemoStage` gained a capture-only `--house-hover` flag that shows the real placement preview after editing is
+  locked. `ac7-hover.png` shows the valid outline on the next storey slot above the house (`v72@3`); it marks the slot the new block would fill, so it
+  overlaps the current roof, which would rise.
+- **AC-7, rubble: not shown.** `ac7-breach-rubble.png` and `ac7-wide-breach-rubble.png` (the siege's own strike, then Review) and four steep top-down
+  views (`ac7-*-top-35/215.png`) show the 3-block column removed, the torn roof edge and access stairs in the gap, but no rubble chunks.
+
+**Why there is no rubble (diagnosed 2026-12-21).** The breach staging now logs the struck point and its mark (`--house-roof-demo walls-breach` and
+`walls-wide-breach`): `v324@0 contains=False stair=True shape=Stair healthBreaches=` then `tier=None fraction=1.000; no mark object` (same for `v322@0`).
+The rubble is not buried; it is never drawn:
+
+- A ground house point has every neighbour filled. When its column falls, the empty point immediately becomes an access stair, and
+  `HealthModel.OnCellsChanged` clears a breach once `IsStair` is true there (rule from story 020). The breach record goes, so `HealthDamageView` draws no
+  scar or rubble.
+- Upper-storey destruction records no breach at all (`HealthModel.Destroy` records breaches only at level 0), so `final-broken-review` shows the torn
+  roof but no rubble.
+
+Both rules predate this story, and this story's scope excludes rule changes to access and stairs. Drawing rubble on a broken house needs a rule change,
+for example keeping a breach while a stair that formed during the siege stands on it, which is an owner decision.
+
+**Closed 2026-12-21.** The owner accepted the rubble limit ("Accept limit, close"); no rule was changed. The story is complete. Drawing rubble on broken
+houses, which needs a change to the breach rule, is left for a later story if wanted.
+
+### 2026-12-19, commit checkpoint
 
 Slices 1–3 are implemented and both owner look gates are approved. Slice 4 now includes regenerated bevelled cap assets, authored border/terrain/tower-return/gable coverage, lifecycle checks and refreshed native player captures. The kit contains 20 pieces; the importer reports zero problems, the window has 148 triangles and the fitted door has 160.
 

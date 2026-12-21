@@ -1,0 +1,15 @@
+﻿Story 047 paired decor measurement, 2026-12-21 17:34. Alternating 66a99bd (HouseRoofPerformanceValidation, roofs ApplyEdits median of 25) and current DecorValidation (with decor median of 25), same machine, nothing else running.
+pair 1 | 66a99bd: ApplyEdits: control 25.736 ms, roofs 29.757 ms, change 15.6% | current: Without decor: 31.511 ms. With decor: 32.708 ms. Change against the same revision: 3.8%
+pair 2 | 66a99bd: ApplyEdits: control 25.337 ms, roofs 31.491 ms, change 24.3% | current: Without decor: 27.677 ms. With decor: 28.386 ms. Change against the same revision: 2.6%
+pair 3 | 66a99bd: ApplyEdits: control 23.369 ms, roofs 29.665 ms, change 26.9% | current: Without decor: 26.594 ms. With decor: 30.196 ms. Change against the same revision: 13.5%
+pair 4 | 66a99bd: ApplyEdits: control 23.764 ms, roofs 26.100 ms, change 9.8% | current: Without decor: 28.620 ms. With decor: 29.681 ms. Change against the same revision: 3.7%
+pair 5 | 66a99bd: ApplyEdits: control 25.984 ms, roofs 32.315 ms, change 24.4% | current: Without decor: 28.836 ms. With decor: 31.845 ms. Change against the same revision: 10.4%
+
+Per-pair ratio, current with decor / 66a99bd roofs:
+pair 1 32.708/29.757 = +9.9%
+pair 2 28.386/31.491 = -9.9%
+pair 3 30.196/29.665 = +1.8%
+pair 4 29.681/26.100 = +13.7%
+pair 5 31.845/32.315 = -1.5%
+Median pair ratio +1.8%; mean +2.8%. Median of series: 30.196 ms vs 29.757 ms = +1.5%. Limit +10%: PASS on the paired median.
+Single-run spread is about +/-14%, so one run against the +10% limit is not decisive. Earlier single runs today (33.632 ms vs 12.537 old-machine value; 30.801 ms vs 27.350 ms) are superseded by this paired median, not relabelled.

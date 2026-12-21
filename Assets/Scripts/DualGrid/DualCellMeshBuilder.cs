@@ -394,14 +394,20 @@ namespace CastleArchitect.DualGrid
                     bool house = (houseQuarters & (1 << quarter)) != 0 && houseSet != null;
                     if(house && houseOccupancy!=null)
                     {
+                        // Neighbour spans come from different float arithmetic (ground+(level+1)*h versus
+                        // ground+level*h+h), so equal heights can differ by an ulp. Boundaries within SlabSnap of
+                        // our own bottom or top, or of each other, are the same height: snapping keeps head==top
+                        // exact so the storey mask still decides our own continuation, and no sliver slab appears.
+                        const float SlabSnap=1e-5f;
                         var boundaries=new List<float>{bottom,top};
                         for(int other=0;other<4;other++)if(other!=quarter && (towers.Quarters & (1<<other))==0)
                             foreach(var span in houseOccupancy[other])
                             {
-                                if(span.x>bottom && span.x<top)boundaries.Add(span.x);
-                                if(span.y>bottom && span.y<top)boundaries.Add(span.y);
+                                if(span.x>bottom+SlabSnap && span.x<top-SlabSnap)boundaries.Add(span.x);
+                                if(span.y>bottom+SlabSnap && span.y<top-SlabSnap)boundaries.Add(span.y);
                             }
                         boundaries.Sort();
+                        for(int i=boundaries.Count-2;i>0;i--)if(boundaries[i+1]-boundaries[i]<SlabSnap)boundaries.RemoveAt(i);
                         bool Filled(int other,float y)
                         {
                             if((towers.Quarters & (1<<other))!=0)return DualCellMask.Has(mask.Here,other);
@@ -418,7 +424,7 @@ namespace CastleArchitect.DualGrid
                                 for(int q=0;q<4;q++)if(q==quarter ? y>=bottom && y<top : Filled(q,y))occupied|=(byte)(1<<q);
                                 return occupied;
                             }
-                            byte here=Occupied(middle),above=Occupied(head+1e-6f),below=Occupied(foot-1e-6f);
+                            byte here=Occupied(middle),above=Occupied(head+SlabSnap),below=Occupied(foot-SlabSnap);
                             // Our own continuation is determined by the real storey mask at its outer ends.
                             if(head==top && DualCellMask.Has(mask.Above,quarter))above|=(byte)(1<<quarter);
                             if(foot==bottom && DualCellMask.Has(mask.Below,quarter))below|=(byte)(1<<quarter);

@@ -82,6 +82,14 @@ namespace CastleArchitect.Siege
                 classified + " houses now");
 
             director.Placement.SetEditingAllowed(false); // no hover preview under a stray pointer
+            // "--house-hover" (story 047 AC-7): the real placement preview on top of the first house point, shown after editing is
+            // locked so no pointer moves or hides it. A capture hook only; it changes nothing in the castle.
+            if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "--house-hover") >= 0)
+            {
+                var above = new VertexAddress(houses[0], TopStorey(state, houses[0]) + 1);
+                director.Placement.HoverPreview.Show(above, typeId, 0, director.Placement.BlockHeight);
+                Debug.Log("[house-roof-demo] hover preview at " + above + " valid=" + director.Placement.HoverPreview.HoveredValid);
+            }
             var orbit = FindFirstObjectByType<OrbitCamera>();
             if (orbit == null) return;
             Vector2 middle = Vector2.zero;
@@ -214,7 +222,33 @@ namespace CastleArchitect.Siege
                     int struck = houses[1];
                     director.BreachForDemo(struck, Vector2.down); // the siege's own strike, then Review
                     Debug.Log("[house-roof-demo] breached " + struck);
+                    Debug.Log("[house-breach-point] " + new VertexAddress(struck, 0) + " contains=" + state.Contains(new VertexAddress(struck, 0)) +
+                        " stair=" + state.IsStair(new VertexAddress(struck, 0)) + " shape=" + state.Classify(new VertexAddress(struck, 0)) +
+                        " healthBreaches=" + string.Join(",", director.Health.Breaches));
+                    director.StartCoroutine(LogBreachMark(struck));
                     break;
+            }
+        }
+
+        // Story 047 AC-7 evidence: after the marks have redrawn, log the breach mark's parts and every other renderer whose
+        // bounds overlap them, so a capture that shows no rubble can say whether it was drawn and what covers it.
+        private static System.Collections.IEnumerator LogBreachMark(int point)
+        {
+            for (int i = 0; i < 10; i++) yield return null;
+            var damage = FindFirstObjectByType<HealthDamageView>();
+            Debug.Log("[house-breach-mark] " + (damage != null ? damage.DescribeGatewayDamage(point) : "no HealthDamageView"));
+            var parts = new List<Renderer>();
+            foreach (Renderer renderer in FindObjectsByType<Renderer>(FindObjectsSortMode.None))
+                if (renderer.name.StartsWith("Rubble") || renderer.name.StartsWith("Kiln Core scar")) parts.Add(renderer);
+            foreach (Renderer part in parts)
+            {
+                if (!part.transform.parent || !part.transform.parent.name.EndsWith(" " + point + ":0")) continue;
+                var covers = new List<string>();
+                foreach (Renderer other in FindObjectsByType<Renderer>(FindObjectsSortMode.None))
+                    if (other != part && !parts.Contains(other) && other.enabled && other.gameObject.activeInHierarchy &&
+                        other.bounds.Contains(part.bounds.center)) covers.Add(other.name + " " + other.bounds.min.y.ToString("F3") + ".." + other.bounds.max.y.ToString("F3"));
+                Debug.Log("[house-breach-part] " + part.name + " centre=" + part.bounds.center.ToString("F3") + " size=" + part.bounds.size.ToString("F3") +
+                    " insideBoundsOf=[" + string.Join("; ", covers) + "]");
             }
         }
 

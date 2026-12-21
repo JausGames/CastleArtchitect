@@ -1,0 +1,86 @@
+Story 020 wall-walk access: AccessValidation.Run() 2026-12-21 16:55
+PASS ring wall: one run: expected 1
+PASS ring wall: one stair, inside, ties to the lowest index: expected 48->37 rise 1
+PASS ring wall: the stair's point classifies as: expected Stair
+PASS three-high ring: one stair climbs the whole height: expected 48->37 rise 3
+PASS a line from (4,2) to (4,5): the stair takes the point farthest from the edge, (5,5), not the lowest index: expected 60->59 rise 1
+PASS ring with a tower: stairs: expected none
+PASS ring with a tower: doors (tower>walkway): expected 58>47, 58>69
+PASS rim of a house: reachable, over the house top, stair: expected True True none
+PASS the house one block higher: its top is not at the run's level: reachable, over the house top: expected False False
+PASS wall on a terrace: the stair climbs from its own lower ground: expected 60->59 rise 2
+PASS ring built one block at a time in the opposite order: same stair: expected 48->37 rise 1
+PASS pathfinder: the stair's point is a: expected Wall
+PASS ring with no ground inside: reachable, stair: expected False none
+PASS ring with no ground inside: crenels: expected False
+PASS ring with room: crenels: expected True
+PASS hover: a block that makes a wall with no room: expected True
+PASS hover: a block that makes a wall with room: expected False
+PASS hover note with no room says it cannot be defended: expected True
+PASS hover note with room says it cannot be defended: expected False
+PASS the placement with no room is allowed: expected True
+PASS hover: building over the last place for a stair: expected True
+PASS second reading of the rule on 60 castles (908 runs: 212 with a stair, 172 with doors, 466 beside a house, 122 with no room), castles that differ: expected 0
+PASS those castles rule out points because of: block: expected True
+PASS those castles rule out points because of: column: expected True
+PASS those castles rule out points because of: rock: expected True
+PASS those castles rule out points because of: gate: expected True
+PASS those castles rule out points because of: another stair: expected True
+PASS those castles rule out points because of: block overhead: expected True
+PASS undo of the ring (one step): stairs: expected none
+PASS redo of the ring: stairs: expected 48->37 rise 1
+PASS a block on the stair's point is allowed: expected True
+PASS the stair moves to the next point, (5,4): expected 49->38 rise 1
+PASS undo: the stair is back: expected 48->37 rise 1
+PASS the views were told both times: expected 2
+PASS a tower goes up: expected none, 2 doors
+PASS the tower comes down: expected 48->37 rise 1, 0 doors
+PASS undo: expected none, 2 doors
+PASS redo: expected 48->37 rise 1, 0 doors
+PASS the save lists the player's blocks and nothing else: expected 36 37 38 39 40 47 51 58 62 69 73 80 81 82 83 84
+PASS the save's keys are those of format 2.1: expected block_count blocks checksum colour format_major format_minor grid has_settings hex_spacing irregularity keep_level keep_vertex kind level name quad_count radius region_x region_y relaxation_iterations relaxation_strength saved_utc seed type vertex water
+PASS loading derives the same stairs: expected 48->37 rise 1
+PASS saving the loaded castle gives the same file: expected True
+PASS a broken stair leaves the save as it was: expected True
+PASS stair health comes from WaveData.json (stair_health): expected 40
+PASS half its health destroys it: expected False
+PASS a wall falls elsewhere: the stair stands, still damaged: expected 48->37 rise 1, 0.5
+PASS the other half destroys it: expected True
+PASS no stair stands and the way is open: expected none, Open
+PASS another wall falls: it stays broken and no new one appears: expected none
+PASS the gap at its landing stays and the wall keeps its crenels: expected True True
+PASS it is shown as a: expected Breach
+PASS after the siege the stair is derived again, undamaged: expected 48->37 rise 1, None
+PASS restoring the castle brings the stair back: expected 48->37 rise 1
+PASS the tower falls during the siege: its doors go, no stair is built: expected 0 doors, none
+PASS the siege ends: the run gets its stair: expected 48->37 rise 1
+PASS a wall falls and leaves a standing stair between two opposite walls: not a gate: expected 48->37 rise 1, Stair
+PASS the same point once the stair is broken: expected Gate
+PASS authored walls: the detail set is linked, with usable crenel, stair and door pieces: expected True
+PASS ring: points whose crenels do not match their open sides (procedural walls): expected 0
+PASS ring: crenel corners where the stair lands (procedural walls): expected 0
+PASS ring: crenels on that side of the next wall point (procedural walls): expected True
+PASS ring: the stair is drawn from the ground to the walkway (procedural walls): expected True
+PASS ring: points with a tower door (procedural walls): expected 0
+PASS tower: points with a tower door, each on the tower's face and standing on the walkway (procedural walls): expected 2 True True
+PASS tower: points whose crenels do not match their open sides (procedural walls): expected 0
+PASS no room: ring points with anything drawn on top (procedural walls): expected 0
+PASS ring: points whose crenels do not match their open sides (authored walls): expected 0
+PASS ring: crenel corners where the stair lands (authored walls): expected 0
+PASS ring: crenels on that side of the next wall point (authored walls): expected True
+PASS ring: the stair is drawn from the ground to the walkway (authored walls): expected True
+PASS ring: points with a tower door (authored walls): expected 0
+PASS ring: the stair's stone, in triangles, is its steps and landings as pieces (authored walls): expected 200
+PASS tower: points with a tower door, each on the tower's face and standing on the walkway (authored walls): expected 2 True True
+PASS tower: points whose crenels do not match their open sides (authored walls): expected 0
+PASS tower: timber and stone triangles at each door point are one door and one frame piece (authored walls): expected 40 44 x2
+PASS no room: ring points with anything drawn on top (authored walls): expected 0
+PASS cutaway one level above the walkway: wrong crenels: expected 0
+PASS cutaway at the walkway: points with crenels on the flat cut: expected 0
+PASS cutaway below the walkway: points with crenels, stair ends at the cut: expected 0 True
+PASS a view that followed 400 edits, undos, redos and sieges (157 changed what it draws): times it differed from a fresh view: expected 0
+PASS some of those views had a walkway under a roof the siege left standing (story 022), drawn without crenels: expected True
+PASS crenels come and go at the far end of a run when a tower reaches it, and on undo: expected True True
+PASS a stair breaks and a tower reaches the run instead: after the siege no stair, and the view closes the gap: expected True none True
+Timing (advisory, no budget): 90 blocks painted one by one 26.3 ms; AccessRule.Compute on the result 0.398 ms
+RESULT PASS
