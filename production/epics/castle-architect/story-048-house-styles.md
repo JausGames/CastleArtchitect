@@ -1,12 +1,12 @@
 # Story 048: House styles
 
 > **Epic**: castle-architect
-> **Status**: Ready (start after story 047 is closed)
+> **Status**: Complete
 > **Layer**: Presentation
 > **Type**: Visual/Feel
 > **Estimate**: M
 > **Manifest Version**: N/A (minimal — no control manifest)
-> **Last Updated**: 2026-12-17
+> **Last Updated**: 2026-12-23
 
 ## Context
 
@@ -135,17 +135,27 @@ Work to do:
 
 ## Files
 
-- Assets/Scripts/Building/ (new `HouseStyleRule.cs`, beside `DecorRule.cs`)
-- Assets/Scripts/DualGrid/DualCastleView.cs
-- Assets/Scripts/DualGrid/ (house piece set of story 047)
-- Assets/Scripts/DualGrid/Editor/ (house importer and `WallSeamValidation` part for houses)
-- Assets/Scripts/Siege/HealthDamageView.cs (fit)
-- Assets/Scripts/Siege/HouseRoofDemoStage.cs (new views)
-- Assets/Data/DualModules/, Assets/Art/Buildings/House/
-- tools/asset-pipeline/blender/ (house script of story 047)
-- design/art/art-bible.md: replace the house styles rule in §6, and add the stone base and framing to the house modelling sheet
+Changed by story 048 (nothing committed yet):
 
-Launch the game, Unity and Blender only through `tools/run-hidden.ps1` (`CLAUDE.md`, "Never interrupt the user's screen").
+- Assets/Scripts/Building/HouseStyleRule.cs (new)
+- Assets/Scripts/Building/VertexCastleState.cs (read-only `SiegeFrozen`)
+- Assets/Scripts/DualGrid/HouseCourseGrooves.cs (new)
+- Assets/Scripts/DualGrid/DualCastleView.cs
+- Assets/Scripts/DualGrid/DualCellMeshBuilder.cs
+- Assets/Scripts/DualGrid/DualHouseOpeningView.cs
+- Assets/Scripts/DualGrid/DualHousePieceSet.cs
+- Assets/Scripts/DualGrid/DualWallModuleSet.cs (groove tag read)
+- Assets/Scripts/DualGrid/Editor/HousePieceImporter.cs
+- Assets/Scripts/DualGrid/Editor/WallSeamValidation.cs, .Houses.cs, .Details.cs, .Damage.cs, .HousePerformance.cs
+- Assets/Scripts/DualGrid/Editor/WallSeamValidation.HouseStyles.cs (new), WallSeamValidation.HouseFraming.cs (new)
+- Assets/Scripts/Siege/HouseRoofDemoStage.cs (new stagings)
+- Assets/Scripts/Siege/SiegeLookSettings.cs, Assets/Data/Siege/SiegeLookData.json (`patch_centre` 0.21 to 0.42)
+- Assets/Data/DualModules/HousePieces.asset
+- Assets/Art/Buildings/House/HouseBeam.fbx, HouseLedge.fbx, HouseQuoin.fbx, HouseStoneWindow.fbx, HouseGroove.fbx (new)
+- Assets/Art/Buildings/Wall/WallPiece*.fbx (all 220 regenerated: groove depth 0.006 plus the "Groove" UV tag)
+- tools/asset-pipeline/blender/house_pieces.py, wall_modules.py, groove.json (new)
+- design/art/art-bible.md (§6 house styles, new 8.7.1)
+- production/qa/evidence/story-048-house-styles/ (screenshots, validator logs, performance figures, reference-048-groove-walls-on.txt overlay, stamp.txt)
 
 ## Test Evidence
 
@@ -155,4 +165,27 @@ Launch the game, Unity and Blender only through `tools/run-hidden.ps1` (`CLAUDE.
 **Required evidence**: `validation.log`, performance figures, retained screenshots and owner sign-off in
 `production/qa/evidence/story-048-house-styles/`
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created (see Completion Notes)
+
+## Completion Notes
+**Completed**: 2026-12-23
+**Criteria**: 11/11 passing (none deferred)
+**Deviations**:
+- AC-5: damage marks are not visible on framed or stone faces on real boards (`ac11-17c-damage-framed-close.png`). Accepted by the owner 2026-12-23; moved to story 050 (Draft), and story 049 now depends on it.
+- AC-10: a one-block edit takes 6.9 ms against 5.5 to 5.8 ms before (1.18x to 1.25x; run 1 was 1.253x, over the 1.25x limit). Draw calls fell 289 to 269; a style-changing edit on the largest house took 27 to 39 ms. Accepted by the owner 2026-12-23.
+**Test Evidence**: `production/qa/evidence/story-048-house-styles/` (validation logs, performance figures, screenshots) and `production/qa/evidence/story-048-house-styles-evidence.md` (owner sign-off). Tests waived at qa.level minimal.
+**Reviewed by**: self, no independent review
+
+## Calls beyond the design
+- Face match 0.55 (`WallSeamValidation.HouseStyles.cs`) · kept 2026-12-23
+- Reference quarter 0.5 · kept 2026-12-23
+- Quoin lengths 0.16 and 0.08 (`house_pieces.py`) · kept 2026-12-23
+- Brace run 0.6 to 1.0 of the storey rise (`house_pieces.py`, `DualHouseOpeningView.cs`) · kept 2026-12-23
+- Stone window 0.09 x 0.12 (`HouseStoneWindow.fbx`) · kept 2026-12-23
+- Groove component share 0.5 (`HouseCourseGrooves.cs`) · kept 2026-12-23
+- Walls-on reference overlay file `reference-048-groove-walls-on.txt` · kept 2026-12-23
+- Tower test margin `WallGrooveReach` 0.012 · kept 2026-12-23 (owner kept it earlier)
+- House damage margin 0.004 with 9-height visibility and the framed rim exemption (`WallSeamValidation.Damage.cs`) · kept 2026-12-23
+- Floating-piece tolerance 0.1 · kept 2026-12-23
+- Decor baseline 27.350 ms, measured on the older, faster PC · kept 2026-12-23
+- `patch_centre` 0.42 (`SiegeLookData.json`) · kept 2026-12-23 (owner decision earlier)

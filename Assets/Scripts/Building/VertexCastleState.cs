@@ -253,6 +253,12 @@ namespace CastleArchitect.Building
         public AccessMap Access => _access;
 
         /// <summary>
+        /// Whether the wave's frozen picture stands (story 045 caps, story 048 house styles): from <see cref="BeginSiege"/> until the castle is restored,
+        /// Build returns, or the player builds in Review.
+        /// </summary>
+        public bool SiegeFrozen => _siegeCaps != null;
+
+        /// <summary>
         /// The cap on a block (story 045): <see cref="TowerCapRule"/>, except from <see cref="BeginSiege"/> until the castle is restored,
         /// Build returns, or the player builds in Review. Until then it is the cap that stood there when the wave began, gone with its block.
         /// </summary>

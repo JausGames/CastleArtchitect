@@ -224,6 +224,7 @@ namespace CastleArchitect.DualGrid
             public ulong HouseIntervalStamp; // physical occupancy of shifted neighbouring storeys on terrain steps
             public bool CutLevel;
             public int HousesAbove, HousesBelow, HouseQuarters, WallQuarters, AboveWalls, BelowWalls; // bit q: drawn with wall pieces, here and one level up and down
+            public int StoneQuarters, LedgeQuarters, StoneAbove, StoneBelow; // story 048: bit q: a full stone storey here; with another house storey above it; the house above, below is stone (a wall beside carries its course into it)
             public DualCellMeshBuilder.TowerQuarters Towers; // story 045: the towers drawn as columns, not by the cell, and their necks
             public int GateQuarters;                         // bit q: empty ground quarter of a gate, which gets the marker slab
             public int Key0, Key1, Key2, Key3;               // material key (shape and colour) of each occupied quarter
@@ -232,12 +233,24 @@ namespace CastleArchitect.DualGrid
 
             public bool Equals(CellInputs other) =>
                 HouseIntervalStamp == other.HouseIntervalStamp && Mask.Here == other.Mask.Here && Mask.Above == other.Mask.Above && Mask.Below == other.Mask.Below && CutLevel == other.CutLevel &&
-                HousesAbove == other.HousesAbove && HousesBelow == other.HousesBelow && HouseQuarters == other.HouseQuarters && WallQuarters == other.WallQuarters && AboveWalls == other.AboveWalls && BelowWalls == other.BelowWalls &&
+                StoneQuarters == other.StoneQuarters && LedgeQuarters == other.LedgeQuarters && StoneAbove == other.StoneAbove && StoneBelow == other.StoneBelow && HousesAbove == other.HousesAbove && HousesBelow == other.HousesBelow && HouseQuarters == other.HouseQuarters && WallQuarters == other.WallQuarters && AboveWalls == other.AboveWalls && BelowWalls == other.BelowWalls &&
                 Towers.Equals(other.Towers) && GateQuarters == other.GateQuarters && Key0 == other.Key0 && Key1 == other.Key1 && Key2 == other.Key2 && Key3 == other.Key3;
         }
 
         private readonly List<Vector3> _houseTimberVertices=new List<Vector3>(),_houseTimberNormals=new List<Vector3>();
         private readonly List<int> _houseTimberTriangles = new List<int>();
+        // Story 048: house styles (derived, never saved), the stone ledges of each cell and the stone lower halves of half-stone quarters.
+        private Dictionary<VertexAddress, HouseStyle> _houseStyles = new Dictionary<VertexAddress, HouseStyle>();
+        // Story 048 AC-10: the styles are recomputed after every edit into the spare dictionary, with reused scratch collections.
+        private Dictionary<VertexAddress, HouseStyle> _houseStylesSpare = new Dictionary<VertexAddress, HouseStyle>();
+        private readonly HouseStyleRule.Workspace _houseStyleWorkspace = new HouseStyleRule.Workspace();
+        private bool _houseStylesChanged;
+        private readonly List<Vector3> _houseLedgeVertices = new List<Vector3>(), _houseLedgeNormals = new List<Vector3>();
+        private readonly List<int> _houseLedgeTriangles = new List<int>(), _houseStoneLower = new List<int>();
+        private readonly SortedDictionary<DualCellAddress, WallModule> _houseLedgeCells =
+            new SortedDictionary<DualCellAddress, WallModule>(Comparer<DualCellAddress>.Create((a, b) => a.QuadIndex != b.QuadIndex ? a.QuadIndex.CompareTo(b.QuadIndex) : a.Level.CompareTo(b.Level)));
+        private readonly List<int> _mergedHouseLedgeTriangles = new List<int>();
+        private const int StoneLowerKey = (int)CellShape.Wall << 8;
 
         private readonly SortedDictionary<DualCellAddress, WallModule> _houseTimberCells =
             new SortedDictionary<DualCellAddress, WallModule>(Comparer<DualCellAddress>.Create((a,b)=>a.QuadIndex!=b.QuadIndex?a.QuadIndex.CompareTo(b.QuadIndex):a.Level.CompareTo(b.Level)));
@@ -250,8 +263,8 @@ namespace CastleArchitect.DualGrid
         private WallModule _houseFitSource;
         // Posts depend on the horizontal silhouette; bands also read the block below. A cap-only edit above a house
         // must not rebuild identical attachments or upload the castle-wide timber batch again.
-        private readonly Dictionary<DualCellAddress, (int Here, int Below, int Houses, WallModule Source, Vector3 Sizes, Vector4 Ground)> _houseTimberInputs =
-            new Dictionary<DualCellAddress, (int, int, int, WallModule, Vector3, Vector4)>();
+        private readonly Dictionary<DualCellAddress, (int Here, int Below, int Houses, WallModule Source, Vector3 Sizes, Vector4 Ground, int Styles)> _houseTimberInputs =
+            new Dictionary<DualCellAddress, (int, int, int, WallModule, Vector3, Vector4, int)>();
         /// <summary>The merged house timber surface; one draw call for the whole castle, null when absent.</summary>
         public Mesh HouseTimberMesh => _houseTimberMesh;
 
@@ -336,6 +349,19 @@ namespace CastleArchitect.DualGrid
         private CellShape[] _shapes;
         private int[] _shapeStamps;
         private int _shapeStamp;
+        private readonly List<DualCellAddress> _rebuiltCells = new List<DualCellAddress>(); // the cells really redrawn since the last ClearRebuiltCells
+
+        /// <summary>The cells whose meshes were really redrawn since <see cref="ClearRebuiltCells"/> (an unchanged cell is skipped): the check of story 048 AC-6 reads it.</summary>
+        internal IReadOnlyList<DualCellAddress> RebuiltCells => _rebuiltCells;
+
+        /// <summary>Whether <see cref="RebuiltCells"/> is filled (off in play: nothing grows).</summary>
+        internal bool TrackRebuiltCells;
+
+        /// <summary>Forget the redrawn cells counted so far.</summary>
+        internal void ClearRebuiltCells() => _rebuiltCells.Clear();
+
+        private bool _houseStylesKnown; // the styles have been derived at least once since Bind: a view bound in a wave derives them once
+        private byte[] _styleGrid; // the house styles by point and level: 0 none, else 1 + the style
         private bool[] _steps; // per quad, see OnStep; the ground never changes
         // Story 020: what the access rule adds at a point, one small mesh each: the crenels of a walkway and the tower doors that
         // open onto it, or the stair on a ground point.
@@ -566,7 +592,7 @@ namespace CastleArchitect.DualGrid
         public void Bind(GridData grid, VertexCastleState state, BlockPalette palette, float levelHeight,
             Transform gridTransform)
         {
-            _houseTimberCells.Clear();_houseTimberInputs.Clear();_houseTimberDirty=true;
+            _houseTimberCells.Clear();_houseLedgeCells.Clear();_houseTimberInputs.Clear();_houseTimberDirty=true;_houseStyles.Clear();_houseStylesKnown=false;if(_styleGrid!=null)Array.Clear(_styleGrid,0,_styleGrid.Length);
             _houseFits=new DualCellMeshBuilder.HousePieceFitCache(grid,levelHeight);_houseFitSource=null;
             if(_houseTimberMesh!=null) Destroy(_houseTimberMesh);
             if(_houseTimberObject!=null) Destroy(_houseTimberObject);
@@ -580,6 +606,7 @@ namespace CastleArchitect.DualGrid
             _shapeStamp=1;
             _shapes = new CellShape[grid.Vertices.Count * state.LevelCap];
             _shapeStamps = new int[_shapes.Length];
+            _styleGrid = new byte[_shapes.Length];
             _steps = new bool[grid.Quads.Count];
             for (int quad = 0; quad < _steps.Length; quad++)
                 _steps[quad] = Array.Exists(grid.Quads[quad], corner => state.GroundLevel(corner) != state.GroundLevel(grid.Quads[quad][0]));
@@ -590,7 +617,8 @@ namespace CastleArchitect.DualGrid
             _houseRoofs = new DualHouseRoofView(grid, state, transform, _blockTemplate, _roofTuning, levelHeight, ShapeOf, () => _wallModules?.Houses);
             _houseOpenings?.Dispose();
             _houseOpenings=new DualHouseOpeningView(grid,state,transform,MaterialFor(TowerDoorKey),MaterialFor(PortcullisKey),
-                levelHeight,_houseRoofs,_roofTuning.MaxRise*levelHeight,ShapeOf);
+                levelHeight,_houseRoofs,_roofTuning.MaxRise*levelHeight,ShapeOf,MaterialFor(StoneLowerKey));
+            _houseOpenings.StyleOf = StyleAt;
             _state.ShapesAffected += OnShapesAffected;
             _state.CellsChanged += OnCellsChanged;
             Cutaway.Changed += OnCutawayChanged;
@@ -742,6 +770,7 @@ namespace CastleArchitect.DualGrid
             _gatePieces = _wallModules != null ? _wallModules.Gates : null;
             WallModule houseFitSource=_wallModules?.Houses?.Timber;
             if(!ReferenceEquals(houseFitSource,_houseFitSource)){_houseFits?.Clear();_houseFitSource=houseFitSource;}
+            RefreshHouseStyles();
             foreach (DualCellAddress address in _pending) Rebuild(address);
             _pending.Clear();
             cellsMs=redrawClock.Elapsed.TotalMilliseconds;
@@ -780,7 +809,8 @@ namespace CastleArchitect.DualGrid
             long roofStart=System.Diagnostics.Stopwatch.GetTimestamp();
             _houseRoofs?.Rebuild(Cutaway.HiddenAbove, _roofDirtyPoints);
             roofsMs=(System.Diagnostics.Stopwatch.GetTimestamp()-roofStart)*1000.0/System.Diagnostics.Stopwatch.Frequency;
-            _houseOpenings?.Rebuild(_wallModules?.Houses,Cutaway.HiddenAbove,_roofDirtyPoints.Count>0);
+            _houseOpenings?.Rebuild(_wallModules?.Houses,Cutaway.HiddenAbove,_roofDirtyPoints.Count>0 || _houseStylesChanged);
+            _houseStylesChanged=false;
             if(_houseOpenings!=null && Array.IndexOf(Environment.GetCommandLineArgs(),"--house-roof-demo")>=0)
             {
                 Debug.Log($"[house-openings] faces={HouseFacades.Count} windows={HouseFacades.Count(f=>f.Kind=="window"||f.Kind=="shuttered")} doors={HouseFacades.Count(f=>f.Kind=="door")} blank={HouseFacades.Count(f=>f.Kind=="blank")}");
@@ -1734,6 +1764,51 @@ namespace CastleArchitect.DualGrid
         // Whether the corners of a quad stand on different ground, so blocks beside each other can be on different levels.
         private bool OnStep(int quad) => _steps[quad];
 
+        // Story 048: the derived style of a house block; plaster when it is not in the map.
+        private HouseStyle StyleOf(VertexAddress block) => StyleAt(block) ?? HouseStyle.Plaster;
+
+        // The same lookup as an array read: every cell asks for the styles of its quarters (story 048 AC-10).
+        private HouseStyle? StyleAt(VertexAddress block)
+        {
+            if (_styleGrid == null || block.Level < 0 || block.Level >= _state.LevelCap) return null;
+            int index = block.VertexIndex * _state.LevelCap + block.Level;
+            return index >= 0 && index < _styleGrid.Length && _styleGrid[index] != 0 ? (HouseStyle)(_styleGrid[index] - 1) : (HouseStyle?)null;
+        }
+
+        // Story 048: derive the styles again from the castle and redraw the cells of every block whose style changed (its own cells and
+        // the levels above and below, which read it). Styles are never saved. With authored walls off the map stays empty.
+        private void RefreshHouseStyles()
+        {
+            // Story 048 AC-5: from the start of a wave until the castle is restored, Build returns or the player builds in Review, the styles stay as
+            // they were when the wave began, like the tower caps: a wall that falls beside a house does not turn its stone into plaster.
+            if (_state.SiegeFrozen && _houseStylesKnown) return;
+            _houseStylesKnown = true;
+            DualHousePieceSet houses = _wallModules?.Houses;
+            Dictionary<VertexAddress, HouseStyle> next = _houseStylesSpare;
+            if (houses != null && houses.HasStyleKit) HouseStyleRule.Compute(_state, ShapeOf, _houseStyleWorkspace, next);
+            else next.Clear();
+            bool changed = next.Count != _houseStyles.Count;
+            foreach (KeyValuePair<VertexAddress, HouseStyle> pair in next)
+            {
+                if (_houseStyles.TryGetValue(pair.Key, out HouseStyle old) && old == pair.Value) continue;
+                changed = true;
+                foreach (int quad in _state.Topology.GetVertexQuads(pair.Key.VertexIndex))
+                    for (int level = Math.Max(0, pair.Key.Level - 1); level <= pair.Key.Level + 1 && level < _state.LevelCap; level++)
+                        _pending.Add(new DualCellAddress(quad, level));
+            }
+            if (_styleGrid != null)
+            {
+                foreach (VertexAddress old in _houseStyles.Keys) _styleGrid[old.VertexIndex * _state.LevelCap + old.Level] = 0;
+                foreach (KeyValuePair<VertexAddress, HouseStyle> pair in next) _styleGrid[pair.Key.VertexIndex * _state.LevelCap + pair.Key.Level] = (byte)((int)pair.Value + 1);
+            }
+            _houseStylesSpare = _houseStyles;
+            _houseStyles = next;
+            if (!changed) return;
+            _houseStylesChanged = true;
+            if (Array.IndexOf(Environment.GetCommandLineArgs(), "--house-roof-demo") >= 0)
+                Debug.Log("[house-styles] " + next.Count + " blocks: " + HouseStyleRule.Describe(next));
+        }
+
         // On a terrain step a cell can hold the neck of a tower block on another level: such a quad is redrawn on every level.
         private void AddPendingStep(int quad)
         {
@@ -1987,11 +2062,28 @@ namespace CastleArchitect.DualGrid
                         if(DualCellMask.Has(inputs.Mask.Here,q) && ShapeOf(new VertexAddress(quad[q],address.Level))==CellShape.House)inputs.HouseQuarters|=1<<q;
                         if(DualCellMask.Has(inputs.Mask.Above,q) && address.Level+1<_state.LevelCap && ShapeOf(new VertexAddress(quad[q],address.Level+1))==CellShape.House)inputs.HousesAbove|=1<<q;
                         if(DualCellMask.Has(inputs.Mask.Below,q) && address.Level>0 && ShapeOf(new VertexAddress(quad[q],address.Level-1))==CellShape.House)inputs.HousesBelow|=1<<q;
+                        if(_wallModules.Houses.HasStyleKit && !OnStep(address.QuadIndex))
+                        {
+                            // A wall beside a stone storey above or below carries its course on into it (story 048 rework 4d).
+                            if((inputs.HousesAbove>>q&1)!=0 && StyleOf(new VertexAddress(quad[q],address.Level+1))==HouseStyle.Stone)inputs.StoneAbove|=1<<q;
+                            if((inputs.HousesBelow>>q&1)!=0 && StyleOf(new VertexAddress(quad[q],address.Level-1))==HouseStyle.Stone)inputs.StoneBelow|=1<<q;
+                            // A stone storey is the house's own plaster piece in the wall's stone material (story 048). A ledge caps it where another storey starts above.
+                            if((inputs.HouseQuarters>>q&1)!=0 && StyleOf(new VertexAddress(quad[q],address.Level))==HouseStyle.Stone)
+                            {
+                                inputs.StoneQuarters|=1<<q;
+                                if((inputs.HousesAbove>>q&1)!=0 && StyleOf(new VertexAddress(quad[q],address.Level+1))!=HouseStyle.Stone)inputs.LedgeQuarters|=1<<q;
+                            }
+                        }
                     }
                 inputs.Key0 = QuarterKey(address, inputs.Mask, quad, 0);
                 inputs.Key1 = QuarterKey(address, inputs.Mask, quad, 1);
                 inputs.Key2 = QuarterKey(address, inputs.Mask, quad, 2);
                 inputs.Key3 = QuarterKey(address, inputs.Mask, quad, 3);
+                // Story 048: a full stone storey is drawn in the wall's stone material, whatever its block colour.
+                if ((inputs.StoneQuarters & 1) != 0) inputs.Key0 = StoneLowerKey;
+                if ((inputs.StoneQuarters & 2) != 0) inputs.Key1 = StoneLowerKey;
+                if ((inputs.StoneQuarters & 4) != 0) inputs.Key2 = StoneLowerKey;
+                if ((inputs.StoneQuarters & 8) != 0) inputs.Key3 = StoneLowerKey;
             }
             if(inputs.HouseQuarters!=0 && OnStep(address.QuadIndex))
             {
@@ -2030,9 +2122,11 @@ namespace CastleArchitect.DualGrid
 
         private void Rebuild(DualCellAddress address)
         {
+
             int[] quad = _grid.Quads[address.QuadIndex];
             CellInputs inputs = InputsOf(address, quad,out var houseOccupancy);
             if (_cells.TryGetValue(address, out CellObject cell) && cell.Inputs.Equals(inputs)) return;
+            if (TrackRebuiltCells) _rebuiltCells.Add(address);
             DualCellMask mask = inputs.Mask;
             int borderSides = 0;
             for (int side = 0; side < 4; side++)
@@ -2044,6 +2138,7 @@ namespace CastleArchitect.DualGrid
             _vertices.Clear();
             _markerTriangles.Clear();
             _houseTimberTriangles.Clear();_houseTimberVertices.Clear();_houseTimberNormals.Clear();
+            _houseLedgeTriangles.Clear();_houseLedgeVertices.Clear();_houseLedgeNormals.Clear();_houseStoneLower.Clear();
             _bucketKeys.Clear();
             _capTriangles.Clear();
             foreach (List<int> triangles in _quarterTriangles) triangles.Clear();
@@ -2053,17 +2148,21 @@ namespace CastleArchitect.DualGrid
             var timberInputs = ((int)mask.Here, (int)mask.Below, inputs.HouseQuarters,
                 timberKit != null ? timberKit.Timber : null,
                 timberKit != null ? new Vector3(timberKit.PostWidth, timberKit.PostRise, timberKit.BandHeight) : Vector3.zero,
-                new Vector4(_ground[0], _ground[1], _ground[2], _ground[3]));
+                new Vector4(_ground[0], _ground[1], _ground[2], _ground[3]),
+                inputs.StoneQuarters | inputs.LedgeQuarters << 4);
             bool needsTimber = timberKit != null && inputs.HouseQuarters != 0 && mask.Here != 15;
             bool refreshTimber = needsTimber
                 ? !_houseTimberInputs.TryGetValue(address, out var previousTimber) || !previousTimber.Equals(timberInputs)
-                : _houseTimberCells.ContainsKey(address);
+                : _houseTimberCells.ContainsKey(address) || _houseLedgeCells.ContainsKey(address);
             if (!needsTimber) _houseTimberInputs.Remove(address);
             if (mask.Here != 0)
                 DualCellMeshBuilder.Build(_corners, mask, borderSides, _levelHeight, address.Level, _ground, _vertices,
                     _quarterTriangles, inputs.WallQuarters != 0 ? _wallModules : null, inputs.WallQuarters,
                     inputs.WallQuarters != 0 ? _normals : null, inputs.CutLevel ? _capTriangles : null, inputs.AboveWalls, inputs.BelowWalls,
-                    inputs.Towers, _look.TowerNeckDip * _levelHeight, inputs.HouseQuarters, refreshTimber ? _houseTimberTriangles : null, inputs.HousesAbove, inputs.HousesBelow,_houseTimberVertices,_houseTimberNormals,_houseFits,address.QuadIndex,houseOccupancy);
+                    inputs.Towers, _look.TowerNeckDip * _levelHeight, inputs.HouseQuarters, refreshTimber ? _houseTimberTriangles : null, inputs.HousesAbove, inputs.HousesBelow,_houseTimberVertices,_houseTimberNormals,_houseFits,address.QuadIndex,houseOccupancy,
+                    (inputs.StoneQuarters | inputs.LedgeQuarters | inputs.StoneAbove | inputs.StoneBelow) != 0 || (inputs.HouseQuarters != 0 && _wallModules.Houses != null && _wallModules.Houses.HasStyleKit) ? new DualCellMeshBuilder.HouseStyleInputs
+                    { Stone = inputs.StoneQuarters, Ledge = inputs.LedgeQuarters, StoneAbove = inputs.StoneAbove, StoneBelow = inputs.StoneBelow,
+                      LedgeVertices = _houseLedgeVertices, LedgeNormals = _houseLedgeNormals, LedgeTriangles = refreshTimber ? _houseLedgeTriangles : null } : null);
             for (int corner = 0; corner < 4 && inputs.GateQuarters != 0; corner++)
             {
                 if ((inputs.GateQuarters >> corner & 1) == 0) continue;
@@ -2093,6 +2192,7 @@ namespace CastleArchitect.DualGrid
                 if (_quarterTriangles[quarter].Count == 0) continue;
                 Bucket(inputs.Key(quarter)).AddRange(_quarterTriangles[quarter]);
             }
+            if (_houseStoneLower.Count > 0) Bucket(StoneLowerKey).AddRange(_houseStoneLower);
 
             if (_capTriangles.Count > 0) Bucket(CutCapKey).AddRange(_capTriangles);
             bool marker = _markerTriangles.Count > 0;
@@ -2129,6 +2229,8 @@ namespace CastleArchitect.DualGrid
 
         private void CacheHouseTimber(DualCellAddress address)
         {
+            if(_houseLedgeTriangles.Count==0){if(_houseLedgeCells.Remove(address)) _houseTimberDirty=true;}
+            else{_houseTimberDirty=true;_houseLedgeCells[address]=new WallModule(_houseLedgeVertices.ToArray(),_houseLedgeNormals.ToArray(),_houseLedgeTriangles.ToArray());}
             if(_houseTimberTriangles.Count==0)
             {
                 if(_houseTimberCells.Remove(address)) _houseTimberDirty=true;
@@ -2142,15 +2244,22 @@ namespace CastleArchitect.DualGrid
         {
             if(!_houseTimberDirty && _drawnCut==Cutaway.HiddenAbove) return;
             _houseTimberDirty=false;
-            var vertices=_mergedHouseTimberVertices;var normals=_mergedHouseTimberNormals;var triangles=_mergedHouseTimberTriangles;
-            vertices.Clear();normals.Clear();triangles.Clear();
+            var vertices=_mergedHouseTimberVertices;var normals=_mergedHouseTimberNormals;var triangles=_mergedHouseTimberTriangles;var ledges=_mergedHouseLedgeTriangles;
+            vertices.Clear();normals.Clear();triangles.Clear();ledges.Clear();
             foreach(var pair in _houseTimberCells)
             {
                 if(pair.Key.Level>=Cutaway.HiddenAbove) continue;
                 int start=vertices.Count;vertices.AddRange(pair.Value.Vertices);normals.AddRange(pair.Value.Normals);
                 foreach(int index in pair.Value.Triangles) triangles.Add(start+index);
             }
-            if(triangles.Count==0)
+            // Story 048: the stone ledges ride in the same mesh as a second sub-mesh in the wall's stone material.
+            foreach(var pair in _houseLedgeCells)
+            {
+                if(pair.Key.Level>=Cutaway.HiddenAbove) continue;
+                int start=vertices.Count;vertices.AddRange(pair.Value.Vertices);normals.AddRange(pair.Value.Normals);
+                foreach(int index in pair.Value.Triangles) ledges.Add(start+index);
+            }
+            if(triangles.Count==0 && ledges.Count==0)
             {
                 if(_houseTimberObject!=null) _houseTimberObject.SetActive(false);
                 if(_houseTimberMesh!=null) _houseTimberMesh.Clear();
@@ -2161,10 +2270,14 @@ namespace CastleArchitect.DualGrid
                 _houseTimberObject=new GameObject("House Timber");_houseTimberObject.transform.SetParent(transform,false);
                 _houseTimberMesh=new Mesh {name="House Timber", indexFormat=UnityEngine.Rendering.IndexFormat.UInt32};
                 _houseTimberObject.AddComponent<MeshFilter>().sharedMesh=_houseTimberMesh;
-                _houseTimberObject.AddComponent<MeshRenderer>().sharedMaterial=MaterialFor(TowerDoorKey);
+                _houseTimberObject.AddComponent<MeshRenderer>();
             }
+            _houseTimberObject.GetComponent<MeshRenderer>().sharedMaterials=ledges.Count>0?new[]{MaterialFor(TowerDoorKey),MaterialFor(StoneLowerKey)}:new[]{MaterialFor(TowerDoorKey)};
             _houseTimberObject.SetActive(true);_houseTimberMesh.Clear();_houseTimberMesh.SetVertices(vertices);
-            _houseTimberMesh.SetNormals(normals);_houseTimberMesh.SetTriangles(triangles,0,false);_houseTimberMesh.RecalculateBounds();
+            _houseTimberMesh.subMeshCount=ledges.Count>0?2:1;
+            _houseTimberMesh.SetNormals(normals);_houseTimberMesh.SetTriangles(triangles,0,false);
+            if(ledges.Count>0)_houseTimberMesh.SetTriangles(ledges,1,false);
+            _houseTimberMesh.RecalculateBounds();
         }
 
         // Authored vertices keep the normals of their pieces; procedural ones (zero in `normals`, or after its end) get recalculated

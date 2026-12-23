@@ -239,7 +239,13 @@ holding its placeholder is incomplete; a later run fills only those.
 
 - **Architecture:** an invented toy-medieval tradition: fired-clay stone walls, lime-plaster houses, terracotta roofs, timber joinery. Not tied to any real culture or period (no Gothic tracery, onion domes, Japanese roofs). Forms come only from the solver vocabulary (§3.2), and every variation is chosen by rule, never by the player.
   - **Roofs (story 022):** only exposed tops of classified House points receive roofs. A single-point House has a small hipped roof; a narrow straight House footprint is gabled; a compact wider footprint is hipped; L and T joins have valleys. Narrow arms end in gables and wide arms in hips. Chimneys in Kiln Stone sit on suitable high roof areas. Roofs use Terracotta or the house-variant roof colours (§4.3), with valleys in a darker shade of the selected roof colour.
-  - **House styles (follow-on story after 022):** three, chosen from point-grid context: a stone base (Kiln Stone) when an adjacent Wall or Tower rises above the house's ground storey, Timber framing on exposed upper storeys, and plain plaster otherwise. A one-storey stone-based house has a low stone base; a taller one has a full stone ground storey. Styles change construction, never palette; the four player façade colours remain visible in every style.
+  - **House styles (story 048):** three, derived from the castle and never saved or chosen by the player. A house is one connected group of House blocks.
+    - **Timber framing** on every storey from block level 2 up: plaster panels between timber posts, a head rail and a foot band; a diagonal brace only where one of 45 to 60 degrees fits beside the window or door, so on most faces posts and rails only.
+    - **Stone storey** on levels 0 and 1 of a house that has a framed storey above it and has a Wall or Tower block at level 1 or higher beside any point of it: the house's own plaster shape drawn in Kiln Stone, with stone corner blocks (quoins), a smaller deep-set stone window, and a ledge where the framed storey starts. The stone belongs to the whole house.
+    - **Plain plaster** otherwise (a house of one or two levels, or one with no wall or tower at level 1 or higher beside it). A wall that only stands on level 0 does not give stone.
+    - The course groove of the wall continues across the stone storey: walls and houses share one fixed groove depth (0.006 world units, tagged in the Blender pieces, `groove.json`), so the grooves meet without a step at the junction.
+    - Styles change construction, never palette; the four player house colours stay visible in every style (the plaster storeys and the framed panels keep the player's colour; a stone storey is stone, so a house with a stone storey shows its colour on its framed storeys, and every house shows its colour over at least half of one storey on each front).
+    - During a wave the styles stay as they were when the wave began (like the tower caps), until the castle is restored, Build returns, or the player builds in Review. A wall that falls beside a house does not turn its stone to plaster.
   - **Wall-top defences (story 021):** arrow slits as dark rounded-slot voids, hoardings as chunky Timber galleries, machicolations as Kiln Stone corbels; chunky per §3.1, chosen by height.
   - **Masonry:** one masonry style.
 - **Texture philosophy:** stylised flat colour, not PBR. Matte materials with little roughness variation and one subtle surface pattern per material (roof tile courses, stone coursing, plaster grain at very low contrast). Softness comes from shape and light: baked or screen-space AO plus the warm key (§2.1). No normal-map grime, moss, dirt or weathering in Build — a quiet world is marked only by the siege (1.2), and a glazed toy is clean (1.3).
@@ -388,6 +394,23 @@ The owner approved the plaster walls, outer corner posts and continuous storey b
 | Complete kit | 18 plaster halves, one shared bevelled box and one combined window mesh (20 pieces); window 148 triangles, door 160 | Meets the authored-piece and opening budgets |
 
 Horizontal plaster cap bevels and authored coverage at border/terrain-step/tower-return closures remain unfinished story requirements. Look approval does not waive final fit, damage/lifecycle checks or performance limits. The keep gets its own sheet when it is modelled.
+
+#### 8.7.1 House styles (story 048)
+
+The owner approved the look at look gate round 5 on 2026-12-22 (stone storey, framing, shared groove). Settings are in `tools/asset-pipeline/blender/house_pieces.py`, `groove.json` and `DualHousePieceSet`.
+
+| Item | Value | Why |
+|---|---|---|
+| Stone storey | The house plaster pieces in the wall's Kiln Stone material, levels 0 and 1 | A house on the wall reads as a stone-based house, not as a window cut into the rampart |
+| Quoins | Stone blocks up each convex corner of a stone storey, long and short alternating, about 0.08 high and 0.02 proud; lengths 0.16 and 0.08 along the face | The classic corner of laid stone, and the cue that separates the house from the wall |
+| Stone window | About 0.09 by 0.12 clear pane, stone jambs, sill and lintel, deep-set dark pane | Smaller than the plaster window; a scope exception to the story: one new window shape |
+| Storey ledge | Timber ledge where the framed storey starts, about 0.02 proud | Separates the stone storey from the timber storey |
+| Framing | Posts at both ends and beside each opening, a head rail unless a storey stands above, the foot band of story 047; braces only where a 45 to 60 degree diagonal fits (run 0.6 to 1.0 of the rise), never crossing a window, shutter or door | Reads as half-timber without clutter; on the real grid most faces carry a window, so posts and rails are what shows |
+| Beam | Shared bevelled box, about 0.05 wide and 0.02 proud, stretched only in length | One piece for posts, rails and braces at any angle |
+| Course groove | 0.006 deep, width 0.05, one fixed world depth on walls and houses; stored as a vertex tag in a UV layer "Groove" of each authored piece | The groove on a wall and on the house beside it match at every junction, on any grid |
+| Kit added | Beam, ledge, quoin, stone window (surround and pane), groove piece | Within the authored-piece limit |
+
+Look approval does not waive the final fit, damage, lifecycle and performance checks. The AC-10 one-block edit ratio is about 1.16 times the story 047 time (limit 1.25).
 
 ## 9. Reference Direction
 

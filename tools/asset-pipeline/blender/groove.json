@@ -1,0 +1,5 @@
+{
+  "_comment": "The one source of the course groove of walls and houses (story 048 rework 4h), world units. wall_modules.py and house_pieces.py read it; a command line flag overrides it. The runtime gives the groove this depth on every cell.",
+  "course_depth": 0.006,
+  "groove_width": 0.05
+}

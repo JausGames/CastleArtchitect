@@ -38,11 +38,17 @@ namespace CastleArchitect.DualGrid.Editor
             serialized.FindProperty("_timber").objectReferenceValue=Load("HouseTimber");
             Mesh window=Load("HouseWindow");
             if(window.subMeshCount!=3 || window.triangles.Length/3>150)throw new InvalidOperationException("Window must be one mesh with frame/shutter/inset subsets and <=150 triangles");
-            serialized.FindProperty("_window").objectReferenceValue=window;serialized.ApplyModifiedPropertiesWithoutUndo();set.InvalidateCache();
+            serialized.FindProperty("_window").objectReferenceValue=window;
+            Mesh beam=Load("HouseBeam"),ledge=Load("HouseLedge"),quoin=Load("HouseQuoin"),stoneWindow=Load("HouseStoneWindow"),groove=Load("HouseGroove");
+            if(beam.triangles.Length/3>60 || ledge.triangles.Length/3>60 || quoin.triangles.Length/3>60 || groove.triangles.Length/3>60)throw new InvalidOperationException("Beam, ledge and quoin must stay within 60 triangles");
+            if(stoneWindow.subMeshCount!=2 || stoneWindow.triangles.Length/3>200)throw new InvalidOperationException("Stone window must be one mesh with surround/pane subsets and <=200 triangles");
+            serialized.FindProperty("_beam").objectReferenceValue=beam;serialized.FindProperty("_ledge").objectReferenceValue=ledge;serialized.FindProperty("_quoin").objectReferenceValue=quoin;serialized.FindProperty("_stoneWindow").objectReferenceValue=stoneWindow;serialized.FindProperty("_groove").objectReferenceValue=groove;
+            serialized.ApplyModifiedPropertiesWithoutUndo();set.InvalidateCache();
+            Debug.Log($"House styles kit (story 048): beam width {set.BeamWidth:F4} stand-out {set.BeamStandout:F4} burial {set.BeamBurial:F4} end bevel {set.BeamEndBevel:F4}; ledge height {set.LedgeHeight:F4} stand-out {set.LedgeStandout:F4} end bevel {set.LedgeEndBevel:F4}; quoin height {set.QuoinHeight:F4} stand-out {set.QuoinStandout:F4} long {set.QuoinLong:F3} short {set.QuoinShort:F3}; stone window {stoneWindow.triangles.Length/3} triangles; course groove width {set.GrooveWidth:F4} depth {set.GrooveDepth:F4}");
             var modules=new SerializedObject(AssetDatabase.LoadAssetAtPath<DualWallModuleSet>("Assets/Data/DualModules/WallModules.asset"));
             modules.FindProperty("_houses").objectReferenceValue=set;modules.ApplyModifiedPropertiesWithoutUndo();
             AssetDatabase.SaveAssets();
-            Debug.Log($"House pieces imported: {slots.Length+2} pieces; largest {largest} triangles; zero problems");
+            Debug.Log($"House pieces imported: {slots.Length+7} pieces; largest {largest} triangles; zero problems");
         }
     }
 }

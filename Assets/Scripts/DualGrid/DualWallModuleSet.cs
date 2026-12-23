@@ -27,6 +27,19 @@ namespace CastleArchitect.DualGrid
             Normals = normals;
             Triangles = triangles;
         }
+
+        /// <summary>
+        /// The groove tag of each vertex, read from the mesh's first UV channel (written by <c>wall_modules.py</c>): x and z of where the
+        /// vertex would stand without the course groove, minus where it stands. Zero on a vertex no groove moves. Null for a piece
+        /// without a groove tag (placeholders, old meshes). Story 048 rework 4h.
+        /// </summary>
+        public readonly Vector2[] Groove;
+
+        /// <summary>Wrap already-read mesh data with its groove tag.</summary>
+        public WallModule(Vector3[] vertices, Vector3[] normals, int[] triangles, Vector2[] groove) : this(vertices, normals, triangles)
+        {
+            Groove = groove;
+        }
     }
 
     /// <summary>
@@ -309,7 +322,10 @@ namespace CastleArchitect.DualGrid
             Vector3[] normals = mesh.normals;
             if (normals.Length != vertices.Length) return Warn(top, code, "has a mesh without normals");
             if (!CheckClosure(vertices, triangles, code, top, _triangleBudget, out string error)) return Warn(top, code, "is invalid: " + error);
-            return new WallModule(vertices, normals, triangles);
+            Vector2[] groove = mesh.uv;
+            bool tagged = false;
+            if (groove.Length == vertices.Length) foreach (Vector2 tag in groove) if (tag.sqrMagnitude > 0f) { tagged = true; break; }
+            return new WallModule(vertices, normals, triangles, tagged ? groove : null);
         }
 
         private WallModule Warn(bool top, int code, string problem)

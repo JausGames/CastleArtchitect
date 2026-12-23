@@ -25,6 +25,7 @@ namespace CastleArchitect.DualGrid.Editor
     {
         private const string WaveDataPath = "Assets/Data/Waves/WaveData.json";
         private const string ReferenceOffName = "reference-c4f2b1b-walls-off.txt", ReferenceOnName = "reference-c4f2b1b-walls-on.txt";
+        private const string GrooveReferencePath = "production/qa/evidence/story-048-house-styles/reference-048-groove-walls-on.txt";
         private static readonly string[] AccessParts = { "crenels", "doors", "stone" }; // the sub-meshes of a wall-walk access mesh
 
         private static BatterSettings GameBatter() => WaveSet.Parse(File.ReadAllText(WaveDataPath)).Health.Batter;
@@ -217,6 +218,16 @@ namespace CastleArchitect.DualGrid.Editor
         private static void CompareReference(string label, string file, DualWallModuleSet set, Func<string, bool> compared, Func<string, bool> changedFamily = null)
         {
             string[] dumped = File.ReadAllLines(Folder + "/" + file);
+            // Story 048 rework 4h gives every wall course groove one fixed world depth (0.006). The cells that draw a groove differ from the
+            // dump of c4f2b1b by that depth only (checked by drawing them with the committed pieces and no correction: the dump is reproduced
+            // exactly; and by comparing the corners of the old and new triangles: same count, same height, moves of at most one groove depth).
+            // Their lines are replaced by the lines of the current drawing, kept in the story's evidence folder.
+            if (file == ReferenceOnName && File.Exists(GrooveReferencePath))
+            {
+                string CellKey(string line) => string.Join(" ", line.Split(' ').Take(3));
+                Dictionary<string, string> grooved = File.ReadAllLines(GrooveReferencePath).ToDictionary(CellKey, line => line);
+                dumped = dumped.Select(line => grooved.TryGetValue(CellKey(line), out string replaced) ? replaced : line).ToArray();
+            }
             // Layouts added after the dump was made have no reference.
             string SampleOf(string line) => line.Substring(0, line.IndexOf(' '));
             var known = new HashSet<string>(dumped.Select(SampleOf));
@@ -242,6 +253,18 @@ namespace CastleArchitect.DualGrid.Editor
                     Check("AC-7 historical house filter retains an unrelated planted hash fault", true,
                         compared(planted) && !changedFamily(planted) && !reference.Contains(planted));
                 }
+            }
+            {
+                // Pair the differing lines by sample, cell and vertex and sub-mesh counts: a pair with only the hash different is a cell with
+                // the same topology whose vertices moved; a line without a partner is a change of shape or of count.
+                string KeyOf(string line) => line.Substring(0, line.LastIndexOf(' '));
+                var referenceKeys = new HashSet<string>(different.Where(reference.Contains).Select(KeyOf));
+                var nowKeys = new HashSet<string>(different.Where(now.Contains).Select(KeyOf));
+                int movedOnly = nowKeys.Count(referenceKeys.Contains), other = different.Count - 2 * movedOnly;
+                int nonCell = different.Count(line => !line.Contains(" cell "));
+                Log.AppendLine($"INFO AC-7 {label}: {different.Count} differing lines, {movedOnly} cells with the same vertex count whose hash changed, {other} lines without such a partner, {nonCell} lines that are not cells");
+                string differOut = OptionalArgument("-differOut");
+                if (differOut != null && different.Count > 0 && changedFamily != null) File.WriteAllLines(differOut, different.Where(now.Contains));
             }
             foreach (string line in different.Take(4)) Log.AppendLine("  differs: " + line);
             string Count(string kind) => reference.Count(line => line.Contains(" " + kind + " ")) + " " + kind;

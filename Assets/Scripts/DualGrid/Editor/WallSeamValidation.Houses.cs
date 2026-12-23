@@ -30,6 +30,15 @@ namespace CastleArchitect.DualGrid.Editor
             return joining.Length>0 && joining.All(v=>Mathf.Abs(v.x-1f)<1e-5f);
         }
 
+        /// <summary>Run only the tower damage checks (a quick look at AC-5), to the file after <c>-validationPath</c>.</summary>
+        public static void RunDamageOnly()
+        {
+            Log.Clear();_failures=0;
+            CheckTowerDamage(AssetDatabase.LoadAssetAtPath<DualWallModuleSet>(SetPath));
+            Log.AppendLine(_failures==0 ? "RESULT PASS" : "RESULT FAIL " + _failures);
+            File.WriteAllText(Argument("-validationPath"),Log.ToString());
+        }
+
         /// <summary>Audit historical wall-detail hashes, preserving exact authored-off and unchanged authored-on keys.</summary>
         public static void ValidateHistoricalHouseReferences()
         {
@@ -304,6 +313,55 @@ namespace CastleArchitect.DualGrid.Editor
 
         // Independent source-fitter oracle for the compact upper-storey cache. The reference invokes the unchanged
         // private fitter directly, so a wrong cache floor, quad, quarter, module or normal cannot agree by construction.
+        // Identification proof: the groove-free position of every tagged vertex of the course groove tip row (y = 0.5) (its x and z plus the tag) is where an untagged vertex of the same
+        // piece stands (the groove's edge rows are not moved by it). Returns the number of tagged vertices that fail this.
+        private static int UngroovedMisses(WallModule module)
+        {
+            int misses=0;
+            for(int i=0;i<module.Vertices.Length;i++)
+            {
+                Vector2 tag=module.Groove[i];if(tag==Vector2.zero || Mathf.Abs(module.Vertices[i].y-0.5f)>1e-4f)continue; // the course groove tip row: the corner bevel does not vary between it and its edge rows
+                Vector3 m=module.Vertices[i];bool found=false;
+                for(int j=0;j<module.Vertices.Length && !found;j++)
+                    if(module.Groove[j]==Vector2.zero && Mathf.Abs(module.Vertices[j].x-(m.x+tag.x))<1e-4f && Mathf.Abs(module.Vertices[j].z-(m.z+tag.y))<1e-4f)found=true;
+                if(!found)misses++;
+            }
+            return misses;
+        }
+
+        // Story 048 rework 4h: the groove of every authored wall piece, moved to its fixed world depth, must not move any vertex at the reference
+        // quarter width (the pieces' own mapping already has that depth there), and a planted wrong tag must be caught.
+        private static void CheckGrooveFit(DualWallModuleSet set)
+        {
+            var kit=set.Houses;if(kit==null||!kit.HasStyleKit){Check("groove fit: house kit with groove wedge",true,false);return;}
+            var fit=new DualCellMeshBuilder.GrooveFit(kit.GrooveDepth,kit.GrooveWidth,kit.ReferenceQuarter);
+            var square=new[]{new Vector2(0f,0f),new Vector2(1f,0f),new Vector2(1f,1f),new Vector2(0f,1f)};
+            int pieces=0,tagged=0;float worst=0f,worstNormal=1f;WallModule plantedSource=null;
+            foreach(bool top in new[]{false,true})for(int code=0;code<DualWallModuleSet.CodeCount;code++)
+            {
+                var module=set.GetPiece(top,code);if(module==null)continue;pieces++;
+                if(module.Groove==null)continue;tagged++;if(plantedSource==null && module.Groove.Any(tag=>tag.x>0.005f && tag.y==0f))plantedSource=module;
+                for(int quarter=0;quarter<4;quarter++)
+                {
+                    var v0=new System.Collections.Generic.List<Vector3>();var t0=new System.Collections.Generic.List<int>();var n0=new System.Collections.Generic.List<Vector3>();
+                    var v1=new System.Collections.Generic.List<Vector3>();var t1=new System.Collections.Generic.List<int>();var n1=new System.Collections.Generic.List<Vector3>();
+                    DualCellMeshBuilder.AppendModule(module,square,quarter,0f,0.36f,v0,t0,n0);
+                    DualCellMeshBuilder.AppendWallModule(module,square,quarter,0f,0.36f,v1,t1,n1,fit);
+                    for(int i=0;i<v0.Count;i++){worst=Mathf.Max(worst,(v0[i]-v1[i]).magnitude);worstNormal=Mathf.Min(worstNormal,Vector3.Dot(n0[i],n1[i]));}
+                }
+            }
+            Check("groove fit: wall pieces read (with a groove tag)",true,pieces>100 && tagged>100);
+            Check("groove fit: no vertex moves at the reference quarter width (worst "+worst.ToString("F6")+")",true,worst<2e-4f);
+            Check("groove fit: slope normals agree at the reference quarter width (worst cosine "+worstNormal.ToString("F5")+")",true,worstNormal>0.999f);
+            int misses=0;foreach(bool top in new[]{false,true})for(int code=0;code<DualWallModuleSet.CodeCount;code++){var module=set.GetPiece(top,code);if(module!=null && module.Groove!=null)misses+=UngroovedMisses(module);}
+            Check("groove fit: every tagged vertex's groove-free position is an untagged vertex of its piece (misses "+misses+")",0,misses);
+            if(plantedSource!=null)
+            {
+                var wrong=new WallModule(plantedSource.Vertices,plantedSource.Normals,plantedSource.Triangles,plantedSource.Groove.Select(tag=>tag*1.5f).ToArray());
+                Check("groove fit: a planted wrong tag (scaled by 1.5) is caught",true,UngroovedMisses(wrong)>0);
+            }
+        }
+
         private static void CheckHouseFitCache(DualHousePieceSet kit)
         {
             var original=typeof(DualCellMeshBuilder).GetMethod("AppendModule",System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Static);
@@ -338,6 +396,58 @@ namespace CastleArchitect.DualGrid.Editor
             }
         }
 
+        // Story 048 rework 4e fixtures. Level 0: a 5x5 block of points (3..7) whose inner 3x3 (4..6) are houses and whose ring are walls.
+        // beside: the house stands three levels high with a four-high wall column beside it, faces flush with the house's.
+        // onwalls: as beside without the wall, but level 0 has a hole under the house so level 1 stands partly on wall blocks.
+        // tower: the house has one point of one level only, and a tower three levels high stands beside that point.
+        private static Sample StyleSample(string kind,bool warped)
+        {
+            var grid=SquareGrid(warped,null);var castle=new VertexCastleState(grid,new QuadTopology(grid),new BuildSettings(),KeepId,V(0,10));
+            var edits=new System.Collections.Generic.List<VertexEdit>();
+            for(int y=3;y<=7;y++)for(int x=3;x<=7;x++)
+            {
+                if(kind=="onwalls" && x==6 && y==5)continue;
+                edits.AddRange(Column(x,y,0,1));
+            }
+            for(int y=4;y<=6;y++)for(int x=4;x<=6;x++)
+            {
+                if(kind=="tower" && y==6)continue;
+                edits.AddRange(Column(x,y,1,3));
+            }
+            if(kind=="beside")for(int y=4;y<=6;y++)edits.AddRange(Column(7,y,1,4));
+            if(kind=="tower")edits.AddRange(Column(5,7,1,4));
+            castle.ApplyEdits(edits);
+            return new Sample{Name="style-"+kind+(warped?"-warped":"-regular"),Grid=grid,Castle=castle};
+        }
+
+        // The groove rows on both sides of the junction between the house face and the wall face of the "beside" fixture (cell 6..7 x 3..4,
+        // level 1): world height and depth behind the face plane of every vertex near three stations along the face.
+        private static void LogJunctionGrooves(Sample sample,DualWallModuleSet set)
+        {
+            var view=BindHouseView(sample,set);
+            var cells=CastleMeshes(view,set,out var copies);
+            Vector2 a=sample.Grid.Vertices[V(6,3)],b=sample.Grid.Vertices[V(7,3)],c=sample.Grid.Vertices[V(7,4)],d=sample.Grid.Vertices[V(6,4)];
+            Vector2 m1=(a+d)*0.5f,m2=(b+c)*0.5f,centre=(a+b+c+d)*0.25f;
+            Vector2 along=(m2-m1).normalized,outward=new Vector2(along.y,-along.x);
+            if(Vector2.Dot(outward,(a+b)*0.5f-centre)<0f)outward=-outward;
+            float level1=new BuildSettings().BlockHeight;
+            foreach((string name,Vector2 station) in new[]{("house side",Vector2.Lerp(m1,centre,0.5f)),("junction",centre),("wall side",Vector2.Lerp(centre,m2,0.5f))})
+            {
+                var rows=new System.Collections.Generic.SortedDictionary<int,float>();
+                foreach(var cell in cells)foreach(Vector3 p in cell.Value.vertices)
+                {
+                    Vector2 at=new Vector2(p.x,p.z);
+                    if(Mathf.Abs(Vector2.Dot(at-station,along))>0.006f || Mathf.Abs(Vector2.Dot(at-station,outward))>0.05f || p.y<level1 || p.y>level1*2f)continue;
+                    float depth=-Vector2.Dot(at-station,outward);
+                    int key=Mathf.RoundToInt(p.y*10000f);
+                    if(!rows.TryGetValue(key,out float old) || depth>old)rows[key]=depth;
+                }
+                Log.AppendLine("GROOVE "+sample.Name+" "+name+": "+string.Join(" ",rows.Select(row=>"y="+(row.Key/10000f).ToString("F4")+" depth="+row.Value.ToString("F4"))));
+            }
+            foreach(var copy in copies)UnityEngine.Object.DestroyImmediate(copy);
+            Release(view);
+        }
+
         /// <summary>Slice-one checks only: plaster topology, planted holes, seams and real incremental rebuilding.</summary>
         public static void RunHousesOnly()
         {
@@ -346,6 +456,10 @@ namespace CastleArchitect.DualGrid.Editor
             var set=AssetDatabase.LoadAssetAtPath<DualWallModuleSet>(SetPath);
             Check("house kit usable",true,set.Houses!=null);
             CheckHouseFitCache(set.Houses);
+            CheckGrooveFit(set);
+            ValidateHouseStyles(set);
+            CheckHouseFraming(set);
+            CheckHouseDamage(set);
             Check("mixed stone/plaster straight interface is flat and sealed",true,MixedPlasterJoin(set,false));
             Check("planted stone groove continuation into plaster detected",false,MixedPlasterJoin(set,true));
             var timber=set.Houses.Timber;
@@ -393,6 +507,15 @@ namespace CastleArchitect.DualGrid.Editor
                 Check(sample.Name+" live placement equals rebuild",true,SameGateDrawn(wanted,actual));
                 if(actual.Count>0) { actual.Remove(actual.Keys.First()); Check(sample.Name+" planted missing cell detected",false,SameGateDrawn(wanted,actual)); }
                 Release(fresh);Release(live);
+            }
+            // Story 048 rework 4e: stone houses beside and on wall blocks, beside a tower; open edges against the procedural baseline.
+            foreach(bool warped in new[]{false,true}) foreach(string kind in new[]{"beside","onwalls","tower"})
+            {
+                var styled=StyleSample(kind,warped);
+                CheckSampleSeams(styled,set);
+                var styles=HouseStyleRule.Compute(styled.Castle);
+                Check(styled.Name+" has stone house blocks",true,styles.Values.Any(style=>style==HouseStyle.Stone));
+                if(kind=="beside") LogJunctionGrooves(styled,set);
             }
             Log.AppendLine("SCOPE slice1 only: openings, glow, roof bevels, full fit and evidence await owner wall look gate. Border and terrain-step side faces retain procedural wall-builder closure pending full coverage slice.");
             Log.AppendLine(_failures==0?"RESULT PASS":"RESULT FAIL "+_failures);

@@ -12,6 +12,74 @@ namespace CastleArchitect.DualGrid
         [SerializeField] private Mesh _timber;
         [SerializeField] private Mesh _window;
         [SerializeField] private HouseOpeningTuning _openings=new HouseOpeningTuning();
+        [SerializeField] private Mesh _beam;
+        [SerializeField] private Mesh _ledge;
+        [SerializeField] private Mesh _quoin;
+        [SerializeField] private Mesh _stoneWindow;
+        [SerializeField] private Mesh _groove;
+        [Tooltip("Reference world width of a quarter that the wall modules were authored for (wall_modules.py --quarter-width); a wall module moves its groove by depth over this width in module units.")]
+        [SerializeField] private float _referenceQuarter = 0.5f;
+        [SerializeField] private float _quoinLong = 0.16f;
+        [SerializeField] private float _quoinShort = 0.08f;
+        [SerializeField] private float _braceMinRun = 0.6f;
+        [SerializeField] private float _braceMaxRun = 1f;
+        private WallModule _quoinModule;
+        private Vector4 _quoinSize;
+        private WallModule[] _stoneWindowParts;
+        private WallModule _beamModule,_ledgeModule;
+        private Vector4 _beamSize,_ledgeSize;
+        /// <summary>Story 048: whether the framing beam and the stone ledge are linked; without them houses stay plaster.</summary>
+        public bool HasStyleKit => _beam != null && _ledge != null && _quoin != null && _stoneWindow != null && _groove != null;
+        /// <summary>Unit-length bevelled timber beam: x along, y across the face, z out of the wall. Authored by house_pieces.py.</summary>
+        public WallModule Beam => _beamModule ??= _beam == null ? null : Measure(_beam, out _beamSize);
+        /// <summary>Unit-length bevelled stone ledge, authored like <see cref="Beam"/>.</summary>
+        public WallModule Ledge => _ledgeModule ??= _ledge == null ? null : Measure(_ledge, out _ledgeSize);
+        /// <summary>Unit-length stone corner block, authored like <see cref="Beam"/>.</summary>
+        public WallModule Quoin => _quoinModule ??= _quoin == null ? null : Measure(_quoin, out _quoinSize);
+        /// <summary>Height of one quoin course.</summary>
+        public float QuoinHeight { get { _ = Quoin; return _quoinSize.x; } }
+        /// <summary>How far a quoin stands out of the wall.</summary>
+        public float QuoinStandout { get { _ = Quoin; return _quoinSize.y; } }
+        /// <summary>Length of the quoin end bevel.</summary>
+        public float QuoinEndBevel { get { _ = Quoin; return _quoinSize.z; } }
+        /// <summary>Visible length of the long block of a quoin course, along the face from the corner.</summary>
+        public float QuoinLong => _quoinLong;
+        /// <summary>Visible length of the short block of a quoin course.</summary>
+        public float QuoinShort => _quoinShort;
+        /// <summary>Total width of the castle wall course groove, read from the generated HouseGroove wedge (story 048 rework 4).</summary>
+        /// <summary>Reference world width of a quarter that the wall module grooves are authored for.</summary>
+        public float ReferenceQuarter => _referenceQuarter;
+        public float GrooveWidth => _groove == null ? 0f : _groove.bounds.size.y;
+        /// <summary>Depth of the castle wall course groove, read from the generated HouseGroove wedge.</summary>
+        public float GrooveDepth => _groove == null ? 0f : -_groove.bounds.min.z;
+        /// <summary>Shortest run of a framing brace as a share of its rise (about 60 degrees from the horizontal).</summary>
+        public float BraceMinRun => _braceMinRun;
+        /// <summary>Longest run of a framing brace as a share of its rise (45 degrees).</summary>
+        public float BraceMaxRun => _braceMaxRun;
+        /// <summary>Surround (0) and dark pane (1) of the stone-framed window of stone storeys; same anchor as <see cref="WindowPart"/>.</summary>
+        public WallModule StoneWindowPart(int part) => _stoneWindow == null ? null : (_stoneWindowParts ??= SplitParts(_stoneWindow, 2))[part];
+        /// <summary>Width of a framing beam across its face, read from the generated piece.</summary>
+        public float BeamWidth { get { _ = Beam; return _beamSize.x; } }
+        /// <summary>How far a framing beam stands out of the plaster, read from the generated piece.</summary>
+        public float BeamStandout { get { _ = Beam; return _beamSize.y; } }
+        /// <summary>Length of a beam's end bevel, which stays when the beam is stretched.</summary>
+        public float BeamEndBevel { get { _ = Beam; return _beamSize.z; } }
+        /// <summary>Height of the stone ledge, read from the generated piece.</summary>
+        public float LedgeHeight { get { _ = Ledge; return _ledgeSize.x; } }
+        /// <summary>How far the ledge stands out of the wall face.</summary>
+        public float LedgeStandout { get { _ = Ledge; return _ledgeSize.y; } }
+        /// <summary>Length of the ledge's end bevel.</summary>
+        public float LedgeEndBevel { get { _ = Ledge; return _ledgeSize.z; } }
+        // x = size across the face (y of the piece), y = stand-out (max z), z = end bevel along the piece (x).
+        private static WallModule Measure(Mesh mesh, out Vector4 size)
+        {
+            var bounds = mesh.bounds;float bevel = 0f;
+            foreach (var v in mesh.vertices) if (Mathf.Abs(v.x) < 0.5f - 1e-5f) bevel = Mathf.Max(bevel, 0.5f - Mathf.Abs(v.x));
+            size = new Vector4(bounds.size.y, bounds.max.z, bevel, -bounds.min.z);
+            return new WallModule(mesh.vertices, mesh.normals, mesh.triangles);
+        }
+        /// <summary>How far a framing beam sinks into the plaster, read from the generated piece.</summary>
+        public float BeamBurial { get { _ = Beam; return _beamSize.w; } }
         /// <summary>Modelled window/door dimensions and appearance.</summary>
         public HouseOpeningTuning Openings=>_openings;
         private WallModule[] _windowParts;
@@ -19,22 +87,24 @@ namespace CastleArchitect.DualGrid
         public WallModule WindowPart(int part)
         {
             if(_window==null)return null;
-            if(_windowParts==null)
-            {
-                _windowParts=new WallModule[3];var vertices=_window.vertices;var normals=_window.normals;
-                for(int i=0;i<3;i++)
-                {
-                    var remap=new Dictionary<int,int>();var usedVertices=new List<Vector3>();var usedNormals=new List<Vector3>();var triangles=_window.GetTriangles(i);
-                    for(int t=0;t<triangles.Length;t++)
-                    {
-                        int old=triangles[t];if(!remap.TryGetValue(old,out int mapped))
-                        {mapped=usedVertices.Count;remap.Add(old,mapped);usedVertices.Add(vertices[old]);usedNormals.Add(normals[old]);}
-                        triangles[t]=mapped;
-                    }
-                    _windowParts[i]=new WallModule(usedVertices.ToArray(),usedNormals.ToArray(),triangles);
-                }
-            }
+            _windowParts??=SplitParts(_window,3);
             return _windowParts[part];
+        }
+        private static WallModule[] SplitParts(Mesh mesh,int count)
+        {
+            var parts=new WallModule[count];var vertices=mesh.vertices;var normals=mesh.normals;
+            for(int i=0;i<count;i++)
+            {
+                var remap=new Dictionary<int,int>();var usedVertices=new List<Vector3>();var usedNormals=new List<Vector3>();var triangles=mesh.GetTriangles(i);
+                for(int t=0;t<triangles.Length;t++)
+                {
+                    int old=triangles[t];if(!remap.TryGetValue(old,out int mapped))
+                    {mapped=usedVertices.Count;remap.Add(old,mapped);usedVertices.Add(vertices[old]);usedNormals.Add(normals[old]);}
+                    triangles[t]=mapped;
+                }
+                parts[i]=new WallModule(usedVertices.ToArray(),usedNormals.ToArray(),triangles);
+            }
+            return parts;
         }
         [SerializeField] private float _postWidth = 0.07f;
         [SerializeField] private float _postRise = 0.02f;
@@ -89,7 +159,7 @@ namespace CastleArchitect.DualGrid
         private bool? _usable;
         private void OnValidate() => InvalidateCache();
         /// <summary>Discard copied mesh data after a generator/importer refresh.</summary>
-        public void InvalidateCache() { _cache=null; _capVariants=null; _capProfiles[0]=_capProfiles[1]=null; _usable=null; _timberModule=null; _windowParts=null; _doorPlank=null; _sidePieces=null; }
+        public void InvalidateCache() { _cache=null; _capVariants=null; _capProfiles[0]=_capProfiles[1]=null; _usable=null; _timberModule=null; _windowParts=null; _doorPlank=null; _sidePieces=null; _beamModule=null; _ledgeModule=null; _quoinModule=null; _stoneWindowParts=null; }
         /// <summary>Whether the complete kit is linked.</summary>
         public bool IsUsable { get {
             if(_usable.HasValue) return _usable.Value;

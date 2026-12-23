@@ -17,7 +17,7 @@
     "trail_width_ratio": 1.0
   },
   "damage": {
-    "patch_centre": 0.21,
+    "patch_centre": 0.42,
     "patch_depth": 0.22,
     "patch_width": 0.16,
     "chip_patch_height": 0.30,

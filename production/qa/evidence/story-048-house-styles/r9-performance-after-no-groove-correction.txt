@@ -1,0 +1,5 @@
+HOUSE-PERF houses-upper=16 towers=4
+HOUSE-PERF full-rebuild-ms median=67.3236 min=61.0383 max=125.3364 n=10
+HOUSE-PERF one-block-edit-ms median=7.5739 min=7.3045 max=39.1032 view-median=6.7435 n=10
+HOUSE-PERF geometry triangles=24614 draw-calls=269: all-view-meshes 24614t/269d
+HOUSE-PERF stroke100-ms median=37.5833 min=34.1768 max=124.2608 n=25

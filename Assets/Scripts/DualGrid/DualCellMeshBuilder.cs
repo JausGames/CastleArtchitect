@@ -25,6 +25,25 @@ namespace CastleArchitect.DualGrid
         /// <summary>Opt-in diagnostic of actual house surface dispatches; null during normal rendering.</summary>
         public static HouseFaceAudit ActiveHouseAudit;
 
+        /// <summary>
+        /// Story 048 house styles of one cell. Bit q is quarter q. Stone is a whole stone storey (level 0 under a stone-based level 1, the house's
+        /// own plaster piece in the stone material); Plinth is a plaster storey with a stone plinth and ledge under its window sills.
+        /// The lists receive the plinth and ledge attachments of the cell (drawn in the wall's stone material); null lists drop them.
+        /// </summary>
+        public sealed class HouseStyleInputs
+        {
+            /// <summary>Quarters drawn as a full stone storey.</summary>
+            public int Stone;
+            /// <summary>Stone quarters with another house storey above: they get a stone ledge on top.</summary>
+            public int Ledge;
+            /// <summary>Quarters whose house block above or below is a stone storey: a wall beside it carries its course on into it (rework 4d).</summary>
+            public int StoneAbove, StoneBelow;
+            /// <summary>Ledge attachment mesh lists.</summary>
+            public List<Vector3> LedgeVertices, LedgeNormals;
+            /// <summary>Ledge attachment triangles.</summary>
+            public List<int> LedgeTriangles;
+        }
+
         /// <summary>Emitted house surfaces, including procedural closures missed by quarter-selection counts.</summary>
         public sealed class HouseFaceAudit
         {
@@ -169,10 +188,14 @@ namespace CastleArchitect.DualGrid
         public static void Build(Vector2[] corners, DualCellMask mask, int borderSides, float levelHeight, int level,
             float[] groundHeights, List<Vector3> vertices, List<int>[] quarterTriangles, DualWallModuleSet modules,
             int wallQuarters, List<Vector3> normals, List<int> roofTriangles = null, int aboveWalls = 0, int belowWalls = 0,
-            TowerQuarters towers = default, float neckDip = 0f, int houseQuarters = 0, List<int> timberTriangles = null, int housesAbove = 0, int housesBelow = 0, List<Vector3> timberVertices = null,List<Vector3> timberNormals = null,HousePieceFitCache houseFits=null,int quadIndex=0,IReadOnlyList<Vector2>[] houseOccupancy=null)
+            TowerQuarters towers = default, float neckDip = 0f, int houseQuarters = 0, List<int> timberTriangles = null, int housesAbove = 0, int housesBelow = 0, List<Vector3> timberVertices = null,List<Vector3> timberNormals = null,HousePieceFitCache houseFits=null,int quadIndex=0,IReadOnlyList<Vector2>[] houseOccupancy=null,HouseStyleInputs styles=null)
         {
             bool authoredOn = modules != null && modules.IsUsable;
             DualHousePieceSet houseSet=authoredOn ? modules.Houses : null;
+            // The authored walls' course groove has one fixed world depth on every cell: that of the house kit's groove wedge (story 048 rework 4h).
+            GrooveFit grooveFit=houseSet!=null && houseSet.HasStyleKit && houseSet.GrooveDepth>0f ? new GrooveFit(houseSet.GrooveDepth,houseSet.GrooveWidth,houseSet.ReferenceQuarter) : null;
+            // Story 048: stone bases need the authored house kit and no terrain-step slabs; otherwise the cell is drawn as before.
+            HouseStyleInputs styleIn = houseOccupancy == null && houseSet != null && houseSet.HasStyleKit && styles != null ? styles : null;
             float Bottom(int quarter) => (groundHeights != null ? groundHeights[quarter] : 0f) + level * levelHeight;
 
             Vector3 Point(Vector2 unit, float y)
@@ -361,7 +384,11 @@ namespace CastleArchitect.DualGrid
                 pieceCodes = new int[4];
                 bottomCodes = new int[4];
                 // Stone course features stop at plaster: occupancy still includes both families, but feature continuation does not.
-                WallPieceSelector.Select(mask, wallQuarters & ~houseQuarters, aboveWalls & ~housesAbove, belowWalls & ~housesBelow,
+                // Story 048 rework 4d: a stone house carries the wall's course on, so for the wall's feature and end flags only, stone house
+                // quarters count as wall (their own pieces come from the house selection below).
+                int stoneHere = styleIn != null ? styleIn.Stone & houseQuarters : 0, stoneUp = styleIn != null ? styleIn.StoneAbove & housesAbove : 0,
+                    stoneDown = styleIn != null ? styleIn.StoneBelow & housesBelow : 0;
+                WallPieceSelector.Select(mask, wallQuarters & ~(houseQuarters & ~stoneHere), aboveWalls & ~(housesAbove & ~stoneUp), belowWalls & ~(housesBelow & ~stoneDown),
                     level, borderSides, groundHeights, pieceCodes, bottomCodes);
                 if(houseQuarters != 0 && houseSet != null)
                 {
@@ -391,7 +418,11 @@ namespace CastleArchitect.DualGrid
                 if (authored)
                 {
                     int pieceStart=quarterTriangles[quarter].Count;
-                    bool house = (houseQuarters & (1 << quarter)) != 0 && houseSet != null;
+                    int ownBit = 1 << quarter;
+                    // Story 048 (rework): a stone storey is the house's own plaster piece drawn in the stone material (the cell gives
+                    // it the stone key), so it keeps the house outline and corners. A plinth quarter is plaster with a stone plinth.
+                    bool stoneFull = styleIn != null && (styleIn.Stone & ownBit) != 0, ledge = styleIn != null && (styleIn.Ledge & ownBit) != 0;
+                    bool house = (houseQuarters & ownBit) != 0 && houseSet != null;
                     if(house && houseOccupancy!=null)
                     {
                         // Neighbour spans come from different float arithmetic (ground+(level+1)*h versus
@@ -447,13 +478,75 @@ namespace CastleArchitect.DualGrid
                         {HouseHalf(false,bottomCodes[quarter],quarter,bottom,levelHeight,quarterTriangles[quarter]);HouseHalf(true,pieceCodes[quarter],quarter,bottom,levelHeight,quarterTriangles[quarter]);}
                         else
                         {
-                            AppendModule(modules.GetPiece(false,bottomCodes[quarter]),corners,quarter,bottom,levelHeight,vertices,quarterTriangles[quarter],normals);
-                            AppendModule(modules.GetPiece(true,pieceCodes[quarter]),corners,quarter,bottom,levelHeight,vertices,quarterTriangles[quarter],normals);
+                            AppendWallModule(modules.GetPiece(false,bottomCodes[quarter]),corners,quarter,bottom,levelHeight,vertices,quarterTriangles[quarter],normals,grooveFit);
+                            AppendWallModule(modules.GetPiece(true,pieceCodes[quarter]),corners,quarter,bottom,levelHeight,vertices,quarterTriangles[quarter],normals,grooveFit);
                         }
                     }
+                    if(stoneFull && houseSet.HasStyleKit && normals!=null && houseOccupancy==null)
+                    {
+                        // The castle wall's course groove continues over the house's stone storey at the wall's heights: half way up each
+                        // level, and at the joint with a stone storey below (story 048 rework 4).
+                        bool joint=level>0 && ((housesBelow | belowWalls) & ownBit)!=0;
+                        bool jointAbove=(housesAbove & ownBit)!=0 && !ledge; // the stone storey above cuts the upper half of that joint groove
+                        var centres=new List<float>{bottom+levelHeight*0.5f};if(joint)centres.Add(bottom);if(jointAbove)centres.Add(top);
+                        // Where a face ends at the quarter centre against something that does not carry the groove on (a corner that is
+                        // not this quarter's own convex corner, or a wall), the groove tapers to nothing over its own width, as the wall
+                        // pieces' groove ends do. A face that runs straight on into the next stone quarter, and the edge end of every face
+                        // (it runs on into the same block's quarter of the next cell), keep the full groove.
+                        float taperLength=houseSet.GrooveWidth;
+                        bool convex=(pieceCodes[quarter] & 4)!=0 && (pieceCodes[quarter] & 3)==3;
+                        // A face runs on at the quarter centre into a stone house quarter, or into a castle wall quarter that carries the same course.
+                        bool Continues(int other)=>((styleIn.Stone>>other)&1)!=0 || (((wallQuarters>>other)&1)!=0 && ((houseQuarters>>other)&1)==0);
+                        bool underNext=(pieceCodes[quarter] & 1)!=0 && !convex && !(DualCellMask.Has(mask.Here,(quarter+2)%4)==false && Continues((quarter+3)%4));
+                        bool underPrevious=(pieceCodes[quarter] & 2)!=0 && !convex && !(DualCellMask.Has(mask.Here,(quarter+2)%4)==false && Continues((quarter+1)%4));
+                        Vector2 grooveOrigin=QuadMath.UnitCorner(quarter),grooveAx=QuadMath.UnitEdgeMidpoint(quarter)-grooveOrigin,grooveAz=QuadMath.UnitEdgeMidpoint((quarter+3)%4)-grooveOrigin;
+                        Vector2 GroovePoint(float x,float z)=>QuadMath.Bilinear(corners,grooveOrigin+x*grooveAx+z*grooveAz);
+                        Vector2 grooveCentre=GroovePoint(1,1);
+                        Vector2 towardNext=(GroovePoint(1,0)-grooveCentre).normalized,towardPrevious=(GroovePoint(0,1)-grooveCentre).normalized;
+                        Vector2 nextNormal=((GroovePoint(1,0)+grooveCentre)*0.5f-GroovePoint(0,0));nextNormal-=towardNext*Vector2.Dot(nextNormal,towardNext);nextNormal.Normalize();
+                        Vector2 previousNormal=((GroovePoint(0,1)+grooveCentre)*0.5f-GroovePoint(0,0));previousNormal-=towardPrevious*Vector2.Dot(previousNormal,towardPrevious);previousNormal.Normalize();
+                        // A joint groove (bottom or top of the storey) is cut in a face only where the face runs on into the stone storey below
+                        // or above: when the neighbouring quarter is filled there, that storey has no such face (its roof or floor meets this one).
+                        float nearBottom=levelHeight*0.25f;
+                        bool jointNext=!DualCellMask.Has(mask.Below,next),jointPrevious=!DualCellMask.Has(mask.Below,previous);
+                        bool topNext=!DualCellMask.Has(mask.Above,next),topPrevious=!DualCellMask.Has(mask.Above,previous);
+                        // At the edge end of a face the neighbouring cell's face may bend away by a little (warped grids). Both cells move that
+                        // end point along the direction of the quad edge they share, and blend to their own face normal over a short run.
+                        Vector2 edgeNext=(corners[next]-corners[quarter]).normalized,edgePrevious=(corners[previous]-corners[quarter]).normalized;
+                        Vector2 midNext=GroovePoint(1,0),midPrevious=GroovePoint(0,1);
+                        Vector3? Shared(Vector3 at,Vector3 flat)
+                        {
+                            Vector2 normal=new Vector2(flat.x,flat.z),p=new Vector2(at.x,at.z);
+                            bool onNext=Vector2.Dot(normal,nextNormal)>0.7f,onPrevious=Vector2.Dot(normal,previousNormal)>0.7f;
+                            if(!onNext && !onPrevious)return null;
+                            Vector2 edge=onNext?edgeNext:edgePrevious,mid=onNext?midNext:midPrevious,away=onNext?towardNext:towardPrevious;
+                            if(Vector2.Dot(edge,normal)<0f)edge=-edge;
+                            float blend=Mathf.Clamp01(Vector2.Dot(p-mid,-away)/(grooveCentre-mid).magnitude); // linear along the whole face, as the wall pieces
+                            Vector2 mixed=Vector2.Lerp(edge,normal,blend);
+                            return new Vector3(mixed.x,0f,mixed.y);
+                        }
+                        float Reach(Vector3 at,Vector3 flat,float band)
+                        {
+                            Vector2 normal=new Vector2(flat.x,flat.z);Vector2 offset=new Vector2(at.x,at.z)-grooveCentre;
+                            bool onNext=Vector2.Dot(normal,nextNormal)>FaceMatch,onPrevious=Vector2.Dot(normal,previousNormal)>FaceMatch;
+                            bool bottomJoint=Mathf.Abs(band-bottom)<nearBottom,topJoint=Mathf.Abs(band-top)<nearBottom;
+                            if(bottomJoint && ((onNext && !jointNext) || (onPrevious && !jointPrevious)))return 0f;
+                            if(topJoint && ((onNext && !topNext) || (onPrevious && !topPrevious)))return 0f;
+                            if(onNext && underNext)return Mathf.Clamp01(Vector2.Dot(offset,towardNext)/taperLength);
+                            if(onPrevious && underPrevious)return Mathf.Clamp01(Vector2.Dot(offset,towardPrevious)/taperLength);
+                            return 1f;
+                        }
+                        HouseCourseGrooves.Cut(vertices,normals,quarterTriangles[quarter],pieceStart,centres,houseSet.GrooveWidth,houseSet.GrooveDepth,Reach,Shared);
+                    }
                     Record(quarter,"quarter pieces",house,quarterTriangles[quarter],pieceStart);
-                    if(house && timberTriangles!=null)
+                    if(house && timberTriangles!=null && !stoneFull)
                         AppendHouseTimber(houseSet,pieceCodes[quarter],bottomCodes[quarter],corners,quarter,bottom,levelHeight,timberVertices??vertices,timberTriangles,timberNormals??normals);
+                    if(stoneFull && styleIn.LedgeTriangles!=null)
+                    {
+                        // Stone corner blocks up the house's convex corners, and the ledge on top where the next storey starts (story 048).
+                        AppendHouseQuoins(houseSet,pieceCodes[quarter],corners,quarter,bottom,levelHeight-(ledge?houseSet.LedgeHeight:0f),styleIn);
+                        if(ledge)AppendHouseStoneBand(houseSet.Ledge,houseSet.LedgeEndBevel,houseSet.LedgeStandout,pieceCodes[quarter],corners,quarter,top-houseSet.LedgeHeight*0.5f,styleIn);
+                    }
                 }
                 else
                 {
@@ -602,7 +695,7 @@ namespace CastleArchitect.DualGrid
         // A shared bevelled timber box supplies both posts and storey bands. Its edge distances stay in world units,
         // shrinking only when the narrow feature cannot carry the whole authored bevel.
         private static void AppendHouseTimber(DualHousePieceSet set, int topCode, int bottomCode, Vector2[] corners, int quarter,
-            float bottom, float height, List<Vector3> vertices, List<int> triangles, List<Vector3> normals)
+            float bottom, float height, List<Vector3> vertices, List<int> triangles, List<Vector3> normals, bool bands = true)
         {
             WallModule timber = set.Timber;
             Vector2 origin=QuadMath.UnitCorner(quarter), ax=QuadMath.UnitEdgeMidpoint(quarter)-origin,
@@ -619,7 +712,7 @@ namespace CastleArchitect.DualGrid
                 Vector2 along=(centre-edge).normalized;
                 // The quarter's solid is toward its point; the band is displaced toward the empty face.
                 Vector2 normal=(centre+edge)*0.5f-At(0,0);normal-=along*Vector2.Dot(normal,along);normal.Normalize();
-                if((bottomCode & DualWallModuleSet.CoveredBit)!=0)
+                if(bands && (bottomCode & DualWallModuleSet.CoveredBit)!=0)
                     Box((centre+edge)*0.5f+normal*set.PostRise,along,Vector2.Distance(edge,centre),set.PostRise*2f,
                         bottom+set.BandHeight*0.5f,set.BandHeight,true);
             }
@@ -631,6 +724,73 @@ namespace CastleArchitect.DualGrid
                 Box(centre+direction*set.PostRise, (At(1,0)-centre).normalized,set.PostWidth,set.PostWidth,
                     bottom+height*0.5f,height);
             }
+        }
+
+        /// <summary>
+        /// Story 048: place a unit-length authored beam or ledge from <paramref name="from"/> to <paramref name="to"/>. Its x runs along,
+        /// z points out of the wall along <paramref name="outward"/> (a horizontal direction, square to the beam) and y across.
+        /// Only the length is stretched, with the end bevels kept, so the beam's width and stand-out are the authored ones at any angle.
+        /// </summary>
+        internal static void AppendBeam(WallModule piece,float endBevel,Vector3 from,Vector3 to,Vector2 outward,
+            List<Vector3> vertices,List<int> triangles,List<Vector3> normals)
+        {
+            Vector3 axis=to-from;float length=axis.magnitude;if(length<1e-4f)return;
+            Vector3 x=axis/length,z=new Vector3(outward.x,0f,outward.y),y=Vector3.Cross(z,x).normalized;
+            Vector3 middle=(from+to)*0.5f;int start=vertices.Count;float half=length*0.5f;
+            for(int i=0;i<piece.Vertices.Length;i++)
+            {
+                Vector3 v=piece.Vertices[i],n=piece.Normals[i];
+                float along=Mathf.Sign(v.x)*(half-(0.5f-Mathf.Abs(v.x)));
+                vertices.Add(middle+x*along+y*v.y+z*v.z);
+                if(normals!=null)normals.Add((x*n.x+y*n.y+z*n.z).normalized);
+            }
+            foreach(int index in piece.Triangles)triangles.Add(start+index);
+        }
+
+        // Story 048: stone corner blocks (quoins) up a convex corner of a stone storey. Courses alternate: a long block on one face and a
+        // short one on the other, then swapped, as in laid stone. The courses are spread evenly over the height they get. Lengths are the
+        // set's tuning (<see cref="DualHousePieceSet.QuoinLong"/>, <see cref="DualHousePieceSet.QuoinShort"/>), measured along the face from the corner.
+        private static void AppendHouseQuoins(DualHousePieceSet set,int topCode,Vector2[] corners,int quarter,float bottom,float height,HouseStyleInputs styleIn)
+        {
+            if((topCode & 4)==0 || (topCode & 3)!=3 || set.Quoin==null)return;
+            Vector2 origin=QuadMath.UnitCorner(quarter), ax=QuadMath.UnitEdgeMidpoint(quarter)-origin,
+                az=QuadMath.UnitEdgeMidpoint((quarter+3)%4)-origin;
+            Vector2 At(float x,float z) => QuadMath.Bilinear(corners,origin+x*ax+z*az);
+            Vector2 centre=At(1,1);
+            int courses=Mathf.Max(1,Mathf.RoundToInt(height/set.QuoinHeight));float spacing=height/courses;float standout=set.QuoinStandout;
+            for(int course=0;course<courses;course++)
+            {
+                float y=bottom+(course+0.5f)*spacing;
+                for(int face=0;face<2;face++)
+                {
+                    Vector2 edge=face==0?At(1,0):At(0,1);
+                    Vector2 along=(centre-edge).normalized;
+                    Vector2 normal=(centre+edge)*0.5f-At(0,0);normal-=along*Vector2.Dot(normal,along);normal.Normalize();
+                    float length=((course+face)%2==0?set.QuoinLong:set.QuoinShort)+standout;
+                    Vector2 b=centre+along*standout,a=b-along*length;
+                    AppendBeam(set.Quoin,set.QuoinEndBevel,new Vector3(a.x,y,a.y),new Vector3(b.x,y,b.y),normal,styleIn.LedgeVertices,styleIn.LedgeTriangles,styleIn.LedgeNormals);
+                }
+            }
+        }
+
+        // Story 048: the stone ledge along each exposed face of a quarter at height y, where plaster starts on the stone. The ends
+        // overlap the neighbouring ledge by the bevel length, and a convex corner's ledges run past each other by their stand-out.
+        private static void AppendHouseStoneBand(WallModule piece,float endBevel,float standout,int topCode,Vector2[] corners,int quarter,float y,HouseStyleInputs styleIn)
+        {
+            Vector2 origin=QuadMath.UnitCorner(quarter), ax=QuadMath.UnitEdgeMidpoint(quarter)-origin,
+                az=QuadMath.UnitEdgeMidpoint((quarter+3)%4)-origin;
+            Vector2 At(float x,float z) => QuadMath.Bilinear(corners,origin+x*ax+z*az);
+            Vector2 centre=At(1,1);
+            bool corner=(topCode & 4)!=0;
+            void Face(Vector2 edge)
+            {
+                Vector2 along=(centre-edge).normalized;
+                Vector2 normal=(centre+edge)*0.5f-At(0,0);normal-=along*Vector2.Dot(normal,along);normal.Normalize();
+                Vector2 a=edge-along*endBevel,b=centre+along*(corner?standout:0f);
+                AppendBeam(piece,endBevel,new Vector3(a.x,y,a.y),new Vector3(b.x,y,b.y),normal,styleIn.LedgeVertices,styleIn.LedgeTriangles,styleIn.LedgeNormals);
+            }
+            if((topCode & 1)!=0)Face(At(1,0));
+            if((topCode & 2)!=0)Face(At(0,1));
         }
 
         /// <summary>Shared feature-preserving box fit for authored house timber and opening frames.</summary>
@@ -687,6 +847,79 @@ namespace CastleArchitect.DualGrid
             }
             for (int i = 0; i < module.Triangles.Length; i++) triangles.Add(start + module.Triangles[i]);
         }
+
+        /// <summary>Fixed world groove of the authored wall pieces (story 048 rework 4h): depth and width in world units, and the reference quarter width the pieces were authored for.</summary>
+        internal sealed class GrooveFit
+        {
+            public readonly float Depth, Width, ReferenceQuarter;
+            public GrooveFit(float depth, float width, float referenceQuarter) { Depth = depth; Width = width; ReferenceQuarter = referenceQuarter; }
+            /// <summary>The module-space depth of the pieces' course groove: the groove tag divided by this is the groove fraction (0 to 1).</summary>
+            public float ModuleDepth => Depth / ReferenceQuarter;
+        }
+
+        /// <summary>
+        /// <see cref="AppendModule"/>, then the groove of the piece moved to the fixed world depth of <paramref name="fit"/>. A groove vertex goes to
+        /// the mapped position it would have without the groove (its tag says where that is), minus the fixed depth times its groove fraction along
+        /// the quad-edge direction at the cell-edge end of the face, blending to the face normal over the groove width, so two cells that meet
+        /// move a shared vertex alike. The slope normals of the groove triangles are rebuilt flat from the new plane.
+        /// </summary>
+        internal static void AppendWallModule(WallModule module, Vector2[] corners, int quarter, float bottom, float levelHeight,
+            List<Vector3> vertices, List<int> triangles, List<Vector3> normals, GrooveFit fit)
+        {
+            int start = vertices.Count, triangleStart = triangles.Count;
+            AppendModule(module, corners, quarter, bottom, levelHeight, vertices, triangles, normals);
+            if (fit == null || module == null || module.Groove == null || fit.Depth <= 0f || fit.ReferenceQuarter <= 0f) return;
+            Vector2 corner = QuadMath.UnitCorner(quarter);
+            Vector2 alongNext = QuadMath.UnitEdgeMidpoint(quarter) - corner;
+            Vector2 alongPrevious = QuadMath.UnitEdgeMidpoint((quarter + 3) % 4) - corner;
+            Vector2 At(float x, float z) => QuadMath.Bilinear(corners, corner + x * alongNext + z * alongPrevious);
+            Vector2 centre = At(1f, 1f);
+            Vector2 towardNext = (At(1f, 0f) - centre).normalized, towardPrevious = (At(0f, 1f) - centre).normalized;
+            Vector2 nextNormal = (At(1f, 0f) + centre) * 0.5f - At(0f, 0f); nextNormal -= towardNext * Vector2.Dot(nextNormal, towardNext); nextNormal.Normalize();
+            Vector2 previousNormal = (At(0f, 1f) + centre) * 0.5f - At(0f, 0f); previousNormal -= towardPrevious * Vector2.Dot(previousNormal, towardPrevious); previousNormal.Normalize();
+            Vector2 edgeNext = (corners[(quarter + 1) % 4] - corners[quarter]).normalized, edgePrevious = (corners[(quarter + 3) % 4] - corners[quarter]).normalized;
+            if (Vector2.Dot(edgeNext, nextNormal) < 0f) edgeNext = -edgeNext;
+            if (Vector2.Dot(edgePrevious, previousNormal) < 0f) edgePrevious = -edgePrevious;
+            float moduleDepth = fit.ModuleDepth;
+            for (int i = 0; i < module.Vertices.Length; i++)
+            {
+                Vector2 tag = module.Groove[i];
+                if (tag.x == 0f && tag.y == 0f) continue;
+                Vector3 m = module.Vertices[i];
+                // A vertex's tag can hold a small second component along the face (the corner bevel follows the groove). Only the components
+                // that are a real share of the larger one are applied as groove; the small one stays as it is, so the vertex keeps to the line
+                // of its face and tips that a neighbour joins with a longer edge stay on that line.
+                float major = Mathf.Max(Mathf.Abs(tag.x), Mathf.Abs(tag.y));
+                float tagX = Mathf.Abs(tag.x) >= GrooveComponentShare * major ? tag.x : 0f, tagZ = Mathf.Abs(tag.y) >= GrooveComponentShare * major ? tag.y : 0f;
+                Vector2 moved = At(m.x + tagX, m.z + tagZ);
+                float fractionNext = tagX / moduleDepth, fractionPrevious = tagZ / moduleDepth;
+                Vector2 push = Vector2.zero;
+                // The move is linear along the whole face: the quad-edge direction at the cell-edge end, the face normal at the centre end
+                // (module z runs edge to centre on the next face, module x on the previous face). With the groove fraction constant along a
+                // face, the tips stay on one straight line.
+                if (tagX != 0f)
+                    push += fractionNext * Vector2.Lerp(edgeNext, nextNormal, Mathf.Clamp01(m.z + tagZ));
+                if (tagZ != 0f)
+                    push += fractionPrevious * Vector2.Lerp(edgePrevious, previousNormal, Mathf.Clamp01(m.x + tagX));
+                moved -= push * fit.Depth;
+                vertices[start + i] = new Vector3(moved.x, vertices[start + i].y, moved.y);
+            }
+            if (normals == null) return;
+            for (int t = triangleStart; t + 2 < triangles.Count; t += 3)
+            {
+                int a = triangles[t], b = triangles[t + 1], c = triangles[t + 2];
+                if (module.Groove[a - start] == Vector2.zero && module.Groove[b - start] == Vector2.zero && module.Groove[c - start] == Vector2.zero) continue;
+                Vector3 flat = Vector3.Cross(vertices[b] - vertices[a], vertices[c] - vertices[a]);
+                if (flat.sqrMagnitude < 1e-16f) continue;
+                flat.Normalize();
+                normals[a] = normals[b] = normals[c] = flat;
+            }
+        }
+
+        // Smallest cosine between a vertex normal and a quarter face normal for the vertex to count as lying on that face. A corner bevel (about 45 degrees) lies on both faces; a plain face is far from the other one even on a warped grid.
+        private const float FaceMatch = 0.55f;
+        // Smallest share of the larger tag component that counts as groove (see AppendWallModule).
+        private const float GrooveComponentShare = 0.5f;
 
         private static bool Border(int borderSides, int side) => (borderSides >> side & 1) != 0;
     }

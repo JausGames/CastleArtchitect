@@ -66,7 +66,7 @@ The MVP items of the brief, in its build order (stories 001–013), then the bri
 | 045 | Bevelled towers with crowns and cones | Visual/Feel | Complete | N/A |
 | 046 | Bevelled gatehouse and gates | Visual/Feel | Complete | N/A |
 | 047 | Bevelled houses | Visual/Feel | Complete | N/A |
-| 048 | House styles: plaster, stone base, timber framing | Visual/Feel | Ready | N/A |
+| 048 | House styles: plaster, stone base, timber framing | Visual/Feel | Complete | N/A |
 | 049 | Bevelled keep | Visual/Feel | Ready | N/A |
 
 

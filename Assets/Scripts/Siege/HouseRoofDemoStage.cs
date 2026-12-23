@@ -27,9 +27,14 @@ namespace CastleArchitect.Siege
             { "wide-l", new[] { "#####", "#####", "##...", "##...", "##..." } },
             { "wide-t", new[] { "######", "######", "..##..", "..##..", "..##.." } },
             { "steps", new[] { "###" } },
+            { "row3", new[] { "##..##..##", "##..##..##" } },
         };
 
         // The footprint of each staged situation.
+        // Block levels of the houses of the story 048 stagings.
+        private static readonly Dictionary<string, int> StyleLevels = new Dictionary<string, int>
+        { { "style-low", 2 }, { "style-half", 2 }, { "style-small", 3 }, { "style-tall", 5 }, { "style-long", 3 } };
+
         private static readonly Dictionary<string, string> PatternOf = new Dictionary<string, string>
         {
             { "wall", "hip" }, { "tower", "hip" }, { "cutaway", "hip" }, { "breach", "hip" }, { "damage", "hip" },
@@ -37,7 +42,12 @@ namespace CastleArchitect.Siege
             { "upper-damage", "wide-hip" }, { "upper-breach-review", "wide-hip" },
             { "stepped", "steps" }, { "neighbour-height", "gable" },
             { "taller-wall", "hip" }, { "lower-wall", "hip" }, { "tall-tower", "hip" },
-            { "house-cutaway", "wide-hip" }
+            { "house-cutaway", "wide-hip" },
+            // Story 048 look-gate stagings: house height and whether a taller wall stands beside it.
+            { "style-low", "hip" }, { "style-half", "hip" }, { "style-small", "hip" }, { "style-tall", "hip" }, { "style-long", "gable" },
+            // Story 048 AC-11 captures: three houses in a row, and one hip house grown, walled, coloured or fitted with a synthetic brace panel.
+            { "ac11-styles", "row3" }, { "ac11-damage", "row3" }, { "ac11-damage-chip", "row3" }, { "ac11-off", "row3" }, { "ac11-nowall", "hip" }, { "ac11-colours-framed", "hip" },
+            { "ac11-colours-stone", "hip" }, { "ac11-corner", "hip" }, { "ac11-braces", "hip" }
         };
 
         /// <summary>Paint the footprint named by <paramref name="form"/>, stage what the form adds to it and frame it.</summary>
@@ -46,7 +56,8 @@ namespace CastleArchitect.Siege
             bool wallKit = form.StartsWith("walls-");
             if(wallKit) form=form.Substring("walls-".Length);
             VertexCastleState state = director.Placement.VertexState;
-            string[] pattern = Patterns[PatternOf.TryGetValue(form, out string named) ? named : form];
+            if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "--house-walls-off") >= 0) AuthoredWallsOff();
+            string[] pattern = Patterns[form.StartsWith("ac11-grow-") ? "hip" : PatternOf.TryGetValue(form, out string named) ? named : form];
             List<int> houses = FindPlace(state, pattern);
             if (houses == null)
             {
@@ -61,20 +72,21 @@ namespace CastleArchitect.Siege
             var edits = new List<VertexEdit>();
             foreach (int point in painted)
                 edits.Add(VertexEdit.Place(new VertexAddress(point, 0), typeId,
-                    form == "colours" ? Mathf.Max(0, houses.IndexOf(point)) : 0));
+                    form == "colours" || form.StartsWith("ac11-colours") ? Mathf.Max(0, houses.IndexOf(point)) : 0));
             if(wallKit)
-                for(int level=1;level<3;level++)
+                for(int level=1;level<(form.StartsWith("ac11-") ? 4 : StyleLevels.TryGetValue(form,out int styled)?styled:3);level++)
                     foreach(int point in houses)
                     {
-                        int levels = form == "stepped" ? houses.IndexOf(point) + 1 :
-                            form == "neighbour-height" ? (houses.IndexOf(point) < houses.Count / 2 ? 2 : 3) : 3;
+                        int levels = StageLevels(form, houses, point) > 0 ? StageLevels(form, houses, point) : form == "stepped" ? houses.IndexOf(point) + 1 :
+                            form == "neighbour-height" ? (houses.IndexOf(point) < houses.Count / 2 ? 2 : 3) : StyleLevels.TryGetValue(form, out int houseLevels) ? houseLevels : 3;
                         if (level < levels) edits.Add(VertexEdit.Place(new VertexAddress(point,level),typeId,
-                            form=="colours" ? Mathf.Max(0,houses.IndexOf(point)) : 0));
+                            form=="colours" || form.StartsWith("ac11-colours") ? Mathf.Max(0,houses.IndexOf(point)) : 0));
                     }
             if (!wallKit && Upper.Contains(form))
                 foreach (int point in houses) edits.Add(VertexEdit.Place(new VertexAddress(point, 1), typeId, 0));
             state.ApplyEdits(edits);
-            Stage(director, state, painted, houses, typeId, form);
+            Stage(director, grid, state, painted, houses, typeId, form);
+            HouseStyleRule.ComputeAndLog(state, form);
             int classified = 0;
             foreach (int point in painted)
                 if (state.Classify(new VertexAddress(point, 0)) == CellShape.House) classified++;
@@ -98,6 +110,11 @@ namespace CastleArchitect.Siege
             foreach (int point in houses) reach = Mathf.Max(reach, Vector2.Distance(middle, grid.Data.Vertices[point]));
             var focus = new GameObject("House Roof Demo Focus").transform;
             focus.position = grid.transform.TransformPoint(new Vector3(middle.x, wallKit ? 0.8f : 0.45f, middle.y));
+            if (_focusOverride.HasValue) focus.position = _focusOverride.Value;
+            // Capture hook: "--house-roof-focus N" frames the N-th house point of the staging instead of the middle of them.
+            int focusArg = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "--house-roof-focus");
+            if (focusArg >= 0 && focusArg + 1 < System.Environment.GetCommandLineArgs().Length && int.TryParse(System.Environment.GetCommandLineArgs()[focusArg + 1], out int focusIndex) && focusIndex >= 0 && focusIndex < houses.Count)
+                focus.position = grid.transform.TransformPoint(new Vector3(grid.Data.Vertices[houses[focusIndex]].x, 0.8f, grid.Data.Vertices[houses[focusIndex]].y));
             orbit.SetTarget(focus);
             orbit.SetMinimumDistance(1f);
             var args = System.Environment.GetCommandLineArgs();
@@ -119,11 +136,108 @@ namespace CastleArchitect.Siege
                 "[house-roof-camera] yaw={0:F2} pitch={1:F2} distance={2:F3}", yaw, pitch, distance));
         }
 
-        private static void Stage(SiegeDirector director, VertexCastleState state, HashSet<int> painted, List<int> houses,
-            string typeId, string form)
+        // Story 048 AC-11 capture hook: "--house-walls-off" turns the authored walls off in the player (in memory only), so the same staging
+        // is drawn as at commit 4f7f4d8 would draw it with no module set.
+        private static void AuthoredWallsOff()
         {
+            var view = FindFirstObjectByType<DualCastleView>();
+            object set = typeof(DualCastleView).GetField("_wallModules", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)?.GetValue(view);
+            set?.GetType().GetField("_useAuthoredWall", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)?.SetValue(set, false);
+            Debug.Log("[house-roof-demo] authored walls off: " + (set != null));
+        }
+
+        // Block levels of the story 048 AC-11 stagings: the row of three houses is low (plaster), tall and tall (the last gets a wall beside it).
+        private static int StageLevels(string form, List<int> houses, int point)
+        {
+            if (form.StartsWith("ac11-grow-") && int.TryParse(form.Substring("ac11-grow-".Length), out int grown)) return grown;
             switch (form)
             {
+                case "ac11-nowall": return 3;
+                case "ac11-colours-stone": return 3;
+                case "ac11-colours-framed":
+                case "ac11-corner":
+                case "ac11-braces": return 4;
+                case "ac11-styles":
+                case "ac11-damage":
+                case "ac11-damage-chip":
+                case "ac11-off": return houses.IndexOf(point) % 6 / 2 == 0 ? 2 : 4;
+            }
+            return -1;
+        }
+
+        // Where a synthetic camera focus is wanted instead of the middle of the houses.
+        private static Vector3? _focusOverride;
+
+        // The two ring points farthest (in grid steps) from the first house of the row: a wall beside the last house, away from the others.
+        private static void FarRingPair(VertexCastleState state, HashSet<int> painted, List<int> houses, out int first, out int second)
+        {
+            var steps = new Dictionary<int, int>();
+            var queue = new Queue<int>();
+            for (int i = 0; i < houses.Count; i++)
+                if (i % 6 / 2 == 0) { steps[houses[i]] = 0; queue.Enqueue(houses[i]); }
+            while (queue.Count > 0)
+            {
+                int at = queue.Dequeue();
+                foreach (int next in state.Topology.GetVertexNeighbors(at))
+                    if (!steps.ContainsKey(next)) { steps[next] = steps[at] + 1; queue.Enqueue(next); }
+            }
+            first = second = -1;
+            foreach (int point in painted)
+                if (!houses.Contains(point) && (first < 0 || steps[point] > steps[first] || steps[point] == steps[first] && point < first)) first = point;
+            foreach (int point in state.Topology.GetVertexNeighbors(first))
+                if (painted.Contains(point) && !houses.Contains(point) && (second < 0 || steps[point] > steps[second] || steps[point] == steps[second] && point < second)) second = point;
+        }
+
+        // A synthetic panel of plaster with the real timber framing (DualHouseOpeningView.AppendFrame) round it: braces rarely fit on the real grid.
+        private static void BraceDemo(GridRenderer grid, int near)
+        {
+            var view = FindFirstObjectByType<DualCastleView>();
+            const System.Reflection.BindingFlags hidden = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+            object openings = typeof(DualCastleView).GetField("_houseOpenings", hidden)?.GetValue(view);
+            var modules = typeof(DualCastleView).GetField("_wallModules", hidden)?.GetValue(view) as DualWallModuleSet;
+            if (openings == null || modules == null) { Debug.LogError("[house-roof-demo] no house openings for the brace panel"); return; }
+            var append = openings.GetType().GetMethod("AppendFrame", hidden);
+            float height = (float)openings.GetType().GetField("_height", hidden).GetValue(openings);
+            Vector2 start = grid.Data.Vertices[near] + new Vector2(0f, -2.4f);
+            var parent = new GameObject("Brace panels").transform;
+            parent.SetParent(grid.transform, false);
+            var vertices = new List<Vector3>();
+            var normals = new List<Vector3>();
+            var triangles = new List<int>();
+            // A blank face (posts, rail, braces) and a face with a window (posts beside it), side by side.
+            var faces = new[] { (width: 1.3f, window: 0f, gap: 0f), (width: 1.3f, window: 0.13f, gap: 0.2f) };
+            float x = 0f;
+            foreach (var face in faces)
+            {
+                Vector2 a = start + new Vector2(x, 0f), b = a + new Vector2(face.width, 0f), centre = (a + b) * 0.5f;
+                bool opening = face.window > 0f;
+                append.Invoke(openings, new object[] { modules.Houses, (a, b, 0f, opening ? face.window : 0f, centre, 1 | (opening ? 2 : 0)), vertices, normals, triangles });
+                var panel = CastleVisualStyle.Box(parent, "Plaster panel", new Vector3(centre.x, height * 0.5f, centre.y + 0.07f), new Vector3(face.width, height, 0.12f), CastleVisualStyle.PlasterFor(0), true);
+                x += face.width + face.gap + 0.1f;
+            }
+            var mesh = new Mesh { name = "Brace panel timber", indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
+            mesh.SetVertices(vertices);
+            mesh.SetNormals(normals);
+            mesh.SetTriangles(triangles, 0);
+            var timber = new GameObject("Brace panel timber");
+            timber.transform.SetParent(parent, false);
+            timber.AddComponent<MeshFilter>().sharedMesh = mesh;
+            timber.AddComponent<MeshRenderer>().sharedMaterial = CastleVisualStyle.Wood;
+            _focusOverride = grid.transform.TransformPoint(new Vector3(start.x + 1.0f, height * 0.5f, start.y));
+            Debug.Log("[house-roof-demo] brace panels: " + vertices.Count + " timber vertices");
+        }
+
+        private static void Stage(SiegeDirector director, GridRenderer grid, VertexCastleState state, HashSet<int> painted, List<int> houses,
+            string typeId, string form)
+        {
+            switch (form.StartsWith("ac11-grow-") ? "ac11-grow" : form)
+            {
+                case "ac11-grow":
+                case "ac11-colours-stone":
+                case "style-half":
+                case "style-small":
+                case "style-tall":
+                case "style-long":
                 case "taller-wall":
                 case "lower-wall":
                 case "tall-tower":
@@ -140,7 +254,7 @@ namespace CastleArchitect.Siege
                         break;
                     }
                     var neighbourEdits = new List<VertexEdit>();
-                    int neighbourLevels = form == "lower-wall" ? 2 : form == "taller-wall" ? 5 : 4;
+                    int neighbourLevels = form.StartsWith("ac11-") ? 5 : form == "lower-wall" ? 2 : form == "taller-wall" ? 5 : form == "style-half" ? 3 : form == "style-small" || form == "style-long" ? 4 : form == "style-tall" ? 6 : 4;
                     for (int level = 1; level < neighbourLevels; level++)
                     {
                         neighbourEdits.Add(VertexEdit.Place(new VertexAddress(beside, level), typeId, 0));
@@ -154,6 +268,35 @@ namespace CastleArchitect.Siege
                         Debug.LogError("[house-roof-demo] " + form + " expected " + expectedShape + " but got " + neighbourShape);
                     Debug.Log("[house-roof-demo] " + form + " neighbour=" + beside + " edgeNeighbour=" + next +
                         " levels=" + neighbourLevels + " shape=" + neighbourShape);
+                    break;
+                case "ac11-braces":
+                    BraceDemo(grid, houses[0]);
+                    break;
+                case "ac11-styles":
+                case "ac11-damage":
+                case "ac11-damage-chip":
+                case "ac11-off":
+                    // A wall five blocks high beside the last house of the row, so that house has a stone base and the middle one does not.
+                    FarRingPair(state, painted, houses, out int wallA, out int wallB);
+                    var wallEdits = new List<VertexEdit>();
+                    for (int level = 1; level < 5; level++)
+                    {
+                        wallEdits.Add(VertexEdit.Place(new VertexAddress(wallA, level), typeId, 0));
+                        if (wallB >= 0) wallEdits.Add(VertexEdit.Place(new VertexAddress(wallB, level), typeId, 0));
+                    }
+                    state.ApplyEdits(wallEdits);
+                    Debug.Log("[house-roof-demo] " + form + " wall beside the last house at " + wallA + "," + wallB);
+                    if (form != "ac11-damage" && form != "ac11-damage-chip") break;
+                    // Crack one block on each style and a wall block, break one framed block, then end the wave: Review keeps the marks.
+                    if (!director.StartWave()) { Debug.LogError("[house-roof-demo] could not start the damage wave"); break; }
+                    void Crack(int point, int level) =>
+                        director.Health.Damage(new VertexAddress(point, level), director.Health.MaxHealthOf(new VertexAddress(point, level)) * (form == "ac11-damage-chip" ? 0.5f : 0.8f));
+                    // Both rows of points, so the marks face the camera whichever way the row lies: plaster (A), framed (B), stone and framed (C).
+                    foreach (int row in new[] { 0, 6 }) { Crack(houses[row], 1); Crack(houses[row + 2], 3); Crack(houses[row + 4], 1); Crack(houses[row + 5], 3); Crack(houses[row + 1], 1); }
+                    Crack(wallA, 1); if (wallB >= 0) Crack(wallB, 1);
+                    var framedBroken = new VertexAddress(houses[3], 3);
+                    director.Health.Damage(framedBroken, director.Health.MaxHealthOf(framedBroken));
+                    Debug.Log("[house-roof-demo] damage staged; framed block broken=" + !state.Contains(framedBroken) + " review=" + director.EndWaveForDemo());
                     break;
                 case "upper-damage":
                     // This explicit story-047 fixture hits visible upper walls. The historical damage fixture stays unchanged.
