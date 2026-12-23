@@ -18,6 +18,7 @@
   },
   "damage": {
     "patch_centre": 0.42,
+    "patch_stand_out": 0.025,
     "patch_depth": 0.22,
     "patch_width": 0.16,
     "chip_patch_height": 0.30,

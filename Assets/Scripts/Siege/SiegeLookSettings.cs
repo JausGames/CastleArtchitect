@@ -55,6 +55,8 @@ namespace CastleArchitect.Siege
         {
             /// <summary>Distance of a patch from the cell centre, outward along its face, in shortest edges. The face of every drawn block stands at about half an edge on a regular board (plaster 0.50, stone and wall 0.45 to 0.50, timber 0.52), so 0.42 puts the patch front about 0.53 out and its back about 0.31 in: it just shows, near-flush (story 048 AC-5: at 0.21 the patches sat inside the wall; at 0.5 they stood about 0.11 proud and read as red bars). On the game's irregular board the face lies anywhere from about a third of the shortest edge to over one, so many marks are still hidden: fitting marks to each face is a later story.</summary>
             public float patch_centre;
+            /// <summary>How far the front of a patch stands past the face it marks, in shortest edges (story 050; range 0.02 to 0.03, so it clears timber beams that stand out 0.02). A crack rim front stands at half of it. Read by the face-fit checks; the placement uses it from story 050 slice 2.</summary>
+            public float patch_stand_out;
             /// <summary>Depth of a patch through the face.</summary>
             public float patch_depth;
             /// <summary>Width of a patch along the face.</summary>

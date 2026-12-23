@@ -1,0 +1,196 @@
+# Story 050: Damage marks on the face
+
+> **Epic**: castle-architect
+> **Status**: In Progress
+> **Layer**: Presentation
+> **Type**: Visual/Feel
+> **Estimate**: M
+> **Manifest Version**: N/A (minimal — no control manifest)
+> **Last Updated**: 2026-12-23
+
+## Context
+
+**GDD**: `design/game-brief.md` (siege damage you can read on the castle)
+**Art**: `design/art/art-bible.md` §2.5 (damage keeps its colour in Lose), §3.1 (no feature under 0.05 units), §7 (damage tiers)
+**Builds on**: story 037 (siege on grid points), 043 to 047 (bevelled walls and houses), 048 (house styles: plaster, stone base, timber framing)
+**ADR Governing Implementation**: N/A (minimal — no ADRs)
+**Engine**: Unity 6000.3.10f1 | **Risk**: HIGH (a first attempt inside story 048 failed after seven rounds)
+
+**Goal:** every chip and crack on a wall or house shows on the face of the block it marks, on real irregular boards, as it does on the
+regular test grids.
+
+Today `HealthDamageView.DrawPatch` and `DrawShards` put each patch, rim and shard at `shortest * patch_centre` (0.42 in
+`Assets/Data/Siege/SiegeLookData.json`) from the grid point, along one of four fixed world axes picked from the attack direction. That only
+works where a face sits at about 0.5 shortest edges, square to an axis.
+
+### What the failed attempt measured
+
+Story 048 tried to fix this by tuning and lost it after seven rounds. Only `production/qa/evidence/story-048-house-styles/slice3b-mark-diagnosis.log` remains. Facts:
+
+1. **Faces are not where the fixed distance assumes.** Face distance along a world axis on generated boards, in shortest edges: min
+   0.32–0.38, 10th percentile 0.48, median 0.59–0.60, 90th percentile 0.84–0.87, max 1.55–1.74. At `patch_centre` 0.42 the patch is
+   hidden inside the block on 69–74% of faces; at 0.5 on 43–48%, and those that show stand out as red bars. At 0.21 (before story 048)
+   almost every mark was hidden, on walls too. Regular fixtures put every face at about 0.50, so fixture checks pass and real boards do not.
+2. **Coincident faces.** Cell meshes hold faces at the grid point (distance 0, facing both ways). A "nearest surface" probe trips on them.
+3. **Overhang.** Wall pieces are warped to the quad and reach past the quarter outline (one case: solid to 0.279 while the outline ended at
+   0.085). A ray started at the outline misses the real face.
+4. **Faces off the axes.** Many faces are 30–45° off ±x/±z. An axis-aligned patch about 0.06 wide is then partly buried and partly proud by
+   about ±0.03. The fixed axis is the root cause.
+5. **Far blocks.** Along a ray: solid to about 0.22, air to about 0.40, solid again from 0.44. Placement landed on the next block's face.
+6. **Board edge.** Edge points have no cell outward, but a patch was still drawn there.
+7. **A moving target.** The rule for "a face with air beside it" changed between rounds (angle cones, then exact quarter ownership), and the
+   count of faces tested went from about 800 to 470 to 1,400 per board. Narrowing it hid failures. `Surroundings.Inside` (in
+   `WallSeamValidation.Damage.cs`) can read solid where coincident faces overlap.
+
+### Owner decisions (open)
+
+| Question | Proposal |
+|---|---|
+| Rotated marks | Patches, rims and shards turn with the face, so most are no longer square to the grid axes. **The owner must accept this for the look** before slice 2. The fallback is none: an axis box cannot sit flush on a face 30–45° off the axis (fact 4) |
+| Stand-out | The patch front stands 0.025 shortest edges past the face (setting `patch_stand_out`, range 0.02–0.03), so it clears timber beams that stand out 0.02. The rim front stands at half that |
+| No face found | No mark on that side, counted in the log. Never a guessed position |
+| Story 048 | Its AC-5 ("damage marks can be seen on all three styles") moves to this story, so 048 can close without it. Otherwise 048 waits for this story |
+
+## The rule
+
+These definitions are fixed before any code changes and do not move during the story (fact 7). A change to any of them needs the owner's
+approval and a new count of faces tested.
+
+- **Block:** a wall or house block at a grid point and level, as `HealthDamageView` marks it today.
+- **Face of a block:** where a horizontal ray from inside the block, at the mark's height, first leaves the block's own solid for air. Hits
+  within 0.02 shortest edges of the grid point are ignored (fact 2). The ray starts at the grid point, not at the quarter outline (fact 3),
+  and only the triangles drawn for this block count (fact 5).
+- **Free face:** a face with no castle geometry within 0.10 shortest edges in front of it, along its normal.
+- **Which face:** the attacked face is the free face hit by the ray toward the attacker (the side `GuessedSide` and `FaceOf` pick today).
+  A chip's second patch is the free face hit by the opposite ray. A crack's four patches come from rays at that direction and every 90°
+  after it. Two rays landing within one
+  patch width on the same face give one patch.
+- **Normal:** the face's horizontal normal at the hit, read from the hit triangle, not the ray direction.
+
+## Scope
+
+- **In:** Placement and turn of the Kiln Core patches, crack rims and crack shards on wall and house blocks, at the Chip and Crack tiers,
+  on authored walls and houses (all three house styles) and on the dual-mesh fallback with authored walls off. The face finder, the checks,
+  and one new setting in `SiegeLookData.json`.
+- **Out:**
+  - Towers and gates: they have their own plans (`TowerDamagePlan`, `GatewayPatches`, story 045 and 046) and must not change
+  - The keep: story 049 moves its patches with its new pieces, and may reuse this story's face finder
+  - Breach scars, rubble chunks, aprons and roof holes
+  - Stairs and columns: unchanged, listed in the log
+  - Any rule change: health, damage tiers, which side is attacked, enemy paths and access
+  - New mark shapes, sizes or colours
+
+## Approach
+
+Each slice leaves the game working.
+
+1. **Face finder and oracle, no visual change.** Write the face finder and the oracle, and run the oracle on today's placement. It must
+   fail on real boards, with numbers close to fact 1. That is the first proof that it sees the problem.
+2. **Placement.** `DrawPatch` and `DrawShards` take a face (point, normal) instead of an axis. Each box turns to the normal; its front sits
+   at `patch_stand_out` past the face and the rest is buried behind it. Shards stand on the top of the attacked face, their foot buried in
+   the block. **Look gate:** the owner approves turned marks on plaster, stone, a framed face and a wall, at both tiers.
+3. **Checks and evidence.**
+
+Work to do:
+
+1. **The face finder** is one small class beside `HealthDamageView`, with no `MonoBehaviour`, so the checks can call it on a castle
+   without the siege running. It reads the triangles drawn for one block; if `DualCastleView` merges blocks into one mesh, keep a per-block
+   triangle range rather than probe the merged mesh.
+2. **The oracle does not call the face finder.** It reads only the drawn mark boxes and the castle meshes with marks removed. For each
+   patch it casts a 9 by 9 grid of rays from outside, well in front of the patch front and inward along the patch's own normal:
+   - **Shows:** the ray hits the patch before any castle geometry on at least 90% of samples (at least 75% on framed faces, where beams may
+     cross it).
+   - **Sits on the face:** where the ray passes beside the patch, the castle surface is within 0.01 shortest edges of where the face
+     finder's rule says it is, and the patch front stands past it by `patch_stand_out` ± 0.01. No sample shows the patch floating more than
+     0.06 off the surface.
+   - **Buried back:** a ray from the opposite side never reaches the patch's back before the castle (the back does not come out of a thin wall).
+   - **Rims:** the rim border shows on at least half its samples, and its front is between the face and the patch front.
+   - **Shards:** each shard's foot is inside the block, and no shard pokes through a roof or a neighbour.
+3. **A fixed count.** The checks run on the regular and warped fixtures and on generated boards of seeds 5, 7 and 11. On each board, every
+   wall and house block above ground, at Chip and Crack, attacked from 8 directions 45° apart. The log gives, per board, the marks
+   expected, drawn, skipped for no free face, and skipped at the board edge. The count of marks tested is the same on every run; a change is
+   reported to the owner with its reason, never accepted silently.
+4. **Board edge.** A point with no cell outward gets no mark on that side (fact 6), unless the block's own face is really there and free.
+5. **Planted faults.** Each check is proven once against a fault planted in a copy of the placement, and the log keeps the result:
+   - the old axis placement at 0.42 (must fail on real boards and pass on regular fixtures, as in fact 1)
+   - stand-out 0, and stand-out −0.02
+   - a ray that skips the first exit and lands on the next block (fact 5)
+   - a ray started at the quarter outline (fact 3)
+   - a patch turned 30° off the normal (fact 4)
+   - a patch drawn at a board-edge point with no face
+   - one block type dropped from the selection (the fixed count must catch it)
+6. **Towers and gates unchanged.** Their plans and meshes match the story 048 commit, part for part, on the same samples.
+
+## Acceptance Criteria
+
+- [ ] AC-1 **Rule frozen:** the definitions of "The rule" are written in the code's doc comments as they are here. The log prints the count
+  of marks tested per board, and it is the same on two runs.
+- [ ] AC-2 **Oracle sees the old fault:** on today's placement the oracle's **Shows** check, on attacks **along the axes** only, fails on
+  seeds 5, 7 and 11 and passes on the regular fixture. (Owner decision 2026-12-23: the old placement cannot pass the full oracle even on a
+  regular fixture, because 45° attacks snap to an axis and its front stands about 0.04 past the face, outside `patch_stand_out` ± 0.01.
+  The full oracle, all 8 directions and every check, stays the bar for AC-3.)
+- [ ] AC-3 **Marks show:** with the new placement, every mark tested passes every oracle check, on fixtures and on seeds 5, 7 and 11, for
+  walls and all three house styles, at Chip and Crack. Zero failures.
+- [ ] AC-4 **Turned to the face:** on faces 30–45° off the axes, the patch front is parallel to the face within 3°.
+- [ ] AC-5 **Skipped marks:** every skipped side is listed with its reason. No mark is drawn at a board-edge point without a face.
+- [ ] AC-6 **Live updates:** marks equal those of a full redraw after a hit, a tier change, a restore, load, the cutaway moving and
+  Build returning.
+- [ ] AC-7 **Regression:**
+  - Tower and gate damage match the commit of story 048 (or the last commit before this story), part for part.
+  - With authored walls off, marks on the dual mesh also pass AC-3.
+  - The house validator (`WallSeamValidation.RunHousesOnly`), the full `WallSeamValidation.Run` and `AccessValidation` pass.
+  - Each new check is proven once against its planted fault (Approach, item 5).
+- [ ] AC-8 **Feel:** the owner approves turned marks at the look gate. From the default camera distance, a chip and a crack can be told apart
+  on plaster, stone, framing and wall.
+- [ ] AC-9 **Performance:** measured on this PC before and after (older timings came from a faster machine), on the scene of story 047's
+  AC-12 during a wave. Record the time to draw one mark, the worst frame of the wave, and draw calls. If the worst frame grows by more than
+  1.25 times, or draw calls rise by more than 5, stop and tell the owner.
+- [ ] AC-10 **Evidence:** screenshots from the siege scene, kept in `production/qa/evidence/story-050-damage-marks-on-faces/`:
+  - close-ups at Chip and at Crack on: plaster, a stone base storey, a framed face, and a wall
+  - the same views with the old placement, for comparison
+  - a mark on a face 30–45° off the axes, close up
+  - a damaged castle on a seed 5, 7 or 11 board, near and from far
+  - crack rims during Test, and in Lose
+  - marks with authored walls off
+  - with the logs: the oracle on fixtures and seeds, the planted faults, the house validator, `WallSeamValidation.Run`,
+    `AccessValidation` and the performance figures
+
+## Risks
+
+- **Tuning instead of fixing:** the failed attempt moved numbers and narrowed the test set. If the oracle fails, fix the face finder; do not
+  change a definition or a threshold without the owner.
+- **Turned boxes look wrong:** on a jagged board, marks at many angles may look busy. Show it at the look gate on a real board, not a fixture.
+- **Beams:** on framed faces a beam may cross a patch. The 0.025 stand-out clears 0.02 beams; if a patch still hides, move it along the face
+  between beams before raising the stand-out.
+- **Thin walls:** a 0.22 deep patch may come out of the other side of a thin wall piece. The buried-back check catches it; shorten the depth to
+  what the wall allows rather than move the front.
+- **Cost:** one ray per side per mark when a tier changes. Many marks at once during a heavy wave may cause a spike; AC-9 measures it.
+- **Story 049 collision:** 049 also changes `HealthDamageView` for the keep. Run them one after the other, never side by side.
+
+## Dependencies
+
+- Depends on: 048 (closed and committed first: house styles and the baseline of AC-7). See the open decision on 048's AC-5.
+- Unlocks: story 049 can place keep marks with this face finder; damage pieces in the materials pass.
+
+## Files
+
+- Assets/Scripts/Siege/HealthDamageView.cs (`DrawPatch`, `DrawShards`, `Refresh`)
+- Assets/Scripts/Siege/ (new face finder, beside `TowerDamagePlan.cs`)
+- Assets/Scripts/Siege/SiegeLookSettings.cs, Assets/Data/Siege/SiegeLookData.json (`patch_stand_out`; `patch_centre` kept for the dual mesh
+  fallback only if it is still used)
+- Assets/Scripts/DualGrid/DualCastleView.cs (per-block triangle ranges, only if needed)
+- Assets/Scripts/DualGrid/Editor/WallSeamValidation.Damage.cs and a new part for the oracle and planted faults
+- Assets/Scripts/Siege/HouseRoofDemoStage.cs (stagings for the close-ups)
+- production/qa/evidence/story-050-damage-marks-on-faces/
+
+Launch the game, Unity and Blender only through `tools/run-hidden.ps1` (`CLAUDE.md`, "Never interrupt the user's screen").
+
+## Test Evidence
+
+*Governed by `qa.level`: at `qa.level: minimal` tests are waived, but the screenshots are not.*
+
+**Story Type**: Visual/Feel
+**Required evidence**: oracle and validator logs, planted-fault results, performance figures, retained screenshots and owner sign-off in
+`production/qa/evidence/story-050-damage-marks-on-faces/`
+
+**Status**: [ ] Not yet created

@@ -214,6 +214,8 @@ namespace CastleArchitect.DualGrid
             public MeshFilter Filter;
             public Mesh Mesh;
             public CellInputs Inputs;
+            // Story 050: how many indices (three to a triangle) each quarter of the cell drew, so the triangles of one block can be found again in the sub-meshes.
+            public readonly int[] QuarterTriangles = new int[4];
         }
 
         // Story 044: everything that decides a cell's mesh and materials and can change after Bind. A cell whose inputs are what they
@@ -2215,6 +2217,7 @@ namespace CastleArchitect.DualGrid
                 _cells.Add(address, cell);
             }
             cell.Inputs = inputs;
+            for (int quarter = 0; quarter < 4; quarter++) cell.QuarterTriangles[quarter] = _quarterTriangles[quarter].Count;
             cell.Object.name = address.ToString();
             cell.Mesh.Clear();
             cell.Mesh.SetVertices(_vertices);
@@ -2225,6 +2228,64 @@ namespace CastleArchitect.DualGrid
             cell.Mesh.RecalculateBounds();
             cell.Renderer.sharedMaterials = materials;
             cell.Renderer.enabled = address.Level <= Cutaway.HiddenAbove;
+        }
+
+        /// <summary>
+        /// Story 050: the triangles drawn for one block, as corner triples in this view's space: the quarter of the block in every cell round its
+        /// point on its level (story 050 "The rule": only the triangles drawn for this block count). What is drawn apart from the cells (house
+        /// timber, ledges, flares, tower columns) is not part of a block's triangles. Appends to <paramref name="triangles"/>.
+        /// </summary>
+        internal void CollectBlockTriangles(VertexAddress block, List<Vector3> triangles)
+        {
+            var vertices = new List<Vector3>();
+            var indices = new List<int>();
+            foreach (int quadIndex in _state.Topology.GetVertexQuads(block.VertexIndex))
+            {
+                if (!_cells.TryGetValue(new DualCellAddress(quadIndex, block.Level), out CellObject cell)) continue;
+                int quarter = Array.IndexOf(_grid.Quads[quadIndex], block.VertexIndex);
+                int count = cell.QuarterTriangles[quarter];
+                if (count == 0) continue;
+                // The sub-meshes follow the first appearance of each key among the quarters that drew something, and a bucket holds its quarters in order.
+                int bucket = 0, offset = 0;
+                var seen = new List<int>(4);
+                for (int q = 0; q < 4; q++)
+                {
+                    if (cell.QuarterTriangles[q] == 0) continue;
+                    int key = cell.Inputs.Key(q), at = seen.IndexOf(key);
+                    if (at < 0) { seen.Add(key); at = seen.Count - 1; }
+                    if (q == quarter) bucket = at;
+                    else if (q < quarter && key == cell.Inputs.Key(quarter)) offset += cell.QuarterTriangles[q];
+                }
+                cell.Mesh.GetVertices(vertices);
+                cell.Mesh.GetTriangles(indices, bucket);
+                for (int i = offset; i < offset + count; i++) triangles.Add(vertices[indices[i]]);
+            }
+        }
+
+        /// <summary>
+        /// Story 050: the triangles of the castle's blocks (cells, tower columns, gatehouses and flares; no house timber or other decoration)
+        /// whose meshes reach within <paramref name="reach"/> of <paramref name="near"/>, as corner triples in this view's space. Appends.
+        /// </summary>
+        internal void CollectCastleTriangles(Vector2 near, float reach, List<Vector3> triangles)
+        {
+            var vertices = new List<Vector3>();
+            var indices = new List<int>();
+            void Add(Mesh mesh)
+            {
+                if (mesh == null || mesh.vertexCount == 0) return;
+                Bounds bounds = mesh.bounds;
+                if (Vector2.Distance(new Vector2(bounds.center.x, bounds.center.z), near) > reach + bounds.extents.magnitude) return;
+                mesh.GetVertices(vertices);
+                for (int sub = 0; sub < mesh.subMeshCount; sub++)
+                {
+                    mesh.GetTriangles(indices, sub);
+                    foreach (int index in indices) triangles.Add(vertices[index]);
+                }
+            }
+            foreach (CellObject cell in _cells.Values) Add(cell.Mesh);
+            foreach (GatehouseObject tower in _towers.Values) Add(tower.Mesh);
+            foreach (GatehouseObject gateway in _gatehouses.Values) Add(gateway.Mesh);
+            foreach (GatehouseObject flare in _batters.Values) Add(flare.Mesh);
         }
 
         private void CacheHouseTimber(DualCellAddress address)
