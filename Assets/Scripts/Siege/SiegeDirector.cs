@@ -311,7 +311,7 @@ namespace CastleArchitect.Siege
             _placement.SetHouseLook(_decorGlowMaterial,_look.Decor,()=>Phases.Current==GamePhase.Build?null:DecorView.Decor,Phases.Current==GamePhase.Test);
             gameObject.AddComponent<MoatView>().Begin(this, _grid);
             _placement.SetGateLook(Phases.Current == GamePhase.Build, Phases.Current == GamePhase.Test);
-            _spawner = new WaveSpawner(_waves.Walker, _look.Walker, _walkerMaterial, _grid.transform, _grid.Data,
+            _spawner = new WaveSpawner(_waves.Units, _look.Walker, _walkerMaterial, _grid.transform, _grid.Data,
                 () => _tracker.Current, OnStrike);
             _spawner.EnemyRemoved += (walker, reason) => { if (reason == WalkerRemoval.Killed) _walkersKilled++; };
             RefreshEditingLock();
@@ -376,6 +376,9 @@ namespace CastleArchitect.Siege
             for (int i = 0; i < args.Length - 1; i++)
                 if (args[i] == HouseRoofCheckArgument && roofCheckOut != null)
                     gameObject.AddComponent<HouseRoofCheckStage>().Begin(this, _grid, args[i + 1], roofCheckOut);
+            // "--wave-replay <log path>" (story 071 AC-1): a fixed castle plays the preset waves at a fixed frame time.
+            for (int i = 0; i < args.Length - 1; i++)
+                if (args[i] == WaveReplayStage.Argument) gameObject.AddComponent<WaveReplayStage>().Begin(this, args[i + 1]);
             // "--cutaway <level>" (story 025): start with the view cut at that level, counted from 1 like the HUD.
             for (int i = 0; i < args.Length - 1; i++)
             {

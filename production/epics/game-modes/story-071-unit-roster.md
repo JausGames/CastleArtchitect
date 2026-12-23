@@ -1,12 +1,12 @@
 # Story 071: Unit roster as data
 
 > **Epic**: game-modes
-> **Status**: Ready
+> **Status**: In Progress
 > **Layer**: Core
 > **Type**: Logic
 > **Estimate**: M
 > **Manifest Version**: N/A (minimal — no control manifest)
-> **Last Updated**: 2026-12-23
+> **Last Updated**: 2026-12-24
 
 ## Context
 
@@ -47,9 +47,14 @@ assume a single type.
 
 ## Files
 
-- Assets/Data/Waves/WaveData.json, WaveData.md
-- Assets/Scripts/Siege/WaveSet.cs, WaveSpawner.cs, Walker.cs, HealthModel.cs (armour)
-- Assets/Tests/EditMode/Siege/Editor/
+- Assets/Data/Waves/WaveData.json, WaveData.md — units table, armour_min_damage, wave mixes
+- Assets/Scripts/Siege/WaveSet.cs — UnitStats, UnitRoster, WaveGroup, mix parsing, refusals, old format
+- Assets/Scripts/Siege/WaveSpawner.cs, Walker.cs — per-type stats, armour in TakeDamage
+- Assets/Scripts/Siege/SiegeDirector.cs — roster to the spawner; --wave-replay hook
+- Assets/Scripts/Siege/WaveReplayStage.cs — new, AC-1 replay harness (--wave-replay <log>)
+- Assets/Scripts/DualGrid/Editor/WallSeamValidation.DamageEvents.cs — spawner constructor
+- Assets/Tests/EditMode/Siege/Editor/UnitRosterTests.cs — new, 19 tests
+- production/qa/evidence/story-071-unit-roster/ — replay-before.log, replay-before-2.log, replay-after.log (identical), editmode.xml (138/138), stamp.txt
 
 Launch the game and Unity only through `tools/run-hidden.ps1` (`CLAUDE.md`, "Never interrupt the user's screen").
 
@@ -58,4 +63,4 @@ Launch the game and Unity only through `tools/run-hidden.ps1` (`CLAUDE.md`, "Nev
 **Story Type**: Logic
 **Required evidence**: EditMode tests; a replay log showing the five preset waves unchanged
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created — UnitRosterTests (19), replay logs in production/qa/evidence/story-071-unit-roster/

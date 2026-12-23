@@ -1,20 +1,36 @@
 using System;
+using System.Collections.Generic;
 using CastleArchitect.Building;
 using UnityEngine;
 
 namespace CastleArchitect.Siege
 {
-    /// <summary>Stats of the one walker enemy type, from the wave data file.</summary>
-    public sealed class WalkerStats
+    /// <summary>What a unit type may strike (story 071): <c>strikes</c> in the wave data file.</summary>
+    public enum UnitStrikes
     {
+        /// <summary>Any block, gate or the keep (<c>"any"</c>).</summary>
+        Any,
+        /// <summary>Gates and walls only (<c>"gates_walls"</c>).</summary>
+        GatesWalls
+    }
+
+    /// <summary>Stats of one enemy type (story 071), read from the <c>units</c> table of the wave data file.</summary>
+    public sealed class UnitStats
+    {
+        /// <summary>The type's name, a key of the <c>units</c> table (one of <see cref="UnitRoster.TypeNames"/>).</summary>
+        public string Type { get; }
+
         /// <summary>Walking speed in world units per second.</summary>
         public float Speed { get; }
 
-        /// <summary>Uniform scale of the placeholder walker body.</summary>
+        /// <summary>Half the unit's total height, in world units.</summary>
         public float BodyScale { get; }
 
-        /// <summary>Health points of one walker.</summary>
+        /// <summary>Health points of one unit.</summary>
         public float Health { get; }
+
+        /// <summary>Flat reduction of each hit the unit takes; see <see cref="DamageAfterArmour"/>.</summary>
+        public float Armour { get; }
 
         /// <summary>Damage dealt to the attacked block or keep per strike.</summary>
         public float Damage { get; }
@@ -22,47 +38,148 @@ namespace CastleArchitect.Siege
         /// <summary>Seconds between strikes.</summary>
         public float AttackInterval { get; }
 
-        /// <summary>Distance, in world units from the target cell centre, at which the walker stops and strikes.</summary>
+        /// <summary>Distance, in world units from the target point, at which the unit stops and strikes.</summary>
         public float AttackRange { get; }
 
-        /// <summary>Create walker stats.</summary>
-        public WalkerStats(float speed, float bodyScale, float health, float damage, float attackInterval, float attackRange)
+        /// <summary>What the unit may strike. Stored for stories 072 to 074; every type strikes as a walker today.</summary>
+        public UnitStrikes Strikes { get; }
+
+        /// <summary>Distraction score past which the unit turns aside (story 074); 0 means it never does. Stored only.</summary>
+        public float DistractionThreshold { get; }
+
+        /// <summary>Per-unit variation of <see cref="DistractionThreshold"/>, as a fraction of it (story 074). Stored only.</summary>
+        public float DistractionVariation { get; }
+
+        /// <summary>The least damage a hit does once armour has reduced it (<c>armour_min_damage</c>).</summary>
+        public float MinDamageAfterArmour { get; }
+
+        /// <summary>Create unit stats.</summary>
+        public UnitStats(string type, float speed, float bodyScale, float health, float armour, float damage, float attackInterval,
+            float attackRange, UnitStrikes strikes, float distractionThreshold, float distractionVariation, float minDamageAfterArmour)
         {
+            Type = type;
             Speed = speed;
             BodyScale = bodyScale;
             Health = health;
+            Armour = armour;
             Damage = damage;
             AttackInterval = attackInterval;
             AttackRange = attackRange;
+            Strikes = strikes;
+            DistractionThreshold = distractionThreshold;
+            DistractionVariation = distractionVariation;
+            MinDamageAfterArmour = minDamageAfterArmour;
+        }
+
+        /// <summary>
+        /// The damage a hit of <paramref name="hit"/> does to this unit: reduced by <see cref="Armour"/>, never below
+        /// <see cref="MinDamageAfterArmour"/>, and never more than the hit itself, so a unit without armour takes every hit whole.
+        /// </summary>
+        public float DamageAfterArmour(float hit) => Mathf.Max(hit - Armour, Mathf.Min(hit, MinDamageAfterArmour));
+    }
+
+    /// <summary>Every enemy type the wave data file defines, by name (story 071).</summary>
+    public sealed class UnitRoster
+    {
+        /// <summary>The seven type names, in the order of the <c>units</c> table.</summary>
+        public static readonly string[] TypeNames = { "walker", "runner", "brute", "ram", "climber", "sapper", "archer" };
+
+        private readonly Dictionary<string, UnitStats> _types = new Dictionary<string, UnitStats>();
+
+        /// <summary>Create a roster from the given types.</summary>
+        public UnitRoster(IEnumerable<UnitStats> types)
+        {
+            foreach (UnitStats stats in types) _types[stats.Type] = stats;
+        }
+
+        /// <summary>Whether the roster has stats for <paramref name="type"/>.</summary>
+        public bool Has(string type) => type != null && _types.ContainsKey(type);
+
+        /// <summary>The stats of <paramref name="type"/>; throws when the roster has none.</summary>
+        public UnitStats this[string type] => _types[type];
+
+        /// <summary>Type names the roster holds.</summary>
+        public IEnumerable<string> Types => _types.Keys;
+    }
+
+    /// <summary>One entry of a wave's mix: so many units of one type.</summary>
+    public sealed class WaveGroup
+    {
+        /// <summary>The unit type, a name in the roster.</summary>
+        public string Type { get; }
+
+        /// <summary>Units of that type in the wave.</summary>
+        public int Count { get; }
+
+        /// <summary>Create a wave group.</summary>
+        public WaveGroup(string type, int count)
+        {
+            Type = type;
+            Count = count;
         }
     }
 
-    /// <summary>One wave: how many walkers and how fast they appear.</summary>
+    /// <summary>One wave: a mix of unit types and how fast they appear.</summary>
     public sealed class WaveDefinition
     {
-        /// <summary>Walkers spawned over the course of the wave.</summary>
+        /// <summary>The wave's units by type, spawned in this order.</summary>
+        public IReadOnlyList<WaveGroup> Mix { get; }
+
+        /// <summary>Units spawned over the course of the wave: the sum of the mix.</summary>
         public int EnemyCount { get; }
 
-        /// <summary>Walkers spawned per second; zero or less spawns the whole wave at once.</summary>
+        /// <summary>Units spawned per second; zero or less spawns the whole wave at once.</summary>
         public float SpawnRate { get; }
 
         /// <summary>Create a wave definition.</summary>
-        public WaveDefinition(int enemyCount, float spawnRate)
+        public WaveDefinition(IReadOnlyList<WaveGroup> mix, float spawnRate)
         {
-            EnemyCount = enemyCount;
+            Mix = mix;
             SpawnRate = spawnRate;
+            foreach (WaveGroup group in mix) EnemyCount += group.Count;
+        }
+
+        /// <summary>The type of the unit spawned <paramref name="index"/>-th (from 0): the mix's groups, one after another.</summary>
+        public string TypeAt(int index)
+        {
+            foreach (WaveGroup group in Mix)
+            {
+                if (index < group.Count) return group.Type;
+                index -= group.Count;
+            }
+            throw new ArgumentOutOfRangeException(nameof(index));
         }
     }
 
     /// <summary>
-    /// The wave preset, parsed from <c>Assets/Data/Waves/WaveData.json</c> at runtime
-    /// (schema in <c>WaveData.md</c>).
+    /// The wave preset, parsed from <c>Assets/Data/Waves/WaveData.json</c> at runtime (schema in <c>WaveData.md</c>). A file is
+    /// refused with a <see cref="FormatException"/> that names the key: a missing key, an unknown unit type or <c>strikes</c>
+    /// value. A file in the format before story 071 (a <c>walker</c> block, waves of <c>enemy_count</c>) still loads, as walkers,
+    /// with a log line.
     /// </summary>
     public sealed class WaveSet
     {
-        // Wire format: field names are the snake_case JSON keys, bound by exact name.
-        [Serializable] private sealed class WalkerDto { public float speed; public float body_scale; public float health; public float damage; public float attack_interval; public float attack_range; }
-        [Serializable] private sealed class WaveDto { public int enemy_count; public float spawn_rate; }
+        // Wire format: field names are the snake_case JSON keys, bound by exact name. A key absent from the file keeps its
+        // initial value: NaN, -1 or null mark it missing.
+        [Serializable] private sealed class UnitDto
+        {
+            public float speed = float.NaN; public float body_scale = float.NaN; public float health = float.NaN;
+            public float armour = float.NaN; public float damage = float.NaN; public float attack_interval = float.NaN;
+            public float attack_range = float.NaN; public string strikes;
+            public float distraction_threshold = float.NaN; public float distraction_variation = float.NaN;
+        }
+        [Serializable] private sealed class UnitsDto
+        {
+            public UnitDto walker; public UnitDto runner; public UnitDto brute; public UnitDto ram; public UnitDto climber;
+            public UnitDto sapper; public UnitDto archer;
+        }
+        [Serializable] private sealed class WalkerDto // the format before story 071
+        {
+            public float speed = float.NaN; public float body_scale = float.NaN; public float health = float.NaN;
+            public float damage = float.NaN; public float attack_interval = float.NaN; public float attack_range = float.NaN;
+        }
+        [Serializable] private sealed class GroupDto { public string type; public int count = -1; }
+        [Serializable] private sealed class WaveDto { public GroupDto[] mix; public int enemy_count = -1; public float spawn_rate = float.NaN; }
         [Serializable] private sealed class HealthDto
         {
             public float gate; public float wall; public float tower; public float house; public float keep; public float column;
@@ -70,6 +187,7 @@ namespace CastleArchitect.Siege
         }
         [Serializable] private sealed class FileDto
         {
+            public UnitsDto units; public float armour_min_damage = float.NaN;
             public WalkerDto walker; public HealthDto health; public WaveDto[] waves;
             public float gatehouse_health; public float gatehouse_fire_bonus;
             public int keep_storey_blocks; public int keep_max_storeys; public float keep_health_per_storey;
@@ -78,14 +196,16 @@ namespace CastleArchitect.Siege
             public float drawbridge_health;
         }
 
+        private const string WalkerType = "walker";
+
         /// <summary>
         /// Damage multiplier of a shot from one of the two towers flanking a gatehouse, at a walker attacking it (story 017).
         /// 1 means no bonus; values below 1 are raised to 1.
         /// </summary>
         public float GatehouseFireBonus { get; }
 
-        /// <summary>Stats shared by every walker.</summary>
-        public WalkerStats Walker { get; }
+        /// <summary>Stats of every unit type, by name.</summary>
+        public UnitRoster Units { get; }
 
         /// <summary>Health of every block kind and the keep, and the damage-look thresholds.</summary>
         public HealthSettings Health { get; }
@@ -93,30 +213,142 @@ namespace CastleArchitect.Siege
         /// <summary>Waves in play order; later entries escalate.</summary>
         public WaveDefinition[] Waves { get; }
 
-        private WaveSet(WalkerStats walker, HealthSettings health, WaveDefinition[] waves, float gatehouseFireBonus)
+        /// <summary>True when the file was in the format before story 071, in whole or in part, and was read as walkers.</summary>
+        public bool LoadedOldFormat { get; }
+
+        private WaveSet(UnitRoster units, HealthSettings health, WaveDefinition[] waves, float gatehouseFireBonus, bool oldFormat)
         {
             GatehouseFireBonus = Mathf.Max(1f, gatehouseFireBonus);
-            Walker = walker;
+            Units = units;
             Health = health;
             Waves = waves;
+            LoadedOldFormat = oldFormat;
         }
 
-        /// <summary>Parse the JSON text of a wave data file.</summary>
+        /// <summary>Parse the JSON text of a wave data file; throws <see cref="FormatException"/> with the reason when it is refused.</summary>
         public static WaveSet Parse(string json)
         {
             FileDto file = JsonUtility.FromJson<FileDto>(json);
+            if (file == null) throw new FormatException("WaveData: the text is not a JSON object");
+            bool oldUnits = IsMissing(file.units);
+            UnitRoster units = oldUnits ? ReadOldWalker(file.walker) : ReadUnits(file.units, file.armour_min_damage);
+
+            if (file.waves == null || file.waves.Length == 0) throw new FormatException("WaveData: waves is missing or empty");
+            bool oldWaves = false;
             var waves = new WaveDefinition[file.waves.Length];
             for (int i = 0; i < waves.Length; i++)
-                waves[i] = new WaveDefinition(file.waves[i].enemy_count, file.waves[i].spawn_rate);
+            {
+                WaveDto wave = file.waves[i];
+                string at = $"waves[{i}]";
+                if (float.IsNaN(wave.spawn_rate)) throw new FormatException($"WaveData: {at}.spawn_rate is missing");
+                var mix = new List<WaveGroup>();
+                if (wave.mix != null && wave.mix.Length > 0)
+                {
+                    for (int g = 0; g < wave.mix.Length; g++)
+                    {
+                        GroupDto group = wave.mix[g];
+                        string where = $"{at}.mix[{g}]";
+                        if (string.IsNullOrEmpty(group.type)) throw new FormatException($"WaveData: {where}.type is missing");
+                        if (group.count < 0) throw new FormatException($"WaveData: {where}.count is missing or below 0");
+                        if (Array.IndexOf(UnitRoster.TypeNames, group.type) < 0)
+                            throw new FormatException($"WaveData: {where}.type \"{group.type}\" is not a unit type " +
+                                $"(known: {string.Join(", ", UnitRoster.TypeNames)})");
+                        if (!units.Has(group.type))
+                            throw new FormatException($"WaveData: {where}.type \"{group.type}\" has no stats: an old-format file defines walkers only");
+                        mix.Add(new WaveGroup(group.type, group.count));
+                    }
+                }
+                else if (wave.enemy_count >= 0)
+                {
+                    oldWaves = true;
+                    mix.Add(new WaveGroup(WalkerType, wave.enemy_count));
+                }
+                else throw new FormatException($"WaveData: {at} has neither a mix nor an enemy_count");
+                waves[i] = new WaveDefinition(mix, wave.spawn_rate);
+            }
+            if (oldUnits || oldWaves)
+                Debug.Log("[WaveData] old format (" + (oldUnits ? "a walker block" : "") + (oldUnits && oldWaves ? ", " : "") +
+                    (oldWaves ? "waves of enemy_count" : "") + "): loaded as walkers. Story 071 replaced it with the units table and wave mixes.");
+
             HealthDto health = file.health;
-            return new WaveSet(new WalkerStats(file.walker.speed, file.walker.body_scale, file.walker.health, file.walker.damage,
-                file.walker.attack_interval, file.walker.attack_range),
+            return new WaveSet(units,
                 new HealthSettings(health.gate, health.wall, health.tower, health.house, health.keep, health.column,
                     health.chip_below_fraction, health.crack_below_fraction, file.gatehouse_health,
                     new KeepSettings(file.keep_storey_blocks, file.keep_max_storeys, file.keep_health_per_storey),
                     new BatterSettings(file.batter_height, file.batter_width, file.batter_health_bonus),
                     file.stair_health, file.drawbridge_health), waves,
-                file.gatehouse_fire_bonus);
+                file.gatehouse_fire_bonus, oldUnits || oldWaves);
+        }
+
+        // A units table the file does not have: absent, or present with not one key of any type.
+        private static bool IsMissing(UnitsDto units)
+        {
+            if (units == null) return true;
+            foreach (UnitDto unit in Each(units))
+                if (unit != null && (unit.strikes != null || !float.IsNaN(unit.speed) || !float.IsNaN(unit.body_scale) ||
+                    !float.IsNaN(unit.health) || !float.IsNaN(unit.armour) || !float.IsNaN(unit.damage) ||
+                    !float.IsNaN(unit.attack_interval) || !float.IsNaN(unit.attack_range) ||
+                    !float.IsNaN(unit.distraction_threshold) || !float.IsNaN(unit.distraction_variation))) return false;
+            return true;
+        }
+
+        private static UnitDto[] Each(UnitsDto units) =>
+            new[] { units.walker, units.runner, units.brute, units.ram, units.climber, units.sapper, units.archer };
+
+        private static UnitRoster ReadUnits(UnitsDto table, float minDamage)
+        {
+            Need(minDamage, "armour_min_damage");
+            UnitDto[] dtos = Each(table);
+            var types = new List<UnitStats>();
+            for (int i = 0; i < dtos.Length; i++)
+            {
+                string name = UnitRoster.TypeNames[i], at = "units." + name;
+                UnitDto unit = dtos[i];
+                if (unit == null || IsMissingUnit(unit)) throw new FormatException($"WaveData: {at} is missing");
+                Need(unit.speed, at + ".speed");
+                Need(unit.body_scale, at + ".body_scale");
+                Need(unit.health, at + ".health");
+                Need(unit.armour, at + ".armour");
+                Need(unit.damage, at + ".damage");
+                Need(unit.attack_interval, at + ".attack_interval");
+                Need(unit.attack_range, at + ".attack_range");
+                Need(unit.distraction_threshold, at + ".distraction_threshold");
+                Need(unit.distraction_variation, at + ".distraction_variation");
+                UnitStrikes strikes;
+                if (unit.strikes == null) throw new FormatException($"WaveData: {at}.strikes is missing");
+                else if (unit.strikes == "any") strikes = UnitStrikes.Any;
+                else if (unit.strikes == "gates_walls") strikes = UnitStrikes.GatesWalls;
+                else throw new FormatException($"WaveData: {at}.strikes \"{unit.strikes}\" is not \"any\" or \"gates_walls\"");
+                types.Add(new UnitStats(name, unit.speed, unit.body_scale, unit.health, unit.armour, unit.damage, unit.attack_interval,
+                    unit.attack_range, strikes, unit.distraction_threshold, unit.distraction_variation, minDamage));
+            }
+            return new UnitRoster(types);
+        }
+
+        private static bool IsMissingUnit(UnitDto unit) => unit.strikes == null && float.IsNaN(unit.speed) &&
+            float.IsNaN(unit.body_scale) && float.IsNaN(unit.health) && float.IsNaN(unit.armour) && float.IsNaN(unit.damage) &&
+            float.IsNaN(unit.attack_interval) && float.IsNaN(unit.attack_range) && float.IsNaN(unit.distraction_threshold) &&
+            float.IsNaN(unit.distraction_variation);
+
+        // The format before story 071: one walker block, no armour (so no floor either), never distracted, strikes anything.
+        private static UnitRoster ReadOldWalker(WalkerDto walker)
+        {
+            if (walker == null || (float.IsNaN(walker.speed) && float.IsNaN(walker.body_scale) && float.IsNaN(walker.health) &&
+                float.IsNaN(walker.damage) && float.IsNaN(walker.attack_interval) && float.IsNaN(walker.attack_range)))
+                throw new FormatException("WaveData: units is missing, and there is no old-format walker block");
+            Need(walker.speed, "walker.speed");
+            Need(walker.body_scale, "walker.body_scale");
+            Need(walker.health, "walker.health");
+            Need(walker.damage, "walker.damage");
+            Need(walker.attack_interval, "walker.attack_interval");
+            Need(walker.attack_range, "walker.attack_range");
+            return new UnitRoster(new[] { new UnitStats(WalkerType, walker.speed, walker.body_scale, walker.health, 0f, walker.damage,
+                walker.attack_interval, walker.attack_range, UnitStrikes.Any, 0f, 0f, 0f) });
+        }
+
+        private static void Need(float value, string key)
+        {
+            if (float.IsNaN(value)) throw new FormatException($"WaveData: {key} is missing");
         }
     }
 }

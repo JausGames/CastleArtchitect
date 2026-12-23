@@ -6,10 +6,13 @@ using UnityEngine;
 
 namespace CastleArchitect.Siege
 {
-    /// <summary>Spawns one wave of walkers at the map edge at the wave's spawn rate and tracks the survivors.</summary>
+    /// <summary>
+    /// Spawns one wave at the map edge at the wave's spawn rate, each unit with the stats of its type (story 071), and tracks the
+    /// survivors. A mixed wave spawns its groups one after another, in the order of its mix.
+    /// </summary>
     public sealed class WaveSpawner
     {
-        private readonly WalkerStats _stats;
+        private readonly UnitRoster _units;
         private readonly Material _material;
         private readonly Transform _parent;
         private readonly GridData _grid;
@@ -36,16 +39,17 @@ namespace CastleArchitect.Siege
         public bool IsWaveOver => _wave != null && !_aborted && Unspawned <= 0 && _alive.Count == 0;
 
         /// <summary>
-        /// Create a spawner. <paramref name="currentPath"/> is asked for the live path at each spawn;
+        /// Create a spawner that takes each unit's stats from <paramref name="units"/> by its type. <paramref name="currentPath"/> is asked
+        /// for the live path at each spawn;
         /// <paramref name="strike"/> receives (grid point index, damage, direction from the point toward the walker) each time a
         /// walker hits what blocks its way.
         /// </summary>
-        public WaveSpawner(WalkerStats stats, SiegeLookSettings.WalkerLook look, Material material, Transform parent,
+        public WaveSpawner(UnitRoster units, SiegeLookSettings.WalkerLook look, Material material, Transform parent,
             GridData grid, Func<EnemyPath> currentPath, Action<int, float, Vector2> strike)
         {
             _strike = strike;
             _look = look;
-            _stats = stats;
+            _units = units;
             _material = material;
             _parent = parent;
             _grid = grid;
@@ -119,7 +123,7 @@ namespace CastleArchitect.Siege
                 _spawned++; // nowhere to walk: the enemy is skipped so the wave cannot wait on it forever
                 return;
             }
-            Walker walker = Walker.Create(_stats, _look, _material, _parent, _grid, path, _strike);
+            Walker walker = Walker.Create(_units[_wave.TypeAt(_spawned)], _look, _material, _parent, _grid, path, _strike);
             walker.Removed += OnRemoved;
             _alive.Add(walker);
             _spawned++;

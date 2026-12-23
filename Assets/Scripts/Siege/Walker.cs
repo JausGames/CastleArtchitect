@@ -16,14 +16,14 @@ namespace CastleArchitect.Siege
     }
 
     /// <summary>
-    /// The one enemy type. Walks the current <see cref="EnemyPath"/> grid point by grid point, at each point's ground height. When the next cell
+    /// An enemy unit of any type (story 071), with the stats of its type; every type behaves as the walker so far. Walks the current <see cref="EnemyPath"/> grid point by grid point, at each point's ground height. When the next cell
     /// must be broken, or is the keep, it stops at attack range and strikes it at the data-defined rate (Story 006).
     /// Its look is a <see cref="WalkerVisual"/> (story 010). A killed walker leaves the count at once but tips over and
     /// stays down until <see cref="Dismiss"/>; a despawned one is destroyed.
     /// </summary>
     public sealed class Walker : MonoBehaviour
     {
-        private WalkerStats _stats;
+        private UnitStats _stats;
         private GridData _grid;
         private IReadOnlyList<PathStep> _steps;
         private int _target;
@@ -38,6 +38,9 @@ namespace CastleArchitect.Siege
         /// <summary>Raised once when the walker leaves the field, before it is destroyed or tips over.</summary>
         public event Action<Walker, WalkerRemoval> Removed;
 
+        /// <summary>The stats of this unit's type, its name included (story 071).</summary>
+        public UnitStats Stats => _stats;
+
         /// <summary>False once the walker was killed or despawned; a fallen walker is not alive.</summary>
         public bool IsAlive => !_removed;
 
@@ -51,10 +54,10 @@ namespace CastleArchitect.Siege
         /// Create a walker standing on the first cell of <paramref name="path"/> (a border vertex).
         /// <paramref name="strike"/> receives (vertex index, damage, direction from the struck cell toward the walker, in grid XZ).
         /// </summary>
-        public static Walker Create(WalkerStats stats, SiegeLookSettings.WalkerLook look, Material material, Transform parent,
+        public static Walker Create(UnitStats stats, SiegeLookSettings.WalkerLook look, Material material, Transform parent,
             GridData grid, EnemyPath path, Action<int, float, Vector2> strike)
         {
-            var root = new GameObject("Walker");
+            var root = new GameObject("Walker (" + stats.Type + ")");
             root.transform.SetParent(parent, false);
             var walker = root.AddComponent<Walker>();
             walker._stats = stats;
@@ -103,11 +106,14 @@ namespace CastleArchitect.Siege
         /// <summary>Remove the walker as killed. <see cref="TakeDamage"/> calls this when health reaches zero.</summary>
         public void Kill() => Remove(WalkerRemoval.Killed);
 
-        /// <summary>Take tower damage (Story 007); the walker is killed when its health reaches zero. Ignored once removed.</summary>
+        /// <summary>
+        /// Take tower damage (Story 007), less the type's armour (story 071, <see cref="UnitStats.DamageAfterArmour"/>); the walker is
+        /// killed when its health reaches zero. Ignored once removed.
+        /// </summary>
         public void TakeDamage(float amount)
         {
             if (_removed) return;
-            _health -= amount;
+            _health -= _stats.DamageAfterArmour(amount);
             if (_health <= 0f) Kill();
             else _visual.Hit();
         }
