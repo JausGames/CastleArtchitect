@@ -14,7 +14,7 @@ and an endless roguelike **Siege** with credits, repairs, rewards and seven enem
 | # | Story | Type | Status | Depends on |
 |---|-------|------|--------|------------|
 | 070 | Mode setting and run seed | Logic | Ready | — |
-| 071 | Unit roster as data | Logic | Ready | — |
+| 071 | Unit roster as data | Logic | Complete | — |
 | 072 | Units I: runner, brute, ram, sapper | Integration | Ready | 071 |
 | 073 | Units II: climber and archer | Integration | Ready | 072 |
 | 074 | Distraction score: an organic siege | Integration | Ready | 072 |

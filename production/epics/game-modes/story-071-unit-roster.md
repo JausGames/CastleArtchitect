@@ -1,7 +1,7 @@
 # Story 071: Unit roster as data
 
 > **Epic**: game-modes
-> **Status**: In Progress
+> **Status**: Complete
 > **Layer**: Core
 > **Type**: Logic
 > **Estimate**: M
@@ -64,3 +64,16 @@ Launch the game and Unity only through `tools/run-hidden.ps1` (`CLAUDE.md`, "Nev
 **Required evidence**: EditMode tests; a replay log showing the five preset waves unchanged
 
 **Status**: [x] Created — UnitRosterTests (19), replay logs in production/qa/evidence/story-071-unit-roster/
+
+## Completion Notes
+**Completed**: 2026-12-24
+**Criteria**: 5/5 passing (none deferred)
+**Deviations**: None. Armour is applied in `Walker.TakeDamage` through `UnitStats`, not in `HealthModel.cs` as `## Files` first listed.
+**Test Evidence**: `Assets/Tests/EditMode/Siege/Editor/UnitRosterTests.cs` (19 tests, 138/138 pass in `editmode.xml`); `replay-before.log`, `replay-before-2.log` and `replay-after.log` are identical.
+**Reviewed by**: self, no independent review
+
+## Calls beyond the design
+- Groups of a mix spawn in list order, every unit of one entry before the next (`WaveSet.cs`, `WaveDefinition.TypeAt`) · kept 2026-12-24
+- Armour: a hit is `max(hit - armour, min(hit, armour_min_damage))`, with `armour_min_damage` 1 in `WaveData.json` (`UnitStats.DamageAfterArmour`) · kept 2026-12-24
+- `distraction_variation` is a fraction of the threshold, either way (`WaveData.md`) · kept 2026-12-24
+- Old-format files and mixed wave forms load as walkers with a log line; an unknown type name is refused in wave mixes only (`WaveSet.cs`) · kept 2026-12-24
