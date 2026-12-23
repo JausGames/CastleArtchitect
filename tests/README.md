@@ -11,7 +11,7 @@ Unity compiles only `Assets/` and `Packages/`, so the tests live there, not here
 
 ```
 Assets/Tests/EditMode/[System]/Editor/   # Edit Mode tests: Building, Pathfinding, Siege
-tests/                                   # this README (and smoke/ if a smoke list is added)
+tests/smoke/critical-paths.md            # the /smoke-check list
 production/qa/evidence/                  # screenshots and manual sign-off records
 ```
 
@@ -52,6 +52,22 @@ which builds every scene enabled in Build Settings.
 
 Class `[System]Tests` in `[System]Tests.cs`, method `[Scenario]_[Expected]`.
 Example: `HouseRoofTests.cs` → `Chimneys_ReachBelowTheSurface()`.
+
+## Determinism ("same seed, same result")
+
+CI runs the suite on Linux (`unityci/editor:ubuntu-6000.3.10f1`); local runs are on Windows. A seeded test must give
+the same result on both, in any order, at any time of day:
+
+- **Own the random state.** Give each run its own seeded generator, passed in (`new System.Random(seed)` or the
+  game's own PRNG). Never `UnityEngine.Random`: its state is global, so one test's draws change the next test's.
+- **No clock.** No `DateTime.Now`, `Time.time` or `Stopwatch` in a result. Pass a time in, as `CastleSaveFile.WriteCastleJson`
+  takes `savedUtc`.
+- **Compare what is exact.** Golden logs (waves 1–30 for a fixed seed) hold integers, ids and counts, or floats rounded
+  to a fixed precision, written with `CultureInfo.InvariantCulture`. Last-bit float differences between Windows and Linux
+  are possible in `Math` functions.
+- **No order.** Each test builds its own state in `[SetUp]` and leaves no statics behind. Iterate sorted collections,
+  never a `HashSet` or `Dictionary` order, when the order reaches a result.
+- **Same seed twice.** A determinism test runs the same seed twice in one test and compares, besides any golden values.
 
 ## CI
 
