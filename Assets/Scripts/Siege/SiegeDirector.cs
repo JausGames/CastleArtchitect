@@ -2,6 +2,7 @@ using System;
 using CastleArchitect.Building;
 using CastleArchitect.DualGrid;
 using CastleArchitect.Grid;
+using CastleArchitect.Mode;
 using CastleArchitect.Pathfinding;
 using CastleArchitect.View;
 using System.Collections.Generic;
@@ -76,6 +77,7 @@ namespace CastleArchitect.Siege
         private int _walkersKilled;
         private int _waveIndex;
         private bool _ready;
+        private RunSettings _run;
 
         /// <summary>The one phase state machine. Other systems subscribe to <see cref="PhaseMachine.PhaseChanged"/>.</summary>
         public PhaseMachine Phases => _phases ?? (_phases = new PhaseMachine());
@@ -173,6 +175,23 @@ namespace CastleArchitect.Siege
         /// <summary>Raised when the last wave of the preset was cleared. Story 006 can turn this into the win.</summary>
         public event Action AllWavesCleared;
 
+        /// <summary>
+        /// Story 070: the mode and board seed of this run, read from the launch arguments in Awake (null outside Play
+        /// mode). The HUD shows <see cref="RunSettings.Seed"/>; systems that differ by mode read <see cref="RunSettings.Mode"/>.
+        /// </summary>
+        public RunSettings Run => _run;
+
+        /// <summary>
+        /// Start this run with <paramref name="run"/>: log it and build the board from its seed. Awake calls it with the
+        /// launch arguments; call it again before anything reads the grid (any Start) to start differently.
+        /// </summary>
+        public void ApplyRun(RunSettings run)
+        {
+            _run = run ?? throw new ArgumentNullException(nameof(run));
+            Debug.Log(run.Describe());
+            if (_grid != null) _grid.ApplyRunSeed(run.Seed);
+        }
+
         /// <summary>Bind scene references when authoring a preview through Unity Editor APIs.</summary>
         public void Configure(BlockPlacementController placement, GridRenderer grid, TextAsset waveData,
             Material walkerMaterial, TextAsset lookData, Material decorMaterial, Material decorGlowMaterial)
@@ -263,7 +282,13 @@ namespace CastleArchitect.Siege
             if (_ready && Phases.Current == GamePhase.Test) EndWave(WaveOutcome.KeepDestroyed);
         }
 
-        private void Awake() => Phases.PhaseChanged += OnPhaseChanged;
+        private void Awake()
+        {
+            Phases.PhaseChanged += OnPhaseChanged;
+            if (Application.isPlaying)
+                ApplyRun(RunSettings.Parse(Environment.GetCommandLineArgs(), _grid != null ? _grid.Seed : 0,
+                    RunSettings.NewRandomSeed, Debug.LogWarning));
+        }
 
         private void RefreshEditingLock()
         {
@@ -295,6 +320,9 @@ namespace CastleArchitect.Siege
 
         private void Initialise()
         {
+            if (_run != null)
+                Debug.Log("Run board: seed " + _grid.Seed + ", " + _grid.Data.Quads.Count + " quads, checksum " +
+                    _grid.Data.ComputeChecksum().ToString("x16"));
             _waves = WaveSet.Parse(_waveData.text);
             _look = SiegeLookSettings.Parse(_lookData.text);
             _tracker = new EnemyPathTracker(_placement.VertexState, _pathSettings);

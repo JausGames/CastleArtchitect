@@ -1,12 +1,12 @@
 # Story 070: Mode setting and run seed
 
 > **Epic**: game-modes
-> **Status**: Ready
+> **Status**: In Progress
 > **Layer**: Foundation
 > **Type**: Logic
 > **Estimate**: S
 > **Manifest Version**: N/A (minimal — no control manifest)
-> **Last Updated**: 2026-12-23
+> **Last Updated**: 2026-12-24
 
 ## Context
 
@@ -40,9 +40,12 @@ in `design/ux/` and comes later, so until then launch arguments choose it.
 
 ## Files
 
-- Assets/Scripts/ (new run settings and launch argument parser, beside `View/LightingLaunchOptions.cs`)
-- Assets/Scripts/Siege/SiegeDirector.cs, Assets/Scripts/Grid/GridGenerator.cs (seed source)
-- Assets/Tests/EditMode/Mode/Editor/ (parser tests)
+- Assets/Scripts/Mode/GameMode.cs (new: GameMode, SeedSource)
+- Assets/Scripts/Mode/RunSettings.cs (new: run settings and launch argument parser)
+- Assets/Scripts/Siege/SiegeDirector.cs (reads RunSettings in Awake, logs the run and board, exposes Run)
+- Assets/Scripts/Grid/GridRenderer.cs (Seed, ApplyRunSeed)
+- Assets/Tests/EditMode/Mode/Editor/RunSettingsTests.cs (21 test cases)
+- production/qa/evidence/story-070-mode-setting/ (seven launch logs and screenshots, stamp.txt)
 
 Launch the game and Unity only through `tools/run-hidden.ps1` (`CLAUDE.md`, "Never interrupt the user's screen").
 

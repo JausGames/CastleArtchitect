@@ -157,6 +157,20 @@ namespace CastleArchitect.Grid
             if (isActiveAndEnabled) Rebuild();
         }
 
+        /// <summary>The board seed the grid is generated from (the scene's, until <see cref="ApplyRunSeed"/>).</summary>
+        public int Seed => _settings.Seed;
+
+        /// <summary>
+        /// Story 070: generate the board from the run's seed instead of the scene's. Call it before anything reads
+        /// <see cref="Data"/> (the run's composition root does, in Awake); a grid already built is rebuilt.
+        /// </summary>
+        public void ApplyRunSeed(int seed)
+        {
+            if (_settings.Seed == seed) return;
+            _settings.Seed = seed;
+            if (_data != null) Rebuild();
+        }
+
         private void OnEnable() => Rebuild();
 
         private void OnDisable() => ClearGenerated();
