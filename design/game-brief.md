@@ -83,7 +83,7 @@ Stories 070–087 in `production/epics/game-modes/`. Decided by the owner questi
 39. Rewards: pick 1 of 3 after each wave, reroll for credits; most last the run, some a few waves (story 083)
 40. Wave generator: units introduced gradually, a boss every 5 waves, the next wave shown during Build (story 084)
 41. Challenges every 5 waves for bonus credits (story 085)
-42. One autosave per run, written at each Build (story 086)
+42. One autosave per run, written right after each wave ends, so quitting can never replay a bad wave (story 086)
 43. Siege balance pass (story 087)
 
 ## Out of scope — not building this

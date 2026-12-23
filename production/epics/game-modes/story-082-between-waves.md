@@ -40,12 +40,12 @@
 
 ## Dependencies
 
-- Depends on: 080. Unlocks: 083, 085, 086.
+- Depends on: 080, UX story 065 (HUD split). Unlocks: 083, 085, 086.
 
 ## Files
 
 - Assets/Scripts/Siege/SiegeDirector.cs, HealthModel.cs, HealthDamageView.cs (clear marks on repair; coordinate with the art lane)
-- Assets/Scripts/Building/ (repair and rubble actions), Assets/Scripts/UI/PhaseHud.cs, EndScreens.cs
+- Assets/Scripts/Building/ (repair and rubble actions), Assets/Scripts/UI/: its section of the HUD from UX story 065 (which splits `PhaseHud.cs` per screen), EndScreens.cs
 
 Launch the game and Unity only through `tools/run-hidden.ps1` (`CLAUDE.md`, "Never interrupt the user's screen").
 

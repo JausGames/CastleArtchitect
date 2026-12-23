@@ -31,12 +31,12 @@
 
 ## Dependencies
 
-- Depends on: 082, 084. Unlocks: 087.
+- Depends on: 082, 084, UX story 065 (HUD split). Unlocks: 087.
 
 ## Files
 
-- Assets/Scripts/Siege/ (new challenge model), SiegeDirector.cs, Assets/Scripts/UI/PhaseHud.cs
-- Assets/Data/ (challenge settings in the economy data file), Assets/Tests/EditMode/Siege/
+- Assets/Scripts/Siege/ (new challenge model), SiegeDirector.cs, Assets/Scripts/UI/: its section of the HUD from UX story 065 (which splits `PhaseHud.cs` per screen)
+- Assets/Data/ (challenge settings in the economy data file), Assets/Tests/EditMode/Siege/Editor/
 
 Launch the game and Unity only through `tools/run-hidden.ps1` (`CLAUDE.md`, "Never interrupt the user's screen").
 

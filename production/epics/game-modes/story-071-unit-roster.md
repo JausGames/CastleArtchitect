@@ -12,6 +12,7 @@
 
 **Brief**: `design/game-brief.md` item 32; decisions log in `EPIC.md` ("Units")
 **Builds on**: story 005 (waves), 007 (walker health), 010 (walker look)
+**Balance**: starting values in `production/qa/balance-2026-12-23.md` (the balance review, written once the owner approves it)
 **Engine**: Unity 6000.3.10f1 | **Risk**: MEDIUM (touches every wave)
 
 **Goal:** every enemy is one of seven named types read from data, and a wave is a mix of types, without changing how the game plays.
@@ -48,7 +49,7 @@ assume a single type.
 
 - Assets/Data/Waves/WaveData.json, WaveData.md
 - Assets/Scripts/Siege/WaveSet.cs, WaveSpawner.cs, Walker.cs, HealthModel.cs (armour)
-- Assets/Tests/EditMode/Siege/
+- Assets/Tests/EditMode/Siege/Editor/
 
 Launch the game and Unity only through `tools/run-hidden.ps1` (`CLAUDE.md`, "Never interrupt the user's screen").
 

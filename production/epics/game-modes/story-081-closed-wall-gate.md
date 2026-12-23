@@ -36,13 +36,13 @@ shown as `CutOffByWater` shows its own.
 
 ## Dependencies
 
-- Depends on: nothing. Unlocks: nothing.
+- Depends on: UX story 065 (HUD split) for where the refusal shows; the rule itself depends on nothing. Unlocks: nothing.
 
 ## Files
 
-- Assets/Scripts/Building/ (new rule beside `MoatRule.cs`), Assets/Scripts/Siege/SiegeDirector.cs, Assets/Scripts/UI/PhaseHud.cs
+- Assets/Scripts/Building/ (new rule beside `MoatRule.cs`), Assets/Scripts/Siege/SiegeDirector.cs, Assets/Scripts/UI/: its section of the HUD from UX story 065 (which splits `PhaseHud.cs` per screen)
 - Assets/Data/Building/PlacementReasons.json and .md
-- Assets/Tests/EditMode/Building/
+- Assets/Tests/EditMode/Building/Editor/
 
 Launch the game and Unity only through `tools/run-hidden.ps1` (`CLAUDE.md`, "Never interrupt the user's screen").
 

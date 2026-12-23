@@ -21,19 +21,19 @@ and an endless roguelike **Siege** with credits, repairs, rewards and seven enem
 | 075 | Wave formations and attack sides | Integration | Ready | 071 |
 | 076 | Models for the new units | Visual/Feel | Ready | 071 (names) |
 | 077 | House fire look | Visual/Feel | Ready | castle-architect 050 |
-| 078 | Sandbox attack | Integration | Ready | 070, 071, 075, UX widgets story |
+| 078 | Sandbox attack | Integration | Ready | 070, 071, 075, UX 058, UX 065 |
 | 079 | Sandbox extras: rewards and scenarios | Integration | Ready | 078, 083 |
-| 080 | Credits and block cost | Logic | Ready | 070 |
-| 081 | A closed wall needs a gate | Logic | Ready | — |
-| 082 | Between waves: repair, rubble, endless run | Integration | Ready | 080 |
-| 083 | Rewards: pick 1 of 3 | Logic | Ready | 080, 072, 073 |
-| 084 | Wave generator, bosses and next-wave preview | Logic | Ready | 071, 075 |
-| 085 | Challenges every 5 waves | Integration | Ready | 082, 084 |
+| 080 | Credits and block cost | Logic | Ready | 070, UX 058, UX 065 |
+| 081 | A closed wall needs a gate | Logic | Ready | UX 065 (where the refusal shows) |
+| 082 | Between waves: repair, rubble, endless run | Integration | Ready | 080, UX 065 |
+| 083 | Rewards: pick 1 of 3 | Logic | Ready | 080, 072, 073, UX 058, UX 065 |
+| 084 | Wave generator, bosses and next-wave preview | Logic | Ready | 071, 075, UX 065 |
+| 085 | Challenges every 5 waves | Integration | Ready | 082, 084, UX 065 |
 | 086 | Run autosave | Integration | Ready | 080, 082, 083 |
 | 087 | Siege balance pass | Config/Data | Ready | 072–086 |
 
 Story 076 replaces the "modelled walkers" story (051) proposed for castle-architect on 2026-12-23; 051 was never written.
-Screens (mode select, per-mode HUD, reward picker, Sandbox attack panel, credits) are specified in `design/ux/` and numbered 058–069.
+Screens are specified in `design/ux/front-end-screens.md` and built by UX stories 058–066: 058 widgets (first), 059 settings store, 060 front-end state and pause, 061 title screen, 062 settings screen, 063 controls overlay, 064 first-run hints, 065 HUD split per screen and mode, 066 unit legend.
 
 ## Parallel lanes (2026-12-23)
 
@@ -91,7 +91,7 @@ Asked one question at a time. Where the owner did not answer, the default used i
   few waves. The full list is in story 083.
 - Waves never end. Unit types are introduced gradually, a boss wave comes every 5 waves, and the next wave's mix shows during Build.
 - The run ends when the keep falls. Score = waves survived.
-- A new random board each run; the player can type a seed. One autosave per run, overwritten at each Build.
+- A new random board each run; the player can type a seed. One autosave per run, written right after each wave ends (and after the reward pick and at each wave start), so quitting can never replay a bad wave.
 
 ## Later upgrades
 

@@ -11,8 +11,9 @@
 ## Context
 
 **Brief**: `design/game-brief.md` item 39; decisions log in `EPIC.md` ("Siege")
-**UX**: the reward picker in `design/ux/` (UX stories 058–069)
+**UX**: the reward picker in `design/ux/` (UX stories 058–066)
 **Builds on**: story 080 (credits), 082 (between waves), 072 and 073 (unit types), 007 and 018 (tower fire, flanking), 017, 019, 023
+**Balance**: starting values in `production/qa/balance-2026-12-23.md` (the balance review, written once the owner approves it)
 **Engine**: Unity 6000.3.10f1 | **Risk**: MEDIUM
 
 **Goal:** after each wave the player picks 1 of 3 rewards, and each pick changes how the next castle is built and defended.
@@ -48,14 +49,14 @@ Every value is a setting in a rewards data file.
 
 ## Dependencies
 
-- Depends on: 080, 082 (when offers appear), 072 and 073 (unit-specific rewards). Unlocks: 079, 086, 087.
+- Depends on: 080, 082 (when offers appear), UX stories 058 (widgets) and 065 (HUD split), 072 and 073 (unit-specific rewards). Unlocks: 079, 086, 087.
 
 ## Files
 
 - Assets/Scripts/Siege/ (new reward model and effects), TowerFireController.cs, TowerFireSettings.cs, HealthModel.cs
 - Assets/Scripts/Building/ (cost modifiers via story 080's rule)
 - Assets/Data/ (new rewards data file and its .md)
-- Assets/Scripts/UI/ (picker per the UX spec), Assets/Tests/EditMode/Siege/
+- Assets/Scripts/UI/: the reward picker, its section of the HUD from UX story 065 (which splits `PhaseHud.cs` per screen), Assets/Tests/EditMode/Siege/Editor/
 
 Launch the game and Unity only through `tools/run-hidden.ps1` (`CLAUDE.md`, "Never interrupt the user's screen").
 

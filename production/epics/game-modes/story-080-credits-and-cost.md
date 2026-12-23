@@ -12,6 +12,7 @@
 
 **Brief**: `design/game-brief.md` item 36; decisions log in `EPIC.md` ("Siege")
 **Builds on**: story 070 (mode), 016 (refusal reasons), 033 (classification), 017 (gatehouses), 029 (moat), 040 (columns), 038 (tools)
+**Balance**: starting values in `production/qa/balance-2026-12-23.md` (the balance review, written once the owner approves it)
 **Engine**: Unity 6000.3.10f1 | **Risk**: HIGH (every edit, tool and undo now moves credits)
 
 **Goal:** in Siege, building costs credits, the price is known before the click, and nothing can be gained by undoing or removing.
@@ -50,14 +51,14 @@
 
 ## Dependencies
 
-- Depends on: 070. Unlocks: 082, 083, 086.
+- Depends on: 070, UX stories 058 (widgets) and 065 (HUD split). Unlocks: 082, 083, 086.
 
 ## Files
 
 - Assets/Scripts/Building/ (new cost rule and credit ledger), BlockPlacementController.cs, BuildTools.cs, PlacementReasons.cs, VertexEdit.cs
 - Assets/Data/ (new economy data file and its .md), Assets/Data/Building/PlacementReasons.json
-- Assets/Scripts/UI/PhaseHud.cs
-- Assets/Tests/EditMode/Building/
+- Assets/Scripts/UI/: its section of the HUD from UX story 065 (which splits `PhaseHud.cs` per screen)
+- Assets/Tests/EditMode/Building/Editor/
 
 Launch the game and Unity only through `tools/run-hidden.ps1` (`CLAUDE.md`, "Never interrupt the user's screen").
 

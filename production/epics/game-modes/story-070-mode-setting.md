@@ -23,7 +23,7 @@ in `design/ux/` and comes later, so until then launch arguments choose it.
 - **In:** a `GameMode` value (`Siege`, `Sandbox`) and a run settings object (mode, seed, whether the seed was typed); launch arguments
   `--mode siege|sandbox` and `--seed <n>`; a random seed when none is given; the systems that differ by mode read the run settings,
   never the arguments.
-- **Out:** the menu screen and mode select (UX stories 058–069); any behaviour of either mode (stories 078 and 080 onward).
+- **Out:** the menu screen and mode select (UX stories 058–066); any behaviour of either mode (stories 078 and 080 onward).
 
 ## Acceptance Criteria
 
@@ -42,7 +42,7 @@ in `design/ux/` and comes later, so until then launch arguments choose it.
 
 - Assets/Scripts/ (new run settings and launch argument parser, beside `View/LightingLaunchOptions.cs`)
 - Assets/Scripts/Siege/SiegeDirector.cs, Assets/Scripts/Grid/GridGenerator.cs (seed source)
-- Assets/Tests/EditMode/ (parser tests)
+- Assets/Tests/EditMode/Mode/Editor/ (parser tests)
 
 Launch the game and Unity only through `tools/run-hidden.ps1` (`CLAUDE.md`, "Never interrupt the user's screen").
 

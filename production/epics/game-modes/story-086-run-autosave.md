@@ -18,7 +18,7 @@
 
 ## The rule
 
-- One autosave slot per run, overwritten automatically at the start of each Build phase.
+- One autosave slot per run, overwritten automatically right after each wave ends (before Review and the reward pick), again after the reward is picked, and at the start of each wave. Quitting after a bad wave can therefore never bring that wave back (owner, 2026-12-23).
 - It holds: the board seed, castle, damage and rubble, credits, refund state per block (faced a wave or not), active rewards and their
   remaining waves, the wave number, the generator's and the rewards' random state, and the best score.
 - The title screen (UX spec) offers Continue when a save exists. A run that ends deletes its save.
@@ -26,8 +26,8 @@
 
 ## Acceptance Criteria
 
-- [ ] AC-1 Quit during Build and Continue: the run is identical (credits, rewards, damage, next wave preview, next reward offer).
-- [ ] AC-2 Quit during a wave and Continue: the run resumes at the Build before that wave, with the same wave coming.
+- [ ] AC-1 Quit during Review (before or after picking the reward) or during Build, and Continue: the run is exactly where it was, with the wave just played counted and its damage kept (credits, rewards, damage, next wave preview, the same reward offer if not yet picked). The wave is never played again.
+- [ ] AC-2 Quit during a wave and Continue: the wave restarts from its start, with the castle, credits and wave as they were when it began (open: the owner may decide to count a wave quit midway as played; until then it restarts).
 - [ ] AC-3 A run lost deletes its save; the best score remains.
 - [ ] AC-4 A save from an older run format is refused with a reason, never half-loaded.
 - [ ] AC-5 Round-trip unit tests for every field.
@@ -39,7 +39,7 @@
 ## Files
 
 - Assets/Scripts/Building/CastleSaveFile.cs (or a new run save beside it), Assets/Scripts/Siege/SiegeDirector.cs
-- Assets/Tests/EditMode/Building/
+- Assets/Tests/EditMode/Building/Editor/
 
 Launch the game and Unity only through `tools/run-hidden.ps1` (`CLAUDE.md`, "Never interrupt the user's screen").
 

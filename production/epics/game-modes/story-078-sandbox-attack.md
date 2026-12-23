@@ -11,7 +11,7 @@
 ## Context
 
 **Brief**: `design/game-brief.md` item 30 and the core loop; decisions log in `EPIC.md` ("Sandbox")
-**UX**: the Sandbox attack panel in `design/ux/` (UX stories 058–069)
+**UX**: the Sandbox attack panel in `design/ux/` (UX stories 058–066)
 **Builds on**: story 070 (mode), 071 (unit types), 075 (sides), 005 and 037 (siege)
 **Engine**: Unity 6000.3.10f1 | **Risk**: MEDIUM
 
@@ -42,12 +42,12 @@
 
 ## Dependencies
 
-- Depends on: 070, 071, 075, and the UX widgets story (counters). Unlocks: 079.
+- Depends on: 070, 071, 075, UX stories 058 (widgets) and 065 (HUD split). Unlocks: 079.
 
 ## Files
 
 - Assets/Scripts/Siege/SiegeDirector.cs, WaveSpawner.cs
-- Assets/Scripts/UI/PhaseHud.cs, EndScreens.cs (or new Sandbox panel per the UX spec)
+- Assets/Scripts/UI/: the Sandbox section of the HUD from UX story 065 (which splits `PhaseHud.cs` per screen), EndScreens.cs
 
 Launch the game and Unity only through `tools/run-hidden.ps1` (`CLAUDE.md`, "Never interrupt the user's screen").
 

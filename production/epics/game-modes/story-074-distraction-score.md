@@ -12,6 +12,7 @@
 
 **Brief**: `design/game-brief.md` item 33; decisions log in `EPIC.md` ("Units", organic siege)
 **Builds on**: stories 072 and 073 (types and what each may strike), 036 (pathfinding)
+**Balance**: starting values in `production/qa/balance-2026-12-23.md` (the balance review, written once the owner approves it)
 **Engine**: Unity 6000.3.10f1 | **Risk**: HIGH (new AI; must stay readable, fair and deterministic)
 
 **Goal:** the siege looks organic. Units do not march in a line to the keep; they raid buildings along the way, small groups split off,
@@ -62,7 +63,7 @@ Today every unit follows the cheapest path to the keep and strikes only what blo
 - Assets/Scripts/Siege/ (new distraction model, no `MonoBehaviour`, beside `Walker.cs`), Walker.cs, WaveSpawner.cs
 - Assets/Scripts/Pathfinding/EnemyPathfinder.cs (path to any target)
 - Assets/Data/Waves/WaveData.json, WaveData.md
-- Assets/Tests/EditMode/Siege/ (score, fade, threshold, determinism)
+- Assets/Tests/EditMode/Siege/Editor/ (score, fade, threshold, determinism)
 
 Launch the game and Unity only through `tools/run-hidden.ps1` (`CLAUDE.md`, "Never interrupt the user's screen").
 

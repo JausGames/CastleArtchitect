@@ -11,7 +11,7 @@
 ## Context
 
 **Brief**: `design/game-brief.md` item 40; decisions log in `EPIC.md` ("Siege")
-**Balance**: the endless formula in the balance review (`production/qa/balance-2026-12-23.md`, section 3b, once written)
+**Balance**: the endless formula, unit introduction waves and boss mix in `production/qa/balance-2026-12-23.md` (the balance review, written once the owner approves it)
 **Builds on**: story 071 (unit mixes), 075 (formations)
 **Engine**: Unity 6000.3.10f1 | **Risk**: MEDIUM
 
@@ -44,13 +44,13 @@ For wave `N` and `k = N - preset_waves` when `N` is past the preset:
 
 ## Dependencies
 
-- Depends on: 071, 075. Unlocks: 085, 087.
+- Depends on: 071, 075, UX story 065 (HUD split). Unlocks: 085, 087.
 
 ## Files
 
 - Assets/Scripts/Siege/WaveSet.cs (or a new generator beside it), WaveSpawner.cs, SiegeDirector.cs
 - Assets/Data/Waves/WaveData.json, WaveData.md
-- Assets/Scripts/UI/PhaseHud.cs (preview per the UX spec), Assets/Tests/EditMode/Siege/
+- Assets/Scripts/UI/: the next-wave preview, its section of the HUD from UX story 065 (which splits `PhaseHud.cs` per screen), Assets/Tests/EditMode/Siege/Editor/
 
 Launch the game and Unity only through `tools/run-hidden.ps1` (`CLAUDE.md`, "Never interrupt the user's screen").
 
