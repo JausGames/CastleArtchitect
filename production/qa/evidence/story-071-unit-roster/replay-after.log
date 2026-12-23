@@ -1,0 +1,74 @@
+castle: 41 blocks, keep health 375.00, frame time 0.02
+wave 1:
+  frame 330: Killed
+  frame 418: Killed
+  frame 455: Killed
+  frame 543: Killed
+wave 1 end: cleared after 544 frames, kills 4, blocks lost 0, breaches [], keep health 375.00, blocks left 41
+wave 2:
+  frame 330: Killed
+  frame 406: Killed
+  frame 458: Killed
+  frame 510: Killed
+  frame 588: Killed
+  frame 627: destroyed 168/0
+  frame 641: Killed
+  frame 663: Killed
+wave 2 end: cleared after 664 frames, kills 7, blocks lost 1, breaches [Wall], keep health 375.00, blocks left 40
+wave 3:
+  frame 329: Killed
+  frame 417: Killed
+  frame 591: destroyed 905/0
+  frame 655: destroyed 905/0
+  frame 676: Killed
+  frame 716: Killed
+  frame 739: Killed
+  frame 765: Killed
+  frame 778: Killed
+  frame 798: Killed
+  frame 817: Killed
+  frame 830: Killed
+  frame 850: Killed
+wave 3 end: cleared after 851 frames, kills 11, blocks lost 3, breaches [Wall,Gate], keep health 340.00, blocks left 37
+wave 4:
+  frame 352: Killed
+  frame 403: Killed
+  frame 457: Killed
+  frame 488: Killed
+  frame 520: Killed
+  frame 558: Killed
+  frame 584: Killed
+  frame 613: Killed
+  frame 645: Killed
+  frame 676: Killed
+  frame 714: Killed
+  frame 740: Killed
+  frame 770: Killed
+  frame 801: Killed
+  frame 832: Killed
+  frame 869: Killed
+wave 4 end: cleared after 870 frames, kills 16, blocks lost 0, breaches [], keep health 340.00, blocks left 37
+wave 5:
+  frame 352: Killed
+  frame 420: Killed
+  frame 454: Killed
+  frame 495: Killed
+  frame 528: Killed
+  frame 554: Killed
+  frame 580: Killed
+  frame 606: Killed
+  frame 632: Killed
+  frame 658: Killed
+  frame 684: Killed
+  frame 710: Killed
+  frame 736: Killed
+  frame 762: Killed
+  frame 788: Killed
+  frame 814: Killed
+  frame 840: Killed
+  frame 866: Killed
+  frame 892: Killed
+  frame 918: Killed
+  frame 944: Killed
+  frame 970: Killed
+wave 5 end: cleared after 971 frames, kills 22, blocks lost 0, breaches [], keep health 245.00, blocks left 37
