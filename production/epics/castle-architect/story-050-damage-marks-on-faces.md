@@ -128,7 +128,16 @@ Work to do:
 - [ ] AC-2 **Oracle sees the old fault:** on today's placement the oracle's **Shows** check, on attacks **along the axes** only, fails on
   seeds 5, 7 and 11 and passes on the regular fixture. (Owner decision 2026-12-23: the old placement cannot pass the full oracle even on a
   regular fixture, because 45° attacks snap to an axis and its front stands about 0.04 past the face, outside `patch_stand_out` ± 0.01.
-  The full oracle, all 8 directions and every check, stays the bar for AC-3.)
+  The full oracle, all 8 directions and every check, stays the bar for AC-3.) **Met 2026-12-23 (owner):** seeds 5, 7 and 11 fail on 84–88%
+  of axis patches; five regular fixtures pass; the 146 failures on the other eight are listed per block with their cause in
+  `production/qa/evidence/story-050-damage-marks-on-faces/` (window and door frames over the patch, battered bases, one face 45° off the
+  axes, and stairs 0.18 in front, before the ray start moved).
+- **Oracle ray start (owner decision 2026-12-23):** the oracle's rays start at the free-face clearance, 0.10 shortest edges in front of the
+  face (they started 0.30 in front of the patch front). Geometry farther out than a free face guarantees, such as stairs 0.18 away, is left
+  to the camera angle. Window and door frames 0.00–0.05 in front still hide a patch: slice 2 moves such marks along the face.
+  **Rerun 2026-12-24:** seeds 5, 7 and 11 fail 83.8%, 85.7% and 83.6% of axis patches; regular fixtures 132 of 2,274 (was 146): 90 under
+  frames, 12 under batters, 6 at style-tower point 81, and 24 at point 37 where the stairs at 48 reach inside the 0.10 clearance at the
+  patch. The finder calls that face free because it tests the clearance with one ray from the face centre: slice 2 tests it over the patch.
 - [ ] AC-3 **Marks show:** with the new placement, every mark tested passes every oracle check, on fixtures and on seeds 5, 7 and 11, for
   walls and all three house styles, at Chip and Crack. Zero failures.
 - [ ] AC-4 **Turned to the face:** on faces 30–45° off the axes, the patch front is parallel to the face within 3°.
@@ -174,14 +183,21 @@ Work to do:
 
 ## Files
 
-- Assets/Scripts/Siege/HealthDamageView.cs (`DrawPatch`, `DrawShards`, `Refresh`)
-- Assets/Scripts/Siege/ (new face finder, beside `TowerDamagePlan.cs`)
-- Assets/Scripts/Siege/SiegeLookSettings.cs, Assets/Data/Siege/SiegeLookData.json (`patch_stand_out`; `patch_centre` kept for the dual mesh
-  fallback only if it is still used)
-- Assets/Scripts/DualGrid/DualCastleView.cs (per-block triangle ranges, only if needed)
-- Assets/Scripts/DualGrid/Editor/WallSeamValidation.Damage.cs and a new part for the oracle and planted faults
-- Assets/Scripts/Siege/HouseRoofDemoStage.cs (stagings for the close-ups)
-- production/qa/evidence/story-050-damage-marks-on-faces/
+Written so far (slice 1):
+
+- `Assets/Scripts/Siege/BlockFaceFinder.cs`
+- `Assets/Scripts/DualGrid/Editor/WallSeamValidation.DamageFace.cs`
+- `Assets/Scripts/DualGrid/DualCastleView.cs`
+- `Assets/Scripts/Siege/SiegeLookSettings.cs`
+- `Assets/Data/Siege/SiegeLookData.json`
+- `Assets/Data/Siege/SiegeLookData.md`
+
+Still to change (slices 2 and 3):
+
+- `Assets/Scripts/Siege/HealthDamageView.cs` (`DrawPatch`, `DrawShards`, `Refresh`)
+- `Assets/Scripts/DualGrid/Editor/WallSeamValidation.Damage.cs` (planted faults)
+- `Assets/Scripts/Siege/HouseRoofDemoStage.cs` (stagings for the close-ups)
+- `production/qa/evidence/story-050-damage-marks-on-faces/`
 
 Launch the game, Unity and Blender only through `tools/run-hidden.ps1` (`CLAUDE.md`, "Never interrupt the user's screen").
 

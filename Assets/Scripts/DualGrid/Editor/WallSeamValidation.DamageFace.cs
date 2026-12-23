@@ -24,7 +24,7 @@ namespace CastleArchitect.DualGrid.Editor
     /// </para>
     /// <para>
     /// Interpretations the story leaves open, fixed here and listed in the slice report: rays start <see cref="FaceRayStart"/> shortest edges in front of
-    /// the patch front; "beside the patch" is the part of a grid spanning <see cref="FaceBesideSpan"/> times the patch outline that lies outside the outline;
+    /// the face, the free-face clearance (owner decision 2026-12-23; it was 0.30 in front of the patch front); "beside the patch" is the part of a grid spanning <see cref="FaceBesideSpan"/> times the patch outline that lies outside the outline;
     /// every distance the story gives in shortest edges is measured in shortest edges of the block's point; a patch fails a check when any of its samples
     /// fails it (Shows excepted, which is a share).
     /// </para>
@@ -32,7 +32,7 @@ namespace CastleArchitect.DualGrid.Editor
     public static partial class WallSeamValidation
     {
         private const int FaceGrid = 9;
-        private const float FaceRayStart = 0.30f, FaceBesideSpan = 1.5f;
+        private const float FaceRayStart = 0.10f, FaceBesideSpan = 1.5f; // ray start: the free-face clearance of the rule, measured from the face
         private const float FaceShows = 0.90f, FaceShowsFramed = 0.75f, FaceRimShows = 0.5f;
         private const float FaceSurfaceTolerance = 0.01f, FaceStandTolerance = 0.01f, FaceFloating = 0.06f;
         private const float FaceNearPoint = 0.02f, FaceChip = 0.45f, FaceCrack = 0.8f;
@@ -104,6 +104,28 @@ namespace CastleArchitect.DualGrid.Editor
                     }
                 }
                 hits.Sort((a, b) => a.T.CompareTo(b.T));
+            }
+
+            /// <summary>The mesh of the nearest hit of a ray, or null; the same walk as <see cref="Hits"/>, keeping the triangle.</summary>
+            public string NearestSource(Vector3 origin, Vector3 direction, float maxT, out float best)
+            {
+                _stamp++;
+                best = float.PositiveInfinity;
+                int bestId = -1;
+                float step = Bin * 0.25f;
+                int steps = Mathf.CeilToInt(maxT / step);
+                for (int s = 0; s <= steps; s++)
+                {
+                    Vector3 p = origin + direction * Mathf.Min(maxT, s * step);
+                    if (!_bins.TryGetValue(Key(Mathf.FloorToInt(p.x / Bin), Mathf.FloorToInt(p.z / Bin)), out List<int> list)) continue;
+                    foreach (int id in list)
+                    {
+                        if (_seen[id] == _stamp) continue;
+                        _seen[id] = _stamp;
+                        if (Triangle(_tris[id * 3], _tris[id * 3 + 1], _tris[id * 3 + 2], origin, direction, maxT, out float t, out _) && t < best) { best = t; bestId = id; }
+                    }
+                }
+                return bestId < 0 ? null : _source[bestId];
             }
 
             public bool Nearest(Vector3 origin, Vector3 direction, float maxT, List<(float T, Vector3 Normal)> scratch, out float t, out Vector3 normal)
@@ -235,10 +257,18 @@ namespace CastleArchitect.DualGrid.Editor
 
         private static void AddTriangles(FaceIndex index, DualCastleView view, DualWallModuleSet set)
         {
-            foreach (KeyValuePair<string, Mesh> cell in CellMeshes(view)) index.Add(cell.Value);
+            foreach (KeyValuePair<string, Mesh> cell in CellMeshes(view)) index.Add(cell.Value, "cell " + cell.Key);
             foreach (string table in new[] { "_towers", "_batters", "_gatehouses", "_accessObjects" })
-                foreach ((int _, GameObject _, Mesh mesh) in PointObjects(view, table)) index.Add(mesh);
-            foreach (Mesh mesh in HouseSideMeshes(view)) index.Add(mesh);
+                foreach ((int point, GameObject _, Mesh mesh) in PointObjects(view, table)) index.Add(mesh, table.TrimStart('_') + " at " + point);
+            foreach (Mesh mesh in HouseSideMeshes(view)) index.Add(mesh, "house " + mesh.name);
+        }
+
+        // How far in front of a box's front its rays start: at the free-face clearance, FaceRayStart shortest edges from the face the oracle's own ray
+        // found (owner decision 2026-12-23), so geometry farther out than a free face guarantees is left to the camera angle. No face: from the front.
+        private static float RayStart(FacePatch box, bool haveFace, Vector3 faceHit, float shortest)
+        {
+            float stand = haveFace ? Vector3.Dot(box.Front - faceHit, box.Normal) : 0f;
+            return Mathf.Max(0.005f * shortest, FaceRayStart * shortest - stand);
         }
 
         // Tests of one patch (a "Kiln Core patch" box) against the castle; counts into `counts` under the style of the block.
@@ -246,11 +276,11 @@ namespace CastleArchitect.DualGrid.Editor
             List<(float T, Vector3 Normal)> scratch, FaceCounts counts)
         {
             List<Vector3> box = BoxTriangles(patch.Part);
-            float start = FaceRayStart * shortest, length = start + patch.Depth + 0.05f;
             Vector3 back = patch.Centre - patch.Normal * (patch.Depth * 0.5f);
             counts.Add("patches");
             counts.Add("patches " + style);
             bool haveFace = OracleFace(castle, new Vector3(point3.x, patch.Centre.y, point3.z), patch.Normal, shortest, scratch, out Vector3 faceHit, out Vector3 faceNormal);
+            float start = RayStart(patch, haveFace, faceHit, shortest), length = start + patch.Depth + 0.05f;
 
             // Shows, and floating.
             int shown = 0, floating = 0;
@@ -316,14 +346,38 @@ namespace CastleArchitect.DualGrid.Editor
                     comesOut = !castle.Inside(on, scratch);
                 }
             if (comesOut) { counts.Add("FAIL back comes out"); counts.Add("FAIL back " + style); }
-            return showsFailed ? "shows " + Mathf.RoundToInt(share * 100f) + "%, front stands " + (haveFace ? stand.ToString("F3") : "n/a") + " past the face, face distance " + (haveFace ? (Vector3.Distance(faceHit, new Vector3(point3.x, patch.Centre.y, point3.z)) / shortest).ToString("F2") : "n/a") + " shortest edges, oracle face normal (" + faceNormal.x.ToString("F2") + "," + faceNormal.z.ToString("F2") + ")" : null;
+            return showsFailed ? HiddenBy(patch, box, start, length, shortest, castle, scratch) + ", shows " + Mathf.RoundToInt(share * 100f) + "%, front stands " + (haveFace ? stand.ToString("F3") : "n/a") + " past the face, face distance " + (haveFace ? (Vector3.Distance(faceHit, new Vector3(point3.x, patch.Centre.y, point3.z)) / shortest).ToString("F2") : "n/a") + " shortest edges, oracle face normal (" + faceNormal.x.ToString("F2") + "," + faceNormal.z.ToString("F2") + ")" : null;
+        }
+
+        // Diagnosis of a patch that fails Shows, sample by sample: the ray start lies inside a solid (named by the mesh an upward ray leaves
+        // through), or a mesh is hit before the patch (named, with how far in front of the patch front it stands, in shortest edges).
+        private static string HiddenBy(FacePatch patch, List<Vector3> box, float start, float length, float shortest, FaceIndex castle,
+            List<(float T, Vector3 Normal)> scratch)
+        {
+            var reasons = new SortedDictionary<string, int>(StringComparer.Ordinal);
+            void Count(string reason) { reasons.TryGetValue(reason, out int n); reasons[reason] = n + 1; }
+            for (int i = 0; i < FaceGrid; i++)
+                for (int j = 0; j < FaceGrid; j++)
+                {
+                    (float u, float v) = FaceSample(i, j, 1f);
+                    Vector3 origin = patch.Front + patch.Tangent * (u * patch.Width) + Vector3.up * (v * patch.Height) + patch.Normal * start;
+                    float tPatch = FirstHit(box, origin, -patch.Normal, length);
+                    string blocker = castle.NearestSource(origin, -patch.Normal, length, out float tCastle);
+                    if (castle.Inside(origin, scratch))
+                        Count("start inside " + (castle.NearestSource(origin, Vector3.up, 3f, out _) ?? "?"));
+                    else if (tCastle <= tPatch)
+                        Count("blocked by " + blocker + " " + (Mathf.Round((start - tCastle) / shortest / 0.05f) * 0.05f).ToString("F2") + " in front");
+                    else Count("shows");
+                }
+            return "hidden by [" + string.Join("; ", reasons.Select(pair => pair.Value + " " + pair.Key)) + "]";
         }
 
         private static void TestRim(FacePatch rim, FacePatch patch, Vector3 point3, float shortest, FaceIndex castle, string style,
             List<(float T, Vector3 Normal)> scratch, FaceCounts counts)
         {
             List<Vector3> box = BoxTriangles(rim.Part);
-            float start = FaceRayStart * shortest, length = start + rim.Depth + 0.05f;
+            bool haveFace = OracleFace(castle, new Vector3(point3.x, rim.Centre.y, point3.z), rim.Normal, shortest, scratch, out Vector3 faceHit, out Vector3 faceNormal);
+            float start = RayStart(rim, haveFace, faceHit, shortest), length = start + rim.Depth + 0.05f;
             counts.Add("rims");
             int border = 0, shown = 0;
             for (int i = 0; i < FaceGrid; i++)
@@ -339,7 +393,6 @@ namespace CastleArchitect.DualGrid.Editor
                     if (tRim < tCastle && !castle.Inside(origin, scratch)) shown++;
                 }
             if (border == 0 || shown < FaceRimShows * border) { counts.Add("FAIL rim shows"); counts.Add("FAIL rim shows " + style); }
-            bool haveFace = OracleFace(castle, new Vector3(point3.x, rim.Centre.y, point3.z), rim.Normal, shortest, scratch, out Vector3 faceHit, out Vector3 faceNormal);
             float rimStand = haveFace ? Vector3.Dot(rim.Front - faceHit, faceNormal) : float.NaN, patchStand = haveFace ? Vector3.Dot(patch.Front - faceHit, faceNormal) : float.NaN;
             if (!haveFace || rimStand < 0f || rimStand > patchStand) { counts.Add("FAIL rim front not between face and patch front"); counts.Add("FAIL rim front " + style); }
         }

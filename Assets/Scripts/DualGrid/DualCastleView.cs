@@ -2263,7 +2263,7 @@ namespace CastleArchitect.DualGrid
         }
 
         /// <summary>
-        /// Story 050: the triangles of the castle's blocks (cells, tower columns, gatehouses and flares; no house timber or other decoration)
+        /// Story 050: the triangles of the castle's blocks (cells, tower columns, gatehouses, flares, stairs and ramps; no house timber or other decoration)
         /// whose meshes reach within <paramref name="reach"/> of <paramref name="near"/>, as corner triples in this view's space. Appends.
         /// </summary>
         internal void CollectCastleTriangles(Vector2 near, float reach, List<Vector3> triangles)
@@ -2286,6 +2286,7 @@ namespace CastleArchitect.DualGrid
             foreach (GatehouseObject tower in _towers.Values) Add(tower.Mesh);
             foreach (GatehouseObject gateway in _gatehouses.Values) Add(gateway.Mesh);
             foreach (GatehouseObject flare in _batters.Values) Add(flare.Mesh);
+            foreach (GatehouseObject access in _accessObjects.Values) Add(access.Mesh);
         }
 
         private void CacheHouseTimber(DualCellAddress address)
