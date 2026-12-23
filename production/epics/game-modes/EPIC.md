@@ -13,7 +13,7 @@ and an endless roguelike **Siege** with credits, repairs, rewards and seven enem
 
 | # | Story | Type | Status | Depends on |
 |---|-------|------|--------|------------|
-| 070 | Mode setting and run seed | Logic | Ready | — |
+| 070 | Mode setting and run seed | Logic | Complete | — |
 | 071 | Unit roster as data | Logic | Ready | — |
 | 072 | Units I: runner, brute, ram, sapper | Integration | Ready | 071 |
 | 073 | Units II: climber and archer | Integration | Ready | 072 |
