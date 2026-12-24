@@ -211,15 +211,38 @@ namespace CastleArchitect.Building
             return false;
         }
 
-        // A scratch copy of the castle with one more block; null when the placement is refused. It holds its events back for
-        // good, so no doors or stairs are derived for it: a hover pays for them only when it asks AccessRule.
+        // A scratch copy of the castle with one more block; null when the placement is refused.
         private VertexCastleState CopyWith(VertexAddress vertex, string typeId, int colorIndex)
+        {
+            VertexCastleState copy = CreateScratchCopy();
+            return copy.TryPlace(vertex, typeId, colorIndex) ? copy : null;
+        }
+
+        /// <summary>
+        /// A scratch copy of the castle's blocks, keep and water, with its columns derived again, to try edits on without
+        /// touching this castle, its events or its undo history (story 080 prices an edit on one). The copy holds its events
+        /// back for good, so no doors or stairs are derived for it: a caller pays for them only when it asks
+        /// <see cref="AccessRule"/>. It has no siege freeze and no undo history of its own.
+        /// </summary>
+        public VertexCastleState CreateScratchCopy()
         {
             var copy = new VertexCastleState(_grid, _topology, _settings, _keepTypeId, _keepVertex.VertexIndex);
             copy._deferEvents = true;
             copy._borderDistances = _borderDistances;
+            copy.Batter = Batter;
             copy.Restore(Capture());
-            return copy.TryPlace(vertex, typeId, colorIndex) ? copy : null;
+            return copy;
+        }
+
+        /// <summary>
+        /// Derive the doors, stairs and drawbridges now, as a change of a live castle does (a scratch copy from
+        /// <see cref="CreateScratchCopy"/> holds them back). Raises no event. Story 080 calls it before it prices a copy, since a
+        /// stair point is neither a gate nor open ground.
+        /// </summary>
+        public void DeriveAccess()
+        {
+            RefreshAccess(new HashSet<DualCellAddress>(), new HashSet<int>());
+            RefreshBridges(new HashSet<DualCellAddress>(), new HashSet<int>());
         }
 
         /// <summary>

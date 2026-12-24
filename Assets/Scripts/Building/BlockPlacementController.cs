@@ -73,6 +73,15 @@ namespace CastleArchitect.Building
         private ClayUi _ui;
         private string _strokeFeedback;
         private float _feedbackUntil;
+        // Story 080 (Siege): every player edit is priced and paid through the ledger; null in Sandbox (no credits, no prices).
+        private CreditLedger _ledger;
+        private PlacementReasons _reasons;
+        private int _castleVersion; // bumped on every castle change, so a cached price is never stale
+        private string _quoteKey;
+        private EditQuote _quote;
+        private string _hoverPrice; // the hovered click's price, refund or refusal (Siege), or null
+        private bool _hoverUnaffordable;
+        private bool _refusedForCredits; // the last priced edit was refused for credits (its note is already up)
 
         /// <summary>The vertex castle being edited; null until the scene starts.</summary>
         public VertexCastleState VertexState => _vertexState;
@@ -201,6 +210,26 @@ namespace CastleArchitect.Building
             if (castleView != null) _castleView = castleView;
         }
 
+        /// <summary>
+        /// Capture hook (story 080 evidence): a fixed pointer position in screen pixels for hidden runs, where no mouse moves.
+        /// Hover and the hover note follow it instead of the mouse. Null: the real mouse.
+        /// </summary>
+        internal Vector2? PinnedPointer { get; set; }
+
+        /// <summary>The Siege credits every edit is paid from (story 080); null in Sandbox.</summary>
+        public CreditLedger Ledger => _ledger;
+
+        /// <summary>
+        /// Story 080: price every placement, removal, tool use, dig, fill, undo and redo through <paramref name="ledger"/>, show
+        /// the price by the cursor and refuse what the player cannot pay for. Null (Sandbox) turns credits and prices off.
+        /// </summary>
+        public void SetLedger(CreditLedger ledger)
+        {
+            _ledger = ledger;
+            _quoteKey = null;
+            _hoverPrice = null;
+        }
+
         /// <summary>Whether the Moat tool (key 3, story 029) is selected in place of a block type.</summary>
         public bool MoatSelected => _moat;
 
@@ -222,8 +251,9 @@ namespace CastleArchitect.Building
             _castleView.Bind(grid, _vertexState, _palette, _settings.BlockHeight, _gridRenderer.transform);
             if (_placementReasons == null)
                 Debug.LogWarning("Block placement has no PlacementReasons.json: refusals show their value names.");
-            _hoverPreview = new PlacementHoverPreview(_gridRenderer.transform, grid, _vertexState,
-                _placementReasons != null ? PlacementReasons.Parse(_placementReasons.text) : null);
+            _reasons = _placementReasons != null ? PlacementReasons.Parse(_placementReasons.text) : null;
+            _hoverPreview = new PlacementHoverPreview(_gridRenderer.transform, grid, _vertexState, _reasons);
+            _vertexState.StateChanged += OnCastleChanged;
             if (_buildTools == null)
                 Debug.LogWarning("Block placement has no BuildTools.json: the painting tools use their default tuning.");
             _toolSettings = BuildToolSettings.Parse(_buildTools != null ? _buildTools.text : null);
@@ -233,12 +263,15 @@ namespace CastleArchitect.Building
 
         private void OnDestroy()
         {
+            if (_vertexState != null) _vertexState.StateChanged -= OnCastleChanged;
             EndActiveStroke();
             _hoverPreview?.Dispose();
             _ui?.Dispose();
         }
 
         private void OnDisable() => EndActiveStroke();
+
+        private void OnCastleChanged() => _castleVersion++;
 
         private void OnApplicationFocus(bool focused)
         {
@@ -256,16 +289,12 @@ namespace CastleArchitect.Building
             {
                 if (control && keyboard.zKey.wasPressedThisFrame)
                 {
-                    EndActiveStroke();
-                    CancelDrag();
-                    _vertexState.Undo();
+                    UndoOrRedo(true);
                     return;
                 }
                 if (control && keyboard.yKey.wasPressedThisFrame)
                 {
-                    EndActiveStroke();
-                    CancelDrag();
-                    _vertexState.Redo();
+                    UndoOrRedo(false);
                     return;
                 }
                 if (keyboard.digit1Key.wasPressedThisFrame) SelectType(0);
@@ -299,7 +328,7 @@ namespace CastleArchitect.Building
                 return;
             }
 
-            Vector2 screenPosition = mouse.position.ReadValue();
+            Vector2 screenPosition = PinnedPointer ?? mouse.position.ReadValue();
             bool overHud = HelpPanel.Contains(new Vector2(screenPosition.x, Screen.height - screenPosition.y)) ||
                 (_additionalHudHitTest != null && _additionalHudHitTest(screenPosition));
             bool startedStroke = false;
@@ -328,11 +357,13 @@ namespace CastleArchitect.Building
                 return;
             }
             _toolNote = null;
+            _hoverPrice = null;
             HoverSolidVertex = -1;
             if (_pasting)
             {
                 _hoverPreview.Hide();
-                _toolNote = "Paste " + _clipboard.Entries.Count + " blocks  •  click to place, Esc cancels";
+                _toolNote = "Paste " + _clipboard.Entries.Count + " blocks  •  click to place, Esc cancels" +
+                    PastePriceNote(screenPosition);
             }
             else if (mouse.middleButton.isPressed || mouse.leftButton.isPressed || mouse.rightButton.isPressed || overHud ||
                 !TryPick(screenPosition, out Pick hovered) || !(hovered.HasSolid || hovered.HasEmpty))
@@ -341,6 +372,7 @@ namespace CastleArchitect.Building
             {
                 HoverSolidVertex = hovered.HasSolid ? hovered.Solid.VertexIndex : -1;
                 _hoverPreview.ShowDig(GroundPointOf(hovered));
+                PriceHover(hovered);
             }
             else if (!hovered.HasEmpty)
             {
@@ -352,6 +384,7 @@ namespace CastleArchitect.Building
                 HoverSolidVertex = hovered.HasSolid ? hovered.Solid.VertexIndex : -1;
                 _hoverPreview.Show(hovered.Empty, _palette.Definitions[_selectedTypeIndex].Id, _selectedColorIndex,
                     BlockHeight);
+                PriceHover(hovered);
             }
         }
 
@@ -449,28 +482,40 @@ namespace CastleArchitect.Building
         // Right held (Erase) digs the point, left held fills it in; mirrored like a block stroke and part of the same undo step.
         private void ApplyWaterStroke(int point)
         {
-            if (_strokeVisited.Add(new VertexAddress(point, 0)))
-                _vertexState.ApplyWater(_vertexTools.WithMirror(new[] { point }, _mirror), _strokeMode == StrokeMode.Erase);
+            if (!_strokeVisited.Add(new VertexAddress(point, 0))) return;
+            List<int> points = _vertexTools.WithMirror(new[] { point }, _mirror);
+            bool dig = _strokeMode == StrokeMode.Erase;
+            if (!Priced(state => state.ApplyWater(points, dig) > 0) && _refusedForCredits)
+                _strokeVisited.Remove(new VertexAddress(point, 0)); // refused for credits: it may be tried again
         }
 
-        // The stroke edits the point and, with the mirror on, its mirrored point (story 038), in the same undo step.
+        // The stroke edits the point and, with the mirror on, its mirrored point (story 038), in the same undo step. Both are
+        // priced and paid together (story 080), so a mirrored click takes exactly the price its hover showed.
         private void ApplyStrokeVertex(VertexAddress vertex)
         {
-            ApplyStrokeEdit(vertex, true);
-            int mirrored = _vertexTools.MirrorVertex(vertex.VertexIndex, _mirror);
-            if (mirrored >= 0) ApplyStrokeEdit(new VertexAddress(mirrored, vertex.Level), false);
-        }
-
-        private void ApplyStrokeEdit(VertexAddress vertex, bool reportPause)
-        {
-            if (_strokeVisited.Contains(vertex)) return;
-            bool changed = _strokeMode == StrokeMode.Build
-                ? _vertexState.TryPlace(vertex, _strokeTypeId, _selectedColorIndex)
-                : _vertexState.TryRemove(vertex);
-            if (changed) _strokeVisited.Add(vertex);
-            else if (_strokeMode == StrokeMode.Erase && reportPause) Notify("Stroke paused: no removable block here");
+            int mirroredIndex = _vertexTools.MirrorVertex(vertex.VertexIndex, _mirror);
+            var mirrored = new VertexAddress(mirroredIndex, vertex.Level);
+            bool first = !_strokeVisited.Contains(vertex);
+            bool second = mirroredIndex >= 0 && !mirrored.Equals(vertex) && !_strokeVisited.Contains(mirrored);
+            if (!first && !second) return;
+            bool firstChanged = false, secondChanged = false;
+            bool applied = Priced(state =>
+            {
+                firstChanged = first && ApplyStrokeEdit(state, vertex);
+                secondChanged = second && ApplyStrokeEdit(state, mirrored);
+                return firstChanged || secondChanged;
+            });
+            if (!applied) firstChanged = secondChanged = false; // the flags came from the scratch copy that priced it
+            if (firstChanged) _strokeVisited.Add(vertex);
+            if (secondChanged) _strokeVisited.Add(mirrored);
+            if (first && !firstChanged && !_refusedForCredits && _strokeMode == StrokeMode.Erase)
+                Notify("Stroke paused: no removable block here");
             // A refused build point says nothing during the stroke: its reason shows when the point is hovered.
         }
+
+        private bool ApplyStrokeEdit(VertexCastleState state, VertexAddress vertex) => _strokeMode == StrokeMode.Build
+            ? state.TryPlace(vertex, _strokeTypeId, _selectedColorIndex)
+            : state.TryRemove(vertex);
 
         private void EndActiveStroke()
         {
@@ -614,6 +659,10 @@ namespace CastleArchitect.Building
             if (vertices == null) { _toolNote = TooLargeNote; return; }
             string shape = _tool == BuildTool.Line ? "Line" : _dragAlt ? "Filled box" : "Box outline";
             _toolNote = (_moat ? (_dragErase ? "Dig: " : "Fill in: ") : _dragErase ? "Erase " : "") + shape + "  •  " + vertices.Count + " points";
+            if (_ledger != null)
+                _toolNote += PriceNote(QuoteFor("drag|" + _dragStart.VertexIndex + "|" + _dragStart.Level + "|" + _dragEnd + "|" +
+                    _dragAlt + "|" + _dragErase + "|" + _moat + "|" + _tool + "|" + _mirror + "|" + _selectedTypeIndex + "|" +
+                    _selectedColorIndex, () => DragEdit(vertices)));
         }
 
         private void FinishDrag()
@@ -638,16 +687,24 @@ namespace CastleArchitect.Building
                 Notify(TooLargeNote);
                 return;
             }
+            Priced(DragEdit(vertices));
+        }
+
+        // What releasing the drag does to the castle: dig or fill the points, or place or erase blocks on them (and mirrored).
+        // The same edit prices the drag's note and applies it, so the note shows what the release takes.
+        private Func<VertexCastleState, bool> DragEdit(List<int> vertices)
+        {
             if (_moat)
             {
-                _vertexState.ApplyWater(_vertexTools.WithMirror(vertices, _mirror), _dragErase);
-                return;
+                List<int> points = _vertexTools.WithMirror(vertices, _mirror);
+                bool dig = _dragErase;
+                return state => state.ApplyWater(points, dig) > 0;
             }
             List<VertexEdit> edits = _dragErase
                 ? _vertexTools.RemoveEdits(vertices, _dragStart.Level, _mirror)
                 : _vertexTools.PlaceEdits(vertices, _dragStart.Level, _palette.Definitions[_selectedTypeIndex].Id,
                     _selectedColorIndex, _mirror);
-            if (edits.Count > 0) _vertexState.ApplyEdits(edits);
+            return state => edits.Count > 0 && state.ApplyEdits(edits) > 0;
         }
 
         private void CancelDrag()
@@ -668,8 +725,9 @@ namespace CastleArchitect.Building
                 Notify("Not enclosed: fill stops at " + _toolSettings.FillMaxCells + " points");
                 return;
             }
-            _vertexState.ApplyEdits(_vertexTools.PlaceEdits(region, pick.Empty.Level,
-                _palette.Definitions[_selectedTypeIndex].Id, _selectedColorIndex, _mirror));
+            List<VertexEdit> edits = _vertexTools.PlaceEdits(region, pick.Empty.Level,
+                _palette.Definitions[_selectedTypeIndex].Id, _selectedColorIndex, _mirror);
+            Priced(state => state.ApplyEdits(edits) > 0);
         }
 
         // Eyedropper (Alt+click): take the type and colour of the clicked block.
@@ -720,10 +778,128 @@ namespace CastleArchitect.Building
         {
             if (!TryPick(screenPosition, out Pick pick) || !pick.HasEmpty) return;
             List<VertexEdit> edits = _vertexTools.PasteEdits(_clipboard, pick.Empty, _mirror);
-            int placed = _vertexState.ApplyEdits(edits);
+            int placed = 0;
+            if (!Priced(state => (placed = state.ApplyEdits(edits)) > 0))
+            {
+                if (_refusedForCredits) return; // the note says why; the paste stays ready for a cheaper spot
+                placed = 0;
+            }
             _pasting = false;
             Notify("Pasted " + placed + " of " + edits.Count + " blocks");
         }
+
+        // ---- Credits (story 080, Siege only) ----
+
+        // Apply a player edit: in Sandbox directly, in Siege priced and paid through the ledger, or refused with a note when the
+        // player cannot pay. Returns whether the castle changed.
+        private bool Priced(Func<VertexCastleState, bool> edit)
+        {
+            _refusedForCredits = false;
+            if (_ledger == null) return edit(_vertexState);
+            if (_ledger.TryApply(_vertexState, edit, out EditQuote quote)) return true;
+            if (quote.Refusal == PlacementRefusal.NotEnoughCredits)
+            {
+                _refusedForCredits = true;
+                Notify(CreditRefusalLine(quote));
+            }
+            return false;
+        }
+
+        private void UndoOrRedo(bool undo)
+        {
+            EndActiveStroke();
+            CancelDrag();
+            if (_ledger == null)
+            {
+                if (undo) _vertexState.Undo();
+                else _vertexState.Redo();
+                return;
+            }
+            EditQuote quote;
+            bool done = undo ? _ledger.TryUndo(_vertexState, out quote) : _ledger.TryRedo(_vertexState, out quote);
+            if (!done && quote.Refusal == PlacementRefusal.NotEnoughCredits) Notify(CreditRefusalLine(quote));
+        }
+
+        // The quote for `key`, priced again only when the edit, the castle or the credits change. `edit` builds the edit to price.
+        private EditQuote QuoteFor(string key, Func<Func<VertexCastleState, bool>> edit)
+        {
+            key += "|" + _castleVersion + "|" + _ledger.Credits;
+            if (key == _quoteKey) return _quote;
+            _quoteKey = key;
+            _quote = _ledger.Quote(_vertexState, edit());
+            return _quote;
+        }
+
+        // The hover note's price: what a click here does with the current tool (a brush click and its mirror, a fill, or the
+        // Moat tool's dig or fill-in).
+        private void PriceHover(Pick hovered)
+        {
+            if (_ledger == null) return;
+            EditQuote quote;
+            if (_moat)
+            {
+                int point = GroundPointOf(hovered);
+                bool dig = !_vertexState.IsWater(point); // right-click digs a dry point; left-click fills a wet one
+                quote = QuoteFor("water|" + point + "|" + dig + "|" + _mirror, () =>
+                {
+                    List<int> points = _vertexTools.WithMirror(new[] { point }, _mirror);
+                    return state => state.ApplyWater(points, dig) > 0;
+                });
+            }
+            else
+            {
+                if (!_hoverPreview.HoveredValid) return;
+                VertexAddress target = hovered.Empty;
+                string typeId = _palette.Definitions[_selectedTypeIndex].Id;
+                int color = _selectedColorIndex;
+                bool fill = _tool == BuildTool.Fill;
+                quote = QuoteFor("place|" + fill + "|" + target.VertexIndex + "|" + target.Level + "|" + typeId + "|" + color +
+                    "|" + _mirror, () =>
+                {
+                    var region = new List<int> { target.VertexIndex };
+                    if (fill && !_vertexTools.TryFlood(target, region)) region.Clear();
+                    List<VertexEdit> edits = _vertexTools.PlaceEdits(region, target.Level, typeId, color, _mirror);
+                    return state => edits.Count > 0 && state.ApplyEdits(edits) > 0;
+                });
+            }
+            _hoverUnaffordable = quote.Refusal == PlacementRefusal.NotEnoughCredits;
+            _hoverPrice = _hoverUnaffordable ? CreditRefusalLine(quote) : PriceText(quote);
+        }
+
+        // The paste note's price at the hovered point, or nothing.
+        private string PastePriceNote(Vector2 screenPosition)
+        {
+            if (_ledger == null || !TryPick(screenPosition, out Pick pick) || !pick.HasEmpty) return "";
+            VertexAddress target = pick.Empty;
+            return PriceNote(QuoteFor("paste|" + target.VertexIndex + "|" + target.Level + "|" + _mirror, () =>
+            {
+                List<VertexEdit> edits = _vertexTools.PasteEdits(_clipboard, target, _mirror);
+                return state => state.ApplyEdits(edits) > 0;
+            }));
+        }
+
+        // "  •  <price>" for a tool note, or the refusal when the player cannot pay; nothing when the edit changes nothing.
+        private string PriceNote(EditQuote quote)
+        {
+            if (quote.Refusal == PlacementRefusal.NotEnoughCredits) return "  •  " + CreditRefusalLine(quote);
+            string price = PriceText(quote);
+            return price == null ? "" : "  •  " + price;
+        }
+
+        // Temporary wording until the CostLabel widget (UX story 058): "24 credits", "+24 refund", "no refund (faced a wave)",
+        // "free".
+        private static string PriceText(EditQuote quote)
+        {
+            if (!quote.Changes) return null;
+            if (quote.Price > 0) return quote.Price + " credits";
+            if (quote.Price < 0) return "+" + (-quote.Price) + " refund";
+            return quote.RemovesWaveFaced ? "no refund (faced a wave)" : "free";
+        }
+
+        // "Not enough credits: 24 needed, 18 left" (design/ux/front-end-screens.md); the first part is the story 016 reason line.
+        private string CreditRefusalLine(EditQuote quote) =>
+            (_reasons != null ? _reasons.Line(PlacementRefusal.NotEnoughCredits) : PlacementRefusal.NotEnoughCredits.ToString()) +
+            ": " + quote.Price + " needed, " + quote.CreditsLeft + " left";
 
         private void Notify(string text)
         {
@@ -890,12 +1066,13 @@ namespace CastleArchitect.Building
         private const int HelpLines = 8;
         private const float HelpWidth = 340f;
 
-        private static Rect HelpPanel
+        private Rect HelpPanel
         {
             get
             {
                 float height = ClayUi.Tuning.Pad * 2f + ClayUi.Tuning.BodyLine + ClayUi.Tuning.Gap +
-                    ClayUi.Tuning.ChipHeight + ClayUi.Tuning.Gap + HelpLines * ClayUi.Tuning.SmallLine;
+                    ClayUi.Tuning.ChipHeight + ClayUi.Tuning.Gap + HelpLines * ClayUi.Tuning.SmallLine +
+                    (_ledger != null ? ClayUi.Tuning.BodyLine : 0f); // Siege: the credits line (story 080)
                 float margin = ClayUi.S(ClayUi.Tuning.Margin);
                 return new Rect(margin, margin, ClayUi.S(HelpWidth), ClayUi.S(height));
             }
@@ -950,6 +1127,13 @@ namespace CastleArchitect.Building
             }
             y += chipHeight + gap;
 
+            // Story 080, temporary until the Siege HUD chip (UX stories 058 and 065): the credits under the type chips.
+            if (_ledger != null)
+            {
+                _ui.Label(new Rect(x, y, width, bodyLine), "Credits: " + _ledger.Credits, ClayText.Strong, ClayUi.Tuning.KilnInk);
+                y += bodyLine;
+            }
+
             string[] hints =
             {
                 _moat ? "Drag R/L: dig / fill in" : "Drag L/R: build / erase",
@@ -980,9 +1164,16 @@ namespace CastleArchitect.Building
                 DrawNote(new Vector2(panel.x, noteY), _toolNote, ClayIcon.Info, ClayUi.Tuning.InnerLine);
             if (_hoverPreview != null && !string.IsNullOrEmpty(_hoverPreview.Description) && Mouse.current != null)
             {
-                Vector2 mouse = Mouse.current.position.ReadValue();
+                Vector2 mouse = PinnedPointer ?? Mouse.current.position.ReadValue();
                 bool invalid = _hoverPreview.DescribesInvalid;
-                DrawNote(new Vector2(mouse.x + 16f, Screen.height - mouse.y + 16f), _hoverPreview.Description,
+                string description = _hoverPreview.Description;
+                if (_hoverPrice != null && _hoverUnaffordable)
+                {
+                    description = _hoverPrice; // story 080: the credits refusal replaces the placement line
+                    invalid = true;
+                }
+                else if (_hoverPrice != null) description += "  •  " + _hoverPrice;
+                DrawNote(new Vector2(mouse.x + 16f, Screen.height - mouse.y + 16f), description,
                     invalid ? ClayIcon.Refused : ClayIcon.Action,
                     invalid ? ClayUi.Tuning.InvalidGrey : ClayUi.Tuning.FiredTerracotta);
             }

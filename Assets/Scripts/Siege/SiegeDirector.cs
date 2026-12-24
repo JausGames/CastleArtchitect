@@ -52,6 +52,7 @@ namespace CastleArchitect.Siege
         private const string CutawayArgument = "--cutaway";
         private const string DecorDemoArgument = "--decor-demo";
         private const string MoatDemoArgument = "--moat-demo";
+        private const string CreditsDemoArgument = "--credits-demo"; // story 080 evidence
         private const float FarCameraDistance = 6f; // the far camera of art bible 3.3
 
         [SerializeField] private BlockPlacementController _placement;
@@ -59,6 +60,7 @@ namespace CastleArchitect.Siege
         [SerializeField] private TextAsset _waveData;
         [SerializeField] private Material _walkerMaterial;
         [SerializeField] private TextAsset _lookData;
+        [SerializeField] private TextAsset _economyData; // story 080: Assets/Data/Siege/EconomyData.json, read in Siege only
         [SerializeField] private Material _decorMaterial;
         [SerializeField] private Material _decorGlowMaterial;
         [SerializeField] private PathfindingSettings _pathSettings = new PathfindingSettings();
@@ -78,6 +80,7 @@ namespace CastleArchitect.Siege
         private int _waveIndex;
         private bool _ready;
         private RunSettings _run;
+        private CreditLedger _ledger;
 
         /// <summary>The one phase state machine. Other systems subscribe to <see cref="PhaseMachine.PhaseChanged"/>.</summary>
         public PhaseMachine Phases => _phases ?? (_phases = new PhaseMachine());
@@ -182,6 +185,12 @@ namespace CastleArchitect.Siege
         public RunSettings Run => _run;
 
         /// <summary>
+        /// Story 080: the run's credits, in Siege only (null in Sandbox, outside Play mode, or without the economy data file).
+        /// Every player edit is paid from it; the siege itself never moves credits. Story 082 pays the wave income into it.
+        /// </summary>
+        public CreditLedger Ledger => _ledger;
+
+        /// <summary>
         /// Start this run with <paramref name="run"/>: log it and build the board from its seed. Awake calls it with the
         /// launch arguments; call it again before anything reads the grid (any Start) to start differently.
         /// </summary>
@@ -194,8 +203,10 @@ namespace CastleArchitect.Siege
 
         /// <summary>Bind scene references when authoring a preview through Unity Editor APIs.</summary>
         public void Configure(BlockPlacementController placement, GridRenderer grid, TextAsset waveData,
-            Material walkerMaterial, TextAsset lookData, Material decorMaterial, Material decorGlowMaterial)
+            Material walkerMaterial, TextAsset lookData, Material decorMaterial, Material decorGlowMaterial,
+            TextAsset economyData = null)
         {
+            if (economyData != null) _economyData = economyData; // a re-configure keeps the economy file
             _decorMaterial = decorMaterial;
             _decorGlowMaterial = decorGlowMaterial;
             _lookData = lookData;
@@ -211,6 +222,7 @@ namespace CastleArchitect.Siege
             if (!_ready || CutOffByWater || !Phases.TryTransition(GamePhase.Test)) return false;
             _preWaveSnapshot = _placement.VertexState.Capture();
             _placement.VertexState.BeginSiege(); // story 040: columns freeze for the wave, no new ones, destroyed ones stay broken; the drawbridges go up (story 029)
+            _ledger?.MarkWaveFaced(_placement.VertexState); // story 080: what stands now faces this wave and refunds nothing
             _piecesLost = 0;
             _walkersKilled = 0;
             _breachShapes.Clear();
@@ -227,7 +239,14 @@ namespace CastleArchitect.Siege
         public bool RestoreCastle()
         {
             if (!CanRestoreCastle) return false;
-            _placement.VertexState.Restore(_preWaveSnapshot);
+            VertexCastleState castle = _placement.VertexState;
+            if (_ledger == null) castle.Restore(_preWaveSnapshot);
+            else if (!_ledger.TryApply(castle, c => c.Restore(_preWaveSnapshot), out EditQuote quote))
+            {
+                // Story 080: rebuilding what the wave destroyed is paid at full price, like any other edit.
+                if (quote.Refusal == PlacementRefusal.NotEnoughCredits) return false;
+                castle.Restore(_preWaveSnapshot); // no block or water changes: nothing to pay, but the siege state is forgotten
+            }
             _health.ResetAll();
             return true;
         }
@@ -343,6 +362,7 @@ namespace CastleArchitect.Siege
                 () => _tracker.Current, OnStrike);
             _spawner.EnemyRemoved += (walker, reason) => { if (reason == WalkerRemoval.Killed) _walkersKilled++; };
             RefreshEditingLock();
+            StartCredits();
             _ready = true;
 
             // Launch arguments for run-and-observe: "--siege-phase test" starts wave 1 immediately;
@@ -397,6 +417,9 @@ namespace CastleArchitect.Siege
             // "--moat-demo build|test|review|terrace|near|blocked|tool|wave|perf" stages story 029 evidence.
             for (int i = 0; i < args.Length - 1; i++)
                 if (args[i] == MoatDemoArgument) gameObject.AddComponent<MoatDemoStage>().Begin(this, _grid, args[i + 1]);
+            // "--credits-demo price|refuse" stages story 080 evidence: towers bought with credits, then a pinned hover with its price.
+            for (int i = 0; i < args.Length - 1; i++)
+                if (args[i] == CreditsDemoArgument) gameObject.AddComponent<CreditsDemoStage>().Begin(this, _grid, args[i + 1]);
             // "--house-roof-check play|load|wave --house-roof-check-out <absolute folder>" runs story 022's checks in the player.
             string roofCheckOut = null;
             for (int i = 0; i < args.Length - 1; i++)
@@ -411,6 +434,22 @@ namespace CastleArchitect.Siege
                 if (args[i] == PhaseArgument && args[i + 1] == "test" && overhang == null) StartWave();
                 if (args[i] == DemoArgument) StageDemo(args[i + 1]);
             }
+        }
+
+        // Story 080: a Siege run pays for its building. Sandbox, and a scene without the economy file, has no credits. What the
+        // scene already stands (the keep, a seeded preview block) came with the board and is marked as faced, so it refunds nothing.
+        private void StartCredits()
+        {
+            if (_run == null || _run.Mode != GameMode.Siege) return;
+            if (_economyData == null)
+            {
+                Debug.LogWarning("Siege has no EconomyData.json: building is free in this scene.");
+                return;
+            }
+            _ledger = new CreditLedger(EconomySettings.Parse(_economyData.text));
+            _ledger.MarkWaveFaced(_placement.VertexState);
+            _placement.SetLedger(_ledger);
+            Debug.Log("Siege credits: " + _ledger.Credits);
         }
 
         private void StageDemo(string demo)
@@ -728,7 +767,12 @@ namespace CastleArchitect.Siege
 
             if (_placement != null) _placement.Cutaway.SetSuspended(next == GamePhase.Test); // the whole castle shows in Test
             if (previous == GamePhase.Test && _placement != null && _placement.VertexState != null)
+            {
                 _placement.VertexState.EndSiege();
+                // Story 080: after EndSiege, so the columns it derives again are marked too. What the siege destroyed is
+                // forgotten and costs full price to rebuild.
+                _ledger?.MarkWaveFaced(_placement.VertexState);
+            }
             if (next == GamePhase.Build && _placement != null && _placement.VertexState != null)
                 _placement.VertexState.ReleaseDrawbridges(); // story 029: a fallen one lies across the water through Review
             if (next == GamePhase.Review && _spawner != null) _spawner.ClearFallen(); // defeated walkers stay down until Review

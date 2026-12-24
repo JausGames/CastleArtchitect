@@ -50,6 +50,8 @@ namespace CastleArchitect.Building
         /// <summary>Digging under a block, at any level.</summary>
         BlockInTheWay,
         /// <summary>Digging where a support column stands, at any level.</summary>
-        ColumnInTheWay
+        ColumnInTheWay,
+        /// <summary>Siege (story 080): the edit costs more credits than the player has (<see cref="CreditLedger"/>).</summary>
+        NotEnoughCredits
     }
 }

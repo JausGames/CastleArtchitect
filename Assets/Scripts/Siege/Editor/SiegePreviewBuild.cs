@@ -16,6 +16,7 @@ namespace CastleArchitect.Siege.Editor
         private const string ScenePath = "Assets/Scripts/Siege/SiegePreview.unity";
         private const string WaveDataPath = "Assets/Data/Waves/WaveData.json";
         private const string LookDataPath = "Assets/Data/Siege/SiegeLookData.json";
+        private const string EconomyDataPath = "Assets/Data/Siege/EconomyData.json"; // story 080
         // Art bible 4.1 hexes (CastleVisualStyle.Palette is internal to the game assembly).
         private const string SiegeIndigoHex = "#2E3A8F";
         private const string EmberGoldHex = "#FFB43C";
@@ -49,8 +50,11 @@ namespace CastleArchitect.Siege.Editor
             AssetDatabase.ImportAsset(LookDataPath);
             var lookData = AssetDatabase.LoadAssetAtPath<TextAsset>(LookDataPath);
             if (lookData == null) throw new InvalidOperationException("Missing siege look data: " + LookDataPath);
+            AssetDatabase.ImportAsset(EconomyDataPath);
+            var economyData = AssetDatabase.LoadAssetAtPath<TextAsset>(EconomyDataPath);
+            if (economyData == null) throw new InvalidOperationException("Missing economy data: " + EconomyDataPath);
             director.Configure(placement, grid, waveData, EnsureWalkerMaterial(), lookData,
-                EnsureDecorMaterial(DecorMaterialPath, false), EnsureDecorMaterial(DecorGlowMaterialPath, true));
+                EnsureDecorMaterial(DecorMaterialPath, false), EnsureDecorMaterial(DecorGlowMaterialPath, true), economyData);
             // One lighting authority: the data-driven controller, fed by the phase (story 009; replaces PhaseAtmosphere).
             var lighting = CastleArchitect.View.Editor.StateLightingBuild.AddController("build");
             siege.AddComponent<SiegePhaseLighting>().Configure(director, lighting);
