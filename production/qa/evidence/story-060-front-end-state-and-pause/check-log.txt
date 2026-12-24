@@ -1,0 +1,110 @@
+﻿check-esc.log: [front-end] Playing -> Paused (phase Build, time scale 1)
+check-esc: [front-end] Esc: Step Quit confirm (Modal) (now Paused, phase Build)
+check-esc: EVIDENCE front-end-check esc 1 modal: expected Step Quit confirm (Modal), got Step Quit confirm (Modal): PASS
+check-esc: [front-end] Paused -> Playing (phase Build, time scale 1)
+check-esc: [front-end] Esc: Resume (now Playing, phase Build)
+check-esc: EVIDENCE front-end-check esc Paused -> Resume: expected Resume, got Resume: PASS
+check-esc: [front-end] Esc: Step Reward picker (stub for 083) (Picker) (now Playing, phase Build)
+check-esc: EVIDENCE front-end-check esc 2 picker: expected Step Reward picker (stub for 083) (Picker), got Step Reward picker (stub for 083) (Picker): PASS
+check-esc: [front-end] Esc: Step Save/Load (SaveLoad) (now Playing, phase Build)
+check-esc: EVIDENCE front-end-check esc 3 save/load: expected Step Save/Load (SaveLoad), got Step Save/Load (SaveLoad): PASS
+check-esc: [front-end] Esc: Step Build tool (BuildTool) (now Playing, phase Build)
+check-esc: EVIDENCE front-end-check esc 4 build tool: expected Step Build tool (BuildTool), got Step Build tool (BuildTool), tool Line -> Brush: PASS
+check-esc: [front-end] Playing -> Paused (phase Build, time scale 1)
+check-esc: [front-end] Esc: Pause (now Paused, phase Build)
+check-esc: EVIDENCE front-end-check esc 5 pause: expected Pause, got Pause: PASS
+check-esc: EVIDENCE front-end-check timing Pause opens: key pressed in frame 87, drawn in frame 87, longest frame 13.9 ms (frame 91) of 11 from the key; baseline 30 frames before the key: median 6.9 ms, longest 48.6 ms; front end's own CPU: transition 0.08 ms, first draw 0.24 ms
+check-esc: [front-end] Paused -> Title (phase Build, time scale 1)
+check-esc: EVIDENCE front-end-check esc T on Pause: expected Title (from play), got Title (from play): PASS
+check-esc: [front-end] Title -> Playing (phase Build, time scale 1)
+check-esc: [front-end] Esc: Resume (now Playing, phase Build)
+check-esc: EVIDENCE front-end-check esc Title from play: expected Resume, got Resume: PASS
+check-esc: EVIDENCE front-end-check esc Q while playing: expected no Quit confirm, got no Quit confirm: PASS
+check-esc: [front-end] Playing -> Paused (phase Build, time scale 1)
+check-esc: [front-end] Esc: Pause (now Paused, phase Build)
+check-esc: EVIDENCE front-end-check esc Q on Pause: expected Quit confirm, got Quit confirm: PASS
+check-esc: EVIDENCE front-end-check timing Quit confirm opens: key pressed in frame 112, drawn in frame 112, longest frame 7.0 ms (frame 119) of 11 from the key; baseline 30 frames before the key: median 7.0 ms, longest 13.9 ms; front end's own CPU: transition 0.08 ms, first draw 0.20 ms
+check-esc: [front-end] Esc: Step Quit confirm (Modal) (now Paused, phase Build)
+check-esc: [front-end] Paused -> Playing (phase Build, time scale 1)
+check-esc: [front-end] Esc: Resume (now Playing, phase Build)
+check-esc: EVIDENCE front-end-check esc close and resume: expected Playing, got Playing: PASS
+check-esc: EVIDENCE front-end-check timing Pause and Quit close: key pressed in frame 125, drawn in frame 125, longest frame 13.9 ms (frame 132) of 11 from the key; baseline 30 frames before the key: median 6.9 ms, longest 13.9 ms; front end's own CPU: transition 0.08 ms, first draw 0.20 ms
+check-esc: EVIDENCE front-end-check esc: result PASS
+check-freeze-sandbox: [front-end] Playing -> Paused (phase Test, time scale 0)
+check-freeze-sandbox: [front-end] Esc: Pause (now Paused, phase Test)
+check-freeze-sandbox: EVIDENCE front-end-check timing Pause opens during an attack: key pressed in frame 121, drawn in frame 121, longest frame 20.8 ms (frame 125) of 11 from the key; baseline 30 frames before the key: median 6.9 ms, longest 13.9 ms; front end's own CPU: transition 1.87 ms, first draw 1.23 ms
+check-freeze-sandbox: EVIDENCE front-end-check freeze pause during attack: expected Paused, time scale 0, got Paused, time scale 0: PASS
+check-freeze-sandbox: EVIDENCE front-end-check freeze no Title screen during an attack: expected Resume, Quit, got Resume, Quit: PASS
+check-freeze-sandbox: EVIDENCE front-end-check freeze T during an attack: expected Paused, got Paused: PASS
+check-freeze-sandbox: EVIDENCE front-end-check freeze: before  units 2, unspawned 2, unit health total 60.0, keep 150.0
+check-freeze-sandbox: EVIDENCE front-end-check freeze: paused  units 2, unspawned 2, unit health total 60.0, keep 150.0
+check-freeze-sandbox: EVIDENCE front-end-check freeze: +120 frames units 2, unspawned 2, unit health total 60.0, keep 150.0
+check-freeze-sandbox: EVIDENCE front-end-check freeze frozen 120 frames: expected no unit moved, nothing changed, got none: PASS
+check-freeze-sandbox: [front-end] Paused -> Playing (phase Test, time scale 1)
+check-freeze-sandbox: [front-end] Esc: Resume (now Playing, phase Test)
+check-freeze-sandbox: EVIDENCE front-end-check timing Pause closes during an attack: key pressed in frame 257, drawn in frame 257, longest frame 13.9 ms (frame 258) of 11 from the key; baseline 30 frames before the key: median 6.9 ms, longest 13.9 ms; front end's own CPU: transition 0.49 ms, first draw 1.23 ms
+check-freeze-sandbox: EVIDENCE front-end-check freeze: resumed units 2, unspawned 2, unit health total 60.0, keep 150.0
+check-freeze-sandbox: EVIDENCE front-end-check freeze resume: expected Playing, same units and health, got Playing, none: PASS
+check-freeze-sandbox: EVIDENCE front-end-check freeze: +60 frames after resume units 2, unspawned 2, unit health total 60.0, keep 150.0
+check-freeze-sandbox: EVIDENCE front-end-check freeze the attack goes on: expected units moved, got 2 moved: PASS
+check-freeze-sandbox: EVIDENCE front-end-check freeze: result PASS
+check-freeze-siege: [front-end] Playing -> Paused (phase Test, time scale 0)
+check-freeze-siege: [front-end] Esc: Pause (now Paused, phase Test)
+check-freeze-siege: EVIDENCE front-end-check timing Pause opens during an attack: key pressed in frame 115, drawn in frame 115, longest frame 20.8 ms (frame 119) of 11 from the key; baseline 30 frames before the key: median 6.9 ms, longest 13.9 ms; front end's own CPU: transition 1.58 ms, first draw 2.02 ms
+check-freeze-siege: EVIDENCE front-end-check freeze pause during attack: expected Paused, time scale 0, got Paused, time scale 0: PASS
+check-freeze-siege: EVIDENCE front-end-check freeze no Title screen during an attack: expected Resume, Quit, got Resume, Quit: PASS
+check-freeze-siege: EVIDENCE front-end-check freeze T during an attack: expected Paused, got Paused: PASS
+check-freeze-siege: EVIDENCE front-end-check freeze: before  units 2, unspawned 2, unit health total 60.0, keep 150.0
+check-freeze-siege: EVIDENCE front-end-check freeze: paused  units 2, unspawned 2, unit health total 60.0, keep 150.0
+check-freeze-siege: EVIDENCE front-end-check freeze: +120 frames units 2, unspawned 2, unit health total 60.0, keep 150.0
+check-freeze-siege: EVIDENCE front-end-check freeze frozen 120 frames: expected no unit moved, nothing changed, got none: PASS
+check-freeze-siege: [front-end] Paused -> Playing (phase Test, time scale 1)
+check-freeze-siege: [front-end] Esc: Resume (now Playing, phase Test)
+check-freeze-siege: EVIDENCE front-end-check timing Pause closes during an attack: key pressed in frame 251, drawn in frame 251, longest frame 13.9 ms (frame 254) of 11 from the key; baseline 30 frames before the key: median 6.9 ms, longest 13.9 ms; front end's own CPU: transition 0.49 ms, first draw 2.02 ms
+check-freeze-siege: EVIDENCE front-end-check freeze: resumed units 2, unspawned 2, unit health total 60.0, keep 150.0
+check-freeze-siege: EVIDENCE front-end-check freeze resume: expected Playing, same units and health, got Playing, none: PASS
+check-freeze-siege: EVIDENCE front-end-check freeze: +60 frames after resume units 2, unspawned 2, unit health total 60.0, keep 150.0
+check-freeze-siege: EVIDENCE front-end-check freeze the attack goes on: expected units moved, got 2 moved: PASS
+check-freeze-siege: EVIDENCE front-end-check freeze: result PASS
+check-lock-build: EVIDENCE front-end-check lock control click while playing: expected placed blocks, got 2 placed at (480.00, 405.00) (one stroke, one undo step): PASS
+check-lock-build: [front-end] Playing -> Paused (phase Build, time scale 1)
+check-lock-build: [front-end] Esc: Pause (now Paused, phase Build)
+check-lock-build: EVIDENCE front-end-check lock pause in Build: expected Paused, input locked, got Paused, input locked: PASS
+check-lock-build: EVIDENCE front-end-check lock clicks, drag, tool keys, undo while paused: expected castle and tool unchanged, got 0 blocks changed, tool Brush -> Brush, moat False, 86 clicks + drag: PASS
+check-lock-build: [front-end] Paused -> Playing (phase Build, time scale 1)
+check-lock-build: [front-end] Esc: Resume (now Playing, phase Build)
+check-lock-build: EVIDENCE front-end-check lock undo after resume: expected back to 2 blocks (the control stroke undone), got 4 -> 2 blocks: PASS
+check-lock-build: EVIDENCE front-end-check lock: result PASS
+check-lock-review: EVIDENCE front-end-check lock control click while playing: expected placed blocks, got 2 placed at (480.00, 405.00) (one stroke, one undo step): PASS
+check-lock-review: [front-end] Playing -> Paused (phase Review, time scale 1)
+check-lock-review: [front-end] Esc: Pause (now Paused, phase Review)
+check-lock-review: EVIDENCE front-end-check lock pause in Review: expected Paused, input locked, got Paused, input locked: PASS
+check-lock-review: EVIDENCE front-end-check lock clicks, drag, tool keys, undo while paused: expected castle and tool unchanged, got 0 blocks changed, tool Brush -> Brush, moat False, 86 clicks + drag: PASS
+check-lock-review: [front-end] Paused -> Playing (phase Review, time scale 1)
+check-lock-review: [front-end] Esc: Resume (now Playing, phase Review)
+check-lock-review: EVIDENCE front-end-check lock undo after resume: expected back to 23 blocks (the control stroke undone), got 25 -> 23 blocks: PASS
+check-lock-review: EVIDENCE front-end-check lock: result PASS
+pause-focus-ring: [front-end] Playing -> Paused (phase Build, time scale 1)
+pause-focus-ring: EVIDENCE front-end open paused: Paused, phase Build, mode Siege, status "Siege · wave 1 · board 173", quit line "This castle is not saved automatically. Ctrl+S saves it first.", buttons Resume, TitleScreen, Quit, no attack, scale 1
+pause-sandbox-attack-100: [front-end] Playing -> Paused (phase Test, time scale 0)
+pause-sandbox-attack-100: EVIDENCE front-end open paused: Paused, phase Test, mode Sandbox, status "Sandbox · board 173", quit line "This castle is not saved automatically. Ctrl+S saves it first.", buttons Resume, Quit, units alive 3, unspawned 1, scale 1
+pause-sandbox-attack-150: [front-end] Playing -> Paused (phase Test, time scale 0)
+pause-sandbox-attack-150: EVIDENCE front-end open paused: Paused, phase Test, mode Sandbox, status "Sandbox · board 173", quit line "This castle is not saved automatically. Ctrl+S saves it first.", buttons Resume, Quit, units alive 3, unspawned 1, scale 1.5
+pause-sandbox-build-100: [front-end] Playing -> Paused (phase Build, time scale 1)
+pause-sandbox-build-100: EVIDENCE front-end open paused: Paused, phase Build, mode Sandbox, status "Sandbox · board 173", quit line "This castle is not saved automatically. Ctrl+S saves it first.", buttons Resume, TitleScreen, Quit, no attack, scale 1
+pause-sandbox-build-150: [front-end] Playing -> Paused (phase Build, time scale 1)
+pause-sandbox-build-150: EVIDENCE front-end open paused: Paused, phase Build, mode Sandbox, status "Sandbox · board 173", quit line "This castle is not saved automatically. Ctrl+S saves it first.", buttons Resume, TitleScreen, Quit, no attack, scale 1.5
+pause-siege-attack-100: [front-end] Playing -> Paused (phase Test, time scale 0)
+pause-siege-attack-100: EVIDENCE front-end open paused: Paused, phase Test, mode Siege, status "Siege · wave 1 · board 173", quit line "This castle is not saved automatically. Ctrl+S saves it first.", buttons Resume, Quit, units alive 3, unspawned 1, scale 1
+pause-siege-attack-150: [front-end] Playing -> Paused (phase Test, time scale 0)
+pause-siege-attack-150: EVIDENCE front-end open paused: Paused, phase Test, mode Siege, status "Siege · wave 1 · board 173", quit line "This castle is not saved automatically. Ctrl+S saves it first.", buttons Resume, Quit, units alive 3, unspawned 1, scale 1.5
+pause-siege-build-100: [front-end] Playing -> Paused (phase Build, time scale 1)
+pause-siege-build-100: EVIDENCE front-end open paused: Paused, phase Build, mode Siege, status "Siege · wave 1 · board 173", quit line "This castle is not saved automatically. Ctrl+S saves it first.", buttons Resume, TitleScreen, Quit, no attack, scale 1
+pause-siege-build-150: [front-end] Playing -> Paused (phase Build, time scale 1)
+pause-siege-build-150: EVIDENCE front-end open paused: Paused, phase Build, mode Siege, status "Siege · wave 1 · board 173", quit line "This castle is not saved automatically. Ctrl+S saves it first.", buttons Resume, TitleScreen, Quit, no attack, scale 1.5
+quit-sandbox-build: [front-end] Playing -> Paused (phase Build, time scale 1)
+quit-sandbox-build: EVIDENCE front-end open quit: Paused, phase Build, mode Sandbox, status "Sandbox · board 173", quit line "This castle is not saved automatically. Ctrl+S saves it first.", buttons Resume, TitleScreen, Quit, no attack, scale 1
+quit-siege-build: [front-end] Playing -> Paused (phase Build, time scale 1)
+quit-siege-build: EVIDENCE front-end open quit: Paused, phase Build, mode Siege, status "Siege · wave 1 · board 173", quit line "This castle is not saved automatically. Ctrl+S saves it first.", buttons Resume, TitleScreen, Quit, no attack, scale 1
+quit-siege-wave: [front-end] Playing -> Paused (phase Test, time scale 0)
+quit-siege-wave: EVIDENCE front-end open quit: Paused, phase Test, mode Siege, status "Siege · wave 1 · board 173", quit line "This castle is not saved automatically. Ctrl+S saves it first.", buttons Resume, Quit, units alive 3, unspawned 1, scale 1

@@ -61,6 +61,8 @@ namespace CastleArchitect.Siege.Editor
             siege.AddComponent<HudFrame>().Configure(director);
             siege.AddComponent<HealthDamageView>().Configure(director, grid);
             siege.AddComponent<EndScreens>().Configure(director);
+            // Story 060: the front end (Title, Playing, Paused), the one reader of Esc, Pause and the Quit confirm.
+            siege.AddComponent<FrontEndRoot>().Configure(director);
             AssetDatabase.ImportAsset(TowerDataPath);
             var towerData = AssetDatabase.LoadAssetAtPath<TextAsset>(TowerDataPath);
             if (towerData == null) throw new InvalidOperationException("Missing tower data: " + TowerDataPath);

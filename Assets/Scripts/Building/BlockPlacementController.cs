@@ -71,6 +71,8 @@ namespace CastleArchitect.Building
         private Func<Vector2, bool> _additionalHudHitTest;
         private Func<bool> _pointerCapture; // story 082: the mend tool holds the pointer while this is true
         private bool _editingAllowed = true;
+        private bool _inputLocked;
+        private bool _escapeRouted;
         private ClayUi _ui;
         private string _strokeFeedback;
         private float _feedbackUntil;
@@ -194,6 +196,51 @@ namespace CastleArchitect.Building
             _hoverPreview?.Hide();
         }
 
+        /// <summary>
+        /// Whether the front end holds world input (story 060: Pause or Title is up). Separate from
+        /// <see cref="EditingAllowed"/>, which the siege and the Save/Load panel own: neither lock lifts the other.
+        /// </summary>
+        public bool InputLocked => _inputLocked;
+
+        /// <summary>
+        /// Lock or unlock world input for the front end (story 060): while locked no click, drag, key tool, undo or hover
+        /// reaches the board and the help panel hides. Locking ends a running stroke and cancels a drag.
+        /// </summary>
+        public void SetInputLocked(bool locked)
+        {
+            _inputLocked = locked;
+            if (!locked) return;
+            EndActiveStroke();
+            CancelDrag();
+            _hoverPreview?.Hide();
+            HoverSolidVertex = -1;
+        }
+
+        /// <summary>
+        /// Whether Esc would back out a build step now (story 060, Esc order step 4): a paste, a drag, a selection or a
+        /// non-brush tool, while editing is on.
+        /// </summary>
+        public bool CanBackOut => _vertexState != null && _editingAllowed && !_inputLocked &&
+            (_pasting || _drag != DragMode.None || _selection.Count > 0 || _tool != BuildTool.Brush);
+
+        /// <summary>
+        /// Back out one build step (Esc order step 4): a paste, then a drag, then the selection, then the tool (back to
+        /// the brush).
+        /// </summary>
+        public void BackOut()
+        {
+            if (_pasting) _pasting = false;
+            else if (_drag != DragMode.None) CancelDrag();
+            else if (_selection.Count > 0) _selection.Clear();
+            else _tool = BuildTool.Brush;
+        }
+
+        /// <summary>
+        /// Story 060: when true the front end's <c>EscOrder</c> answers Esc and calls <see cref="BackOut"/>, so this
+        /// controller no longer reads the key itself. Scenes without a front end keep the old behaviour.
+        /// </summary>
+        public void SetEscapeRouted(bool routed) => _escapeRouted = routed;
+
         /// <summary>Allow a preview overlay to reserve screen space from painting and hover.</summary>
         public void SetAdditionalHudHitTest(Func<Vector2, bool> hitTest) => _additionalHudHitTest = hitTest;
 
@@ -308,7 +355,7 @@ namespace CastleArchitect.Building
 
         private void Update()
         {
-            if (_vertexState == null || !_editingAllowed) return;
+            if (_vertexState == null || !_editingAllowed || _inputLocked) return;
             Keyboard keyboard = Keyboard.current;
             Mouse mouse = Mouse.current;
             bool control = keyboard != null && (keyboard.leftCtrlKey.isPressed || keyboard.rightCtrlKey.isPressed);
@@ -344,7 +391,7 @@ namespace CastleArchitect.Building
                     if (keyboard.eKey.wasPressedThisFrame) Cutaway.Raise(HighestLevel());
                     if (keyboard.xKey.wasPressedThisFrame) Cutaway.Toggle(HighestLevel());
                 }
-                if (keyboard.escapeKey.wasPressedThisFrame) Escape();
+                if (!_escapeRouted && keyboard.escapeKey.wasPressedThisFrame) BackOut();
                 if (keyboard.gKey.wasPressedThisFrame) _gridRenderer.SetGridVisible(!_gridRenderer.GridVisible);
             }
             if (mouse == null || (_pointerCapture != null && _pointerCapture())) // story 082: the mend tool has the pointer
@@ -595,15 +642,6 @@ namespace CastleArchitect.Building
             _mirror = _mirror == MirrorAxis.Off ? MirrorAxis.LeftRight :
                 _mirror == MirrorAxis.LeftRight ? MirrorAxis.FrontBack : MirrorAxis.Off;
             Notify(_mirror == MirrorAxis.Off ? "Mirror off" : "Mirror " + _mirror + " through the keep");
-        }
-
-        // Esc backs out one step: a paste, then a drag, then the selection, then the tool (back to the brush).
-        private void Escape()
-        {
-            if (_pasting) _pasting = false;
-            else if (_drag != DragMode.None) CancelDrag();
-            else if (_selection.Count > 0) _selection.Clear();
-            else _tool = BuildTool.Brush;
         }
 
         // Pick the grid point under the pointer on the horizontal plane at height `y` (grid-local).
@@ -1114,7 +1152,7 @@ namespace CastleArchitect.Building
 
         private void OnGUI()
         {
-            if (_palette == null || _vertexState == null || !_editingAllowed) return;
+            if (_palette == null || _vertexState == null || !_editingAllowed || _inputLocked) return;
             if (_ui == null) _ui = new ClayUi();
             Rect home = HelpPanel;
             Rect panel = _ui.SlideIn("help", "build", home, new Vector2(-(home.xMax + 8f), 0f));
