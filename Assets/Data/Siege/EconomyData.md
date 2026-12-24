@@ -27,6 +27,20 @@ edit_price  = castle_value after the edit − castle_value before it
   and redo of edits from before the wave move no credits for it.
 - Undo, redo and the Restore button are priced like any other edit, so undo then redo moves no credits.
 
+### Repairs (story 082)
+
+```
+repair_cost = ceil(cost × repair_factor × missing_health / max_health)
+```
+
+- `cost` is the damaged piece's `block_cost` at its level and current role. Pieces with no block cost use the balance
+  review's rule (section 7): a gatehouse uses `gatehouse_cost`, a support column `column_cost`, the keep
+  `keep_repair_value`; gates, drawbridges and stairs repair for free.
+- A repair puts the piece back to full health. It changes no block, so it is paid on its own, not as an edit, and it is
+  not on the undo history.
+- Rubble (a destroyed block's breach) is cleared for free. Rebuilding on it is an ordinary placement at full price.
+- `wave_income` is paid after each wave the keep survives.
+
 ## Keys
 
 | Key | Unit | Meaning |
@@ -41,6 +55,8 @@ edit_price  = castle_value after the edit − castle_value before it
 | `water_cost` | credits per point | Each moat point enemies can reach. Unreachable water is free. |
 | `starting_credits` | credits | Credits at the start of a Siege run. |
 | `wave_income` | credits per wave | Paid after each wave by story 082. |
+| `repair_factor` | multiplier | Story 082: a repair costs this share of the piece's cost for the health it is missing. 1.0 repays the whole cost for a piece at zero health. 0 or more. |
+| `keep_repair_value` | credits | Story 082: the keep's cost in the repair formula (it has no block cost): a full keep repair at `repair_factor` 1.0 costs this. |
 
-Every value except `height_factor` must be a whole number of 0 or more, apart from the role modifiers, which may be negative.
+Every value except `height_factor` and `repair_factor` must be a whole number of 0 or more, apart from the role modifiers, which may be negative.
 A block's price never goes below 0, whatever the modifier.

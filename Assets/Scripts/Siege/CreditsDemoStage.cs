@@ -83,7 +83,7 @@ namespace CastleArchitect.Siege
             castle.GroundLevel(vertex) * _grid.Data.TerrainLevelHeight;
 
         // Buildable ground points at least MinimumDistance steps from the keep, none beside another or a block, nearest first.
-        private static List<int> LoneSpots(VertexCastleState castle)
+        internal static List<int> LoneSpots(VertexCastleState castle)
         {
             int keep = castle.KeepVertex.VertexIndex;
             var distance = new Dictionary<int, int> { { keep, 0 } };

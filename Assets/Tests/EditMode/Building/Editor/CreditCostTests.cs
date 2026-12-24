@@ -36,11 +36,12 @@ namespace CastleArchitect.Tests.Building
         private static EconomySettings Economy(int startingCredits = 250, float wallModifier = -6f) =>
             new EconomySettings(baseCost: 10f, heightFactor: 1.25f, towerModifier: 8f, wallModifier: wallModifier,
                 houseModifier: -2f, columnCost: 5, gatehouseCost: 25, waterCost: 2, startingCredits: startingCredits,
-                waveIncome: 60);
+                waveIncome: 60, repairFactor: 1f, keepRepairValue: 100);
 
         private const string EconomyJson =
             "{ \"base_cost\": 10, \"height_factor\": 1.25, \"role_modifier\": { \"tower\": 8, \"wall\": -6, \"house\": -2 }," +
-            " \"column_cost\": 5, \"gatehouse_cost\": 25, \"water_cost\": 2, \"starting_credits\": 250, \"wave_income\": 60 }";
+            " \"column_cost\": 5, \"gatehouse_cost\": 25, \"water_cost\": 2, \"starting_credits\": 250, \"wave_income\": 60," +
+            " \"repair_factor\": 1.0, \"keep_repair_value\": 100 }";
 
         // Vertex index = y * side + x on a size x size square grid.
         private static GridData CreateGrid(int size = Size)

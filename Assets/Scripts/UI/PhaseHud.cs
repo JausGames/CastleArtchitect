@@ -14,6 +14,15 @@ namespace CastleArchitect.UI
     {
         [SerializeField] private SiegeDirector _director;
 
+        // Story 082: the banner and the buttons under it as last drawn, so the between-waves panel can sit below them.
+        private static Rect s_column;
+
+        /// <summary>Whether a screen position (IMGUI coordinates, y from the top) is over the panel or its buttons as last drawn.</summary>
+        public static bool Covers(Vector2 guiPosition) => s_column.Contains(guiPosition);
+
+        /// <summary>The IMGUI y below the panel and its buttons as last drawn (story 082: the between-waves panel goes there).</summary>
+        public static float ColumnBottom => s_column.yMax;
+
         private ClayUi _ui;
         private int _textWave = -1;
         private int _textEnemies = -1;
@@ -76,13 +85,15 @@ namespace CastleArchitect.UI
                 var gui = new Vector2(position.x, Screen.height - position.y);
                 GamePhase phase = _director.Phases.Current;
                 return Banner(phase).Contains(gui) || (phase == GamePhase.Build && RouteButton(phase).Contains(gui)) ||
-                    (_director.CanRestoreCastle && RestoreButton(phase).Contains(gui)) || StatsPanel.Covers(gui);
+                    (_director.CanRestoreCastle && RestoreButton(phase).Contains(gui)) || StatsPanel.Covers(gui) ||
+                    BetweenWavesPanel.Covers(gui);
             });
         }
 
         private void OnDestroy()
         {
             if (_director != null && _director.Placement != null) _director.Placement.SetAdditionalHudHitTest(null);
+            s_column = Rect.zero;
             _ui?.Dispose();
         }
 
@@ -110,11 +121,18 @@ namespace CastleArchitect.UI
 
         private void OnGUI()
         {
-            if (_ui == null || _director.Spawner == null || _director.EndState != SiegeEndState.None) return;
+            if (_ui == null || _director.Spawner == null || _director.EndState != SiegeEndState.None)
+            {
+                s_column = Rect.zero;
+                return;
+            }
             GamePhase phase = _director.Phases.Current;
             RefreshText();
 
             Rect home = Banner(phase);
+            s_column = home;
+            if (phase == GamePhase.Build && _director.PathPreview != null) s_column.yMax = RouteButton(phase).yMax;
+            if (_director.CanRestoreCastle) s_column.yMax = RestoreButton(phase).yMax;
             Rect banner = _ui.SlideIn("banner", phase.ToString(), home,
                 new Vector2(home.width + ClayUi.S(ClayUi.Tuning.Margin), 0f));
             Vector2 slid = banner.position - home.position;
@@ -193,7 +211,7 @@ namespace CastleArchitect.UI
             if (wave == _textWave && enemies == _textEnemies) return;
             _textWave = wave;
             _textEnemies = enemies;
-            _waveText = "Wave " + wave + " of " + _director.WaveCount;
+            _waveText = _director.Endless ? "Wave " + wave : "Wave " + wave + " of " + _director.WaveCount; // story 082
             _nextWaveText = _waveText + " is next";
             _enemiesText = "Enemies " + enemies;
         }

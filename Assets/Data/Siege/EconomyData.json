@@ -10,5 +10,7 @@
   "gatehouse_cost": 25,
   "water_cost": 2,
   "starting_credits": 250,
-  "wave_income": 60
+  "wave_income": 60,
+  "repair_factor": 1.0,
+  "keep_repair_value": 100
 }

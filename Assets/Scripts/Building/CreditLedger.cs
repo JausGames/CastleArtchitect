@@ -9,7 +9,8 @@ namespace CastleArchitect.Building
     /// on the castle (a stroke step, a tool, a dig, undo, redo, restore) goes through <see cref="TryApply"/>,
     /// <see cref="TryUndo"/> or <see cref="TryRedo"/>: the action is priced first, refused with
     /// <see cref="PlacementRefusal.NotEnoughCredits"/> when the player cannot pay, and otherwise applied and charged by the
-    /// change in <see cref="CostRule.Value"/>. Siege damage never goes through the ledger and never moves credits.
+    /// change in <see cref="CostRule.Value"/>. Siege damage never goes through the ledger and never moves credits. Repairs,
+    /// which change no block, are paid with <see cref="TrySpend"/> (story 082).
     /// Plain C#, one per run; Sandbox has none.
     /// </summary>
     public sealed class CreditLedger : IWaveFacedMarks
@@ -113,6 +114,18 @@ namespace CastleArchitect.Building
             if (amount == 0) return;
             Credits += amount;
             CreditsChanged?.Invoke(Credits);
+        }
+
+        /// <summary>
+        /// Pay <paramref name="amount"/> credits for something that changes no block, so <see cref="TryApply"/> cannot price it:
+        /// a repair (story 082), later a reroll (story 083). Refused, taking nothing, when it is more than <see cref="Credits"/>.
+        /// </summary>
+        public bool TrySpend(int amount)
+        {
+            if (amount < 0) throw new ArgumentOutOfRangeException(nameof(amount), "Use AddCredits to give credits.");
+            if (amount > Credits) return false;
+            Charge(amount);
+            return true;
         }
 
         /// <summary>

@@ -69,6 +69,7 @@ namespace CastleArchitect.Building
         private readonly HashSet<VertexAddress> _strokeVisited = new HashSet<VertexAddress>();
         private readonly Vector2[] _corners = new Vector2[4];
         private Func<Vector2, bool> _additionalHudHitTest;
+        private Func<bool> _pointerCapture; // story 082: the mend tool holds the pointer while this is true
         private bool _editingAllowed = true;
         private ClayUi _ui;
         private string _strokeFeedback;
@@ -196,6 +197,33 @@ namespace CastleArchitect.Building
         /// <summary>Allow a preview overlay to reserve screen space from painting and hover.</summary>
         public void SetAdditionalHudHitTest(Func<Vector2, bool> hitTest) => _additionalHudHitTest = hitTest;
 
+        /// <summary>
+        /// Story 082: give the pointer to another tool (the Siege mend tool) while <paramref name="captured"/> returns true:
+        /// no painting, erasing, dragging or hover preview then; keys still work. Null gives the pointer back.
+        /// </summary>
+        public void SetPointerCapture(Func<bool> captured) => _pointerCapture = captured;
+
+        /// <summary>
+        /// Story 082: what the pointer at <paramref name="screenPosition"/> (screen pixels) is over, as painting sees it: the
+        /// block a removal would take (<paramref name="solid"/>) and the free point a placement would fill
+        /// (<paramref name="empty"/>), each null when there is none. False when it is over neither.
+        /// </summary>
+        public bool TryPickPoints(Vector2 screenPosition, out VertexAddress? solid, out VertexAddress? empty)
+        {
+            solid = null;
+            empty = null;
+            if (_vertexState == null || !TryPick(screenPosition, out Pick pick)) return false;
+            if (pick.HasSolid) solid = pick.Solid;
+            if (pick.HasEmpty) empty = pick.Empty;
+            return pick.HasSolid || pick.HasEmpty;
+        }
+
+        /// <summary>Story 082: the player-facing line for <paramref name="refusal"/>, from <c>PlacementReasons.json</c>.</summary>
+        public string RefusalLine(PlacementRefusal refusal) => _reasons != null ? _reasons.Line(refusal) : refusal.ToString();
+
+        /// <summary>Story 082: where the pointer is in screen pixels: <see cref="PinnedPointer"/> in a staged capture, else the mouse.</summary>
+        public Vector2? PointerPosition => PinnedPointer ?? (Mouse.current != null ? Mouse.current.position.ReadValue() : (Vector2?)null);
+
         /// <summary>Bind scene references when authoring a preview through Unity Editor APIs.</summary>
         public void Configure(GridRenderer gridRenderer, BlockPalette palette, UnityEngine.Camera viewCamera,
             bool seedPreviewBlocks, TextAsset placementReasons = null, TextAsset buildTools = null,
@@ -319,12 +347,14 @@ namespace CastleArchitect.Building
                 if (keyboard.escapeKey.wasPressedThisFrame) Escape();
                 if (keyboard.gKey.wasPressedThisFrame) _gridRenderer.SetGridVisible(!_gridRenderer.GridVisible);
             }
-            if (mouse == null)
+            if (mouse == null || (_pointerCapture != null && _pointerCapture())) // story 082: the mend tool has the pointer
             {
                 EndActiveStroke();
                 CancelDrag();
                 _hoverPreview.Hide();
                 HoverSolidVertex = -1;
+                _toolNote = null;
+                _hoverPrice = null;
                 return;
             }
 

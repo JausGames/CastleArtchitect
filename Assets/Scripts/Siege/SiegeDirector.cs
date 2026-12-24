@@ -28,7 +28,12 @@ namespace CastleArchitect.Siege
         /// <summary>The wave was lost: the lose screen is up. Dismissing it returns to Build.</summary>
         WaveLost,
         /// <summary>Every wave was survived: the win screen is up. It offers a restart.</summary>
-        RunWon
+        RunWon,
+        /// <summary>
+        /// Siege (story 082): the keep fell and the endless run is over. The end of run screen shows the score and the best;
+        /// it offers a new run.
+        /// </summary>
+        RunOver
     }
 
     /// <summary>
@@ -53,6 +58,8 @@ namespace CastleArchitect.Siege
         private const string DecorDemoArgument = "--decor-demo";
         private const string MoatDemoArgument = "--moat-demo";
         private const string CreditsDemoArgument = "--credits-demo"; // story 080 evidence
+        private const string BetweenWavesDemoArgument = "--between-waves-demo"; // story 082 evidence
+        private const string BestScoreFileArgument = "--best-score-file"; // story 082: keep the best score elsewhere (checks)
         private const float FarCameraDistance = 6f; // the far camera of art bible 3.3
 
         [SerializeField] private BlockPlacementController _placement;
@@ -81,6 +88,10 @@ namespace CastleArchitect.Siege
         private bool _ready;
         private RunSettings _run;
         private CreditLedger _ledger;
+        private SiegeRun _score;
+        private BetweenWaves _betweenWaves;
+        // Story 082: the run a New run or Retry this board asked for, read by the reloaded scene's director in Awake.
+        private static RunSettings s_nextRun;
 
         /// <summary>The one phase state machine. Other systems subscribe to <see cref="PhaseMachine.PhaseChanged"/>.</summary>
         public PhaseMachine Phases => _phases ?? (_phases = new PhaseMachine());
@@ -161,16 +172,38 @@ namespace CastleArchitect.Siege
 
         /// <summary>
         /// Whether the player can put the castle back to how it stood when the last wave started: a wave has been
-        /// started, the wave is not running, and no win screen is up. Never happens by itself.
+        /// started, the wave is not running, and no win screen is up. Never happens by itself. Never in Siege (story 082):
+        /// damage carries from wave to wave there, and only repairs undo it.
         /// </summary>
         public bool CanRestoreCastle =>
-            _preWaveSnapshot != null && Phases.Current != GamePhase.Test && EndState != SiegeEndState.RunWon;
+            !IsSiege && _preWaveSnapshot != null && Phases.Current != GamePhase.Test && EndState != SiegeEndState.RunWon;
 
         /// <summary>Zero-based index of the wave the Test button will start next (or the one running).</summary>
         public int WaveIndex => _waveIndex;
 
-        /// <summary>Number of waves in the preset.</summary>
+        /// <summary>Number of waves in the preset. In Siege the run goes on past it (<see cref="Endless"/>).</summary>
         public int WaveCount => _waves == null ? 0 : _waves.Waves.Length;
+
+        /// <summary>
+        /// Whether this run follows the Siege rules of story 082: endless waves (the last preset wave repeats until story 084),
+        /// damage that carries between waves, no restore, and a run that ends when the keep falls.
+        /// </summary>
+        public bool IsSiege => _run != null && _run.Mode == GameMode.Siege;
+
+        /// <summary>Whether waves never run out: true in Siege. The HUD then shows no "of N".</summary>
+        public bool Endless => IsSiege;
+
+        /// <summary>Story 082: the score of this Siege run (waves survived, the best, a new best). Null in Sandbox.</summary>
+        public SiegeRun Score => _score;
+
+        /// <summary>
+        /// Story 082: repairs and rubble between waves, paid from <see cref="Ledger"/>. Null in Sandbox or without credits.
+        /// Only act on it while <see cref="CanMend"/>.
+        /// </summary>
+        public BetweenWaves Mending => _betweenWaves;
+
+        /// <summary>Whether the player may repair and clear rubble now: Siege with credits, no wave running, no end screen.</summary>
+        public bool CanMend => _ready && _betweenWaves != null && Phases.Current != GamePhase.Test && EndState == SiegeEndState.None;
 
         /// <summary>Raised when a wave ends, just before the Review phase begins.</summary>
         public event Action<WaveOutcome> WaveEnded;
@@ -228,7 +261,7 @@ namespace CastleArchitect.Siege
             _breachShapes.Clear();
             _bridgesFallen = 0;
             _attackFrom.Clear(); // aprons and damaged faces show where this wave attacked from
-            _spawner.StartWave(_waves.Waves[_waveIndex]);
+            _spawner.StartWave(_waves.Waves[SiegeRun.PresetIndex(_waveIndex, WaveCount)]); // story 082: endless in Siege
             return true;
         }
 
@@ -292,6 +325,20 @@ namespace CastleArchitect.Siege
             else SceneManager.LoadScene(scene.path);
         }
 
+        /// <summary>
+        /// Story 082, the end of run screen: start a new Siege run by reloading the scene, on a new random board, or on the
+        /// same board when <paramref name="sameBoard"/> (Retry this board). Only while <see cref="SiegeEndState.RunOver"/> is up.
+        /// </summary>
+        public void NewRun(bool sameBoard)
+        {
+            if (EndState != SiegeEndState.RunOver) return;
+            s_nextRun = sameBoard ? new RunSettings(GameMode.Siege, _run.Seed, SeedSource.Typed)
+                : new RunSettings(GameMode.Siege, RunSettings.NewRandomSeed(), SeedSource.Random);
+            Scene scene = SceneManager.GetActiveScene();
+            if (scene.buildIndex >= 0) SceneManager.LoadScene(scene.buildIndex);
+            else SceneManager.LoadScene(scene.path);
+        }
+
         /// <summary>The Continue button: leave Review for Build, ready for the next wave.</summary>
         public bool Continue() => _ready && Phases.TryTransition(GamePhase.Build);
 
@@ -304,9 +351,11 @@ namespace CastleArchitect.Siege
         private void Awake()
         {
             Phases.PhaseChanged += OnPhaseChanged;
-            if (Application.isPlaying)
-                ApplyRun(RunSettings.Parse(Environment.GetCommandLineArgs(), _grid != null ? _grid.Seed : 0,
-                    RunSettings.NewRandomSeed, Debug.LogWarning));
+            if (!Application.isPlaying) return;
+            RunSettings next = s_nextRun;
+            s_nextRun = null;
+            ApplyRun(next ?? RunSettings.Parse(Environment.GetCommandLineArgs(), _grid != null ? _grid.Seed : 0,
+                RunSettings.NewRandomSeed, Debug.LogWarning));
         }
 
         private void RefreshEditingLock()
@@ -420,6 +469,9 @@ namespace CastleArchitect.Siege
             // "--credits-demo price|refuse" stages story 080 evidence: towers bought with credits, then a pinned hover with its price.
             for (int i = 0; i < args.Length - 1; i++)
                 if (args[i] == CreditsDemoArgument) gameObject.AddComponent<CreditsDemoStage>().Begin(this, _grid, args[i + 1]);
+            // "--between-waves-demo repair|rubble|endless|end|retry" stages story 082 evidence.
+            for (int i = 0; i < args.Length - 1; i++)
+                if (args[i] == BetweenWavesDemoArgument) gameObject.AddComponent<BetweenWavesDemoStage>().Begin(this, _grid, args[i + 1]);
             // "--house-roof-check play|load|wave --house-roof-check-out <absolute folder>" runs story 022's checks in the player.
             string roofCheckOut = null;
             for (int i = 0; i < args.Length - 1; i++)
@@ -440,7 +492,8 @@ namespace CastleArchitect.Siege
         // scene already stands (the keep, a seeded preview block) came with the board and is marked as faced, so it refunds nothing.
         private void StartCredits()
         {
-            if (_run == null || _run.Mode != GameMode.Siege) return;
+            if (!IsSiege) return;
+            _score = new SiegeRun(BestScoreStore()); // story 082: the run is scored even in a scene without credits
             if (_economyData == null)
             {
                 Debug.LogWarning("Siege has no EconomyData.json: building is free in this scene.");
@@ -449,7 +502,18 @@ namespace CastleArchitect.Siege
             _ledger = new CreditLedger(EconomySettings.Parse(_economyData.text));
             _ledger.MarkWaveFaced(_placement.VertexState);
             _placement.SetLedger(_ledger);
-            Debug.Log("Siege credits: " + _ledger.Credits);
+            _betweenWaves = new BetweenWaves(_health, _ledger);
+            Debug.Log("Siege credits: " + _ledger.Credits + ", best score " + _score.Best);
+        }
+
+        // Story 082: the best score lives under persistentDataPath, or at "--best-score-file <path>" for a check that must not
+        // touch the player's own best.
+        private static IBestScoreStore BestScoreStore()
+        {
+            string[] args = Environment.GetCommandLineArgs();
+            for (int i = 0; i < args.Length - 1; i++)
+                if (args[i] == BestScoreFileArgument) return new FileBestScoreStore(args[i + 1]);
+            return FileBestScoreStore.Default();
         }
 
         private void StageDemo(string demo)
@@ -733,14 +797,30 @@ namespace CastleArchitect.Siege
         private void EndWave(WaveOutcome outcome)
         {
             _spawner.Abort();
-            bool lastWaveCleared = outcome == WaveOutcome.Cleared && _waveIndex == WaveCount - 1;
-            if (outcome == WaveOutcome.KeepDestroyed)
+            bool siege = IsSiege;
+            bool lastWaveCleared = !siege && outcome == WaveOutcome.Cleared && _waveIndex == WaveCount - 1;
+            if (outcome == WaveOutcome.KeepDestroyed && siege)
+            {
+                // Story 082: the keep fell, the endless run is over. The score is counted (and a new best saved) at once.
+                _score.End();
+                EndState = SiegeEndState.RunOver;
+                Debug.Log("Siege run over: " + _score.WavesSurvived + " waves survived, best " + _score.Best +
+                    (_score.NewBest ? " (new best)" : ""));
+            }
+            else if (outcome == WaveOutcome.KeepDestroyed)
             {
                 _health.RestoreKeep(); // the castle stays as the wave left it; only the keep heals
                 EndState = SiegeEndState.WaveLost;
             }
             else if (lastWaveCleared) EndState = SiegeEndState.RunWon;
-            if (outcome == WaveOutcome.Cleared && _waveIndex < WaveCount - 1) _waveIndex++;
+            if (outcome == WaveOutcome.Cleared && siege)
+            {
+                // Story 082: waves never run out; each one survived scores and pays the wave income.
+                _waveIndex++;
+                _score.WaveSurvived();
+                _ledger?.AddCredits(_ledger.Economy.WaveIncome);
+            }
+            else if (outcome == WaveOutcome.Cleared && _waveIndex < WaveCount - 1) _waveIndex++;
             WaveEnded?.Invoke(outcome);
             if (lastWaveCleared) AllWavesCleared?.Invoke();
             Phases.TryTransition(GamePhase.Review);

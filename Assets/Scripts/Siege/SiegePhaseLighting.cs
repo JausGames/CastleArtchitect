@@ -5,7 +5,7 @@ namespace CastleArchitect.Siege
 {
     /// <summary>
     /// Feeds the game state to the data-driven <see cref="StateLightingController"/> (art stories 009 and 009a).
-    /// A lost wave or a won run (<see cref="SiegeDirector.EndState"/>) selects the <c>lose</c> or <c>win</c> state; otherwise
+    /// A lost wave or Siege run, or a won run (<see cref="SiegeDirector.EndState"/>), selects the <c>lose</c> or <c>win</c> state; otherwise
     /// the state id is the lower-case phase name, so the phase names and the ids in <c>LightingProfiles.json</c> must match.
     /// Replaces the hardcoded <c>PhaseAtmosphere</c>.
     /// </summary>
@@ -31,7 +31,7 @@ namespace CastleArchitect.Siege
         public static string StateId(GamePhase phase, SiegeEndState endState)
         {
             if (endState == SiegeEndState.RunWon) return WinId;
-            if (endState == SiegeEndState.WaveLost) return LoseId;
+            if (endState == SiegeEndState.WaveLost || endState == SiegeEndState.RunOver) return LoseId; // story 082: run over
             return phase.ToString().ToLowerInvariant();
         }
 

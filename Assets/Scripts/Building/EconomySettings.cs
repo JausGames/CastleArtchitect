@@ -23,6 +23,8 @@ namespace CastleArchitect.Building
             public int water_cost = -1;
             public int starting_credits = -1;
             public int wave_income = -1;
+            public float repair_factor = -1f;
+            public int keep_repair_value = -1;
         }
 
         /// <summary><c>base</c>: the price of a ground block before its role modifier.</summary>
@@ -55,10 +57,22 @@ namespace CastleArchitect.Building
         /// <summary>Credits paid after each wave (story 082 pays them).</summary>
         public int WaveIncome { get; }
 
+        /// <summary>
+        /// Story 082: <c>repair_factor</c> in <c>repair_cost = ceil(cost × repair_factor × missing / max)</c>
+        /// (<see cref="RepairRule"/>).
+        /// </summary>
+        public float RepairFactor { get; }
+
+        /// <summary>Story 082: the keep's cost in the repair formula (<c>keep_repair_value</c>); the keep has no block cost.</summary>
+        public int KeepRepairValue { get; }
+
         /// <summary>Make the settings directly (tests). Throws on a value the data file would refuse.</summary>
         public EconomySettings(float baseCost, float heightFactor, float towerModifier, float wallModifier,
-            float houseModifier, int columnCost, int gatehouseCost, int waterCost, int startingCredits, int waveIncome)
+            float houseModifier, int columnCost, int gatehouseCost, int waterCost, int startingCredits, int waveIncome,
+            float repairFactor, int keepRepairValue)
         {
+            if (!(repairFactor >= 0f)) throw new FormatException("repair_factor must be 0 or more.");
+            if (keepRepairValue < 0) throw new FormatException("keep_repair_value must be 0 or more.");
             if (!(baseCost >= 0f)) throw new FormatException("base_cost must be 0 or more.");
             if (!(heightFactor > 0f)) throw new FormatException("height_factor must be above 0.");
             if (float.IsNaN(towerModifier) || float.IsNaN(wallModifier) || float.IsNaN(houseModifier))
@@ -78,6 +92,8 @@ namespace CastleArchitect.Building
             WaterCost = waterCost;
             StartingCredits = startingCredits;
             WaveIncome = waveIncome;
+            RepairFactor = repairFactor;
+            KeepRepairValue = keepRepairValue;
         }
 
         /// <summary>Parse the JSON text of the economy data file. A missing key or a value out of range throws.</summary>
@@ -88,7 +104,7 @@ namespace CastleArchitect.Building
             if (file.role_modifier == null) throw new FormatException("EconomyData.json has no role_modifier.");
             return new EconomySettings(file.base_cost, file.height_factor, file.role_modifier.tower,
                 file.role_modifier.wall, file.role_modifier.house, file.column_cost, file.gatehouse_cost,
-                file.water_cost, file.starting_credits, file.wave_income);
+                file.water_cost, file.starting_credits, file.wave_income, file.repair_factor, file.keep_repair_value);
         }
 
         /// <summary>The role modifier for <paramref name="role"/>: tower, wall or house; 0 for any other shape.</summary>
