@@ -1,0 +1,107 @@
+### legend-full-100 (--front-end units ...)
+[front-end] Unit legend opened from Pause (now Paused, time scale 1)
+EVIDENCE unit-legend open: open from Pause, Paused, time scale 1, phase Build, scale 1, screen 1920x1080, panel (580,107 760x866) on screen, list (596,175 728x726), scroll 0 of 0, focus -1; rows: [0 walker "Walker" W #2E3A8F ink 9.24 speed 2 health 1 attacks "anything in its way" in view] [1 runner "Runner" R #5266D9 ink 4.59 speed 3 health 1 attacks "anything in its way" in view] [2 brute "Brute" B #1B2260 ink 13.55 speed 1 health 3 attacks "anything in its way" in view] [3 ram "Ram" M #4A4E7C ink 7.32 speed 1 health 3 attacks "gates and walls only" in view] [4 climber "Climber" C #3C3A9E ink 8.54 speed 1 health 1 attacks "anything in its way" in view] [5 sapper "Sapper" S #6A3FA0 ink 6.91 speed 2 health 1 attacks "one block, then dies" in view] [6 archer "Archer" A #7A5FC4 ink 4.59 speed 1 health 1 attacks "towers in range, from afar" in view]
+### legend-full-150 (--front-end units ...)
+[front-end] Unit legend opened from Pause (now Paused, time scale 1)
+EVIDENCE unit-legend open: open from Pause, Paused, time scale 1, phase Build, scale 1.5, screen 1920x1080, panel (390,24 1140x1032) on screen, list (414,126 1092x822), scroll 0 of 266, focus -1; rows: [0 walker "Walker" W #2E3A8F ink 9.24 speed 2 health 1 attacks "anything in its way" in view] [1 runner "Runner" R #5266D9 ink 4.59 speed 3 health 1 attacks "anything in its way" in view] [2 brute "Brute" B #1B2260 ink 13.55 speed 1 health 3 attacks "anything in its way" in view] [3 ram "Ram" M #4A4E7C ink 7.32 speed 1 health 3 attacks "gates and walls only" in view] [4 climber "Climber" C #3C3A9E ink 8.54 speed 1 health 1 attacks "anything in its way" in view] [5 sapper "Sapper" S #6A3FA0 ink 6.91 speed 2 health 1 attacks "one block, then dies" scrolled out] [6 archer "Archer" A #7A5FC4 ink 4.59 speed 1 health 1 attacks "towers in range, from afar" scrolled out]
+### legend-archer-100 (--front-end units ...)
+[front-end] Unit legend opened from Pause on archer (now Paused, time scale 1)
+EVIDENCE unit-legend open archer: open from Pause, Paused, time scale 1, phase Build, scale 1, screen 1920x1080, panel (580,107 760x866) on screen, list (596,175 728x726), scroll 0 of 0, focus 6; rows: [0 walker "Walker" W #2E3A8F ink 9.24 speed 2 health 1 attacks "anything in its way" in view] [1 runner "Runner" R #5266D9 ink 4.59 speed 3 health 1 attacks "anything in its way" in view] [2 brute "Brute" B #1B2260 ink 13.55 speed 1 health 3 attacks "anything in its way" in view] [3 ram "Ram" M #4A4E7C ink 7.32 speed 1 health 3 attacks "gates and walls only" in view] [4 climber "Climber" C #3C3A9E ink 8.54 speed 1 health 1 attacks "anything in its way" in view] [5 sapper "Sapper" S #6A3FA0 ink 6.91 speed 2 health 1 attacks "one block, then dies" in view] [6 archer "Archer" A #7A5FC4 ink 4.59 speed 1 health 1 attacks "towers in range, from afar" in view]
+### legend-archer-150 (--front-end units ...)
+[front-end] Unit legend opened from Pause on archer (now Paused, time scale 1)
+EVIDENCE unit-legend open archer: open from Pause, Paused, time scale 1, phase Build, scale 1.5, screen 1920x1080, panel (390,24 1140x1032) on screen, list (414,126 1092x822), scroll 266 of 266, focus 6; rows: [0 walker "Walker" W #2E3A8F ink 9.24 speed 2 health 1 attacks "anything in its way" scrolled out] [1 runner "Runner" R #5266D9 ink 4.59 speed 3 health 1 attacks "anything in its way" scrolled out] [2 brute "Brute" B #1B2260 ink 13.55 speed 1 health 3 attacks "anything in its way" in view] [3 ram "Ram" M #4A4E7C ink 7.32 speed 1 health 3 attacks "gates and walls only" in view] [4 climber "Climber" C #3C3A9E ink 8.54 speed 1 health 1 attacks "anything in its way" in view] [5 sapper "Sapper" S #6A3FA0 ink 6.91 speed 2 health 1 attacks "one block, then dies" in view] [6 archer "Archer" A #7A5FC4 ink 4.59 speed 1 health 1 attacks "towers in range, from afar" in view]
+### keys, 100 % (final build)
+[front-end] Playing -> Paused (phase Build, time scale 1)
+[front-end] Unit legend opened from Play (now Paused, time scale 1)
+EVIDENCE unit-legend-check timing U opens the legend in play: key pressed in frame 33, legend opened in frame 33, drawn in frame 33, longest frame 20.8 ms (frame 34) of 11 from the key; baseline 30 frames before: median 7.0 ms, longest 2097.4 ms; legend's own CPU on its first drawn frame 6.56 ms, front end's transition 1.70 ms
+EVIDENCE unit-legend-check keys U in play: expected open from Play, Paused, got open from Play, Paused, time scale 1: PASS
+EVIDENCE unit-legend-check keys all seven listed: expected 7 rows, got 7 rows: PASS
+EVIDENCE unit-legend-check keys Down x3: expected row 2 focused, got focus 2: PASS
+[front-end] Paused -> Playing (phase Build, time scale 1)
+[front-end] Unit legend closed to Play (now Playing, time scale 1; its first draw took 6.56 ms CPU)
+EVIDENCE unit-legend-check timing U closes the legend in play: key pressed in frame 46, legend opened in frame 33, drawn in frame 33, longest frame 69.5 ms (frame 48) of 11 from the key; baseline 30 frames before: median 7.0 ms, longest 34.7 ms; legend's own CPU on its first drawn frame 6.56 ms, front end's transition 0.90 ms
+EVIDENCE unit-legend-check keys U closes to play: expected closed, Playing, got closed, Playing, time scale 1: PASS
+[front-end] Playing -> Paused (phase Build, time scale 1)
+[front-end] Esc: Pause (now Paused, phase Build)
+EVIDENCE unit-legend-check keys Esc opens Pause: expected Paused, got Paused: PASS
+EVIDENCE unit-legend-check keys Units on Pause: expected Units button shows, got Resume, Units, TitleScreen, Quit: PASS
+[front-end] Unit legend opened from Pause (now Paused, time scale 1)
+EVIDENCE unit-legend-check keys U on Pause: expected open from Pause (not closed by the same press), got open from Pause, Paused, time scale 1: PASS
+[front-end] Unit legend closed to Pause (now Paused, time scale 1; its first draw took 1.74 ms CPU)
+[front-end] Esc: Step Unit legend (Modal) (now Paused, phase Build)
+EVIDENCE unit-legend-check keys Esc closes to Pause: expected closed, Paused, got closed, Paused, time scale 1: PASS
+[front-end] Unit legend opened from Pause (now Paused, time scale 1)
+[front-end] Unit legend closed to Pause (now Paused, time scale 1; its first draw took 3.09 ms CPU)
+EVIDENCE unit-legend-check keys U, U on Pause: expected closed, Paused, got closed, Paused, time scale 1: PASS
+[front-end] Paused -> Playing (phase Build, time scale 1)
+[front-end] Esc: Resume (now Playing, phase Build)
+EVIDENCE unit-legend-check keys Esc resumes: expected Playing, got Playing: PASS
+[front-end] Playing -> Paused (phase Build, time scale 1)
+[front-end] Unit legend opened from Play on archer (now Paused, time scale 1)
+EVIDENCE unit-legend-check keys opened on archer: expected row 6 focused and inside the list, got focus 6, in view: PASS
+EVIDENCE unit-legend-check keys panel on screen: expected inside the screen, got (580,107 760x866): PASS
+EVIDENCE unit-legend-check keys: open from Play, Paused, time scale 1, phase Build, scale 1, screen 1920x1080, panel (580,107 760x866) on screen, list (596,175 728x726), scroll 0 of 0, focus 6; rows: [0 walker "Walker" W #2E3A8F ink 9.24 speed 2 health 1 attacks "anything in its way" in view] [1 runner "Runner" R #5266D9 ink 4.59 speed 3 health 1 attacks "anything in its way" in view] [2 brute "Brute" B #1B2260 ink 13.55 speed 1 health 3 attacks "anything in its way" in view] [3 ram "Ram" M #4A4E7C ink 7.32 speed 1 health 3 attacks "gates and walls only" in view] [4 climber "Climber" C #3C3A9E ink 8.54 speed 1 health 1 attacks "anything in its way" in view] [5 sapper "Sapper" S #6A3FA0 ink 6.91 speed 2 health 1 attacks "one block, then dies" in view] [6 archer "Archer" A #7A5FC4 ink 4.59 speed 1 health 1 attacks "towers in range, from afar" in view]
+EVIDENCE unit-legend-check keys keyboard walk scrolls: expected every focused row inside the list (max scroll 0 px), got 5 4 3 2 1 0 7 0 1 2 3 4 5 6: PASS
+[front-end] Paused -> Playing (phase Build, time scale 1)
+[front-end] Unit legend closed to Play (now Playing, time scale 1; its first draw took 1.89 ms CPU)
+EVIDENCE unit-legend-check keys close to play: expected closed, Playing, got closed, Playing, time scale 1: PASS
+EVIDENCE unit-legend-check keys: result PASS
+### keys, 100 % (final build, second run)
+[front-end] Unit legend closed to Play (now Playing, time scale 1; its first draw took 5.38 ms CPU)
+[front-end] Unit legend closed to Pause (now Paused, time scale 1; its first draw took 1.48 ms CPU)
+[front-end] Unit legend closed to Pause (now Paused, time scale 1; its first draw took 1.95 ms CPU)
+[front-end] Unit legend closed to Play (now Playing, time scale 1; its first draw took 1.55 ms CPU)
+EVIDENCE unit-legend-check keys: result PASS
+### keys, 150 % (previous build: same code but the close log line)
+[front-end] Playing -> Paused (phase Build, time scale 1)
+[front-end] Unit legend opened from Play (now Paused, time scale 1)
+EVIDENCE unit-legend-check timing U opens the legend in play: key pressed in frame 33, legend opened in frame 33, drawn in frame 33, longest frame 48.6 ms (frame 38) of 11 from the key; baseline 30 frames before: median 6.9 ms, longest 2639.1 ms; legend's own CPU on its first drawn frame 6.71 ms, front end's transition 1.37 ms
+EVIDENCE unit-legend-check keys U in play: expected open from Play, Paused, got open from Play, Paused, time scale 1: PASS
+EVIDENCE unit-legend-check keys all seven listed: expected 7 rows, got 7 rows: PASS
+EVIDENCE unit-legend-check keys Down x3: expected row 2 focused, got focus 2: PASS
+[front-end] Paused -> Playing (phase Build, time scale 1)
+[front-end] Unit legend closed to Play (now Playing, time scale 1)
+EVIDENCE unit-legend-check timing U closes the legend in play: key pressed in frame 46, legend opened in frame 33, drawn in frame 33, longest frame 55.6 ms (frame 49) of 11 from the key; baseline 30 frames before: median 6.9 ms, longest 48.6 ms; legend's own CPU on its first drawn frame 6.71 ms, front end's transition 0.99 ms
+EVIDENCE unit-legend-check keys U closes to play: expected closed, Playing, got closed, Playing, time scale 1: PASS
+[front-end] Playing -> Paused (phase Build, time scale 1)
+[front-end] Esc: Pause (now Paused, phase Build)
+EVIDENCE unit-legend-check keys Esc opens Pause: expected Paused, got Paused: PASS
+EVIDENCE unit-legend-check keys Units on Pause: expected Units button shows, got Resume, Units, TitleScreen, Quit: PASS
+[front-end] Unit legend opened from Pause (now Paused, time scale 1)
+EVIDENCE unit-legend-check keys U on Pause: expected open from Pause (not closed by the same press), got open from Pause, Paused, time scale 1: PASS
+[front-end] Unit legend closed to Pause (now Paused, time scale 1)
+[front-end] Esc: Step Unit legend (Modal) (now Paused, phase Build)
+EVIDENCE unit-legend-check keys Esc closes to Pause: expected closed, Paused, got closed, Paused, time scale 1: PASS
+[front-end] Unit legend opened from Pause (now Paused, time scale 1)
+[front-end] Unit legend closed to Pause (now Paused, time scale 1)
+EVIDENCE unit-legend-check keys U, U on Pause: expected closed, Paused, got closed, Paused, time scale 1: PASS
+[front-end] Paused -> Playing (phase Build, time scale 1)
+[front-end] Esc: Resume (now Playing, phase Build)
+EVIDENCE unit-legend-check keys Esc resumes: expected Playing, got Playing: PASS
+[front-end] Playing -> Paused (phase Build, time scale 1)
+[front-end] Unit legend opened from Play on archer (now Paused, time scale 1)
+EVIDENCE unit-legend-check keys opened on archer: expected row 6 focused and inside the list, got focus 6, in view: PASS
+EVIDENCE unit-legend-check keys panel on screen: expected inside the screen, got (390,24 1140x1032): PASS
+EVIDENCE unit-legend-check keys: open from Play, Paused, time scale 1, phase Build, scale 1.5, screen 1920x1080, panel (390,24 1140x1032) on screen, list (414,126 1092x822), scroll 266 of 266, focus 6; rows: [0 walker "Walker" W #2E3A8F ink 9.24 speed 2 health 1 attacks "anything in its way" scrolled out] [1 runner "Runner" R #5266D9 ink 4.59 speed 3 health 1 attacks "anything in its way" scrolled out] [2 brute "Brute" B #1B2260 ink 13.55 speed 1 health 3 attacks "anything in its way" in view] [3 ram "Ram" M #4A4E7C ink 7.32 speed 1 health 3 attacks "gates and walls only" in view] [4 climber "Climber" C #3C3A9E ink 8.54 speed 1 health 1 attacks "anything in its way" in view] [5 sapper "Sapper" S #6A3FA0 ink 6.91 speed 2 health 1 attacks "one block, then dies" in view] [6 archer "Archer" A #7A5FC4 ink 4.59 speed 1 health 1 attacks "towers in range, from afar" in view]
+EVIDENCE unit-legend-check keys keyboard walk scrolls: expected every focused row inside the list (max scroll 266 px), got 5 4 3 2 1 0 7 0 1 2 3 4 5 6: PASS
+[front-end] Paused -> Playing (phase Build, time scale 1)
+[front-end] Unit legend closed to Play (now Playing, time scale 1)
+EVIDENCE unit-legend-check keys close to play: expected closed, Playing, got closed, Playing, time scale 1: PASS
+EVIDENCE unit-legend-check keys: result PASS
+### freeze, --siege-phase test (final build)
+[front-end] Playing -> Paused (phase Test, time scale 0)
+[front-end] Unit legend opened from Play (now Paused, time scale 0)
+EVIDENCE unit-legend-check timing U opens the legend during an attack: key pressed in frame 62, legend opened in frame 62, drawn in frame 62, longest frame 62.5 ms (frame 66) of 11 from the key; baseline 30 frames before: median 6.9 ms, longest 34.8 ms; legend's own CPU on its first drawn frame 6.44 ms, front end's transition 2.23 ms
+EVIDENCE unit-legend-check freeze U during an attack: expected open from Play, Paused, time scale 0, got open from Play, Paused, time scale 0: PASS
+EVIDENCE unit-legend-check freeze: before  units 2, unspawned 2, unit health total 60.0, keep 150.0
+EVIDENCE unit-legend-check freeze: opened  units 2, unspawned 2, unit health total 60.0, keep 150.0
+EVIDENCE unit-legend-check freeze: +120 frames units 2, unspawned 2, unit health total 60.0, keep 150.0
+EVIDENCE unit-legend-check freeze frozen 120 frames: expected no unit moved, nothing changed, got none: PASS
+[front-end] Paused -> Playing (phase Test, time scale 1)
+[front-end] Unit legend closed to Play (now Playing, time scale 1; its first draw took 6.44 ms CPU)
+EVIDENCE unit-legend-check timing U closes the legend during an attack: key pressed in frame 194, legend opened in frame 62, drawn in frame 62, longest frame 18.2 ms (frame 203) of 11 from the key; baseline 30 frames before: median 8.8 ms, longest 20.4 ms; legend's own CPU on its first drawn frame 6.44 ms, front end's transition 0.68 ms
+EVIDENCE unit-legend-check freeze: closed  units 2, unspawned 2, unit health total 60.0, keep 150.0
+EVIDENCE unit-legend-check freeze U closes and resumes: expected Playing, same units and health (none lost or doubled), got Playing, none: PASS
+EVIDENCE unit-legend-check freeze: +60 frames after closing units 2, unspawned 2, unit health total 60.0, keep 150.0
+EVIDENCE unit-legend-check freeze the attack goes on: expected units moved, got 2 moved: PASS
+EVIDENCE unit-legend-check freeze: result PASS

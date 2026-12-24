@@ -1,7 +1,7 @@
 # Story 066: Unit legend
 
 > **Epic**: game-modes
-> **Status**: Ready
+> **Status**: In Progress
 > **Layer**: Presentation
 > **Type**: UI
 > **Estimate**: S
@@ -52,12 +52,13 @@
 
 ## Files
 
-- Assets/Scripts/UI/FrontEnd/UnitLegend.cs (new) and its strings
-- Assets/Data/UI/UnitLegend.json and UnitLegend.md (new)
-- Assets/Tests/EditMode/UI/Editor/ (pip rounding, missing-row fallback)
-
-Launch the game and Unity only through `tools/run-hidden.ps1` (`CLAUDE.md`, "Never interrupt the user's screen"). Reach every state with
-launch arguments; never drive the real desktop.
+- Assets/Scripts/UI/FrontEnd/UnitLegend.cs (new: the modal, U key, Pause and Esc registration)
+- Assets/Scripts/UI/FrontEnd/UnitLegendData.cs (new: parse, rows, pip rounding)
+- Assets/Scripts/UI/FrontEnd/UnitLegendStrings.cs (new)
+- Assets/Scripts/UI/FrontEnd/UnitLegendStage.cs (new: --front-end units [<id>], --unit-legend-check keys|freeze)
+- Assets/Scripts/UI/FrontEnd/FrontEndCheckStage.cs (Snapshot made internal, reused for AC-5)
+- Assets/Data/UI/Resources/UnitLegend.json and Assets/Data/UI/UnitLegend.md (new; in Resources/ so the game can load it)
+- Assets/Tests/EditMode/UI/Editor/UnitLegendTests.cs (17 tests)
 
 ## Test Evidence
 
