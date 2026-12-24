@@ -1,0 +1,3 @@
+# SiegePreview.exe --unit-demo crowd [--unit-placeholders], 1280x720, default view (yaw 28, pitch 62, distance 20), 60 units (9 walkers, 9 runners, 9 brutes, 9 rams, 8 climbers, 8 sappers, 8 archers), 2026-12-24
+[unit-demo] crowd: 60 units, 112 renderers, looks: placeholders; draw calls last pair 861 with units, 521 without; units add 331 (median of 10, range 314 to 340)
+[unit-demo] crowd: 60 units, 60 renderers, looks: models; draw calls last pair 703 with units, 521 without; units add 179 (median of 10, range 171 to 193)

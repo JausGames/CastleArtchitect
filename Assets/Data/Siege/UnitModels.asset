@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 07d7e27d0d25cdc479cfa492494e0d3b, type: 3}
+  m_Name: UnitModels
+  m_EditorClassIdentifier: Assembly-CSharp::CastleArchitect.Siege.UnitModelSet
+  _slots:
+  - Type: walker
+    Mesh: {fileID: 8739897614765103016, guid: 056123bedc01def48aee1f8ffb4414b0, type: 3}
+  - Type: runner
+    Mesh: {fileID: 4227681404848631537, guid: 24ad4feba74904b4f9bc840cd7a87ce1, type: 3}
+  - Type: brute
+    Mesh: {fileID: 8718684575681882625, guid: 04e13f50852b489479fba4b9a6cb6b66, type: 3}
+  - Type: ram
+    Mesh: {fileID: 6573750374655479716, guid: c3d7359023633aa4fb7e360f9cabb889, type: 3}
+  - Type: climber
+    Mesh: {fileID: 2470061597892940857, guid: a0e259b7914c57b4ab148d5e5199d88b, type: 3}
+  - Type: sapper
+    Mesh: {fileID: -1143620677823246572, guid: 01c81c2aafa2cc34d8addd1bb9686fc9, type: 3}
+  - Type: archer
+    Mesh: {fileID: 6820360667100504876, guid: ce930993097b91244b6448335019405b, type: 3}
+  _triangleBudget: 700

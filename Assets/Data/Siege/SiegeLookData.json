@@ -11,7 +11,9 @@
     "hit_recoil": 0.03,
     "fall_duration": 0.4,
     "fallen_clear_delay": 0.0,
-    "body_length_ratio": 1.0
+    "body_length_ratio": 1.0,
+    "model_height": 0.18,
+    "model_lean_degrees": 12
   },
   "unit_looks": [
     { "type": "runner",  "tint": "#5266D9", "lean_degrees": 22, "spike_height_fraction": 0.45, "body_width_ratio": 0.42, "body_length_ratio": 1.0, "spike_base_ratio": 0.8 },

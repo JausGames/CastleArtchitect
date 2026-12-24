@@ -6,7 +6,8 @@ namespace CastleArchitect.Siege
     /// The look and motion of the basic walker (story 010, art bible 3.3 and 5): a flat Siege Indigo rounded pebble with one
     /// spike helmet, leaning forward, standing flat on the board. It rocks in a stiff waddle while it moves, squashes and
     /// recoils when hit, and tips over when defeated. Built under a <see cref="Walker"/> whose position is the body centre;
-    /// the pivot of this object is at the feet. No face, no limbs.
+    /// the pivot of this object is at the feet. No face, no limbs. Story 076: a type with a model in <c>UnitModels.asset</c> draws it
+    /// in place of the pebble and helmet, with the same motion.
     /// </summary>
     public sealed class WalkerVisual : MonoBehaviour
     {
@@ -32,35 +33,20 @@ namespace CastleArchitect.Siege
         /// <summary>Whether the walker has been tipped over.</summary>
         public bool HasFallen => _fallAge >= 0f;
 
-        /// <summary>Build the pebble and helmet under <paramref name="walker"/>, whose total height is <paramref name="height"/>.</summary>
+        // Story 076: a model leans the models' common lean (its trait is in the mesh); a placeholder its type's own.
+        private float Lean => _look.Model != null ? _look.model_lean_degrees : _look.lean_degrees;
+
+        /// <summary>
+        /// Build the look under <paramref name="walker"/>, whose total height is <paramref name="height"/>: the type's model when
+        /// <paramref name="look"/> has one (story 076), else the pebble and helmet.
+        /// </summary>
         public static WalkerVisual Build(Transform walker, float height, SiegeLookSettings.WalkerLook look, Material material)
         {
             var root = new GameObject("Walker Visual");
             root.transform.SetParent(walker, false);
             root.transform.localPosition = new Vector3(0f, -height * 0.5f, 0f);
 
-            float spikeHeight = height * look.spike_height_fraction;
-            float bodyHeight = (height - spikeHeight) / HelmetSeat;
-            float width = height * look.body_width_ratio;
-
-            GameObject body = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-            body.name = "Pebble";
-            Destroy(body.GetComponent<Collider>());
-            body.transform.SetParent(root.transform, false);
-            body.transform.localPosition = new Vector3(0f, bodyHeight * 0.5f, 0f);
-            body.transform.localScale = new Vector3(width, bodyHeight, width * look.body_length_ratio); // z is the way it faces (story 072: a ram is long)
-            body.GetComponent<MeshRenderer>().sharedMaterial = material;
-
-            if (spikeHeight > 0f) // story 072: a sapper has none
-            {
-                var helmet = new GameObject("Spike Helmet");
-                helmet.transform.SetParent(root.transform, false);
-                helmet.transform.localPosition = new Vector3(0f, bodyHeight * HelmetSeat, 0f);
-                float baseDiameter = width * look.spike_base_ratio;
-                helmet.transform.localScale = new Vector3(baseDiameter, spikeHeight, baseDiameter);
-                helmet.AddComponent<MeshFilter>().sharedMesh = HelmetMesh;
-                helmet.AddComponent<MeshRenderer>().sharedMaterial = material;
-            }
+            float width = look.Model != null ? BuildModel(root.transform, look, material) : BuildPlaceholder(root.transform, height, look, material);
 
             var visual = root.AddComponent<WalkerVisual>();
             visual._look = look;
@@ -71,6 +57,45 @@ namespace CastleArchitect.Siege
             visual._hitAge = look.hit_duration;
             visual.Apply();
             return visual;
+        }
+
+        // Story 076: the type's model, in walker heights, scaled to the game; returns its width (what it rests on when fallen).
+        private static float BuildModel(Transform root, SiegeLookSettings.WalkerLook look, Material material)
+        {
+            var model = new GameObject("Model");
+            model.transform.SetParent(root, false);
+            model.transform.localScale = Vector3.one * look.model_height;
+            model.AddComponent<MeshFilter>().sharedMesh = look.Model;
+            model.AddComponent<MeshRenderer>().sharedMaterial = material;
+            return look.Model.bounds.size.x * look.model_height;
+        }
+
+        // Story 010's pebble and spike helmet, for a type without a model; returns the body's width.
+        private static float BuildPlaceholder(Transform root, float height, SiegeLookSettings.WalkerLook look, Material material)
+        {
+            float spikeHeight = height * look.spike_height_fraction;
+            float bodyHeight = (height - spikeHeight) / HelmetSeat;
+            float width = height * look.body_width_ratio;
+
+            GameObject body = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            body.name = "Pebble";
+            Destroy(body.GetComponent<Collider>());
+            body.transform.SetParent(root, false);
+            body.transform.localPosition = new Vector3(0f, bodyHeight * 0.5f, 0f);
+            body.transform.localScale = new Vector3(width, bodyHeight, width * look.body_length_ratio); // z is the way it faces (story 072: a ram is long)
+            body.GetComponent<MeshRenderer>().sharedMaterial = material;
+
+            if (spikeHeight > 0f) // story 072: a sapper has none
+            {
+                var helmet = new GameObject("Spike Helmet");
+                helmet.transform.SetParent(root, false);
+                helmet.transform.localPosition = new Vector3(0f, bodyHeight * HelmetSeat, 0f);
+                float baseDiameter = width * look.spike_base_ratio;
+                helmet.transform.localScale = new Vector3(baseDiameter, spikeHeight, baseDiameter);
+                helmet.AddComponent<MeshFilter>().sharedMesh = HelmetMesh;
+                helmet.AddComponent<MeshRenderer>().sharedMaterial = material;
+            }
+            return width;
         }
 
         /// <summary>Start the quick squash-and-recoil.</summary>
@@ -110,14 +135,14 @@ namespace CastleArchitect.Siege
                 float t = Mathf.Clamp01(_fallAge / _look.fall_duration);
                 float eased = t * t;
                 // Rolls onto its side about the feet, then is lifted by its own radius so it rests on the board.
-                transform.localRotation = Quaternion.Euler(_look.lean_degrees * (1f - eased), 0f, _fallSide * 90f * eased);
+                transform.localRotation = Quaternion.Euler(Lean * (1f - eased), 0f, _fallSide * 90f * eased);
                 transform.localPosition = new Vector3(0f, -_height * 0.5f + _width * 0.5f * eased, 0f);
                 transform.localScale = Vector3.one;
                 return;
             }
 
             float roll = Mathf.Sin(_phase) * _look.waddle_roll_degrees * _moving;
-            transform.localRotation = Quaternion.Euler(_look.lean_degrees, 0f, roll);
+            transform.localRotation = Quaternion.Euler(Lean, 0f, roll);
 
             float hit = _hitAge < _look.hit_duration ? Mathf.Sin(Mathf.PI * _hitAge / _look.hit_duration) : 0f;
             float squash = _look.hit_squash * hit;

@@ -53,8 +53,11 @@ namespace CastleArchitect.Siege.Editor
             AssetDatabase.ImportAsset(EconomyDataPath);
             var economyData = AssetDatabase.LoadAssetAtPath<TextAsset>(EconomyDataPath);
             if (economyData == null) throw new InvalidOperationException("Missing economy data: " + EconomyDataPath);
+            // Story 076: the unit models; without the set (UnitModelImporter not run) every unit keeps its placeholder look.
+            var unitModels = AssetDatabase.LoadAssetAtPath<UnitModelSet>(UnitModelImporter.SetPath);
+            if (unitModels == null) Debug.LogWarning("No unit models at " + UnitModelImporter.SetPath + ": units keep their placeholder looks.");
             director.Configure(placement, grid, waveData, EnsureWalkerMaterial(), lookData,
-                EnsureDecorMaterial(DecorMaterialPath, false), EnsureDecorMaterial(DecorGlowMaterialPath, true), economyData);
+                EnsureDecorMaterial(DecorMaterialPath, false), EnsureDecorMaterial(DecorGlowMaterialPath, true), economyData, unitModels);
             // One lighting authority: the data-driven controller, fed by the phase (story 009; replaces PhaseAtmosphere).
             var lighting = CastleArchitect.View.Editor.StateLightingBuild.AddController("build");
             siege.AddComponent<SiegePhaseLighting>().Configure(director, lighting);
