@@ -29,6 +29,7 @@
   "batter_health_bonus": 0.5,
   "stair_health": 40,
   "drawbridge_health": 30,
+  "formation_window": 1.5,
   "waves": [
     { "mix": [ { "type": "walker", "count": 4 } ],  "spawn_rate": 0.8 },
     { "mix": [ { "type": "walker", "count": 7 } ],  "spawn_rate": 1.0 },

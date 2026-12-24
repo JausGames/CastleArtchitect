@@ -2,8 +2,8 @@
 
 Read at runtime by `CastleArchitect.Siege.WaveSet.Parse` (Story 005, Brief MVP feature 5). Keys are snake_case.
 
-A file is refused, with a message that names the key, when a key below is missing, a wave names a unit type that does not exist, or
-`strikes` holds another value. Exceptions: the `health` block and the single keys after it are read as before, missing as zero. The
+A file is refused, with a message that names the key, when a key below is missing, a wave names a unit type that does not exist,
+`strikes` holds another value, or a wave's `formation` is empty or names a side that is not 0 to 5 or `"any"` (story 075). Exceptions: the `health` block and the single keys after it are read as before, missing as zero. The
 format before story 071 (a `walker` block with the six walker keys, waves of `enemy_count`) still loads, as walkers only, with no
 armour, and logs one line; a file may mix the two wave forms.
 
@@ -53,9 +53,12 @@ changes almost nothing; damage sets how hard the walled castle is.
 | `batter_health_bonus` | fraction | Extra maximum health of a battered ground-level block: 0.5 is +50% (a 60-health wall becomes 90). The remaining health fraction is kept when a block gains or loses the batter. Below 0 is raised to 0. |
 | `stair_health` | health points | Full health of a derived wall-walk stair (story 020), struck where it stands on the ground. It blocks the way like a wall (the wall break cost in the path search); when it breaks it stays broken for the Test phase. Between gate and wall. Values below 1 are raised to 1. |
 | `drawbridge_health` | health points | Full health of a derived drawbridge (story 029), struck from the far bank while it is raised. It costs the path search the gate break cost; when it breaks it lies across the water and can be walked over for the rest of the wave. A little over a gate, so a moat roughly doubles the time at the gate. Values below 1 are raised to 1. |
+| `formation_window` | seconds | Story 075: every group of a wave starts within this many seconds of the wave's start; group g (from 0) of N starts at g x window / N (1.5 with three groups: 0, 0.5 and 1 s). Also the window of the attack sides set from outside (Sandbox, story 078) and of generated waves (story 084). Required when any wave has more than one group; below 0 refuses the file. Absent, it is 0: every group at once. |
 | `waves[]` | | Waves in play order; list at least one. Later entries should escalate. |
 | `waves[].mix` | | The wave's units (story 071): a list of `{ "type", "count" }`, spawned in list order, every unit of one entry before the next. |
 | `waves[].mix[].type` | unit type | One of the seven `units` names; any other name refuses the file. |
 | `waves[].mix[].count` | units | Units of that type in the wave; 0 or more. |
 | `waves[].enemy_count` | enemies | Old format, read only when `mix` is absent: that many walkers. |
-| `waves[].spawn_rate` | units / second | Spawn pace across the whole mix; 0 or less spawns the whole wave at once. |
+| `waves[].spawn_rate` | units / second | Spawn pace across the whole mix; 0 or less spawns the whole wave at once. With several groups each spawns at `spawn_rate / N`, so the wave's whole pace stays `spawn_rate`; 0 or less spawns each group whole at its start. |
+| `waves[].formation` | | Story 075, optional: how the wave arrives, a list of groups `{ "side" }`. Absent, the wave is one column from any side, as before story 075 (the five preset waves have none). One group is one column from that side; several groups come at once from their sides, each starting within `formation_window`, never one after another. Each type's count of the mix is split evenly over the groups, the remainder to the first groups (7 walkers in 3 groups: 3, 2, 2); within a group the mix spawns in list order. An empty list refuses the file. |
+| `waves[].formation[].side` | `0` to `5` or `"any"` | The side of the board the group comes from: its spawn points are the border points of that edge of the hex outline. Side 0 faces 30 degrees from +X toward +Z, counting counter-clockwise seen from above: 1 is the +Z (back) edge, 4 the -Z (front) edge (`CastleArchitect.Pathfinding.BoardSides`). `"any"` takes the cheapest route from the whole border, as a column does. Any other value refuses the file. |

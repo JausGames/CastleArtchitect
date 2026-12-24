@@ -58,7 +58,22 @@ namespace CastleArchitect.Pathfinding
         /// <see cref="PathStep.ClimbLevels"/>. Null climbs nothing, so the route is the one of the overload without it.
         /// </summary>
         public static EnemyPath FindPath(VertexCastleState castle, PathfindingSettings settings, int start, Predicate<PathCellKind> canBreak,
-            ClimbRule? climb)
+            ClimbRule? climb) => Search(castle, settings, start, null, canBreak, climb);
+
+        /// <summary>
+        /// As the overload with a climb rule, but seeded only from the grid points <paramref name="starts"/> (story 075: the border points of
+        /// one side, <see cref="BoardSides.PointsOf"/>), each entered at its own cost. Seeded from every border point it is the route of the
+        /// border overloads. At least one start is required.
+        /// </summary>
+        public static EnemyPath FindPath(VertexCastleState castle, PathfindingSettings settings, IReadOnlyList<int> starts,
+            Predicate<PathCellKind> canBreak, ClimbRule? climb)
+        {
+            if (starts == null || starts.Count == 0) throw new ArgumentException("a route needs at least one start point", nameof(starts));
+            return Search(castle, settings, -1, starts, canBreak, climb);
+        }
+
+        private static EnemyPath Search(VertexCastleState castle, PathfindingSettings settings, int start, IReadOnlyList<int> starts,
+            Predicate<PathCellKind> canBreak, ClimbRule? climb)
         {
             if (castle == null) throw new ArgumentNullException(nameof(castle));
             if (settings == null) throw new ArgumentNullException(nameof(settings));
@@ -103,12 +118,19 @@ namespace CastleArchitect.Pathfinding
 
             // Ordered by cost, then vertex index, so equal-cost routes resolve the same way every run.
             var open = new SortedSet<(float cost, int vertex)>();
-            for (int v = 0; v < count; v++)
-            {
-                if (start >= 0 ? v != start : !topology.IsBorderVertex(v)) continue;
-                distance[v] = costs[v];
-                open.Add((distance[v], v));
-            }
+            if (starts != null)
+                foreach (int v in starts)
+                {
+                    distance[v] = costs[v];
+                    open.Add((distance[v], v));
+                }
+            else
+                for (int v = 0; v < count; v++)
+                {
+                    if (start >= 0 ? v != start : !topology.IsBorderVertex(v)) continue;
+                    distance[v] = costs[v];
+                    open.Add((distance[v], v));
+                }
 
             while (open.Count > 0)
             {

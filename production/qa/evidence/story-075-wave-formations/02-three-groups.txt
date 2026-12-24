@@ -1,0 +1,6 @@
+wave formation demo "three-groups": 9 walkers at 1.5/s, 3 group(s), window 1.5s, frame time 0.02
+preview: 3 route(s), sides [0,2,4], stamps [168,160,130]
+group from side 0: spawn point 212 (7.89, 2.39, on side 0), first spawn at 0.00s
+group from side 2: spawn point 215 (-6.90, 4.07, on side 2), first spawn at 0.50s
+group from side 4: spawn point 16 (0.03, -7.93, on side 4), first spawn at 1.00s
+after 4.0s: 6 on the field, 3 to spawn

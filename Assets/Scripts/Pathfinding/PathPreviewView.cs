@@ -12,8 +12,8 @@ namespace CastleArchitect.Pathfinding
     /// <summary>
     /// Enemy path preview during Build (story 014, brief building-tool item 12; art bible 4.3 and 4.4): the route
     /// <see cref="EnemyPathfinder"/> finds for the current castle, drawn on the ground as a thin dotted Siege Indigo line at
-    /// reduced opacity. The game has one route (every walker follows <see cref="EnemyPathTracker.Current"/>), so this draws
-    /// that route and runs no pathfinding of its own. Where the route has to break something, a breach stamp (a ring with a
+    /// reduced opacity. Story 075: it draws one route per side the next wave's groups come from (<see cref="SiegeDirector.RouteFrom"/>;
+    /// a column from any side is <see cref="EnemyPathTracker.Current"/>), and runs no pathfinding of its own. Where a route has to break something, a breach stamp (a ring with a
     /// wedge pointing the way the route arrives) marks the first such point: a gate, which the line goes through, or any other
     /// block (wall, tower, house, column), where the line ends because the wave has to break it.
     /// Shown only in Build with no end screen up, and only while <see cref="Enabled"/> (on by default; the HUD button and
@@ -41,15 +41,32 @@ namespace CastleArchitect.Pathfinding
         private readonly List<int> _stampTriangles = new List<int>();
         private readonly List<Vector3> _climberVertices = new List<Vector3>();
         private readonly List<int> _climberTriangles = new List<int>();
-        private EnemyPath _drawnClimberRoute; // story 073: the climbers' route the last redraw drew, null for none
+        // Story 075: the sides of the next wave's groups (one route each), as asked this frame and as last drawn, with the climbers'
+        // route drawn for each drawn side (null for none) and each route's stamp point (-1 for none).
+        private readonly List<int> _sides = new List<int>();
+        private readonly List<int> _drawnSides = new List<int>();
+        private readonly List<EnemyPath> _drawnClimberRoutes = new List<EnemyPath>();
+        private readonly List<int> _stampPoints = new List<int>();
         private bool _dirty = true;
         private bool _shown;
 
         /// <summary>
-        /// Story 073 AC-2: how many route points the last redraw drew of the climbers' route (the second line, over the walls), 0 when it
-        /// drew none: the next wave has no climbers, or they take the walkers' route.
+        /// Story 073 AC-2: how many route points the last redraw drew of the climbers' routes (the second line, over the walls), summed
+        /// over the sides drawn (story 075); 0 when it drew none: the next wave has no climbers, or they take the walkers' route.
         /// </summary>
         public int DrawnClimberSteps { get; private set; }
+
+        /// <summary>
+        /// Story 075 AC-4: how many walkers' routes the last redraw drew: one per side the next wave's groups come from (groups on one side
+        /// share a route; "any side" is the route of <see cref="EnemyPathTracker.Current"/>).
+        /// </summary>
+        public int DrawnRoutes => _drawnSides.Count;
+
+        /// <summary>Story 075: the sides of the routes the last redraw drew, in group order (<see cref="BoardSides.Any"/> for any side).</summary>
+        public IReadOnlyList<int> DrawnSides => _drawnSides;
+
+        /// <summary>Story 075: the breach stamp point of each route the last redraw drew, in the order of <see cref="DrawnSides"/>; -1 for none.</summary>
+        public IReadOnlyList<int> StampVertices => _stampPoints;
 
         /// <summary>Whether the player wants the preview. On by default; it still hides itself outside Build.</summary>
         public bool Enabled { get; private set; } = true;
@@ -57,10 +74,13 @@ namespace CastleArchitect.Pathfinding
         /// <summary>Whether the line is on screen right now.</summary>
         public bool IsShown => _shown;
 
-        /// <summary>Where the last redraw put the breach stamp: the grid point of the block the route breaks, or -1 for none.</summary>
+        /// <summary>
+        /// Where the last redraw put the breach stamp of the first route drawn: the grid point of the block the route breaks, or -1 for
+        /// none. Every route's stamp is in <see cref="StampVertices"/>.
+        /// </summary>
         public int StampVertex { get; private set; } = -1;
 
-        /// <summary>How many route points the last redraw drew (the route up to the stamp when it ends at a wall).</summary>
+        /// <summary>How many route points the last redraw drew of the first route (the route up to the stamp when it ends at a wall).</summary>
         public int DrawnSteps { get; private set; }
 
         /// <summary>Start following <paramref name="tracker"/> and draw under <paramref name="gridTransform"/>.</summary>
@@ -113,13 +133,28 @@ namespace CastleArchitect.Pathfinding
                 if (visible) _dirty = true; // the castle may have changed while the preview was hidden
             }
             // Story 073: the climbers' route comes and goes with the next wave's mix and the climb limit, not only with the castle.
-            if (visible && !_dirty && !ReferenceEquals(_director.ClimberRoute, _drawnClimberRoute)) _dirty = true;
+            // Story 075: so do the next wave's sides, with its formation and the attack sides.
+            if (visible && !_dirty)
+            {
+                AskSides();
+                if (_sides.Count != _drawnSides.Count) _dirty = true;
+                for (int i = 0; i < _sides.Count && !_dirty; i++)
+                    if (_sides[i] != _drawnSides[i] || !ReferenceEquals(_director.ClimberRouteFrom(_sides[i]), _drawnClimberRoutes[i])) _dirty = true;
+            }
             if (visible && _dirty) Rebuild();
         }
 
+        // The sides of the next wave's groups into _sides; any side when the director has none to give yet.
+        private void AskSides()
+        {
+            _director.GetNextWaveSides(_sides);
+            if (_sides.Count == 0) _sides.Add(BoardSides.Any);
+        }
+
         /// <summary>
-        /// Rebuild the line and stamp meshes from <see cref="EnemyPathTracker.Current"/>. Called by Update when the route
-        /// changed; public so the validation stage can time it. Allocates nothing once the lists have grown.
+        /// Rebuild the line and stamp meshes: one route per side the next wave comes from (story 075; any side is
+        /// <see cref="EnemyPathTracker.Current"/>). Called by Update when a route changed; public so the validation stage can time it.
+        /// Allocates nothing once the lists have grown.
         /// </summary>
         public void Rebuild()
         {
@@ -128,9 +163,37 @@ namespace CastleArchitect.Pathfinding
             _lineTriangles.Clear();
             _stampVertices.Clear();
             _stampTriangles.Clear();
-            StampVertex = -1;
+            _climberVertices.Clear();
+            _climberTriangles.Clear();
+            DrawnClimberSteps = 0;
+            AskSides();
+            _drawnSides.Clear();
+            _drawnClimberRoutes.Clear();
+            _stampPoints.Clear();
+            VertexCastleState castle = _director.Placement.VertexState;
+            for (int i = 0; i < _sides.Count; i++)
+            {
+                _drawnSides.Add(_sides[i]);
+                int stamp = AddRoute(_director.RouteFrom(_sides[i]).Steps, castle, out int drawn);
+                _stampPoints.Add(stamp);
+                if (i == 0)
+                {
+                    StampVertex = stamp;
+                    DrawnSteps = drawn;
+                }
+                EnemyPath climber = _director.ClimberRouteFrom(_sides[i]);
+                _drawnClimberRoutes.Add(climber);
+                if (climber != null) AddClimberLine(climber, castle);
+            }
+            Upload(_lineMesh, _lineVertices, _lineTriangles);
+            Upload(_stampMesh, _stampVertices, _stampTriangles);
+            Upload(_climberMesh, _climberVertices, _climberTriangles);
+        }
 
-            IReadOnlyList<PathStep> steps = _tracker.Current.Steps;
+        // One walkers' route: its dashed line, and its breach stamp when it breaks something. Returns the stamp point (-1 for none) and
+        // gives the points drawn.
+        private int AddRoute(IReadOnlyList<PathStep> steps, VertexCastleState castle, out int drawn)
+        {
             int last = steps.Count - 1;
             int stampIndex = -1;
             for (int i = 0; i < steps.Count; i++)
@@ -139,41 +202,29 @@ namespace CastleArchitect.Pathfinding
             if (stampIndex >= 0 && steps[stampIndex].Kind != PathCellKind.Gate && steps[stampIndex].Kind != PathCellKind.Drawbridge &&
                 steps[stampIndex].Kind != PathCellKind.Gatehouse) last = stampIndex;
             // Story 029: when water leaves no way in, the route is drawn as far as the bank; enemies never enter the water.
-            VertexCastleState castle = _director.Placement.VertexState;
             for (int i = 1; i <= last; i++)
                 if (!castle.WaterAllowsStep(steps[i - 1].VertexIndex, steps[i].VertexIndex)) last = i - 1;
             if (stampIndex > last) stampIndex = -1;
-            DrawnSteps = last + 1;
+            drawn = last + 1;
 
             AddDashedLine(steps, last, _lineVertices, _lineTriangles);
-            if (stampIndex >= 0)
-            {
-                StampVertex = steps[stampIndex].VertexIndex;
-                AddStamp(steps, stampIndex);
-            }
-            AddClimberLine(castle);
-            Upload(_lineMesh, _lineVertices, _lineTriangles);
-            Upload(_stampMesh, _stampVertices, _stampTriangles);
-            Upload(_climberMesh, _climberVertices, _climberTriangles);
+            if (stampIndex < 0) return -1;
+            AddStamp(steps, stampIndex);
+            return steps[stampIndex].VertexIndex;
         }
 
         // Story 073 AC-2: the climbers' route as a second dotted line in its own colour, over the top of each wall it climbs, as far as
         // the walkers' line would go (to the first block it breaks that is not a gate, and never into water). No stamp of its own.
-        private void AddClimberLine(VertexCastleState castle)
+        private void AddClimberLine(EnemyPath route, VertexCastleState castle)
         {
-            _climberVertices.Clear();
-            _climberTriangles.Clear();
-            _drawnClimberRoute = _director.ClimberRoute;
-            DrawnClimberSteps = 0;
-            if (_drawnClimberRoute == null) return;
-            IReadOnlyList<PathStep> steps = _drawnClimberRoute.Steps;
+            IReadOnlyList<PathStep> steps = route.Steps;
             int last = steps.Count - 1;
             for (int i = 0; i < steps.Count; i++)
                 if (steps[i].MustBreak && steps[i].Kind != PathCellKind.Gate && steps[i].Kind != PathCellKind.Drawbridge &&
                     steps[i].Kind != PathCellKind.Gatehouse) { last = i; break; }
             for (int i = 1; i <= last; i++)
                 if (!castle.WaterAllowsStep(steps[i - 1].VertexIndex, steps[i].VertexIndex)) { last = i - 1; break; }
-            DrawnClimberSteps = last + 1;
+            DrawnClimberSteps += last + 1;
             AddDashedLine(steps, last, _climberVertices, _climberTriangles);
         }
 

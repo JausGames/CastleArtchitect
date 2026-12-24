@@ -69,11 +69,12 @@ namespace CastleArchitect.Siege
                     _frame++;
                 }
                 bool lost = _director.EndState == SiegeEndState.WaveLost;
-                _log.AppendLine($"wave {wave + 1} end: {(_frame >= MaxWaveFrames ? "STUCK" : lost ? "lost" : "cleared")} after {_frame} frames, " +
+                bool runOver = _director.EndState == SiegeEndState.RunOver; // story 082: the keep fell in endless Siege, the run is over
+                _log.AppendLine($"wave {wave + 1} end: {(_frame >= MaxWaveFrames ? "STUCK" : runOver ? "run over" : lost ? "lost" : "cleared")} after {_frame} frames, " +
                     $"kills {_director.WalkersKilled}, blocks lost {_director.PiecesLost}, breaches [{string.Join(",", _director.BreachShapes)}], " +
                     $"keep health {_director.Health.KeepHealth:F2}, blocks left {castle.Blocks.Count()}");
                 if (_frame >= MaxWaveFrames) break;
-                if (_director.EndState == SiegeEndState.RunWon) break;
+                if (_director.EndState == SiegeEndState.RunWon || runOver) break;
                 if (lost) _director.AcknowledgeLoss();
                 else _director.Continue();
                 yield return null;

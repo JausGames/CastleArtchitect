@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
+using System.Text.RegularExpressions;
 using CastleArchitect.Building;
 using CastleArchitect.Pathfinding;
 using UnityEngine;
@@ -191,12 +193,50 @@ namespace CastleArchitect.Siege
         /// <summary>Units spawned per second; zero or less spawns the whole wave at once.</summary>
         public float SpawnRate { get; }
 
-        /// <summary>Create a wave definition.</summary>
-        public WaveDefinition(IReadOnlyList<WaveGroup> mix, float spawnRate)
+        /// <summary>
+        /// Story 075: how the wave arrives. <see cref="WaveFormation.Column"/> (one column from any side) unless the data or the
+        /// creator says otherwise.
+        /// </summary>
+        public WaveFormation Formation { get; }
+
+        /// <summary>Create a wave definition that comes as one column from any side (<see cref="WaveFormation.Column"/>).</summary>
+        public WaveDefinition(IReadOnlyList<WaveGroup> mix, float spawnRate) : this(mix, spawnRate, null) { }
+
+        /// <summary>
+        /// Create a wave definition that arrives in <paramref name="formation"/> (story 075; null is <see cref="WaveFormation.Column"/>).
+        /// Each type of <paramref name="mix"/> is split evenly over the formation's groups (<see cref="WaveFormation.ShareOf"/>); the
+        /// whole wave spawns at <paramref name="spawnRate"/> units a second (0 or less: each group all at its start). Story 084's wave
+        /// generator builds its waves with this.
+        /// </summary>
+        public WaveDefinition(IReadOnlyList<WaveGroup> mix, float spawnRate, WaveFormation formation)
         {
             Mix = mix;
             SpawnRate = spawnRate;
+            Formation = formation ?? WaveFormation.Column;
             foreach (WaveGroup group in mix) EnemyCount += group.Count;
+        }
+
+        /// <summary>Units of formation group <paramref name="group"/>: its share of each type of the mix.</summary>
+        public int CountOf(int group)
+        {
+            int count = 0;
+            foreach (WaveGroup entry in Mix) count += Formation.ShareOf(entry.Count, group);
+            return count;
+        }
+
+        /// <summary>
+        /// The type of the unit formation group <paramref name="group"/> spawns <paramref name="index"/>-th (from 0): its shares of the
+        /// mix's types, one type after another in mix order.
+        /// </summary>
+        public string GroupTypeAt(int group, int index)
+        {
+            foreach (WaveGroup entry in Mix)
+            {
+                int share = Formation.ShareOf(entry.Count, group);
+                if (index < share) return entry.Type;
+                index -= share;
+            }
+            throw new ArgumentOutOfRangeException(nameof(index));
         }
 
         /// <summary>The type of the unit spawned <paramref name="index"/>-th (from 0): the mix's groups, one after another.</summary>
@@ -241,7 +281,11 @@ namespace CastleArchitect.Siege
             public float damage = float.NaN; public float attack_interval = float.NaN; public float attack_range = float.NaN;
         }
         [Serializable] private sealed class GroupDto { public string type; public int count = -1; }
-        [Serializable] private sealed class WaveDto { public GroupDto[] mix; public int enemy_count = -1; public float spawn_rate = float.NaN; }
+        [Serializable] private sealed class FormationGroupDto { public string side; } // a number 0 to 5, or "any"
+        [Serializable] private sealed class WaveDto
+        {
+            public GroupDto[] mix; public int enemy_count = -1; public float spawn_rate = float.NaN; public FormationGroupDto[] formation;
+        }
         [Serializable] private sealed class HealthDto
         {
             public float gate; public float wall; public float tower; public float house; public float keep; public float column;
@@ -256,6 +300,7 @@ namespace CastleArchitect.Siege
             public int batter_height; public float batter_width; public float batter_health_bonus;
             public float stair_health;
             public float drawbridge_health;
+            public float formation_window = float.NaN;
         }
 
         private const string WalkerType = "walker";
@@ -278,8 +323,16 @@ namespace CastleArchitect.Siege
         /// <summary>True when the file was in the format before story 071, in whole or in part, and was read as walkers.</summary>
         public bool LoadedOldFormat { get; }
 
-        private WaveSet(UnitRoster units, HealthSettings health, WaveDefinition[] waves, float gatehouseFireBonus, bool oldFormat)
+        /// <summary>
+        /// Story 075: seconds within which every group of a wave starts (<c>formation_window</c>); also the window of the attack sides
+        /// set from outside and of generated waves. 0 when the file has none (allowed only while no wave has more than one group).
+        /// </summary>
+        public float FormationWindow { get; }
+
+        private WaveSet(UnitRoster units, HealthSettings health, WaveDefinition[] waves, float gatehouseFireBonus, bool oldFormat,
+            float formationWindow)
         {
+            FormationWindow = formationWindow;
             GatehouseFireBonus = Mathf.Max(1f, gatehouseFireBonus);
             Units = units;
             Health = health;
@@ -296,6 +349,13 @@ namespace CastleArchitect.Siege
             UnitRoster units = oldUnits ? ReadOldWalker(file.walker) : ReadUnits(file.units, file.armour_min_damage);
 
             if (file.waves == null || file.waves.Length == 0) throw new FormatException("WaveData: waves is missing or empty");
+            // Story 075: the reader may give an absent list and an empty one alike, so an empty formation is found in the text.
+            Match empty = Regex.Match(json, "\"formation\"\\s*:\\s*\\[\\s*\\]");
+            if (empty.Success)
+                throw new FormatException($"WaveData: the formation at line {LineOf(json, empty.Index)} is an empty list: give it at least " +
+                    "one group, or leave formation out for one column");
+            if (file.formation_window < 0f) throw new FormatException("WaveData: formation_window is below 0");
+            float window = float.IsNaN(file.formation_window) ? 0f : file.formation_window;
             bool oldWaves = false;
             var waves = new WaveDefinition[file.waves.Length];
             for (int i = 0; i < waves.Length; i++)
@@ -326,7 +386,7 @@ namespace CastleArchitect.Siege
                     mix.Add(new WaveGroup(WalkerType, wave.enemy_count));
                 }
                 else throw new FormatException($"WaveData: {at} has neither a mix nor an enemy_count");
-                waves[i] = new WaveDefinition(mix, wave.spawn_rate);
+                waves[i] = new WaveDefinition(mix, wave.spawn_rate, ReadFormation(wave.formation, at, file.formation_window, window));
             }
             if (oldUnits || oldWaves)
                 Debug.Log("[WaveData] old format (" + (oldUnits ? "a walker block" : "") + (oldUnits && oldWaves ? ", " : "") +
@@ -339,7 +399,33 @@ namespace CastleArchitect.Siege
                     new KeepSettings(file.keep_storey_blocks, file.keep_max_storeys, file.keep_health_per_storey),
                     new BatterSettings(file.batter_height, file.batter_width, file.batter_health_bonus),
                     file.stair_health, file.drawbridge_health), waves,
-                file.gatehouse_fire_bonus, oldUnits || oldWaves);
+                file.gatehouse_fire_bonus, oldUnits || oldWaves, window);
+        }
+
+        // Story 075: a wave's formation, or the one column when it has none. More than one group needs formation_window.
+        private static WaveFormation ReadFormation(FormationGroupDto[] formation, string at, float fileWindow, float window)
+        {
+            if (formation == null || formation.Length == 0) return WaveFormation.Column;
+            var groups = new FormationGroup[formation.Length];
+            for (int g = 0; g < groups.Length; g++)
+            {
+                string side = formation[g]?.side, where = $"{at}.formation[{g}].side";
+                if (string.IsNullOrEmpty(side)) throw new FormatException($"WaveData: {where} is missing");
+                if (side == "any") groups[g] = new FormationGroup(BoardSides.Any);
+                else if (int.TryParse(side, NumberStyles.Integer, CultureInfo.InvariantCulture, out int number) && BoardSides.IsSide(number))
+                    groups[g] = new FormationGroup(number);
+                else throw new FormatException($"WaveData: {where} \"{side}\" is not a side 0 to {BoardSides.Count - 1} or \"any\"");
+            }
+            if (groups.Length > 1 && float.IsNaN(fileWindow))
+                throw new FormatException($"WaveData: formation_window is missing, and {at}.formation has {groups.Length} groups");
+            return new WaveFormation(groups, window);
+        }
+
+        private static int LineOf(string text, int index)
+        {
+            int line = 1;
+            for (int i = 0; i < index; i++) if (text[i] == '\n') line++;
+            return line;
         }
 
         // A units table the file does not have: absent, or present with not one key of any type.
