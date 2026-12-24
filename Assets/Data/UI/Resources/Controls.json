@@ -11,8 +11,8 @@
     { "group": "siege", "keys": ["Enter"], "text": "Test · Continue", "reads": ["PhaseSlot:enter"], "pending": "" },
     { "group": "siege", "keys": ["K"], "text": "Mend tool, then click", "reads": ["BetweenWavesPanel:k", "BetweenWavesPanel:mouseleft"], "pending": "" },
     { "group": "siege", "keys": ["Shift+K"], "text": "Repair all", "reads": ["BetweenWavesPanel:shift", "BetweenWavesPanel:k"], "pending": "" },
-    { "group": "siege", "keys": ["1", "2", "3"], "text": "Pick a reward", "reads": [], "pending": "083" },
-    { "group": "siege", "keys": ["R"], "text": "Reroll the rewards", "reads": [], "pending": "083" },
+    { "group": "siege", "keys": ["1", "2", "3"], "text": "Pick a reward", "reads": ["RewardPickerSlot:1", "RewardPickerSlot:2", "RewardPickerSlot:3"], "pending": "" },
+    { "group": "siege", "keys": ["R"], "text": "Reroll the rewards", "reads": ["RewardPickerSlot:r", "RewardPickerSlot:ctrl"], "pending": "" },
 
     { "group": "sandbox", "keys": ["Enter"], "text": "Attack · Continue", "reads": ["PhaseSlot:enter"], "pending": "" },
     { "group": "sandbox", "keys": ["S"], "text": "Stop the attack", "reads": [], "pending": "078" },
@@ -44,9 +44,9 @@
     { "group": "files", "keys": ["Tab"], "text": "Castles · blueprints", "reads": ["SaveLoadPanel:tab"], "pending": "" },
     { "group": "files", "keys": ["Enter"], "text": "Confirm the save", "reads": ["SaveLoadPanel:enter"], "pending": "" },
 
-    { "group": "game", "keys": ["Esc"], "text": "Back out, else Pause", "reads": ["FrontEndRoot:escape", "BlockPlacementController:escape", "SaveLoadPanel:escape", "BetweenWavesPanel:escape"], "pending": "" },
+    { "group": "game", "keys": ["Esc"], "text": "Back out, else Pause", "reads": ["FrontEndRoot:escape", "BlockPlacementController:escape", "SaveLoadPanel:escape", "BetweenWavesPanel:escape", "RewardPickerSlot:escape", "UnitLegend:escape"], "pending": "" },
     { "group": "game", "keys": ["H", "F1"], "text": "All controls", "reads": ["ControlsOverlay:h", "ControlsOverlay:f1"], "pending": "" },
-    { "group": "game", "keys": ["U"], "text": "Unit legend", "reads": [], "pending": "066" },
+    { "group": "game", "keys": ["U"], "text": "Unit legend", "reads": ["UnitLegend:u"], "pending": "" },
     { "group": "game", "keys": ["S", "H", "U", "T", "Q"], "text": "Pause buttons", "reads": ["PausePanel:s", "PausePanel:h", "PausePanel:u", "PausePanel:t", "PausePanel:q", "QuitConfirm:q"], "pending": "" },
     { "group": "game", "keys": ["Up", "Down", "Enter"], "text": "Menus", "reads": ["FocusList:up", "FocusList:down", "FocusList:enter"], "pending": "" },
     { "group": "game", "keys": ["Tab"], "text": "Next button or field", "reads": ["FocusList:tab"], "pending": "" },
@@ -62,6 +62,10 @@
     {
       "reads": ["DualWallModuleCompare:m"],
       "reason": "DualGridPreview.unity only: the wall module comparison of the development scene"
+    },
+    {
+      "reads": ["SettingsCheckStage:down", "SettingsCheckStage:enter", "SettingsCheckStage:left", "SettingsCheckStage:right", "SettingsCheckStage:tab"],
+      "reason": "Story 062's capture and check stage: it sends these keys to the Settings screen, and does nothing without its --settings-* launch arguments"
     }
   ]
 }
