@@ -1,0 +1,111 @@
+# story 061 check log (player build, hidden desktop, 1920x1080)
+load-error: [title] Launch opens on Title (no autosave)
+load-error: [title] LoadCastle
+load-error: EVIDENCE title pick "Broken keep.json"
+load-error: [title] Load castle refused "Broken keep.json": The castle file is damaged and cannot be read.
+load-error: EVIDENCE title title: Title, phase Build, mode Siege, seed 173, buttons NewSiege, Sandbox, LoadCastle, Quit, primary NewSiege, no autosave, castle unsaved False, seed field "", column Idle, confirm closed, castle list True, lighting menu (held menu), turntable True, camera input locked True, HUD hidden, board build 1.32 s, scale 1, reduce motion False
+check-title-load: EVIDENCE title build: 4 blocks placed while playing
+check-title-load: EVIDENCE front-end-check title-load Ctrl+S, Enter: expected saved, castle no longer unsaved, got blocks 6, unsaved False, castles 1: PASS
+check-title-load: [title] LoadCastle
+check-title-load: EVIDENCE front-end-check title-load Ctrl+O on Title: expected the castle list, got castle list: PASS
+check-title-load: EVIDENCE title pick "My castle.json"
+check-title-load: [title] RunRequested(Sandbox, seed 173 Typed, continue False) to load "My castle.json"
+check-title-load: [title] Board ready to build after 0.13 s (loading line shown)
+check-title-load: EVIDENCE front-end-check title-load castle chosen (saved, so no confirm): expected the column locks, got column Loading, confirm False: PASS
+check-title-load: [title] Arrived: LoadCastle started Sandbox with "My castle.json"
+check-title-load: [title] Load castle "My castle.json": loaded
+check-title-load: EVIDENCE front-end-check title-load after the reload: expected Sandbox on the castle's board, the same blocks, not unsaved, got Playing, Run: Sandbox, seed 173 (typed) (saved on seed 173), blocks 6 -> 6, unsaved False: PASS
+check-title-load: EVIDENCE front-end-check title-load: result PASS
+check-title-1: EVIDENCE front-end-check title staged launch: expected Playing (a check skips Title), got Playing: PASS
+check-title-1: EVIDENCE front-end-check title T on Pause: expected Title (from play), got Title (from play): PASS
+check-title-1: EVIDENCE front-end-check timing Title opens: key pressed in frame 65, drawn in frame 65, longest frame 13.9 ms (frame 69) of 11 from the key; baseline 30 frames before the key: median 7.0 ms, longest 13.9 ms; front end's own CPU: transition 0.54 ms, first draw 4.33 ms
+check-title-1: EVIDENCE front-end-check title Title over the run: expected menu held, turntable, camera locked, HUD hidden, got Title (from play), phase Build, mode Siege, seed 173, buttons Resume, NewSiege, Sandbox, LoadCastle, Quit, primary Resume, no autosave, castle unsaved False, seed field "", column Idle, confirm closed, castle list False, lighting menu (held menu), turntable True, camera input locked True, HUD hidden, board build 1.23 s, scale 1, reduce motion False: PASS
+check-title-1: EVIDENCE front-end-check title buttons from play: expected Resume first, New Siege run, Sandbox, Load castle, Quit last, got Resume, NewSiege, Sandbox, LoadCastle, Quit: PASS
+check-title-1: [title] Quit
+check-title-1: EVIDENCE front-end-check title Q on Title: expected Quit confirm, got Quit confirm: PASS
+check-title-1: EVIDENCE front-end-check title Esc on the Quit confirm: expected closed, Title, got closed, Title: PASS
+check-title-1: [title] NewSiege
+check-title-1: [title] NewSiege asks: RunLost (wave 1)
+check-title-1: EVIDENCE front-end-check title N from a Siege run with no autosave: expected confirm "Start a new run? Your run at wave 1 will be lost.", got "Start a new run? Your run at wave 1 will be lost.": PASS
+check-title-1: EVIDENCE front-end-check title Esc on the confirm (Cancel): expected closed, Title, nothing started, got closed, Title, column Idle: PASS
+check-title-1: [title] Resume
+check-title-1: EVIDENCE front-end-check title Enter on Title from play: expected Resume (the primary), got Playing: PASS
+check-title-1: EVIDENCE front-end-check timing Title closes: key pressed in frame 90, drawn in frame 90, longest frame 27.8 ms (frame 89) of 11 from the key; baseline 30 frames before the key: median 7.0 ms, longest 13.9 ms; front end's own CPU: transition 1.48 ms, first draw 4.79 ms
+check-title-1: EVIDENCE front-end-check title Resume loses nothing: expected same blocks, phase and camera; menu released; input back, got blocks 2 -> 2, phase Build -> Build, camera yaw off by 0.00, held none, camera locked False: PASS
+check-title-1: [title] NewSiege
+check-title-1: [title] NewSiege asks: RunLost (wave 1)
+check-title-1: [title] RunRequested(Siege, seed 2014262235 Random, continue False)
+check-title-1: [title] Board ready to build after 0.01 s (loading line shown)
+check-title-1: [title] Arrived: NewSiege started Siege
+check-title-1: EVIDENCE front-end-check title Start on the confirm: expected the column locks, got column Loading: PASS
+check-title-1: EVIDENCE front-end-check title the new scene: expected Title leaving, menu released, camera easing, got Title, phase Build, mode Siege, seed 2014262235, buttons NewSiege, Sandbox, LoadCastle, Quit, primary NewSiege, no autosave, castle unsaved False, seed field "", column Leaving, confirm closed, castle list False, lighting build (held none), turntable False, camera input locked True, HUD hidden, board build 0.15 s, scale 1, reduce motion False: PASS
+check-title-1: EVIDENCE front-end-check title after the transition: expected Playing a Siege run on a new random seed, got Playing, Run: Siege, seed 2014262235 (random) (old seed 173): PASS
+check-title-1: EVIDENCE front-end-check title: result PASS
+check-title-2: EVIDENCE front-end-check title staged launch: expected Playing (a check skips Title), got Playing: PASS
+check-title-2: EVIDENCE front-end-check title T on Pause: expected Title (from play), got Title (from play): PASS
+check-title-2: EVIDENCE front-end-check timing Title opens: key pressed in frame 65, drawn in frame 65, longest frame 13.9 ms (frame 69) of 11 from the key; baseline 30 frames before the key: median 7.0 ms, longest 13.9 ms; front end's own CPU: transition 1.30 ms, first draw 4.79 ms
+check-title-2: EVIDENCE front-end-check title Title over the run: expected menu held, turntable, camera locked, HUD hidden, got Title (from play), phase Build, mode Siege, seed 173, buttons Resume, NewSiege, Sandbox, LoadCastle, Quit, primary Resume, no autosave, castle unsaved False, seed field "", column Idle, confirm closed, castle list False, lighting menu (held menu), turntable True, camera input locked True, HUD hidden, board build 3.14 s, scale 1, reduce motion False: PASS
+check-title-2: EVIDENCE front-end-check title buttons from play: expected Resume first, New Siege run, Sandbox, Load castle, Quit last, got Resume, NewSiege, Sandbox, LoadCastle, Quit: PASS
+check-title-2: [title] Quit
+check-title-2: EVIDENCE front-end-check title Q on Title: expected Quit confirm, got Quit confirm: PASS
+check-title-2: EVIDENCE front-end-check title Esc on the Quit confirm: expected closed, Title, got closed, Title: PASS
+check-title-2: [title] NewSiege
+check-title-2: [title] NewSiege asks: RunLost (wave 1)
+check-title-2: EVIDENCE front-end-check title N from a Siege run with no autosave: expected confirm "Start a new run? Your run at wave 1 will be lost.", got "Start a new run? Your run at wave 1 will be lost.": PASS
+check-title-2: EVIDENCE front-end-check title Esc on the confirm (Cancel): expected closed, Title, nothing started, got closed, Title, column Idle: PASS
+check-title-2: [title] Resume
+check-title-2: EVIDENCE front-end-check title Enter on Title from play: expected Resume (the primary), got Playing: PASS
+check-title-2: EVIDENCE front-end-check timing Title closes: key pressed in frame 90, drawn in frame 90, longest frame 34.7 ms (frame 89) of 11 from the key; baseline 30 frames before the key: median 7.0 ms, longest 13.9 ms; front end's own CPU: transition 1.78 ms, first draw 4.07 ms
+check-title-2: EVIDENCE front-end-check title Resume loses nothing: expected same blocks, phase and camera; menu released; input back, got blocks 2 -> 2, phase Build -> Build, camera yaw off by 0.00, held none, camera locked False: PASS
+check-title-2: [title] NewSiege
+check-title-2: [title] NewSiege asks: RunLost (wave 1)
+check-title-2: [title] RunRequested(Siege, seed 1611076249 Random, continue False)
+check-title-2: [title] Board ready to build after 0.01 s (loading line shown)
+check-title-2: [title] Arrived: NewSiege started Siege
+check-title-2: EVIDENCE front-end-check title Start on the confirm: expected the column locks, got column Loading: PASS
+check-title-2: EVIDENCE front-end-check title the new scene: expected Title leaving, menu released, camera easing, got Title, phase Build, mode Siege, seed 1611076249, buttons NewSiege, Sandbox, LoadCastle, Quit, primary NewSiege, no autosave, castle unsaved False, seed field "", column Leaving, confirm closed, castle list False, lighting build (held none), turntable False, camera input locked True, HUD hidden, board build 0.17 s, scale 1, reduce motion False: PASS
+check-title-2: EVIDENCE front-end-check title after the transition: expected Playing a Siege run on a new random seed, got Playing, Run: Siege, seed 1611076249 (random) (old seed 173): PASS
+check-title-2: EVIDENCE front-end-check title: result PASS
+check-title-3: EVIDENCE front-end-check title staged launch: expected Playing (a check skips Title), got Playing: PASS
+check-title-3: EVIDENCE front-end-check title T on Pause: expected Title (from play), got Title (from play): PASS
+check-title-3: EVIDENCE front-end-check timing Title opens: key pressed in frame 65, drawn in frame 65, longest frame 13.9 ms (frame 67) of 11 from the key; baseline 30 frames before the key: median 7.0 ms, longest 20.8 ms; front end's own CPU: transition 1.12 ms, first draw 4.53 ms
+check-title-3: EVIDENCE front-end-check title Title over the run: expected menu held, turntable, camera locked, HUD hidden, got Title (from play), phase Build, mode Siege, seed 173, buttons Resume, NewSiege, Sandbox, LoadCastle, Quit, primary Resume, no autosave, castle unsaved False, seed field "", column Idle, confirm closed, castle list False, lighting menu (held menu), turntable True, camera input locked True, HUD hidden, board build 1.45 s, scale 1, reduce motion False: PASS
+check-title-3: EVIDENCE front-end-check title buttons from play: expected Resume first, New Siege run, Sandbox, Load castle, Quit last, got Resume, NewSiege, Sandbox, LoadCastle, Quit: PASS
+check-title-3: [title] Quit
+check-title-3: EVIDENCE front-end-check title Q on Title: expected Quit confirm, got Quit confirm: PASS
+check-title-3: EVIDENCE front-end-check title Esc on the Quit confirm: expected closed, Title, got closed, Title: PASS
+check-title-3: [title] NewSiege
+check-title-3: [title] NewSiege asks: RunLost (wave 1)
+check-title-3: EVIDENCE front-end-check title N from a Siege run with no autosave: expected confirm "Start a new run? Your run at wave 1 will be lost.", got "Start a new run? Your run at wave 1 will be lost.": PASS
+check-title-3: EVIDENCE front-end-check title Esc on the confirm (Cancel): expected closed, Title, nothing started, got closed, Title, column Idle: PASS
+check-title-3: [title] Resume
+check-title-3: EVIDENCE front-end-check title Enter on Title from play: expected Resume (the primary), got Playing: PASS
+check-title-3: EVIDENCE front-end-check timing Title closes: key pressed in frame 90, drawn in frame 90, longest frame 20.8 ms (frame 96) of 11 from the key; baseline 30 frames before the key: median 7.0 ms, longest 34.7 ms; front end's own CPU: transition 1.33 ms, first draw 5.01 ms
+check-title-3: EVIDENCE front-end-check title Resume loses nothing: expected same blocks, phase and camera; menu released; input back, got blocks 2 -> 2, phase Build -> Build, camera yaw off by 0.00, held none, camera locked False: PASS
+check-title-3: [title] NewSiege
+check-title-3: [title] NewSiege asks: RunLost (wave 1)
+check-title-3: [title] RunRequested(Siege, seed 1844581950 Random, continue False)
+check-title-3: [title] Board ready to build after 0.01 s (loading line shown)
+check-title-3: [title] Arrived: NewSiege started Siege
+check-title-3: EVIDENCE front-end-check title Start on the confirm: expected the column locks, got column Loading: PASS
+check-title-3: EVIDENCE front-end-check title the new scene: expected Title leaving, menu released, camera easing, got Title, phase Build, mode Siege, seed 1844581950, buttons NewSiege, Sandbox, LoadCastle, Quit, primary NewSiege, no autosave, castle unsaved False, seed field "", column Leaving, confirm closed, castle list False, lighting build (held none), turntable False, camera input locked True, HUD hidden, board build 0.18 s, scale 1, reduce motion False: PASS
+check-title-3: EVIDENCE front-end-check title after the transition: expected Playing a Siege run on a new random seed, got Playing, Run: Siege, seed 1844581950 (random) (old seed 173): PASS
+check-title-3: EVIDENCE front-end-check title: result PASS
+title-autosave-100: EVIDENCE title title: Title, phase Build, mode Siege, seed 173, buttons Continue, NewSiege, Sandbox, LoadCastle, Quit, primary Continue, autosave at wave 7, castle unsaved False, seed field "", column Idle, confirm closed, castle list False, lighting menu (held menu), turntable True, camera input locked True, HUD hidden, board build 1.45 s, scale 1, reduce motion False
+title-autosave-150: EVIDENCE title title: Title, phase Build, mode Siege, seed 173, buttons Continue, NewSiege, Sandbox, LoadCastle, Quit, primary Continue, autosave at wave 7, castle unsaved False, seed field "", column Idle, confirm closed, castle list False, lighting menu (held menu), turntable True, camera input locked True, HUD hidden, board build 1.65 s, scale 1.5, reduce motion False
+title-focus-ring-100: EVIDENCE title title: Title, phase Build, mode Siege, seed 173, buttons NewSiege, Sandbox, LoadCastle, Quit, primary NewSiege, no autosave, castle unsaved False, seed field "", column Idle, confirm closed, castle list False, lighting menu (held menu), turntable True, camera input locked True, HUD hidden, board build 1.39 s, scale 1, reduce motion False
+title-from-play-100: EVIDENCE title title-from-play: Title (from play), phase Build, mode Siege, seed 173, buttons Resume, NewSiege, Sandbox, LoadCastle, Quit, primary Resume, no autosave, castle unsaved False, seed field "", column Idle, confirm closed, castle list False, lighting menu (held menu), turntable True, camera input locked True, HUD hidden, board build 1.48 s, scale 1, reduce motion False
+title-from-play-150: EVIDENCE title title-from-play: Title (from play), phase Build, mode Siege, seed 173, buttons Resume, NewSiege, Sandbox, LoadCastle, Quit, primary Resume, no autosave, castle unsaved False, seed field "", column Idle, confirm closed, castle list False, lighting menu (held menu), turntable True, camera input locked True, HUD hidden, board build 1.96 s, scale 1.5, reduce motion False
+title-launch-100: EVIDENCE title title: Title, phase Build, mode Siege, seed 173, buttons NewSiege, Sandbox, LoadCastle, Quit, primary NewSiege, no autosave, castle unsaved False, seed field "", column Idle, confirm closed, castle list False, lighting menu (held menu), turntable True, camera input locked True, HUD hidden, board build 1.63 s, scale 1, reduce motion False
+title-launch-150: EVIDENCE title title: Title, phase Build, mode Siege, seed 173, buttons NewSiege, Sandbox, LoadCastle, Quit, primary NewSiege, no autosave, castle unsaved False, seed field "", column Idle, confirm closed, castle list False, lighting menu (held menu), turntable True, camera input locked True, HUD hidden, board build 1.83 s, scale 1.5, reduce motion False
+title-load-error-100: EVIDENCE title: no castle to pick
+title-load-error-100: EVIDENCE title title: Title, phase Build, mode Siege, seed 173, buttons NewSiege, Sandbox, LoadCastle, Quit, primary NewSiege, no autosave, castle unsaved False, seed field "", column Idle, confirm closed, castle list False, lighting menu (held menu), turntable True, camera input locked True, HUD hidden, board build 2.01 s, scale 1, reduce motion False
+title-loading-100: EVIDENCE title title: Title, phase Build, mode Siege, seed 173, buttons NewSiege, Sandbox, LoadCastle, Quit, primary NewSiege, no autosave, castle unsaved False, seed field "48213", column Loading, confirm closed, castle list False, lighting menu (held menu), turntable True, camera input locked True, HUD hidden, board build 1.31 s, scale 1, reduce motion False
+title-reduce-motion-100: EVIDENCE title title: Title, phase Build, mode Siege, seed 173, buttons NewSiege, Sandbox, LoadCastle, Quit, primary NewSiege, no autosave, castle unsaved False, seed field "", column Idle, confirm closed, castle list False, lighting menu (held menu), turntable False, camera input locked True, HUD hidden, board build 1.51 s, scale 1, reduce motion True
+title-save-unreadable-100: EVIDENCE title title: Title, phase Build, mode Siege, seed 173, buttons NewSiege, Sandbox, LoadCastle, Quit, primary NewSiege, autosave unreadable, castle unsaved False, seed field "", column Idle, confirm closed, castle list False, lighting menu (held menu), turntable True, camera input locked True, HUD hidden, board build 2.51 s, scale 1, reduce motion False
+confirm-castle-unsaved-100: EVIDENCE title build: 4 blocks placed while playing
+confirm-castle-unsaved-100: EVIDENCE title title-from-play: Title (from play), phase Build, mode Sandbox, seed 173, buttons Resume, NewSiege, Sandbox, LoadCastle, Quit, primary Resume, no autosave, castle unsaved True, seed field "", column Idle, confirm "Start an empty board? This castle is not saved. Ctrl+S saves it first.", castle list False, lighting menu (held menu), turntable True, camera input locked True, HUD hidden, board build 1.88 s, scale 1, reduce motion False
+confirm-castle-unsaved-150: EVIDENCE title build: 4 blocks placed while playing
+confirm-castle-unsaved-150: EVIDENCE title title-from-play: Title (from play), phase Build, mode Sandbox, seed 173, buttons Resume, NewSiege, Sandbox, LoadCastle, Quit, primary Resume, no autosave, castle unsaved True, seed field "", column Idle, confirm "Start an empty board? This castle is not saved. Ctrl+S saves it first.", castle list False, lighting menu (held menu), turntable True, camera input locked True, HUD hidden, board build 1.38 s, scale 1.5, reduce motion False
+confirm-run-lost-100: EVIDENCE title title: Title, phase Build, mode Siege, seed 173, buttons Continue, NewSiege, Sandbox, LoadCastle, Quit, primary Continue, autosave at wave 7, castle unsaved False, seed field "", column Idle, confirm "Start a new run? Your run at wave 7 will be lost.", castle list False, lighting menu (held menu), turntable True, camera input locked True, HUD hidden, board build 1.36 s, scale 1, reduce motion False
+confirm-run-lost-150: EVIDENCE title title: Title, phase Build, mode Siege, seed 173, buttons Continue, NewSiege, Sandbox, LoadCastle, Quit, primary Continue, autosave at wave 7, castle unsaved False, seed field "", column Idle, confirm "Start a new run? Your run at wave 7 will be lost.", castle list False, lighting menu (held menu), turntable True, camera input locked True, HUD hidden, board build 1.34 s, scale 1.5, reduce motion False

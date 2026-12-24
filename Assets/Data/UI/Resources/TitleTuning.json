@@ -1,0 +1,6 @@
+{
+  "turntable_degrees_per_second": 4.0,
+  "transition_seconds": 0.8,
+  "loading_threshold_seconds": 0.3,
+  "column_width": 400
+}

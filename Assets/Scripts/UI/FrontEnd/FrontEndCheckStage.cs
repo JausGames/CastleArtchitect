@@ -6,7 +6,9 @@ using System.Reflection;
 using System.Text;
 using CastleArchitect.Building;
 using CastleArchitect.DualGrid;
+using CastleArchitect.Mode;
 using CastleArchitect.Siege;
+using CastleArchitect.View;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.LowLevel;
@@ -42,6 +44,14 @@ namespace CastleArchitect.UI
         private const int BaselineFrames = 30;
         private const int WaitForUnitsFrames = 900;
 
+        // Story 061 capture aids.
+        private const string AutosaveArgument = "--title-autosave";
+        private const string PressArgument = "--title-press";
+        private const string SeedArgument = "--title-seed";
+        private const string PickArgument = "--title-pick";
+        private const string BuildArgument = "--title-build";
+        private const int ArrivalFrames = 1200;
+
         private static readonly FieldInfo WalkerHealth =
             typeof(Walker).GetField("_health", BindingFlags.Instance | BindingFlags.NonPublic);
 
@@ -61,6 +71,11 @@ namespace CastleArchitect.UI
         {
             string[] args = Environment.GetCommandLineArgs();
             string open = Arg(args, OpenArgument), check = Arg(args, CheckArgument);
+            string autosave = Arg(args, AutosaveArgument);
+            if (autosave != null)
+                FrontEndRoot.RunSaveOverride = autosave == "broken" ? RunSave.Unreadable
+                    : int.TryParse(autosave, NumberStyles.Integer, CultureInfo.InvariantCulture, out int wave)
+                        ? RunSave.Readable(wave) : (RunSave?)null;
             if (open == null && check == null) return;
             if (int.TryParse(Arg(args, ScaleArgument), NumberStyles.Integer, CultureInfo.InvariantCulture, out int percent))
                 ClayUi.UserScale = percent / 100f;
@@ -93,6 +108,11 @@ namespace CastleArchitect.UI
                 Debug.LogWarning("EVIDENCE front-end-check: no FrontEndRoot in the scene");
                 yield break;
             }
+            if (_open == "title" || _open == "title-from-play")
+            {
+                yield return TitleOpen();
+                yield break;
+            }
             if (_open != null)
             {
                 for (int i = 0; i < _after; i++) yield return null;
@@ -118,6 +138,8 @@ namespace CastleArchitect.UI
                 case "esc": yield return EscCheck(); break;
                 case "freeze": yield return FreezeCheck(); break;
                 case "lock": yield return LockCheck(); break;
+                case "title": yield return TitleCheck(); break;
+                case "title-load": yield return TitleLoadCheck(); break;
                 default: Fail("unknown check '" + _check + "'"); break;
             }
             Debug.Log("EVIDENCE front-end-check " + _check + ": result " + (_failures == 0 ? "PASS" : _failures + " FAIL"));
@@ -311,6 +333,245 @@ namespace CastleArchitect.UI
             Expect("undo after resume", "back to " + beforeControl + " blocks (the control stroke undone)",
                 afterResume + " -> " + BlockCount(placement) + " blocks",
                 BlockCount(placement) == beforeControl && !placement.InputLocked);
+        }
+
+        // ---- Story 061: Title captures ------------------------------------------------------------------------------
+
+        // --front-end title (launch Title) or title-from-play (Pause → Title screen over the run, after --title-build has
+        // placed blocks), then --title-seed, --title-press <entry> (a confirm, or a board that starts loading),
+        // --title-pick (the first castle in the list) and --front-end-focus, for a --screenshot to catch.
+        private IEnumerator TitleOpen()
+        {
+            for (int i = 0; i < _after; i++) yield return null;
+            string[] args = Environment.GetCommandLineArgs();
+            if (_open == "title-from-play")
+            {
+                if (Array.IndexOf(args, BuildArgument) >= 0)
+                {
+                    _mouse = InputSystem.AddDevice<Mouse>();
+                    _mouse.MakeCurrent();
+                    yield return PlaceBlocks();
+                    InputSystem.RemoveDevice(_mouse);
+                }
+                _root.Controller.Pause();
+                _root.Controller.OpenTitleFromPause();
+                yield return null;
+            }
+            if (_root.Title == null)
+            {
+                Debug.LogWarning("EVIDENCE title: no Title (tuning missing)");
+                yield break;
+            }
+            string seed = Arg(args, SeedArgument);
+            if (seed != null) _root.Title.SetSeedText(seed);
+            string press = Arg(args, PressArgument);
+            if (press != null && Enum.TryParse(press, true, out TitleEntry entry))
+            {
+                _root.ChooseTitle(entry);
+                yield return null;
+                yield return null;
+            }
+            if (Array.IndexOf(args, PickArgument) >= 0)
+            {
+                PickFirstCastle();
+                yield return null;
+            }
+            yield return null;
+            if (_focus != 0) _root.Title.MoveFocus(_focus);
+            Debug.Log("EVIDENCE title " + _open + ": " + TitleState(_root));
+        }
+
+        // The first castle of Title's castle list, as a click on it does.
+        private static void PickFirstCastle()
+        {
+            var panel = FindFirstObjectByType<SaveLoadPanel>();
+            FieldInfo castles = typeof(SaveLoadPanel).GetField("_castles", BindingFlags.Instance | BindingFlags.NonPublic);
+            MethodInfo pick = typeof(SaveLoadPanel).GetMethod("PickCastle", BindingFlags.Instance | BindingFlags.NonPublic);
+            var list = castles?.GetValue(panel) as IReadOnlyList<SavedFileInfo>;
+            if (panel == null || pick == null || list == null || list.Count == 0)
+            {
+                Debug.LogWarning("EVIDENCE title: no castle to pick");
+                return;
+            }
+            Debug.Log("EVIDENCE title pick \"" + list[0].FileName + "\"");
+            pick.Invoke(panel, new object[] { list[0] });
+        }
+
+        // A few clicks on open board while playing, so the castle has blocks it did not have when the board started.
+        private IEnumerator PlaceBlocks()
+        {
+            BlockPlacementController placement = _root.Director.Placement;
+            int before = BlockCount(placement);
+            for (int gx = 3; gx < 7 && BlockCount(placement) - before < 3; gx++)
+            for (int gy = 3; gy < 6 && BlockCount(placement) - before < 3; gy++)
+                yield return Click(new Vector2(Screen.width * gx / 8f, Screen.height * gy / 8f), MouseButton.Left);
+            Debug.Log("EVIDENCE title build: " + (BlockCount(placement) - before) + " blocks placed while playing");
+        }
+
+        private static string TitleState(FrontEndRoot root)
+        {
+            var hud = FindFirstObjectByType<HudFrame>();
+            TitleContext context = root.TitleContextNow();
+            return root.Controller.State + (root.Controller.TitleFromPlay ? " (from play)" : "") + ", phase " +
+                   root.Director.Phases.Current + ", mode " + root.Director.Run.Mode + ", seed " + root.Director.Run.Seed +
+                   ", buttons " + string.Join(", ", root.TitleEntries()) + ", primary " +
+                   TitleRules.Primary(root.Controller.TitleFromPlay, root.Save) + ", " + root.Save + ", castle unsaved " +
+                   context.CastleUnsaved + ", seed field \"" + root.Title.SeedText + "\", column " + root.Title.Phase +
+                   ", confirm " + (root.BoardConfirm.IsOpen ? "\"" + root.BoardConfirm.Need.Line + "\"" : "closed") +
+                   ", castle list " + SaveLoadPanel.IsOpen + ", lighting " +
+                   (root.Lighting != null ? root.Lighting.CurrentStateId + " (held " + (root.Lighting.HeldStateId ?? "none") + ")" : "none") +
+                   ", turntable " + (root.Orbit != null && root.Orbit.TurntableOn) + ", camera input locked " +
+                   (root.Orbit != null && root.Orbit.InputLocked) + ", HUD " + (hud != null && hud.enabled ? "shown" : "hidden") +
+                   ", board build " + root.BoardBuildSeconds.ToString("F2", CultureInfo.InvariantCulture) + " s, scale " +
+                   ClayUi.UserScale.ToString(CultureInfo.InvariantCulture) + ", reduce motion " + ClayUi.ReduceMotion;
+        }
+
+        // AC-6, AC-11 and AC-3/4 in a run: Title from play by keys, its timing, its keys and confirm, Resume losing nothing,
+        // then New Siege run starting a new random board through the reload and the transition.
+        private IEnumerator TitleCheck()
+        {
+            FrontEndController controller = _root.Controller;
+            Expect("staged launch", "Playing (a check skips Title)", controller.State.ToString(), controller.IsPlaying);
+            OrbitCamera orbit = _root.Orbit;
+            Vector3 viewBefore = orbit != null ? orbit.View : Vector3.zero;
+            int blocksBefore = BlockCount(_root.Director.Placement);
+            GamePhase phaseBefore = _root.Director.Phases.Current;
+
+            yield return Press(Key.Escape);
+            int key = Time.frameCount;
+            yield return Press(Key.T);
+            Expect("T on Pause", "Title (from play)", controller.State + (controller.TitleFromPlay ? " (from play)" : ""),
+                controller.State == FrontEndState.Title && controller.TitleFromPlay);
+            yield return Timing("Title opens", key, () => _root.Title.DrawnFrame);
+            Expect("Title over the run", "menu held, turntable, camera locked, HUD hidden", TitleState(_root),
+                _root.Lighting != null && _root.Lighting.HeldStateId == FrontEndRoot.MenuLightingState &&
+                orbit != null && orbit.InputLocked && (orbit.TurntableOn || ClayUi.ReduceMotion) &&
+                (FindFirstObjectByType<HudFrame>() == null || !FindFirstObjectByType<HudFrame>().enabled));
+            List<TitleEntry> entries = _root.TitleEntries();
+            Expect("buttons from play", "Resume first, New Siege run, Sandbox, Load castle, Quit last",
+                string.Join(", ", entries), entries[0] == TitleEntry.Resume && entries.Contains(TitleEntry.NewSiege) &&
+                entries.Contains(TitleEntry.Sandbox) && entries.Contains(TitleEntry.LoadCastle) &&
+                entries[entries.Count - 1] == TitleEntry.Quit && !entries.Contains(TitleEntry.Continue));
+
+            yield return Press(Key.Q);
+            Expect("Q on Title", "Quit confirm", _root.Quit.IsOpen ? "Quit confirm" : "none", _root.Quit.IsOpen);
+            yield return Press(Key.Escape);
+            Expect("Esc on the Quit confirm", "closed, Title", (_root.Quit.IsOpen ? "open" : "closed") + ", " + controller.State,
+                !_root.Quit.IsOpen && controller.State == FrontEndState.Title);
+
+            yield return Press(Key.N);
+            Expect("N from a Siege run with no autosave", "confirm \"" + TitleStrings.RunLost(1) + "\"",
+                _root.BoardConfirm.IsOpen ? "\"" + _root.BoardConfirm.Need.Line + "\"" : "no confirm",
+                _root.BoardConfirm.IsOpen && _root.BoardConfirm.Need.Kind == BoardConfirmKind.RunLost);
+            yield return Press(Key.Escape);
+            Expect("Esc on the confirm (Cancel)", "closed, Title, nothing started",
+                (_root.BoardConfirm.IsOpen ? "open" : "closed") + ", " + controller.State + ", column " + _root.Title.Phase,
+                !_root.BoardConfirm.IsOpen && controller.State == FrontEndState.Title && !_root.Title.Busy);
+
+            key = Time.frameCount;
+            yield return Press(Key.Enter);
+            Expect("Enter on Title from play", "Resume (the primary)", controller.State.ToString(), controller.IsPlaying);
+            yield return Timing("Title closes", key, () => key + 1);
+            float settle = 0f;
+            while (orbit != null && orbit.Easing && settle < 3f)
+            {
+                settle += Time.unscaledDeltaTime;
+                yield return null;
+            }
+            Vector3 viewAfter = orbit != null ? orbit.View : Vector3.zero;
+            float yawOff = Mathf.Abs(Mathf.DeltaAngle(viewBefore.x, viewAfter.x));
+            Expect("Resume loses nothing", "same blocks, phase and camera; menu released; input back",
+                "blocks " + blocksBefore + " -> " + BlockCount(_root.Director.Placement) + ", phase " + phaseBefore + " -> " +
+                _root.Director.Phases.Current + ", camera yaw off by " + yawOff.ToString("F2", CultureInfo.InvariantCulture) +
+                ", held " + (_root.Lighting.HeldStateId ?? "none") + ", camera locked " + orbit.InputLocked,
+                BlockCount(_root.Director.Placement) == blocksBefore && _root.Director.Phases.Current == phaseBefore &&
+                yawOff < 0.1f && Mathf.Abs(viewBefore.y - viewAfter.y) < 0.1f && _root.Lighting.HeldStateId == null &&
+                !orbit.InputLocked);
+
+            // A new board: New Siege run, Start, the reload, and the transition in the new scene.
+            DontDestroyOnLoad(gameObject);
+            int oldSeed = _root.Director.Run.Seed;
+            FrontEndRoot oldRoot = _root;
+            yield return Press(Key.Escape);
+            yield return Press(Key.T);
+            yield return Press(Key.N);
+            yield return Press(Key.Enter);
+            Expect("Start on the confirm", "the column locks", "column " + oldRoot.Title.Phase,
+                oldRoot.Title.Phase == TitlePhase.Loading);
+            FrontEndRoot newRoot = null;
+            for (int i = 0; i < ArrivalFrames && newRoot == null; i++)
+            {
+                yield return null;
+                FrontEndRoot found = FindFirstObjectByType<FrontEndRoot>();
+                if (found != null && found != oldRoot) newRoot = found;
+            }
+            if (newRoot == null)
+            {
+                Fail("no new play scene after Start");
+                yield break;
+            }
+            _root = newRoot;
+            yield return null;
+            yield return null;
+            Expect("the new scene", "Title leaving, menu released, camera easing", TitleState(newRoot),
+                newRoot.Controller.State == FrontEndState.Title && newRoot.Title.Phase == TitlePhase.Leaving &&
+                newRoot.Lighting.HeldStateId == null && (newRoot.Orbit.Easing || ClayUi.ReduceMotion));
+            for (int i = 0; i < ArrivalFrames && !newRoot.Controller.IsPlaying; i++) yield return null;
+            RunSettings run = newRoot.Director.Run;
+            Expect("after the transition", "Playing a Siege run on a new random seed",
+                newRoot.Controller.State + ", " + run.Describe() + " (old seed " + oldSeed + ")",
+                newRoot.Controller.IsPlaying && run.Mode == GameMode.Siege && run.Source == SeedSource.Random &&
+                run.Seed != oldSeed && !newRoot.Orbit.InputLocked);
+        }
+
+        // Load castle end to end (run with --mode sandbox and --save-root <empty temp folder>): blocks placed, Ctrl+S and
+        // Enter save them, then Pause → Title screen, Ctrl+O and the castle chosen start Sandbox on its board through the
+        // reload, and the castle stands there with the same blocks.
+        private IEnumerator TitleLoadCheck()
+        {
+            yield return PlaceBlocks();
+            int saved = BlockCount(_root.Director.Placement);
+            yield return Press(Key.S, Key.LeftCtrl);
+            yield return Press(Key.Enter);
+            for (int i = 0; i < 5; i++) yield return null;
+            var panel = FindFirstObjectByType<SaveLoadPanel>();
+            Expect("Ctrl+S, Enter", "saved, castle no longer unsaved", "blocks " + saved + ", unsaved " + panel.CastleUnsaved +
+                ", castles " + panel.SavedCastleCount(), !panel.CastleUnsaved && panel.SavedCastleCount() == 1);
+            int oldSeed = _root.Director.Run.Seed;
+
+            DontDestroyOnLoad(gameObject);
+            FrontEndRoot oldRoot = _root;
+            yield return Press(Key.Escape);
+            yield return Press(Key.T);
+            yield return Press(Key.O, Key.LeftCtrl);
+            Expect("Ctrl+O on Title", "the castle list", panel.PickingCastle ? "castle list" : "none", panel.PickingCastle);
+            PickFirstCastle();
+            yield return null;
+            Expect("castle chosen (saved, so no confirm)", "the column locks", "column " + oldRoot.Title.Phase + ", confirm " +
+                oldRoot.BoardConfirm.IsOpen, oldRoot.Title.Phase == TitlePhase.Loading && !oldRoot.BoardConfirm.IsOpen);
+            FrontEndRoot newRoot = null;
+            for (int i = 0; i < ArrivalFrames && newRoot == null; i++)
+            {
+                yield return null;
+                FrontEndRoot found = FindFirstObjectByType<FrontEndRoot>();
+                if (found != null && found != oldRoot) newRoot = found;
+            }
+            if (newRoot == null)
+            {
+                Fail("no new play scene after the castle was chosen");
+                yield break;
+            }
+            _root = newRoot;
+            for (int i = 0; i < ArrivalFrames && !newRoot.Controller.IsPlaying; i++) yield return null;
+            for (int i = 0; i < 5; i++) yield return null;
+            RunSettings run = newRoot.Director.Run;
+            int loaded = BlockCount(newRoot.Director.Placement);
+            var newPanel = FindFirstObjectByType<SaveLoadPanel>();
+            Expect("after the reload", "Sandbox on the castle's board, the same blocks, not unsaved",
+                newRoot.Controller.State + ", " + run.Describe() + " (saved on seed " + oldSeed + "), blocks " + saved + " -> " +
+                loaded + ", unsaved " + newPanel.CastleUnsaved,
+                newRoot.Controller.IsPlaying && run.Mode == GameMode.Sandbox && run.Seed == oldSeed && loaded == saved &&
+                !newPanel.CastleUnsaved);
         }
 
         // ---- Helpers -------------------------------------------------------------------------------------------------
