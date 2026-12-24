@@ -9,6 +9,7 @@ Read at runtime by `CastleArchitect.View.LightingProfileSet.Parse` and applied b
 | `quality` | `per_state` / `full` / `constrained` | Global override (art bible 8.3). `per_state` uses each state's `constrained_fallback`; `full` and `constrained` force every state. The launch argument `--lighting-quality` overrides it at run time. |
 | `blend_rate` | 1 / second | Exponential ease between states: each frame moves `1 - exp(-rate * dt)` of the way. 4 settles in about a second. |
 | `ssao_intensity` | multiplier | SSAO strength. URP keeps these settings internal, so `Castle Architect > Lighting > Configure Renderer` writes them to the renderer feature once. |
+| `ssao_soft_intensity` | multiplier | SSAO strength when the player picks Ambient occlusion Soft (story 059). `StateLightingController.SetAmbientOcclusion` sets it on the renderer feature at run time, and puts the configured strength back for Full and on exit. Must be above 0. 0.5 is about 40 % of the configured 1.2 (own call, story 059). |
 | `ssao_radius` | world-scaled | SSAO radius, applied the same way. |
 | `ssao_direct_lighting_strength` | 0..1 | How much SSAO darkens directly lit areas, applied the same way. |
 
