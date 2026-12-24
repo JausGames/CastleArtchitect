@@ -1,12 +1,12 @@
 # Story 083: Rewards: pick 1 of 3
 
 > **Epic**: game-modes
-> **Status**: Ready
+> **Status**: In Progress
 > **Layer**: Feature
 > **Type**: Logic
 > **Estimate**: L
 > **Manifest Version**: N/A (minimal — no control manifest)
-> **Last Updated**: 2026-12-23
+> **Last Updated**: 2026-12-24
 
 ## Context
 
@@ -53,12 +53,21 @@ Every value is a setting in a rewards data file.
 
 ## Files
 
-- Assets/Scripts/Siege/ (new reward model and effects), TowerFireController.cs, TowerFireSettings.cs, HealthModel.cs
-- Assets/Scripts/Building/ (cost modifiers via story 080's rule)
-- Assets/Data/ (new rewards data file and its .md)
-- Assets/Scripts/UI/Hud/RewardPickerSlot.cs and RewardsListSlot.cs: its HUD slots from UX story 065 (replace the placeholder bodies;
-  the picker fits its three cards into the width the centre gives, about 700 px at UI scale 150 %)
-- Assets/Tests/EditMode/Siege/Editor/
+- Assets/Data/Siege/RewardData.json, RewardData.md (+ .meta): the 22 rewards, offer size, reroll prices, interest cap, burn tick
+- Assets/Scripts/Siege/RewardSettings.cs (new): parse the data file, `RewardDef`, `RewardEffect`
+- Assets/Scripts/Siege/RunRewards.cs (new): active rewards, stacking, durations, `RewardModifiers`, `WaveIncome`, Sandbox `Set`/`Clear`
+- Assets/Scripts/Siege/RewardOffer.cs (new): seeded 1-of-3 offer, eligibility, rerolls and their price
+- Assets/Scripts/Siege/RewardsDemoStage.cs (new): `--rewards-demo picker|reroll|list|offers` evidence stage
+- Assets/Scripts/Siege/SiegeDirector.cs: reward data, offer after each survived wave, wave pay (income, interest, free repair), `--rewards`
+- Assets/Scripts/Siege/TowerFireController.cs, TowerFireSettings.cs: damage, range, rate, double shot, splash, fire arrows, piercing, flank
+- Assets/Scripts/Siege/HealthModel.cs: wall, gate, gatehouse, battered-base and keep-storey health
+- Assets/Scripts/Siege/WaveSet.cs, WaveSpawner.cs: slower units
+- Assets/Scripts/Building/EconomySettings.cs, CostRule.cs, CreditLedger.cs: house and repair price factors
+- Assets/Scripts/Siege/Editor/SiegePreviewBuild.cs, SiegePreview.unity (one line, `_rewardData`)
+- Assets/Scripts/UI/Hud/RewardPickerSlot.cs, RewardsListSlot.cs: the picker and the active list (placeholders replaced)
+- Assets/Scripts/UI/Hud/PhaseSlot.cs ("Pick a reward first" / "Choose reward"), HudFrame.cs (`ColumnBottom` counts the right column only),
+  HudDemoStage.cs (stub cases for the two slots removed)
+- Assets/Tests/EditMode/Siege/Editor/RewardTests.cs (+ .meta): 76 test cases
 
 Launch the game and Unity only through `tools/run-hidden.ps1` (`CLAUDE.md`, "Never interrupt the user's screen").
 
@@ -68,4 +77,10 @@ Launch the game and Unity only through `tools/run-hidden.ps1` (`CLAUDE.md`, "Nev
 **Required evidence**: EditMode tests per reward; screenshots of the picker, a reroll and the active list, in
 `production/qa/evidence/story-083-rewards/`
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created 2026-12-24: `RewardTests` (76 cases, all 433 EditMode tests pass) and screenshots with a README in
+`production/qa/evidence/story-083-rewards/`.
+
+**Gaps** (also in the hand-over): autosave (086) must save `RunRewards.Active` and the open offer; Sandbox (079) switches rewards with
+`RunRewards.Set`/`Clear`; 084's generator replaces the preset `SiegeDirector.UnitTypeAppeared` reads for `needs_units`; icons are
+letter stamps until reward art exists; the 60 ms card stagger is not done; below 1920 px wide at UI scale 150 % the cards are too
+narrow (evidence 08).

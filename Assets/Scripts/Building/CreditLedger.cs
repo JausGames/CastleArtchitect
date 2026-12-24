@@ -21,7 +21,14 @@ namespace CastleArchitect.Building
         private readonly HashSet<int> _facedWater = new HashSet<int>();
 
         /// <summary>The prices and starting values this ledger uses.</summary>
-        public EconomySettings Economy { get; }
+        public EconomySettings Economy { get; private set; }
+
+        /// <summary>
+        /// Story 083: swap the prices for ones a reward changed (<see cref="EconomySettings.WithRewards"/>). Credits and what has
+        /// faced a wave stay; prices are a state function, so every later quote uses the new ones.
+        /// </summary>
+        public void SetEconomy(EconomySettings economy) =>
+            Economy = economy ?? throw new ArgumentNullException(nameof(economy));
 
         /// <summary>Credits the player has now. Never below 0 through the ledger's own checks.</summary>
         public int Credits { get; private set; }

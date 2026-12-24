@@ -122,6 +122,15 @@ namespace CastleArchitect.Siege
         public float DamageAfterArmour(float hit) => Mathf.Max(hit - Armour, Mathf.Min(hit, MinDamageAfterArmour));
 
         /// <summary>
+        /// Story 083 (a slowing reward): these stats with the unit walking <paramref name="factor"/> times as fast, and climbing
+        /// <c>1 / factor</c> times as long a level. Everything else is copied. 1 returns this object.
+        /// </summary>
+        public UnitStats WithSpeedFactor(float factor) => Mathf.Approximately(factor, 1f) || factor <= 0f ? this :
+            new UnitStats(Type, Speed * factor, BodyScale, Health, Armour, Damage, AttackInterval, AttackRange, Strikes,
+                DistractionThreshold, DistractionVariation, MinDamageAfterArmour, GateMultiplier, BlastKeepDamage, IdleGiveUpSeconds,
+                ClimbTimePerLevel / factor, Ranged);
+
+        /// <summary>
         /// Whether this unit may strike a cell of kind <paramref name="kind"/> on its route (a block, or the keep).
         /// <see cref="UnitStrikes.Any"/> strikes every block and the keep; <see cref="UnitStrikes.GatesWalls"/> only
         /// <see cref="EnemyPathfinder.IsGateOrWall"/> cells, never a house, a tower or the keep.

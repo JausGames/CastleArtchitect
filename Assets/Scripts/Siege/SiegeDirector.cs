@@ -68,6 +68,12 @@ namespace CastleArchitect.Siege
         [SerializeField] private Material _walkerMaterial;
         [SerializeField] private TextAsset _lookData;
         [SerializeField] private TextAsset _economyData; // story 080: Assets/Data/Siege/EconomyData.json, read in Siege only
+        [SerializeField] private TextAsset _rewardData;  // story 083: Assets/Data/Siege/RewardData.json; the rewards work in both modes, offers only in Siege
+        private const string RewardsDemoArgument = "--rewards-demo"; // story 083 evidence stage
+        private const string RewardsArgument = "--rewards"; // story 083 check aid: "--rewards tower_damage:2,splash" starts the run holding them
+        private RunRewards _rewards;
+        private RewardOffer _offer;
+        private EconomySettings _baseEconomy; // the economy file's prices, before a reward changes them
         [SerializeField] private Material _decorMaterial;
         [SerializeField] private Material _decorGlowMaterial;
         [SerializeField] private PathfindingSettings _pathSettings = new PathfindingSettings();
@@ -148,7 +154,46 @@ namespace CastleArchitect.Siege
         public BlockPlacementController Placement => _placement;
 
         /// <summary>Damage multiplier of the two towers flanking a gatehouse against walkers attacking it (<c>gatehouse_fire_bonus</c>).</summary>
-        public float GatehouseFireBonus => _waves.GatehouseFireBonus;
+        public float GatehouseFireBonus => _waves.GatehouseFireBonus + (_rewards?.Modifiers.GatehouseFireBonusAdd ?? 0f);
+
+        /// <summary>
+        /// Story 083: the rewards the run holds (null in a scene without <c>RewardData.json</c>). Both modes have them: Siege takes them
+        /// from offers, Sandbox (story 079) switches them from outside with <see cref="RunRewards.Set"/>.
+        /// </summary>
+        public RunRewards Rewards => _rewards;
+
+        /// <summary>Story 083: the offer after the last survived wave (Siege): open until a reward is taken, or until the next wave starts. Null when there is none.</summary>
+        public RewardOffer Offer => _offer;
+
+        /// <summary>Story 083: whether an offer waits for a pick. The HUD keeps Continue locked while it does (UX spec "Reward picker").</summary>
+        public bool RewardPending => _offer != null && !_offer.Picked;
+
+        /// <summary>Story 083: whether the player hid the picker to look at the castle (Esc); a new offer shows it again.</summary>
+        public bool PickerHidden { get; set; }
+
+        /// <summary>
+        /// Story 083: whether a unit type has appeared in the waves played so far, the next one included. A reward that needs a type
+        /// (climbers, brutes and rams) is offered only once it has. Story 084's generator replaces the preset this reads.
+        /// </summary>
+        public bool UnitTypeAppeared(string type)
+        {
+            if (_waves == null) return false;
+            int last = SiegeRun.PresetIndex(_waveIndex, WaveCount);
+            for (int i = 0; i <= last; i++)
+                foreach (WaveGroup group in _waves.Waves[i].Mix)
+                    if (group.Type == type) return true;
+            return false;
+        }
+
+        // Story 083: the rewards changed. Everything they touch follows at once: health, unit speed, the climb limit and the prices.
+        private void OnRewardsChanged()
+        {
+            RewardModifiers mods = _rewards.Modifiers;
+            if (_health != null) _health.Rewards = mods;
+            if (_spawner != null) _spawner.SpeedFactor = mods.UnitSpeedFactor;
+            ClimbLimit = mods.ClimbLimit;
+            _ledger?.SetEconomy(_baseEconomy.WithRewards(mods.HouseCostFactor, mods.RepairFactor));
+        }
 
         /// <summary>The wave spawner; Story 006 reads <see cref="WaveSpawner.Alive"/> and calls <see cref="Walker.Kill"/>.</summary>
         public WaveSpawner Spawner => _spawner;
@@ -299,9 +344,10 @@ namespace CastleArchitect.Siege
         /// <summary>Bind scene references when authoring a preview through Unity Editor APIs.</summary>
         public void Configure(BlockPlacementController placement, GridRenderer grid, TextAsset waveData,
             Material walkerMaterial, TextAsset lookData, Material decorMaterial, Material decorGlowMaterial,
-            TextAsset economyData = null)
+            TextAsset economyData = null, TextAsset rewardData = null)
         {
             if (economyData != null) _economyData = economyData; // a re-configure keeps the economy file
+            if (rewardData != null) _rewardData = rewardData; // and the reward file
             _decorMaterial = decorMaterial;
             _decorGlowMaterial = decorGlowMaterial;
             _lookData = lookData;
@@ -331,6 +377,8 @@ namespace CastleArchitect.Siege
         {
             if (CutOffByWater || ClosedWithoutGate || !Phases.TryTransition(GamePhase.Test)) return false;
             _customWave = custom;
+            _offer = null; // story 083: an offer nobody took is gone once the next wave starts
+            PickerHidden = false;
             _preWaveSnapshot = _placement.VertexState.Capture();
             _placement.VertexState.BeginSiege(); // story 040: columns freeze for the wave, no new ones, destroyed ones stay broken; the drawbridges go up (story 029)
             _ledger?.MarkWaveFaced(_placement.VertexState); // story 080: what stands now faces this wave and refunds nothing
@@ -492,7 +540,17 @@ namespace CastleArchitect.Siege
                 PathFor, OnStrike, _look, new UnitSurroundings(_placement.BlockHeight, NearestTower, Shoot));
             _spawner.EnemyRemoved += (walker, reason) => { if (reason == WalkerRemoval.Killed) _walkersKilled++; };
             RefreshEditingLock();
+            if (_rewardData != null)
+            {
+                _rewards = new RunRewards(RewardSettings.Parse(_rewardData.text));
+                _rewards.Changed += OnRewardsChanged;
+            }
             StartCredits();
+            if (_rewards != null)
+            {
+                OnRewardsChanged();
+                HoldRewardsFromArguments();
+            }
             _ready = true;
 
             // Launch arguments for run-and-observe: "--siege-phase test" starts wave 1 immediately;
@@ -556,6 +614,9 @@ namespace CastleArchitect.Siege
             // "--between-waves-demo repair|rubble|endless|end|retry" stages story 082 evidence.
             for (int i = 0; i < args.Length - 1; i++)
                 if (args[i] == BetweenWavesDemoArgument) gameObject.AddComponent<BetweenWavesDemoStage>().Begin(this, _grid, args[i + 1]);
+            // "--rewards-demo picker|reroll|list|offers" stages story 083 evidence; "--rewards id:n,id" holds rewards from the start.
+            for (int i = 0; i < args.Length - 1; i++)
+                if (args[i] == RewardsDemoArgument) gameObject.AddComponent<RewardsDemoStage>().Begin(this, args[i + 1]);
             // "--house-roof-check play|load|wave --house-roof-check-out <absolute folder>" runs story 022's checks in the player.
             string roofCheckOut = null;
             for (int i = 0; i < args.Length - 1; i++)
@@ -595,7 +656,8 @@ namespace CastleArchitect.Siege
                 Debug.LogWarning("Siege has no EconomyData.json: building is free in this scene.");
                 return;
             }
-            _ledger = new CreditLedger(EconomySettings.Parse(_economyData.text));
+            _baseEconomy = EconomySettings.Parse(_economyData.text);
+            _ledger = new CreditLedger(_baseEconomy);
             _ledger.MarkWaveFaced(_placement.VertexState);
             _placement.SetLedger(_ledger);
             _betweenWaves = new BetweenWaves(_health, _ledger);
@@ -604,6 +666,23 @@ namespace CastleArchitect.Siege
 
         // Story 082: the best score lives under persistentDataPath, or at "--best-score-file <path>" for a check that must not
         // touch the player's own best.
+        // Story 083 check aid: "--rewards tower_damage:2,splash" starts the run holding those rewards (an id, and a count after a colon).
+        private void HoldRewardsFromArguments()
+        {
+            string[] args = Environment.GetCommandLineArgs();
+            for (int i = 0; i < args.Length - 1; i++)
+            {
+                if (args[i] != RewardsArgument) continue;
+                foreach (string item in args[i + 1].Split(','))
+                {
+                    string[] parts = item.Split(':');
+                    int stacks = parts.Length > 1 && int.TryParse(parts[1], out int n) ? n : 1;
+                    if (_rewards.Settings.Find(parts[0]) == null) Debug.LogWarning("--rewards: no reward " + parts[0]);
+                    else _rewards.Set(parts[0], stacks);
+                }
+            }
+        }
+
         private static IBestScoreStore BestScoreStore()
         {
             string[] args = Environment.GetCommandLineArgs();
@@ -890,6 +969,25 @@ namespace CastleArchitect.Siege
             return count;
         }
 
+        // Story 083: what a survived Siege wave pays and ends. The free repair, the wave income and the interest come first; then the
+        // timed rewards lose a wave, and the offer for the next pick opens. Interest counts the credits left before the income lands.
+        private void PayWaveRewards()
+        {
+            RewardModifiers mods = _rewards?.Modifiers;
+            if (mods != null && mods.FreeRepair)
+                foreach (VertexAddress vertex in new List<VertexAddress>(_health.DamagedVertices)) _health.Repair(vertex);
+            if (_ledger != null)
+            {
+                _ledger.AddCredits(_rewards == null ? _ledger.Economy.WaveIncome
+                    : _rewards.WaveIncome(_ledger.Economy.WaveIncome, _ledger.Credits));
+            }
+            if (_rewards == null) return;
+            _rewards.WaveCleared();
+            _offer = new RewardOffer(_rewards, _run.Seed, _score.WavesSurvived, UnitTypeAppeared);
+            if (_offer.Cards.Count == 0) _offer = null; // nothing left to offer: no picker, and Continue is not locked
+            PickerHidden = false;
+        }
+
         private void EndWave(WaveOutcome outcome)
         {
             _spawner.Abort();
@@ -915,7 +1013,7 @@ namespace CastleArchitect.Siege
                 // Story 082: waves never run out; each one survived scores and pays the wave income.
                 _waveIndex++;
                 _score.WaveSurvived();
-                _ledger?.AddCredits(_ledger.Economy.WaveIncome);
+                PayWaveRewards();
             }
             else if (!_customWave && outcome == WaveOutcome.Cleared && _waveIndex < WaveCount - 1) _waveIndex++;
             WaveEnded?.Invoke(outcome);

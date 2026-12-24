@@ -1,0 +1,35 @@
+# Story 083 player runs (Builds/SiegePreview, hidden desktop), 2026-12-24
+== 01-picker
+Run: Siege, seed 173 (typed)
+[rewards-demo] survived wave 1: credits 178 -> 238
+[rewards-demo] offer 1: slow_units, splash, wave_income; reroll price 10, credits 238
+== 02-reroll
+Run: Siege, seed 173 (typed)
+[rewards-demo] survived wave 1: credits 178 -> 238
+[rewards-demo] offer 1: slow_units, splash, wave_income; reroll price 10, credits 238
+[rewards-demo] reroll 1: True, price 10, credits 238 -> 228, cards double_damage, free_rerolls, fire_rate, next price 20
+[rewards-demo] reroll 2: True, price 20, credits 228 -> 208, cards tower_damage, gatehouse, wave_income, next price 30
+== 03-active-list
+Run: Siege, seed 173 (typed)
+[rewards-demo] survived wave 1: credits 178 -> 255
+[rewards-demo] active tower_damage x3 (run), interest x1 (run), half_repairs x1 (run), free_repair x1 (1 waves left); picker hidden, Continue locked: True
+== 04-offers-seed173-a
+Run: Siege, seed 173 (typed)
+[rewards-demo] seed 173 offer 1: slow_units, splash, wave_income | reroll: double_damage, free_rerolls, fire_rate
+[rewards-demo] seed 173 offer 2: double_shot, half_repairs, fire_rate | reroll: cheap_houses, interest, flank_bonus
+[rewards-demo] seed 173 offer 3: fire_arrows, tower_damage, slow_units | reroll: half_repairs, fire_rate, tower_range
+[rewards-demo] seed 173 offer 4: gate_health, wave_income, fire_arrows | reroll: half_repairs, double_shot, double_damage
+== 05-offers-seed173-b
+Run: Siege, seed 173 (typed)
+[rewards-demo] seed 173 offer 1: slow_units, splash, wave_income | reroll: double_damage, free_rerolls, fire_rate
+[rewards-demo] seed 173 offer 2: double_shot, half_repairs, fire_rate | reroll: cheap_houses, interest, flank_bonus
+[rewards-demo] seed 173 offer 3: fire_arrows, tower_damage, slow_units | reroll: half_repairs, fire_rate, tower_range
+[rewards-demo] seed 173 offer 4: gate_health, wave_income, fire_arrows | reroll: half_repairs, double_shot, double_damage
+== 07-picker
+Run: Siege, seed 173 (typed)
+[rewards-demo] survived wave 1: credits 178 -> 238
+[rewards-demo] offer 1: slow_units, splash, wave_income; reroll price 10, credits 238
+== 07-list
+Run: Siege, seed 173 (typed)
+[rewards-demo] survived wave 1: credits 178 -> 255
+[rewards-demo] active tower_damage x3 (run), interest x1 (run), half_repairs x1 (run), free_repair x1 (1 waves left); picker hidden, Continue locked: True
