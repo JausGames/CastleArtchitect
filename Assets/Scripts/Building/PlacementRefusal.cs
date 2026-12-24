@@ -51,6 +51,8 @@ namespace CastleArchitect.Building
         BlockInTheWay,
         /// <summary>Digging where a support column stands, at any level.</summary>
         ColumnInTheWay,
+        /// <summary>Siege (story 080): the edit costs more credits than the player has (<see cref="CreditLedger"/>).</summary>
+        NotEnoughCredits,
         /// <summary>
         /// Story 081: not a placement refusal but Test's. A ring of blocks with no gate shuts the keep in (<see cref="GateRule"/>);
         /// <c>SiegeDirector.StartWave</c> refuses and the HUD shows this line. Placement itself is never refused for it.

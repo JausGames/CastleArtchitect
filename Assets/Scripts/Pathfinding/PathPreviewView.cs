@@ -34,14 +34,23 @@ namespace CastleArchitect.Pathfinding
         private GridData _grid;
         private SiegeLookSettings.PathPreviewLook _look;
         private Transform _root;
-        private Mesh _lineMesh, _stampMesh;
-        private Material _lineMaterial, _stampMaterial;
+        private Mesh _lineMesh, _stampMesh, _climberMesh;
+        private Material _lineMaterial, _stampMaterial, _climberMaterial;
         private readonly List<Vector3> _lineVertices = new List<Vector3>();
         private readonly List<int> _lineTriangles = new List<int>();
         private readonly List<Vector3> _stampVertices = new List<Vector3>();
         private readonly List<int> _stampTriangles = new List<int>();
+        private readonly List<Vector3> _climberVertices = new List<Vector3>();
+        private readonly List<int> _climberTriangles = new List<int>();
+        private EnemyPath _drawnClimberRoute; // story 073: the climbers' route the last redraw drew, null for none
         private bool _dirty = true;
         private bool _shown;
+
+        /// <summary>
+        /// Story 073 AC-2: how many route points the last redraw drew of the climbers' route (the second line, over the walls), 0 when it
+        /// drew none: the next wave has no climbers, or they take the walkers' route.
+        /// </summary>
+        public int DrawnClimberSteps { get; private set; }
 
         /// <summary>Whether the player wants the preview. On by default; it still hides itself outside Build.</summary>
         public bool Enabled { get; private set; } = true;
@@ -72,8 +81,11 @@ namespace CastleArchitect.Pathfinding
             _stampMesh = NewMesh("Path preview stamp");
             _lineMaterial = MakeMaterial("Path preview line", look.line_alpha, (int)RenderQueue.Transparent + 3);
             _stampMaterial = MakeMaterial("Path preview stamp", look.stamp_alpha, (int)RenderQueue.Transparent + 4);
+            _climberMesh = NewMesh("Path preview climber line");
+            _climberMaterial = MakeMaterial("Path preview climber line", look.line_alpha, (int)RenderQueue.Transparent + 3, look.ClimberLineColour);
             AddPart("Path preview line", _lineMesh, _lineMaterial);
             AddPart("Path preview stamp", _stampMesh, _stampMaterial);
+            AddPart("Path preview climber line", _climberMesh, _climberMaterial);
             _root.gameObject.SetActive(false);
             _tracker.PathChanged += OnPathChanged;
         }
@@ -90,6 +102,8 @@ namespace CastleArchitect.Pathfinding
             if (_stampMesh != null) Destroy(_stampMesh);
             if (_lineMaterial != null) Destroy(_lineMaterial);
             if (_stampMaterial != null) Destroy(_stampMaterial);
+            if (_climberMesh != null) Destroy(_climberMesh);
+            if (_climberMaterial != null) Destroy(_climberMaterial);
             if (_root != null) Destroy(_root.gameObject);
         }
 
@@ -102,6 +116,8 @@ namespace CastleArchitect.Pathfinding
                 _root.gameObject.SetActive(visible);
                 if (visible) _dirty = true; // the castle may have changed while the preview was hidden
             }
+            // Story 073: the climbers' route comes and goes with the next wave's mix and the climb limit, not only with the castle.
+            if (visible && !_dirty && !ReferenceEquals(_director.ClimberRoute, _drawnClimberRoute)) _dirty = true;
             if (visible && _dirty) Rebuild();
         }
 
@@ -133,7 +149,7 @@ namespace CastleArchitect.Pathfinding
             if (stampIndex > last) stampIndex = -1;
             DrawnSteps = last + 1;
 
-            AddDashedLine(steps, last);
+            AddDashedLine(steps, last, _lineVertices, _lineTriangles);
             if (stampIndex >= 0)
             {
                 StampVertex = steps[stampIndex].VertexIndex;
@@ -142,18 +158,42 @@ namespace CastleArchitect.Pathfinding
             IReadOnlyList<int> ring = _director.ClosedWallRing;
             foreach (int vertex in ring) AddRingMark(vertex);
             RingMarks = ring.Count;
+            AddClimberLine(castle);
             Upload(_lineMesh, _lineVertices, _lineTriangles);
             Upload(_stampMesh, _stampVertices, _stampTriangles);
+            Upload(_climberMesh, _climberVertices, _climberTriangles);
         }
 
+        // Story 073 AC-2: the climbers' route as a second dotted line in its own colour, over the top of each wall it climbs, as far as
+        // the walkers' line would go (to the first block it breaks that is not a gate, and never into water). No stamp of its own.
+        private void AddClimberLine(VertexCastleState castle)
+        {
+            _climberVertices.Clear();
+            _climberTriangles.Clear();
+            _drawnClimberRoute = _director.ClimberRoute;
+            DrawnClimberSteps = 0;
+            if (_drawnClimberRoute == null) return;
+            IReadOnlyList<PathStep> steps = _drawnClimberRoute.Steps;
+            int last = steps.Count - 1;
+            for (int i = 0; i < steps.Count; i++)
+                if (steps[i].MustBreak && steps[i].Kind != PathCellKind.Gate && steps[i].Kind != PathCellKind.Drawbridge &&
+                    steps[i].Kind != PathCellKind.Gatehouse) { last = i; break; }
+            for (int i = 1; i <= last; i++)
+                if (!castle.WaterAllowsStep(steps[i - 1].VertexIndex, steps[i].VertexIndex)) { last = i - 1; break; }
+            DrawnClimberSteps = last + 1;
+            AddDashedLine(steps, last, _climberVertices, _climberTriangles);
+        }
+
+        // On the ground at the point, or for a climbed point (story 073) on top of the wall.
         private Vector3 PointOf(PathStep step)
         {
             Vector2 point = _grid.Vertices[step.VertexIndex];
-            return new Vector3(point.x, step.GroundLevel * _grid.TerrainLevelHeight + _look.ground_lift, point.y);
+            float wall = step.ClimbLevels * _director.Placement.BlockHeight;
+            return new Vector3(point.x, step.GroundLevel * _grid.TerrainLevelHeight + wall + _look.ground_lift, point.y);
         }
 
-        // Dashes along the polyline steps[0..last]; the dash phase carries on across corners.
-        private void AddDashedLine(IReadOnlyList<PathStep> steps, int last)
+        // Dashes along the polyline steps[0..last] into the given mesh lists; the dash phase carries on across corners.
+        private void AddDashedLine(IReadOnlyList<PathStep> steps, int last, List<Vector3> vertices, List<int> triangles)
         {
             float period = _look.dash_length + _look.dash_gap;
             float phase = 0f;
@@ -176,7 +216,7 @@ namespace CastleArchitect.Pathfinding
                 {
                     bool dash = phase < _look.dash_length;
                     float run = Mathf.Min((dash ? _look.dash_length : period) - phase, length - at);
-                    if (dash) AddQuad(from + along * at, from + along * (at + run), side);
+                    if (dash) AddQuad(from + along * at, from + along * (at + run), side, vertices, triangles);
                     at += run;
                     phase += run;
                     if (phase >= period - 1e-5f) phase = 0f;
@@ -184,13 +224,13 @@ namespace CastleArchitect.Pathfinding
             }
         }
 
-        private void AddQuad(Vector3 a, Vector3 b, Vector3 side)
+        private static void AddQuad(Vector3 a, Vector3 b, Vector3 side, List<Vector3> vertices, List<int> triangles)
         {
-            int start = _lineVertices.Count;
-            _lineVertices.Add(a - side); _lineVertices.Add(a + side);
-            _lineVertices.Add(b - side); _lineVertices.Add(b + side);
-            _lineTriangles.Add(start); _lineTriangles.Add(start + 1); _lineTriangles.Add(start + 2);
-            _lineTriangles.Add(start + 2); _lineTriangles.Add(start + 1); _lineTriangles.Add(start + 3);
+            int start = vertices.Count;
+            vertices.Add(a - side); vertices.Add(a + side);
+            vertices.Add(b - side); vertices.Add(b + side);
+            triangles.Add(start); triangles.Add(start + 1); triangles.Add(start + 2);
+            triangles.Add(start + 2); triangles.Add(start + 1); triangles.Add(start + 3);
         }
 
         // A ring round the broken block's point and a wedge inside it pointing the way the route arrives (art bible 4.3:
@@ -291,12 +331,12 @@ namespace CastleArchitect.Pathfinding
             renderer.receiveShadows = false;
         }
 
-        // Unlit, transparent Siege Indigo, no depth write, drawn on both sides (as the range rings are).
-        private static Material MakeMaterial(string name, float alpha, int queue)
+        // Unlit, transparent Siege Indigo (or `colour`), no depth write, drawn on both sides (as the range rings are).
+        private static Material MakeMaterial(string name, float alpha, int queue, Color? colour = null)
         {
             Shader shader = Shader.Find("Universal Render Pipeline/Unlit");
             if (shader == null) throw new System.InvalidOperationException("URP Unlit shader is missing from this build.");
-            Color color = ClayUi.Tuning.SiegeIndigo;
+            Color color = colour ?? ClayUi.Tuning.SiegeIndigo;
             color.a = Mathf.Clamp01(alpha);
             var material = new Material(shader) { name = name, color = color };
             material.SetFloat("_Surface", 1f);

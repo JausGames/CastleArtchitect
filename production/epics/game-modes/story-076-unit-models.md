@@ -1,12 +1,12 @@
 # Story 076: Models for the new units
 
 > **Epic**: game-modes
-> **Status**: Ready
+> **Status**: In Progress (slice 1 done 2026-12-24; slice 2 waits for 071)
 > **Layer**: Presentation
 > **Type**: Visual/Feel
 > **Estimate**: M
 > **Manifest Version**: N/A (minimal — no control manifest)
-> **Last Updated**: 2026-12-23
+> **Last Updated**: 2026-12-24
 
 ## Context
 
@@ -35,7 +35,7 @@ Slice 2 (Unity): import and placement, after 071.
 - [ ] AC-2 The colour-blind check of art bible §4 passes for units against the ground, walls and trees.
 - [ ] AC-3 One command regenerates every unit mesh; the importer reports the count, the largest triangle count and zero problems.
 - [ ] AC-4 With 60 units on screen, draw calls rise by no more than 5 over placeholders.
-- [ ] AC-5 Feel: the owner approves the silhouettes at the Blender look gate and in game.
+- [ ] AC-5 Feel: the owner approves the silhouettes at the Blender look gate and in game. (Blender look gate approved 2026-12-24; in game: slice 2)
 
 ## Dependencies
 
@@ -54,4 +54,4 @@ Launch Unity and Blender only through `tools/run-hidden.ps1` (`CLAUDE.md`, "Neve
 **Required evidence**: Blender renders, in-game screenshots in colour and grey, importer log, in
 `production/qa/evidence/story-076-unit-models/`; owner sign-off
 
-**Status**: [ ] Not yet created
+**Status**: [ ] Partial: slice 1 renders, export log and sign-off in `production/qa/evidence/story-076-unit-models-evidence.md`

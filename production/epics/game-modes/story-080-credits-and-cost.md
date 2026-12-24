@@ -1,12 +1,12 @@
 # Story 080: Credits and block cost
 
 > **Epic**: game-modes
-> **Status**: Ready
+> **Status**: In Progress
 > **Layer**: Feature
 > **Type**: Logic
 > **Estimate**: L
 > **Manifest Version**: N/A (minimal — no control manifest)
-> **Last Updated**: 2026-12-23
+> **Last Updated**: 2026-12-24
 
 ## Context
 
@@ -55,10 +55,21 @@
 
 ## Files
 
-- Assets/Scripts/Building/ (new cost rule and credit ledger), BlockPlacementController.cs, BuildTools.cs, PlacementReasons.cs, VertexEdit.cs
-- Assets/Data/ (new economy data file and its .md), Assets/Data/Building/PlacementReasons.json
-- Assets/Scripts/UI/: its section of the HUD from UX story 065 (which splits `PhaseHud.cs` per screen)
-- Assets/Tests/EditMode/Building/Editor/
+- `Assets/Scripts/Building/CostRule.cs`
+- `Assets/Scripts/Building/CreditLedger.cs`
+- `Assets/Scripts/Building/EconomySettings.cs`
+- `Assets/Scripts/Building/BlockPlacementController.cs`
+- `Assets/Scripts/Building/VertexCastleState.cs`
+- `Assets/Scripts/Building/PlacementRefusal.cs`
+- `Assets/Scripts/Siege/SiegeDirector.cs`
+- `Assets/Scripts/Siege/CreditsDemoStage.cs`
+- `Assets/Scripts/Siege/Editor/SiegePreviewBuild.cs`
+- `Assets/Scripts/Siege/SiegePreview.unity`
+- `Assets/Data/Siege/EconomyData.json`
+- `Assets/Data/Siege/EconomyData.md`
+- `Assets/Data/Building/PlacementReasons.json`
+- `Assets/Data/Building/PlacementReasons.md`
+- `Assets/Tests/EditMode/Building/Editor/CreditCostTests.cs`
 
 Launch the game and Unity only through `tools/run-hidden.ps1` (`CLAUDE.md`, "Never interrupt the user's screen").
 

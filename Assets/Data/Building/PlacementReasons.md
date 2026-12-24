@@ -26,6 +26,12 @@ produces. A story that adds a refusal (battered bases, terrain) adds the value, 
 column) and no block on a neighbouring point of its own level. `KeepNeedsSolidGround` is returned for a keep above level 0 with no
 block directly under it.
 
+## Story 080 notes
+
+`NotEnoughCredits` ("Not enough credits") is returned in Siege when an edit, undo or redo costs more credits than the player
+has (`CreditLedger`). The hover adds the numbers after the line: "Not enough credits: 24 needed, 18 left". The line stays
+short because the numbers do not count against `max_length`.
+
 ## Story 081 notes
 
 `ClosedWallNeedsGate` ("A closed wall needs a gate") is Test's refusal, not a placement's: placing never returns it. A ring of

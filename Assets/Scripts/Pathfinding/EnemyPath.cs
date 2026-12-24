@@ -37,16 +37,56 @@ namespace CastleArchitect.Pathfinding
         /// <summary>Terrain level of the point (<c>VertexCastleState.GroundLevel</c>), which the walker stands on.</summary>
         public int GroundLevel { get; }
 
-        /// <summary>Create a path step.</summary>
-        public PathStep(int vertexIndex, PathCellKind kind, int groundLevel)
+        /// <summary>
+        /// Story 073: the block levels a climber goes over at this point instead of breaking it (a wall of that height); 0 for a point
+        /// that is walked or broken. Only a route searched with a <see cref="ClimbRule"/> has climbed points.
+        /// </summary>
+        public int ClimbLevels { get; }
+
+        /// <summary>Create a path step; <paramref name="climbLevels"/> above 0 makes it a point climbed over (story 073).</summary>
+        public PathStep(int vertexIndex, PathCellKind kind, int groundLevel, int climbLevels = 0)
         {
             VertexIndex = vertexIndex;
             Kind = kind;
             GroundLevel = groundLevel;
+            ClimbLevels = climbLevels;
         }
 
-        /// <summary>Whether the enemy has to break something to enter this point.</summary>
-        public bool MustBreak => Kind != PathCellKind.Open && Kind != PathCellKind.Keep;
+        /// <summary>Whether the enemy has to break something to enter this point: a block that is not climbed over (story 073).</summary>
+        public bool MustBreak => Kind != PathCellKind.Open && Kind != PathCellKind.Keep && ClimbLevels == 0;
+
+        /// <summary>Whether a climber goes over this point (story 073).</summary>
+        public bool IsClimb => ClimbLevels > 0;
+    }
+
+    /// <summary>
+    /// How a climber prices a wall (story 073): it goes over a wall of up to <see cref="MaxLevels"/> block levels at the open-ground cost
+    /// plus <see cref="CostPerLevel"/> a level, when that is cheaper than breaking it. Towers, the keep and every other block are never
+    /// climbed. A limit of 0 climbs nothing, so the route is the walkers'.
+    /// </summary>
+    public readonly struct ClimbRule : System.IEquatable<ClimbRule>
+    {
+        /// <summary>The tallest wall, in block levels, a climber goes over; a taller one is broken or gone round (story 083's reward lowers it).</summary>
+        public int MaxLevels { get; }
+
+        /// <summary>Path cost of one block level climbed, in the units of <see cref="PathfindingSettings"/>.</summary>
+        public float CostPerLevel { get; }
+
+        /// <summary>Create a climb rule; a negative limit or cost, or a NaN cost, is read as 0.</summary>
+        public ClimbRule(int maxLevels, float costPerLevel)
+        {
+            MaxLevels = System.Math.Max(0, maxLevels);
+            CostPerLevel = float.IsNaN(costPerLevel) ? 0f : System.Math.Max(0f, costPerLevel);
+        }
+
+        /// <inheritdoc/>
+        public bool Equals(ClimbRule other) => MaxLevels == other.MaxLevels && CostPerLevel.Equals(other.CostPerLevel);
+
+        /// <inheritdoc/>
+        public override bool Equals(object obj) => obj is ClimbRule other && Equals(other);
+
+        /// <inheritdoc/>
+        public override int GetHashCode() => (MaxLevels * 397) ^ CostPerLevel.GetHashCode();
     }
 
     /// <summary>The cheapest route from the map edge to the keep.</summary>

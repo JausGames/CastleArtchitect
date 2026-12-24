@@ -264,7 +264,7 @@ namespace CastleArchitect.UI
                 {
                     _wave = director.WaveIndex + 1;
                     _count = director.WaveCount;
-                    _text = "Wave " + _wave + " of " + _count + " is next";
+                    _text = (director.Endless ? "Wave " + _wave : "Wave " + _wave + " of " + _count) + " is next"; // story 082: endless in Siege
                 }
                 _frame.Ui.Chip(rect, ClayIcon.Info, ClayUi.Tuning.SiegeIndigo, _text);
             }
@@ -288,7 +288,7 @@ namespace CastleArchitect.UI
                 {
                     _wave = director.WaveIndex + 1;
                     _count = director.WaveCount;
-                    _text = "Wave " + _wave + " of " + _count;
+                    _text = director.Endless ? "Wave " + _wave : "Wave " + _wave + " of " + _count; // story 082: endless in Siege
                 }
                 _frame.Ui.Chip(rect, ClayIcon.Info, ClayUi.Tuning.SiegeIndigo, _text);
             }

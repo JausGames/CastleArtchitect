@@ -22,6 +22,7 @@
     { "id": "KeepInTheWay", "text": "The keep is in the way" },
     { "id": "BlockInTheWay", "text": "A block is in the way" },
     { "id": "ColumnInTheWay", "text": "A support column is in the way" },
+    { "id": "NotEnoughCredits", "text": "Not enough credits" },
     { "id": "ClosedWallNeedsGate", "text": "A closed wall needs a gate" }
   ]
 }
