@@ -36,6 +36,14 @@ namespace CastleArchitect.Siege
             WavesSurvived++;
         }
 
+        /// <summary>Story 086: a saved run resumes with the waves it had survived.</summary>
+        public void RestoreWavesSurvived(int waves)
+        {
+            if (Ended) throw new InvalidOperationException("The run is over.");
+            if (waves < 0) throw new ArgumentOutOfRangeException(nameof(waves));
+            WavesSurvived = waves;
+        }
+
         /// <summary>
         /// The keep fell: the run is over. A score above the stored best becomes the best and is saved at once, so it
         /// survives quitting from the end screen. Calling it again does nothing.

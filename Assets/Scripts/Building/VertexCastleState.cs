@@ -734,6 +734,17 @@ namespace CastleArchitect.Building
             return true;
         }
 
+        /// <summary>
+        /// Story 086: forget the undo and redo history, so a resumed run cannot undo the load itself (that would take the whole
+        /// castle away). The castle does not change.
+        /// </summary>
+        public void ClearHistory()
+        {
+            EndStroke();
+            _undo.Clear();
+            _redo.Clear();
+        }
+
         /// <summary>Record every block, the keep included, and the water, to restore later with <see cref="Restore"/>.</summary>
         public VertexCastleSnapshot Capture() => new VertexCastleSnapshot(_blocks, _water);
 

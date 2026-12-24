@@ -152,6 +152,17 @@ namespace CastleArchitect.Siege
             else Hold(def, Math.Min(stacks, def.MaxStacks));
         }
 
+        /// <summary>
+        /// Story 086: hold exactly <paramref name="rewards"/>, in that order, with their stacks and the waves they have left (a
+        /// saved run). Unlike <see cref="Set"/>, a timed reward keeps the waves it had. Raises <see cref="Changed"/> once.
+        /// </summary>
+        public void Restore(IEnumerable<ActiveReward> rewards)
+        {
+            _active.Clear();
+            if (rewards != null) _active.AddRange(rewards);
+            Recompute();
+        }
+
         /// <summary>Drop every reward.</summary>
         public void Clear()
         {

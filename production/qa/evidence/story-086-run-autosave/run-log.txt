@@ -1,0 +1,63 @@
+== 01-review-before-quit (exit 0) ==
+Run autosaved (wave start): Build, wave 1, survived 0, credits 178, rewards 0, offer none
+Run autosaved (wave end): Review, wave 2, survived 1, credits 238, rewards 0, offer open (0 rerolls)
+[rewards-demo] survived wave 1: credits 178 -> 238
+[rewards-demo] offer 1: slow_units, splash, wave_income; reroll price 10, credits 238
+Run autosaved (reroll): Review, wave 2, survived 1, credits 228, rewards 0, offer open (1 rerolls)
+[rewards-demo] reroll 1: True, price 10, credits 238 -> 228, cards double_damage, free_rerolls, fire_rate, next price 20
+Run autosaved (reroll): Review, wave 2, survived 1, credits 208, rewards 0, offer open (2 rerolls)
+[rewards-demo] reroll 2: True, price 20, credits 228 -> 208, cards tower_damage, gatehouse, wave_income, next price 30
+Run autosaved (leave): Review, wave 2, survived 1, credits 208, rewards 0, offer open (2 rerolls)
+save after 01-review-before-quit: "phase":"review","wave_index":1,"credits":208,"offer_rerolls":2,"offer_picked":false,
+== 02-continue-review (exit 0) ==
+Run continued: Review, wave 2, survived 1, credits 208, rewards 0, damaged 1, rubble 0, keep 1, offer open (2 rerolls): tower_damage, gatehouse, wave_income
+EVIDENCE autosave launch: seed 173, phase Review, next wave 2, survived 1, best 0, credits 208, blocks 6 (0 unfaced), damaged 1, rubble 0, keep 1, rewards [], offer open #1 rerolls 2 [tower_damage, gatehouse, wave_income], resumed True
+Run autosaved (leave): Review, wave 2, survived 1, credits 208, rewards 0, offer open (2 rerolls)
+save after 02-continue-review: "phase":"review","wave_index":1,"credits":208,"offer_rerolls":2,"offer_picked":false,
+== 03-review-after-pick (exit 0) ==
+Run continued: Review, wave 2, survived 1, credits 208, rewards 0, damaged 1, rubble 0, keep 1, offer open (2 rerolls): tower_damage, gatehouse, wave_income
+EVIDENCE autosave launch: seed 173, phase Review, next wave 2, survived 1, best 0, credits 208, blocks 6 (0 unfaced), damaged 1, rubble 0, keep 1, rewards [], offer open #1 rerolls 2 [tower_damage, gatehouse, wave_income], resumed True
+Run autosaved (reward picked): Review, wave 2, survived 1, credits 208, rewards 1, offer picked
+EVIDENCE autosave pick: card tower_damage: True
+EVIDENCE autosave after pick: seed 173, phase Review, next wave 2, survived 1, best 0, credits 208, blocks 6 (0 unfaced), damaged 1, rubble 0, keep 1, rewards [tower_damage x1], offer picked #1 rerolls 2 [tower_damage, gatehouse, wave_income], resumed True
+Run autosaved (leave): Review, wave 2, survived 1, credits 208, rewards 1, offer picked
+save after 03-review-after-pick: "phase":"review","wave_index":1,"credits":208,"offer_rerolls":2,"offer_picked":true,
+== 04-build-after-continue (exit 0) ==
+Run continued: Review, wave 2, survived 1, credits 208, rewards 1, damaged 1, rubble 0, keep 1, offer picked
+EVIDENCE autosave launch: seed 173, phase Review, next wave 2, survived 1, best 0, credits 208, blocks 6 (0 unfaced), damaged 1, rubble 0, keep 1, rewards [tower_damage x1], offer none, resumed True
+EVIDENCE autosave continue: True
+EVIDENCE autosave buy: tower at 700 for 18, credits 190
+EVIDENCE autosave after build: seed 173, phase Build, next wave 2, survived 1, best 0, credits 190, blocks 7 (1 unfaced), damaged 1, rubble 0, keep 1, rewards [tower_damage x1], offer none, resumed True
+Run autosaved (leave): Build, wave 2, survived 1, credits 190, rewards 1, offer none
+save after 04-build-after-continue: "phase":"build","wave_index":1,"credits":190,"offer_rerolls":0,"offer_picked":false,
+== 05-mid-wave (exit 0) ==
+Run continued: Build, wave 2, survived 1, credits 190, rewards 1, damaged 1, rubble 0, keep 1, offer none
+EVIDENCE autosave launch: seed 173, phase Build, next wave 2, survived 1, best 0, credits 190, blocks 7 (1 unfaced), damaged 1, rubble 0, keep 1, rewards [tower_damage x1], offer none, resumed True
+Run autosaved (wave start): Build, wave 2, survived 1, credits 190, rewards 1, offer none
+EVIDENCE autosave start wave: True
+EVIDENCE autosave after wave: seed 173, phase Test, next wave 2, survived 1, best 0, credits 190, blocks 7 (0 unfaced), damaged 1, rubble 0, keep 1, rewards [tower_damage x1], offer none, resumed True
+save after 05-mid-wave: "phase":"build","wave_index":1,"credits":190,"offer_rerolls":0,"offer_picked":false,
+== 06-continue-after-midwave-quit (exit 0) ==
+Run continued: Build, wave 2, survived 1, credits 190, rewards 1, damaged 1, rubble 0, keep 1, offer none
+EVIDENCE autosave launch: seed 173, phase Build, next wave 2, survived 1, best 0, credits 190, blocks 7 (1 unfaced), damaged 1, rubble 0, keep 1, rewards [tower_damage x1], offer none, resumed True
+Run autosaved (leave): Build, wave 2, survived 1, credits 190, rewards 1, offer none
+save after 06-continue-after-midwave-quit: "phase":"build","wave_index":1,"credits":190,"offer_rerolls":0,"offer_picked":false,
+== 07-run-over (exit 0) ==
+Run continued: Build, wave 2, survived 1, credits 190, rewards 1, damaged 1, rubble 0, keep 1, offer none
+EVIDENCE autosave launch: seed 173, phase Build, next wave 2, survived 1, best 0, credits 190, blocks 7 (1 unfaced), damaged 1, rubble 0, keep 1, rewards [tower_damage x1], offer none, resumed True
+Run autosaved (wave start): Build, wave 2, survived 1, credits 190, rewards 1, offer none
+EVIDENCE autosave start wave: True
+Siege run over: 1 waves survived, best 1 (new best)
+Run save deleted: the run is over.
+EVIDENCE autosave run over: end state RunOver, save exists False, best 1
+EVIDENCE autosave after lose: seed 173, phase Review, next wave 2, survived 1, best 1, credits 190, blocks 7 (0 unfaced), damaged 1, rubble 0, keep 0, rewards [tower_damage x1], offer none, resumed True
+save after 07-run-over: none
+== 08-continue-no-save (exit 0) ==
+Continue: there is no saved run.
+EVIDENCE autosave launch: seed 173, phase Build, next wave 1, survived 0, best 1, credits 250, blocks 2 (0 unfaced), damaged 0, rubble 0, keep 1, rewards [], offer none, resumed False
+save after 08-continue-no-save: none
+== 09-continue-older-format (exit 0) ==
+Continue: This run was saved by an older version of the game and cannot be continued.
+EVIDENCE autosave launch: seed 173, phase Build, next wave 1, survived 0, best 1, credits 250, blocks 2 (0 unfaced), damaged 0, rubble 0, keep 1, rewards [], offer none, resumed False
+save after 09-continue-older-format: "phase":"review","wave_index":1,"credits":208,"offer_rerolls":2,"offer_picked":false,
+best file: {"best_waves":1}
