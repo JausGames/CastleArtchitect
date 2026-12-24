@@ -66,12 +66,20 @@ namespace CastleArchitect.Building
         /// <summary>Story 082: the keep's cost in the repair formula (<c>keep_repair_value</c>); the keep has no block cost.</summary>
         public int KeepRepairValue { get; }
 
+        /// <summary>
+        /// Story 083: the factor a house reward puts on a house block's price (1 without one). Not in the data file: the reward data
+        /// holds it, and <see cref="WithRewards"/> sets it.
+        /// </summary>
+        public float HouseCostFactor { get; }
+
         /// <summary>Make the settings directly (tests). Throws on a value the data file would refuse.</summary>
         public EconomySettings(float baseCost, float heightFactor, float towerModifier, float wallModifier,
             float houseModifier, int columnCost, int gatehouseCost, int waterCost, int startingCredits, int waveIncome,
-            float repairFactor, int keepRepairValue)
+            float repairFactor, int keepRepairValue, float houseCostFactor = 1f)
         {
             if (!(repairFactor >= 0f)) throw new FormatException("repair_factor must be 0 or more.");
+            if (!(houseCostFactor >= 0f)) throw new FormatException("The house cost factor must be 0 or more.");
+            HouseCostFactor = houseCostFactor;
             if (keepRepairValue < 0) throw new FormatException("keep_repair_value must be 0 or more.");
             if (!(baseCost >= 0f)) throw new FormatException("base_cost must be 0 or more.");
             if (!(heightFactor > 0f)) throw new FormatException("height_factor must be above 0.");
@@ -106,6 +114,15 @@ namespace CastleArchitect.Building
                 file.role_modifier.wall, file.role_modifier.house, file.column_cost, file.gatehouse_cost,
                 file.water_cost, file.starting_credits, file.wave_income, file.repair_factor, file.keep_repair_value);
         }
+
+        /// <summary>
+        /// Story 083: these prices as the rewards change them: house blocks cost <paramref name="houseCostFactor"/> times as much and
+        /// repairs <paramref name="repairFactorMultiplier"/> times as much (1 for no change). Everything else is copied.
+        /// </summary>
+        public EconomySettings WithRewards(float houseCostFactor, float repairFactorMultiplier) =>
+            new EconomySettings(BaseCost, HeightFactor, TowerModifier, WallModifier, HouseModifier, ColumnCost, GatehouseCost,
+                WaterCost, StartingCredits, WaveIncome, RepairFactor * repairFactorMultiplier, KeepRepairValue,
+                HouseCostFactor * houseCostFactor);
 
         /// <summary>The role modifier for <paramref name="role"/>: tower, wall or house; 0 for any other shape.</summary>
         public float RoleModifier(CellShape role)

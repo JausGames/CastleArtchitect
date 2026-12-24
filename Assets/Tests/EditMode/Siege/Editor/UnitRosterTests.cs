@@ -43,6 +43,8 @@ namespace CastleArchitect.Tests.Siege
             // Story 073's keys.
             if (Types[typeIndex] == "climber" && omitKey != "climb_time_per_level") parts.Add("\"climb_time_per_level\": 2.5");
             if (Types[typeIndex] == "archer" && omitKey != "attack") parts.Add("\"attack\": \"ranged\"");
+            // Story 074: required on every type.
+            if (omitKey != "group_size") parts.Add($"\"group_size\": {typeIndex + 1}");
             return "{ " + string.Join(", ", parts) + " }";
         }
 
@@ -60,9 +62,15 @@ namespace CastleArchitect.Tests.Siege
                 units.Add($"\"{Types[i]}\": " + UnitJson(i, Types[i] == keyType ? omitTypeKey : null, Types[i] == strikesOf ? strikes : "any"));
             }
             if (extraUnits != null) units.Add(extraUnits);
-            return "{ \"units\": { " + string.Join(", ", units) + " }, " + (withMinDamage ? "\"armour_min_damage\": 1, " : "") +
+            return "{ \"units\": { " + string.Join(", ", units) + " }, " + (withMinDamage ? "\"armour_min_damage\": 1, " : "") + Distraction + ", " +
                 Rest + ", \"waves\": [ " + waves + " ] }";
         }
+
+        // Story 074: the distraction block, required whenever the units table is there.
+        internal const string Distraction =
+            "\"distraction\": { \"near_radius\": 0.8, \"near_weight\": { \"tower\": 1.0, \"house\": 1.5, \"wall\": 0.3, \"gate\": 0.3 }, " +
+            "\"hit_weight\": 1.0, \"fade_per_second\": 0.15, \"cooldown_seconds\": 6, \"give_up_path_cost\": 40, " +
+            "\"raid_call_radius\": 0.8, \"raid_call_points\": 1.0, \"raid_call_chain_factor\": 0.5 }";
 
         private const string OneWalkerWave = "{ \"mix\": [ { \"type\": \"walker\", \"count\": 1 } ], \"spawn_rate\": 1 }";
 

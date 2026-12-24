@@ -1,0 +1,11 @@
+{
+  "ui_scale": 100,
+  "ui_scale_choices": [100, 125, 150],
+  "ambient_occlusion": "full",
+  "orbit_speed": 100,
+  "zoom_speed": 100,
+  "camera_speed_min": 50,
+  "camera_speed_max": 200,
+  "reduce_motion": false,
+  "hints": true
+}

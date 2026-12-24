@@ -1,0 +1,7 @@
+Reviewed-Content-Hash: Assets/Scripts/UI/FrontEnd/UnitLegend.cs a949cddb82c70283c20c52b5e45e73c3af533398
+Reviewed-Content-Hash: Assets/Scripts/UI/FrontEnd/UnitLegendData.cs a49aac41abc164026e12fa9ed7ce09e823966bb5
+Reviewed-Content-Hash: Assets/Scripts/UI/FrontEnd/UnitLegendStage.cs 9d9107d16d1eefad20662204f1084ec19279e3d0
+Reviewed-Content-Hash: Assets/Scripts/UI/FrontEnd/UnitLegendStrings.cs ef2ecff42f1dcb961a12d9997c6335044bd6983c
+Reviewed-Content-Hash: Assets/Scripts/UI/FrontEnd/FrontEndCheckStage.cs d6e67bac0d866e000ba8dfc9e3d5b5b6f7b8ff98
+Reviewed-Content-Hash: Assets/Data/UI/Resources/UnitLegend.json 6ec5f0488e7a9ceb73ed7181ddc7667954cf2990
+Reviewed-Content-Hash: Assets/Tests/EditMode/UI/Editor/UnitLegendTests.cs dda25dbf439c9d30f1f3057ba2b42678bc4ed17b

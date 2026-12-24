@@ -9,7 +9,6 @@ using CastleArchitect.Grid;
 using CastleArchitect.Siege;
 using CastleArchitect.View;
 using UnityEngine;
-using UnityEngine;
 
 namespace CastleArchitect.Pathfinding
 {

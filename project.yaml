@@ -39,7 +39,7 @@ engine:
   language: "C#"
   rendering: "URP"
   physics: "PhysX"
-  path: "C:/Program Files/Unity/Hub/Editor/6000.3.10f1/Editor/Unity.exe"
+  path: "C:/Program Files/Unity 6000.3.10f1/Editor/Unity.exe"
 
 specialists:
   code: "unity-specialist"

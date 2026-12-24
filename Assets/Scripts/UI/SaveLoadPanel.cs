@@ -71,6 +71,7 @@ namespace CastleArchitect.UI
         private readonly Dictionary<string, Texture2D> _thumbnails = new Dictionary<string, Texture2D>();
         private Action _pendingAction;
         private GUIStyle _fieldStyle;
+        private IDisposable _escStep; // story 060: the front end's Esc order closes the panel (step 3)
 
         private static SaveLoadPanel s_active;
 
@@ -121,6 +122,10 @@ namespace CastleArchitect.UI
             if (_director == null) _director = FindFirstObjectByType<SiegeDirector>();
             _ui = new ClayUi();
             _store = new DiskSaveFileStore();
+            // Story 060: with a front end in the scene, Esc reaches this panel through its Esc order (step 3).
+            var frontEnd = FindFirstObjectByType<FrontEndRoot>();
+            if (frontEnd != null && frontEnd.Esc != null)
+                _escStep = frontEnd.Esc.Register("Save/Load", EscTier.SaveLoad, () => _mode != Mode.Closed, Close);
         }
 
         private void OnDisable()
@@ -132,6 +137,7 @@ namespace CastleArchitect.UI
         {
             if (_mode != Mode.Closed || _resumePending) Close(true);
             if (s_active == this) s_active = null;
+            _escStep?.Dispose();
             ClearThumbnails();
             _ui?.Dispose();
         }
@@ -162,7 +168,8 @@ namespace CastleArchitect.UI
                     _resumePending = false;
                     if (SiegeAllowsBuilding) _placement.SetEditingAllowed(true);
                 }
-                if (keyboard == null || !control || !_placement.EditingAllowed || !SiegeAllowsBuilding) return;
+                if (keyboard == null || !control || !_placement.EditingAllowed || _placement.InputLocked ||
+                    !SiegeAllowsBuilding) return;
                 if (keyboard.sKey.wasPressedThisFrame) OpenSaveCastle();
                 else if (keyboard.bKey.wasPressedThisFrame) OpenSaveBlueprint();
                 else if (keyboard.oKey.wasPressedThisFrame) OpenList(Tab.Castles);
@@ -179,7 +186,7 @@ namespace CastleArchitect.UI
             if (_placement.EditingAllowed) _placement.SetEditingAllowed(false);
             if (keyboard == null || Time.frameCount == _openedFrame) return;
 
-            if (keyboard.escapeKey.wasPressedThisFrame)
+            if (_escStep == null && keyboard.escapeKey.wasPressedThisFrame)
             {
                 Close();
                 return;

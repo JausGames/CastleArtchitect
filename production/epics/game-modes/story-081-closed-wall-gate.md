@@ -1,12 +1,12 @@
 # Story 081: A closed wall needs a gate
 
 > **Epic**: game-modes
-> **Status**: Ready
+> **Status**: In Progress
 > **Layer**: Core
 > **Type**: Logic
 > **Estimate**: S
 > **Manifest Version**: N/A (minimal — no control manifest)
-> **Last Updated**: 2026-12-23
+> **Last Updated**: 2026-12-24
 
 ## Context
 
@@ -40,11 +40,18 @@ shown as `CutOffByWater` shows its own.
 
 ## Files
 
-- Assets/Scripts/Building/ (new rule beside `MoatRule.cs`), Assets/Scripts/Siege/SiegeDirector.cs, Assets/Scripts/UI/: its section of the HUD from UX story 065 (which splits `PhaseHud.cs` per screen)
+- Assets/Scripts/Building/GateRule.cs (new: the rule, ClosedWall result)
+- Assets/Scripts/Pathfinding/EnemyPathfinder.cs (IsImpassableStep shared with IsCutOffByWater)
+- Assets/Scripts/Pathfinding/EnemyPathTracker.cs (keeps ClosedWall with the path)
+- Assets/Scripts/Siege/SiegeDirector.cs (ClosedWithoutGate, StartWave refusal, --closed-wall-demo)
+- Assets/Scripts/Building/PlacementRefusal.cs (ClosedWallNeedsGate)
+- Assets/Scripts/Building/PlacementHoverPreview.cs (Line accessor for the HUD)
+- Assets/Scripts/UI/Hud/PhaseSlot.cs (refusal chip)
+- Assets/Scripts/Pathfinding/PathPreviewView.cs (ring marks)
+- Assets/Scripts/Siege/ClosedWallDemoStage.cs (new: evidence demo)
 - Assets/Data/Building/PlacementReasons.json and .md
-- Assets/Tests/EditMode/Building/Editor/
-
-Launch the game and Unity only through `tools/run-hidden.ps1` (`CLAUDE.md`, "Never interrupt the user's screen").
+- Assets/Tests/EditMode/Building/Editor/GateRuleTests.cs (new: 12 tests)
+- production/qa/evidence/story-081-closed-wall-gate/ (3 screenshots, stamp.txt)
 
 ## Test Evidence
 

@@ -1,7 +1,7 @@
 # Story 058: Clay UI widgets
 
 > **Epic**: game-modes
-> **Status**: In Progress
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: UI
 > **Estimate**: L

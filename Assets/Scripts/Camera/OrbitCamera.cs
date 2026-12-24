@@ -17,6 +17,24 @@ namespace CastleArchitect.View
         [Min(1f)] [SerializeField] private float _minimumDistance = 4f;
         [Min(1f)] [SerializeField] private float _maximumDistance = 20f;
 
+        private int _orbitSpeedPercent = 100;
+        private int _zoomSpeedPercent = 100;
+
+        /// <summary>Degrees of orbit per pixel of mouse drag: the serialized base times the player's orbit speed.</summary>
+        public float OrbitSensitivity => _orbitSensitivity * _orbitSpeedPercent / 100f;
+
+        /// <summary>Distance zoomed per scroll unit: the serialized base times the player's zoom speed.</summary>
+        public float ZoomSensitivity => _zoomSensitivity * _zoomSpeedPercent / 100f;
+
+        /// <summary>
+        /// The player's orbit speed in percent of the serialized base (story 059; Settings allows 50 to 200). Values
+        /// below 1 are held at 1.
+        /// </summary>
+        public void SetOrbitSpeedPercent(int percent) => _orbitSpeedPercent = Mathf.Max(1, percent);
+
+        /// <summary>The player's zoom speed in percent of the serialized base (story 059). Values below 1 are held at 1.</summary>
+        public void SetZoomSpeedPercent(int percent) => _zoomSpeedPercent = Mathf.Max(1, percent);
+
         /// <summary>Set the scene object around which the view rotates.</summary>
         public void SetTarget(Transform target) => _target = target;
 
@@ -41,10 +59,10 @@ namespace CastleArchitect.View
                 if (mouse.middleButton.isPressed)
                 {
                     Vector2 delta = mouse.delta.ReadValue();
-                    _yaw += delta.x * _orbitSensitivity;
-                    _pitch = Mathf.Clamp(_pitch - delta.y * _orbitSensitivity, 10f, 89f);
+                    _yaw += delta.x * OrbitSensitivity;
+                    _pitch = Mathf.Clamp(_pitch - delta.y * OrbitSensitivity, 10f, 89f);
                 }
-                _distance = Mathf.Clamp(_distance - mouse.scroll.ReadValue().y * _zoomSensitivity,
+                _distance = Mathf.Clamp(_distance - mouse.scroll.ReadValue().y * ZoomSensitivity,
                     _minimumDistance, _maximumDistance);
             }
             UpdateTransform();

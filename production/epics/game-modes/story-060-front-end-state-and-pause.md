@@ -1,7 +1,7 @@
 # Story 060: Front-end state, Pause and Quit confirm
 
 > **Epic**: game-modes
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Core
 > **Type**: UI
 > **Estimate**: M
@@ -67,11 +67,17 @@ Settings, Controls and Unit legend screens (062, 063, 066); the autosave (086).
 
 ## Files
 
-- Assets/Scripts/UI/FrontEnd/ (new: `FrontEndController.cs`, `EscOrder.cs`, `PausePanel.cs`, `QuitConfirm.cs`, strings)
-- Assets/Scripts/Building/BlockPlacementController.cs (Esc routed through `EscOrder`; input lock while not Playing)
-- Assets/Scripts/UI/SaveLoadPanel.cs (registers its Esc step)
-- Assets/Scripts/Siege/Editor/SiegePreviewBuild.cs (adds the controller), then rebuild Assets/Scripts/Siege/SiegePreview.unity
-- Assets/Tests/EditMode/UI/Editor/ (Esc order and state tests)
+- Assets/Scripts/UI/FrontEnd/FrontEndController.cs (new: Title / Playing / Paused, FrontEndChanged)
+- Assets/Scripts/UI/FrontEnd/EscOrder.cs (new: the one Esc resolver; tiers Modal, Picker, SaveLoad, BuildTool)
+- Assets/Scripts/UI/FrontEnd/FrontEndRoot.cs (new: owns the above, only Esc reader, input lock, HUD hide, attack freeze, focus loss)
+- Assets/Scripts/UI/FrontEnd/PausePanel.cs, QuitConfirm.cs (new: the two modals)
+- Assets/Scripts/UI/FrontEnd/PauseStrings.cs, QuitConfirmStrings.cs (new: strings per surface)
+- Assets/Scripts/UI/FrontEnd/FrontEndCheckStage.cs (new: --front-end paused|quit, --front-end-check esc|freeze|lock)
+- Assets/Scripts/Building/BlockPlacementController.cs (SetInputLocked/InputLocked, CanBackOut/BackOut, SetEscapeRouted)
+- Assets/Scripts/UI/SaveLoadPanel.cs (registers its Esc step; no opening while locked)
+- Assets/Scripts/Siege/Editor/SiegePreviewBuild.cs (adds FrontEndRoot)
+- Assets/Scripts/Siege/SiegePreview.unity (FrontEndRoot on the Siege object, 14-line hand edit)
+- Assets/Tests/EditMode/UI/Editor/EscOrderTests.cs, FrontEndControllerTests.cs, PauseAndQuitTests.cs
 
 Launch the game and Unity only through `tools/run-hidden.ps1` (`CLAUDE.md`, "Never interrupt the user's screen"). Reach every state with
 launch arguments; never drive the real desktop.
@@ -82,4 +88,20 @@ launch arguments; never drive the real desktop.
 **Required evidence**: EditMode tests in `Assets/Tests/EditMode/UI/Editor/`; Pause and Quit confirm screenshots per mode and phase, and
 the freeze log, in `production/qa/evidence/story-060-front-end-state-and-pause/`
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created (see Completion Notes)
+
+## Completion Notes
+**Completed**: 2026-12-24
+**Criteria**: 7/8 passing (AC-8 deferred: profiler capture and the 20.8 ms frame 4 frames after Pause opens during an attack, both modes; to be checked in a playtest with a development build)
+**Deviations**: None. Advisory: AC-5's Enter and arrow keys are covered only by story 058's FocusList tests (a run cannot inject IMGUI key events). Siege Quit shows the Sandbox "not saved" line until story 086.
+**Test Evidence**: `production/qa/evidence/story-060-front-end-state-and-pause/` (editmode.xml 390/390, check-log.txt, 15 PNGs, story-060-evidence.md, stamp.txt)
+**Reviewed by**: self, no independent review
+**Run result**: OBSERVED — Pause and Quit captures, esc, freeze and lock checks
+
+## Calls beyond the design
+- Pause title icon is the arch stamp (`PausePanel.cs`) · kept 2026-12-24
+- Status line wave n = `WaveIndex + 1`, no units count (`FrontEndRoot.StatusLine`) · kept 2026-12-24
+- Tower ranges (R) not locked while paused (`BlockPlacementController`) · kept 2026-12-24
+- Orbit camera locked while not Playing (`FrontEndRoot`) · kept 2026-12-24
+- Pause not drawn while a modal is open over it (`FrontEndRoot.OnGUI`) · kept 2026-12-24
+- Esc closes an open Quit confirm even at end of run (`EscOrder.Resolve`) · kept 2026-12-24

@@ -1,0 +1,61 @@
+name: Automated Tests
+
+# Runs the Edit Mode tests in Assets/Tests/EditMode/ on every push to main and every pull request.
+# A failing test fails this job; protect main with the "Run Unity Edit Mode Tests" check to block the merge.
+# Needs the Unity license secrets described in tests/README.md ("CI: Unity license secrets").
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Run Unity Edit Mode Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    # checks: write lets the runner publish its results as a check run.
+    permissions:
+      contents: read
+      checks: write
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      # Library/ is Unity's import cache. Restoring it turns a full import into an incremental one.
+      - name: Cache Library
+        uses: actions/cache@v6
+        with:
+          path: Library
+          key: Library-editmode-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
+          restore-keys: |
+            Library-editmode-
+
+      # unityVersion defaults to ProjectSettings/ProjectVersion.txt (6000.3.10f1).
+      # The editor image is unityci/editor:ubuntu-6000.3.10f1-base-4.
+      - name: Run Edit Mode Tests
+        uses: game-ci/unity-test-runner@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          testMode: editmode
+          artifactsPath: test-results/editmode
+          githubToken: ${{ secrets.GITHUB_TOKEN }}
+          checkName: Edit Mode Test Results
+
+      - name: Upload Test Results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-results
+          path: test-results/
+          if-no-files-found: ignore

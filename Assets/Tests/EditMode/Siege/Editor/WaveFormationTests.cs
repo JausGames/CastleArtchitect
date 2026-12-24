@@ -24,7 +24,7 @@ namespace CastleArchitect.Tests.Siege
 
         private const string UnitKeys =
             "\"speed\": 1, \"body_scale\": 0.1, \"health\": 10, \"armour\": 0, \"damage\": 1, \"attack_interval\": 1, " +
-            "\"attack_range\": 0.3, \"strikes\": \"any\", \"distraction_threshold\": 1, \"distraction_variation\": 0";
+            "\"attack_range\": 0.3, \"strikes\": \"any\", \"distraction_threshold\": 1, \"distraction_variation\": 0, \"group_size\": 1"; // group_size: story 074
 
         private static string Units() =>
             "\"units\": { " + string.Join(", ", UnitRoster.TypeNames.Select(type => $"\"{type}\": {{ {UnitKeys}" + (type switch
@@ -38,7 +38,7 @@ namespace CastleArchitect.Tests.Siege
 
         // A file with the given waves and, when not null, the top-level formation_window text.
         private static string File(string waves, string window = "1.5") =>
-            "{ " + Units() + ", \"armour_min_damage\": 1, " + (window != null ? $"\"formation_window\": {window}, " : "") +
+            "{ " + Units() + ", \"armour_min_damage\": 1, " + UnitRosterTests.Distraction + ", " + (window != null ? $"\"formation_window\": {window}, " : "") +
             "\"waves\": [ " + waves + " ] }";
 
         private static string Wave(string formation) =>

@@ -26,6 +26,17 @@ namespace CastleArchitect.View
         None
     }
 
+    /// <summary>The player's ambient occlusion setting (story 059), applied on top of each state's <see cref="AmbientOcclusionMode"/>.</summary>
+    public enum AmbientOcclusionStrength
+    {
+        /// <summary>SSAO as the renderer feature is configured (<c>ssao_intensity</c>): today's look.</summary>
+        Full,
+        /// <summary>SSAO at <c>ssao_soft_intensity</c>.</summary>
+        Soft,
+        /// <summary>No SSAO in any state.</summary>
+        Off
+    }
+
     /// <summary>The numeric part of a state's look: everything the controller blends between states.</summary>
     public sealed class LightingLook
     {
@@ -165,7 +176,7 @@ namespace CastleArchitect.View
         private sealed class FileDto
         {
             public string quality; public float blend_rate;
-            public float ssao_intensity, ssao_radius, ssao_direct_lighting_strength;
+            public float ssao_intensity, ssao_soft_intensity, ssao_radius, ssao_direct_lighting_strength;
             public StateDto[] states;
         }
 
@@ -180,6 +191,9 @@ namespace CastleArchitect.View
 
         /// <summary>SSAO strength applied to the URP renderer feature by the editor build helper.</summary>
         public float SsaoIntensity { get; }
+
+        /// <summary>SSAO strength for the player's Soft ambient occlusion, set at run time by <see cref="StateLightingController"/>.</summary>
+        public float SsaoSoftIntensity { get; }
 
         /// <summary>SSAO radius applied to the URP renderer feature by the editor build helper.</summary>
         public float SsaoRadius { get; }
@@ -202,6 +216,8 @@ namespace CastleArchitect.View
             BlendRate = file.blend_rate;
             if (BlendRate <= 0f) throw new FormatException("blend_rate must be above 0.");
             SsaoIntensity = file.ssao_intensity;
+            SsaoSoftIntensity = file.ssao_soft_intensity;
+            if (SsaoSoftIntensity <= 0f) throw new FormatException("ssao_soft_intensity must be above 0.");
             SsaoRadius = file.ssao_radius;
             SsaoDirectLightingStrength = file.ssao_direct_lighting_strength;
             foreach (StateDto dto in file.states)

@@ -68,6 +68,12 @@ namespace CastleArchitect.Siege
         [SerializeField] private Material _walkerMaterial;
         [SerializeField] private TextAsset _lookData;
         [SerializeField] private TextAsset _economyData; // story 080: Assets/Data/Siege/EconomyData.json, read in Siege only
+        [SerializeField] private TextAsset _rewardData;  // story 083: Assets/Data/Siege/RewardData.json; the rewards work in both modes, offers only in Siege
+        private const string RewardsDemoArgument = "--rewards-demo"; // story 083 evidence stage
+        private const string RewardsArgument = "--rewards"; // story 083 check aid: "--rewards tower_damage:2,splash" starts the run holding them
+        private RunRewards _rewards;
+        private RewardOffer _offer;
+        private EconomySettings _baseEconomy; // the economy file's prices, before a reward changes them
         [SerializeField] private Material _decorMaterial;
         [SerializeField] private Material _decorGlowMaterial;
         [SerializeField] private PathfindingSettings _pathSettings = new PathfindingSettings();
@@ -97,11 +103,23 @@ namespace CastleArchitect.Siege
         private float _meanEdge;                // story 073: average grid edge length, to price a climb from its time
         private readonly List<int> _towerPoints = new List<int>(); // story 073: what archers aim at; re-derived after a castle change
         private bool _towerPointsStale = true;
+        private PathGraph _pathGraph;           // story 074: the castle read once for raid and return searches; null after any change
+        private readonly Dictionary<(int Goal, UnitStats Stats), PathField> _fields =
+            new Dictionary<(int, UnitStats), PathField>(); // story 074: routes to each raid goal (or the keep), for _pathGraph's castle
         private TowerFireController _fire;      // story 073: flies the archers' shots with the tower shot's look
         private WaveDefinition _nextWaveForDemo; // story 073: the wave the path preview plans for, in place of the preset's next
         private BoardSides _boardSides;          // story 075: the six sides of the board
         private int[] _attackSides;              // story 075: the sides set from outside, or null
         private WaveFormation _attackFormation;  // story 075: one group per side of _attackSides, or null
+        private DistractionField _distraction;   // story 074: raids; null for an old-format wave file
+        // Story 074: the threshold stream of a wave started by StartWaveForDemo (a preset wave uses its index), so a staged check repeats.
+        private const int CustomWaveSeed = 74;
+
+        /// <summary>
+        /// Story 074: the distraction field that turns units aside to raid buildings, ticked during Test. Null until the castle exists,
+        /// and for a wave file in the format before story 071 (no distraction).
+        /// </summary>
+        public DistractionField Distraction => _distraction;
 
         /// <summary>
         /// Story 073 check and screenshot aid: plan the path preview for <paramref name="wave"/> instead of the preset's next wave (null
@@ -203,6 +221,7 @@ namespace CastleArchitect.Siege
                 int limit = Mathf.Max(0, value);
                 if (limit == _climbLimit) return;
                 _climbLimit = limit;
+                _fields.Clear(); // story 074: raid and return routes were searched with the old limit
                 if (_spawner != null) _spawner.Repath((stats, side) => PathFor(stats, side));
             }
         }
@@ -243,7 +262,46 @@ namespace CastleArchitect.Siege
         public BlockPlacementController Placement => _placement;
 
         /// <summary>Damage multiplier of the two towers flanking a gatehouse against walkers attacking it (<c>gatehouse_fire_bonus</c>).</summary>
-        public float GatehouseFireBonus => _waves.GatehouseFireBonus;
+        public float GatehouseFireBonus => _waves.GatehouseFireBonus + (_rewards?.Modifiers.GatehouseFireBonusAdd ?? 0f);
+
+        /// <summary>
+        /// Story 083: the rewards the run holds (null in a scene without <c>RewardData.json</c>). Both modes have them: Siege takes them
+        /// from offers, Sandbox (story 079) switches them from outside with <see cref="RunRewards.Set"/>.
+        /// </summary>
+        public RunRewards Rewards => _rewards;
+
+        /// <summary>Story 083: the offer after the last survived wave (Siege): open until a reward is taken, or until the next wave starts. Null when there is none.</summary>
+        public RewardOffer Offer => _offer;
+
+        /// <summary>Story 083: whether an offer waits for a pick. The HUD keeps Continue locked while it does (UX spec "Reward picker").</summary>
+        public bool RewardPending => _offer != null && !_offer.Picked;
+
+        /// <summary>Story 083: whether the player hid the picker to look at the castle (Esc); a new offer shows it again.</summary>
+        public bool PickerHidden { get; set; }
+
+        /// <summary>
+        /// Story 083: whether a unit type has appeared in the waves played so far, the next one included. A reward that needs a type
+        /// (climbers, brutes and rams) is offered only once it has. Story 084's generator replaces the preset this reads.
+        /// </summary>
+        public bool UnitTypeAppeared(string type)
+        {
+            if (_waves == null) return false;
+            int last = SiegeRun.PresetIndex(_waveIndex, WaveCount);
+            for (int i = 0; i <= last; i++)
+                foreach (WaveGroup group in _waves.Waves[i].Mix)
+                    if (group.Type == type) return true;
+            return false;
+        }
+
+        // Story 083: the rewards changed. Everything they touch follows at once: health, unit speed, the climb limit and the prices.
+        private void OnRewardsChanged()
+        {
+            RewardModifiers mods = _rewards.Modifiers;
+            if (_health != null) _health.Rewards = mods;
+            if (_spawner != null) _spawner.SpeedFactor = mods.UnitSpeedFactor;
+            ClimbLimit = mods.ClimbLimit;
+            _ledger?.SetEconomy(_baseEconomy.WithRewards(mods.HouseCostFactor, mods.RepairFactor));
+        }
 
         /// <summary>The wave spawner; Story 006 reads <see cref="WaveSpawner.Alive"/> and calls <see cref="Walker.Kill"/>.</summary>
         public WaveSpawner Spawner => _spawner;
@@ -271,6 +329,17 @@ namespace CastleArchitect.Siege
         /// the HUD says why. Always false for a castle without a moat; a route that breaks through walls is a way in.
         /// </summary>
         public bool CutOffByWater => _ready && EnemyPathfinder.IsCutOffByWater(_placement.VertexState, _tracker.Current);
+
+        /// <summary>
+        /// Story 081: a ring of blocks with no gate shuts the keep in (<see cref="GateRule"/>), in both modes. <see cref="StartWave"/>
+        /// refuses while it is true and the HUD says why (<see cref="PlacementRefusal.ClosedWallNeedsGate"/>). False while
+        /// <see cref="CutOffByWater"/> is, so the player reads one reason at a time.
+        /// </summary>
+        public bool ClosedWithoutGate => _ready && !CutOffByWater && _tracker.ClosedWall.NeedsGate;
+
+        /// <summary>The blocks of the closed wall the path preview marks (story 081); empty unless <see cref="ClosedWithoutGate"/>.</summary>
+        public IReadOnlyList<int> ClosedWallRing =>
+            ClosedWithoutGate ? _tracker.ClosedWall.Ring : ClosedWall.Open.Ring;
 
         /// <summary>The enemy path preview drawn during Build (story 014). Null until the castle exists.</summary>
         public PathPreviewView PathPreview { get; private set; }
@@ -383,9 +452,10 @@ namespace CastleArchitect.Siege
         /// <summary>Bind scene references when authoring a preview through Unity Editor APIs.</summary>
         public void Configure(BlockPlacementController placement, GridRenderer grid, TextAsset waveData,
             Material walkerMaterial, TextAsset lookData, Material decorMaterial, Material decorGlowMaterial,
-            TextAsset economyData = null)
+            TextAsset economyData = null, TextAsset rewardData = null)
         {
             if (economyData != null) _economyData = economyData; // a re-configure keeps the economy file
+            if (rewardData != null) _rewardData = rewardData; // and the reward file
             _decorMaterial = decorMaterial;
             _decorGlowMaterial = decorGlowMaterial;
             _lookData = lookData;
@@ -396,8 +466,9 @@ namespace CastleArchitect.Siege
         }
 
         /// <summary>
-        /// The Test button: start the next wave. Only valid in Build, and refused while <see cref="CutOffByWater"/> or while a side the wave
-        /// comes from (story 075: its formation, or the attack sides) is not reachable; <see cref="LastStartRefusal"/> says why.
+        /// The Test button: start the next wave. Only valid in Build, and refused while <see cref="CutOffByWater"/> or
+        /// <see cref="ClosedWithoutGate"/> (story 081), or while a side the wave comes from (story 075: its formation, or the attack sides)
+        /// is not reachable; <see cref="LastStartRefusal"/> says why.
         /// </summary>
         public bool StartWave() =>
             _ready && StartWave(_waves.Waves[SiegeRun.PresetIndex(_waveIndex, WaveCount)], false); // story 082: endless in Siege
@@ -418,6 +489,12 @@ namespace CastleArchitect.Siege
                 LastStartRefusal = "Water leaves the enemy no way to the keep.";
                 return false;
             }
+            if (ClosedWithoutGate) // story 081: the same line the HUD shows
+            {
+                LastStartRefusal = _placement.HoverPreview != null ? _placement.HoverPreview.Line(PlacementRefusal.ClosedWallNeedsGate)
+                    : PlacementRefusal.ClosedWallNeedsGate.ToString();
+                return false;
+            }
             // Story 075: the attack sides replace the data formation; every side the wave comes from must still be reachable.
             if (_attackFormation != null) wave = new WaveDefinition(wave.Mix, wave.SpawnRate, _attackFormation);
             foreach (FormationGroup group in wave.Formation.Groups)
@@ -434,6 +511,8 @@ namespace CastleArchitect.Siege
             }
             LastStartRefusal = null;
             _customWave = custom;
+            _offer = null; // story 083: an offer nobody took is gone once the next wave starts
+            PickerHidden = false;
             _preWaveSnapshot = _placement.VertexState.Capture();
             _placement.VertexState.BeginSiege(); // story 040: columns freeze for the wave, no new ones, destroyed ones stay broken; the drawbridges go up (story 029)
             _ledger?.MarkWaveFaced(_placement.VertexState); // story 080: what stands now faces this wave and refunds nothing
@@ -442,6 +521,8 @@ namespace CastleArchitect.Siege
             _breachShapes.Clear();
             _bridgesFallen = 0;
             _attackFrom.Clear(); // aprons and damaged faces show where this wave attacked from
+            // Story 074: the same wave always draws the same thresholds; story 084's run seed will join the wave index here.
+            if (_distraction != null) _distraction.StartWave(custom ? CustomWaveSeed : _waveIndex);
             _spawner.StartWave(wave);
             return true;
         }
@@ -553,6 +634,7 @@ namespace CastleArchitect.Siege
             }
             if (Phases.Current != GamePhase.Test) return;
             _spawner.Tick(Time.deltaTime);
+            if (_distraction != null) _distraction.Tick(Time.deltaTime); // story 074: after the spawner, so a new unit is scored at once
             if (_spawner.IsWaveOver) EndWave(WaveOutcome.Cleared);
         }
 
@@ -566,6 +648,7 @@ namespace CastleArchitect.Siege
                 _tracker.Dispose();
             }
             if (_ready && _placement != null && _placement.VertexState != null) _placement.VertexState.StateChanged -= MarkTowerPointsStale;
+            if (_distraction != null) _distraction.Dispose();
         }
 
         private void Initialise()
@@ -595,8 +678,21 @@ namespace CastleArchitect.Siege
             _spawner = new WaveSpawner(_waves.Units, _look.Walker, _walkerMaterial, _grid.transform, _grid.Data,
                 (stats, side) => PathFor(stats, side), OnStrike, _look, new UnitSurroundings(_placement.BlockHeight, NearestTower, Shoot));
             _spawner.EnemyRemoved += (walker, reason) => { if (reason == WalkerRemoval.Killed) _walkersKilled++; };
+            if (_waves.Distraction != null)
+                _distraction = new DistractionField(_waves.Distraction, new CastleBuildings(_placement.VertexState, () => Graph), _grid.Data.Vertices,
+                    _spawner.Alive, RaidPath, ReturnPath, kind => EnemyPathfinder.CostOf(kind, _pathSettings));
             RefreshEditingLock();
+            if (_rewardData != null)
+            {
+                _rewards = new RunRewards(RewardSettings.Parse(_rewardData.text));
+                _rewards.Changed += OnRewardsChanged;
+            }
             StartCredits();
+            if (_rewards != null)
+            {
+                OnRewardsChanged();
+                HoldRewardsFromArguments();
+            }
             _ready = true;
 
             // Launch arguments for run-and-observe: "--siege-phase test" starts wave 1 immediately;
@@ -639,6 +735,9 @@ namespace CastleArchitect.Siege
             }
             if (keepDemo != null || keepValidate != null)
                 gameObject.AddComponent<KeepDemoStage>().Begin(this, keepDemo, keepValidate);
+            // "--closed-wall-demo closed|gated|nested" stages story 081 evidence.
+            for (int i = 0; i < args.Length - 1; i++)
+                if (args[i] == "--closed-wall-demo") gameObject.AddComponent<ClosedWallDemoStage>().Begin(this, _grid, args[i + 1]);
             // "--wall-walk-demo ring|tower|noroom" (story 020).
             for (int i = 0; i < args.Length - 1; i++)
                 if (args[i] == WallWalkArgument) gameObject.AddComponent<WallWalkDemoStage>().Begin(this, _grid, args[i + 1]);
@@ -657,6 +756,9 @@ namespace CastleArchitect.Siege
             // "--between-waves-demo repair|rubble|endless|end|retry" stages story 082 evidence.
             for (int i = 0; i < args.Length - 1; i++)
                 if (args[i] == BetweenWavesDemoArgument) gameObject.AddComponent<BetweenWavesDemoStage>().Begin(this, _grid, args[i + 1]);
+            // "--rewards-demo picker|reroll|list|offers" stages story 083 evidence; "--rewards id:n,id" holds rewards from the start.
+            for (int i = 0; i < args.Length - 1; i++)
+                if (args[i] == RewardsDemoArgument) gameObject.AddComponent<RewardsDemoStage>().Begin(this, args[i + 1]);
             // "--house-roof-check play|load|wave --house-roof-check-out <absolute folder>" runs story 022's checks in the player.
             string roofCheckOut = null;
             for (int i = 0; i < args.Length - 1; i++)
@@ -673,6 +775,17 @@ namespace CastleArchitect.Siege
                 if (args[i] == UnitDemoStage.CheckArgument) unitCheck = args[i + 1];
             }
             if (unitDemo != null || unitCheck != null) gameObject.AddComponent<UnitDemoStage>().Begin(this, unitDemo, unitCheck);
+            // "--distraction-overlay" (story 074): each unit's top score, threshold and raid state over its head, for tuning.
+            if (_distraction != null && Array.IndexOf(args, DistractionOverlay.Argument) >= 0) gameObject.AddComponent<DistractionOverlay>().Begin(this);
+            // "--distraction-demo raid|cue|overlay" and "--distraction-check <log path>" (story 074): staged raids on fixed castles.
+            string distractionDemo = null, distractionCheck = null;
+            for (int i = 0; i < args.Length - 1; i++)
+            {
+                if (args[i] == DistractionCheckStage.DemoArgument) distractionDemo = args[i + 1];
+                if (args[i] == DistractionCheckStage.CheckArgument) distractionCheck = args[i + 1];
+            }
+            if (_distraction != null && (distractionDemo != null || distractionCheck != null))
+                gameObject.AddComponent<DistractionCheckStage>().Begin(this, _grid, distractionDemo, distractionCheck);
             // "--wave-replay <log path>" (story 071 AC-1): a fixed castle plays the preset waves at a fixed frame time.
             for (int i = 0; i < args.Length - 1; i++)
                 if (args[i] == WaveReplayStage.Argument) gameObject.AddComponent<WaveReplayStage>().Begin(this, args[i + 1]);
@@ -700,7 +813,8 @@ namespace CastleArchitect.Siege
                 Debug.LogWarning("Siege has no EconomyData.json: building is free in this scene.");
                 return;
             }
-            _ledger = new CreditLedger(EconomySettings.Parse(_economyData.text));
+            _baseEconomy = EconomySettings.Parse(_economyData.text);
+            _ledger = new CreditLedger(_baseEconomy);
             _ledger.MarkWaveFaced(_placement.VertexState);
             _placement.SetLedger(_ledger);
             _betweenWaves = new BetweenWaves(_health, _ledger);
@@ -709,6 +823,23 @@ namespace CastleArchitect.Siege
 
         // Story 082: the best score lives under persistentDataPath, or at "--best-score-file <path>" for a check that must not
         // touch the player's own best.
+        // Story 083 check aid: "--rewards tower_damage:2,splash" starts the run holding those rewards (an id, and a count after a colon).
+        private void HoldRewardsFromArguments()
+        {
+            string[] args = Environment.GetCommandLineArgs();
+            for (int i = 0; i < args.Length - 1; i++)
+            {
+                if (args[i] != RewardsArgument) continue;
+                foreach (string item in args[i + 1].Split(','))
+                {
+                    string[] parts = item.Split(':');
+                    int stacks = parts.Length > 1 && int.TryParse(parts[1], out int n) ? n : 1;
+                    if (_rewards.Settings.Find(parts[0]) == null) Debug.LogWarning("--rewards: no reward " + parts[0]);
+                    else _rewards.Set(parts[0], stacks);
+                }
+            }
+        }
+
         private static IBestScoreStore BestScoreStore()
         {
             string[] args = Environment.GetCommandLineArgs();
@@ -995,6 +1126,25 @@ namespace CastleArchitect.Siege
             return count;
         }
 
+        // Story 083: what a survived Siege wave pays and ends. The free repair, the wave income and the interest come first; then the
+        // timed rewards lose a wave, and the offer for the next pick opens. Interest counts the credits left before the income lands.
+        private void PayWaveRewards()
+        {
+            RewardModifiers mods = _rewards?.Modifiers;
+            if (mods != null && mods.FreeRepair)
+                foreach (VertexAddress vertex in new List<VertexAddress>(_health.DamagedVertices)) _health.Repair(vertex);
+            if (_ledger != null)
+            {
+                _ledger.AddCredits(_rewards == null ? _ledger.Economy.WaveIncome
+                    : _rewards.WaveIncome(_ledger.Economy.WaveIncome, _ledger.Credits));
+            }
+            if (_rewards == null) return;
+            _rewards.WaveCleared();
+            _offer = new RewardOffer(_rewards, _run.Seed, _score.WavesSurvived, UnitTypeAppeared);
+            if (_offer.Cards.Count == 0) _offer = null; // nothing left to offer: no picker, and Continue is not locked
+            PickerHidden = false;
+        }
+
         private void EndWave(WaveOutcome outcome)
         {
             _spawner.Abort();
@@ -1020,7 +1170,7 @@ namespace CastleArchitect.Siege
                 // Story 082: waves never run out; each one survived scores and pays the wave income.
                 _waveIndex++;
                 _score.WaveSurvived();
-                _ledger?.AddCredits(_ledger.Economy.WaveIncome);
+                PayWaveRewards();
             }
             else if (!_customWave && outcome == WaveOutcome.Cleared && _waveIndex < WaveCount - 1) _waveIndex++;
             WaveEnded?.Invoke(outcome);
@@ -1052,6 +1202,35 @@ namespace CastleArchitect.Siege
                 _meanEdge > 0f ? stats.ClimbTimePerLevel * stats.Speed / _meanEdge * _pathSettings.OpenCost : 0f);
 
         private static Predicate<PathCellKind> BreakRuleOf(UnitStrikes strikes) => strikes == UnitStrikes.GatesWalls ? EnemyPathfinder.IsGateOrWall : (Predicate<PathCellKind>)null;
+
+        // Story 074: a unit's route from the grid point it last stood on to a raid's goal, with its strike and climb rules.
+        private EnemyPath RaidPath(Walker unit, int goal) =>
+            FieldToward(goal, unit.Stats).PathFrom(unit.LastPoint);
+
+        // Story 074: a raider's way back, a fresh route to the keep from a grid point, with its strike and climb rules.
+        private Func<int, EnemyPath> ReturnPath(Walker unit) => point => FieldToward(-1, unit.Stats).PathFrom(point);
+
+        // Story 074: the castle as the pathfinder reads it, built on first use after each change (climb heights included, for climbers),
+        // so the raids, returns and building scan of one frame read the blocks once.
+        private PathGraph Graph
+        {
+            get
+            {
+                if (_pathGraph != null) return _pathGraph;
+                _fields.Clear();
+                return _pathGraph = new PathGraph(_placement.VertexState, true);
+            }
+        }
+
+        // Story 074: every grid point's route to a goal (-1: the keep) for units of one type, searched once per castle state, so a group
+        // called to one raid, or raiders going back together, share one search.
+        private PathField FieldToward(int goal, UnitStats stats)
+        {
+            PathGraph graph = Graph;
+            if (_fields.TryGetValue((goal, stats), out PathField field)) return field;
+            return _fields[(goal, stats)] = EnemyPathfinder.FieldToward(graph, _pathSettings, BreakRuleOf(stats.Strikes),
+                stats.Climbs ? ClimbRuleOf(stats) : (ClimbRule?)null, goal);
+        }
 
         private void OnPathChanged(EnemyPath path)
         {
@@ -1088,7 +1267,11 @@ namespace CastleArchitect.Siege
             return count > 0 ? sum / count : 0f;
         }
 
-        private void MarkTowerPointsStale() => _towerPointsStale = true;
+        private void MarkTowerPointsStale()
+        {
+            _towerPointsStale = true;
+            _pathGraph = null;
+        }
 
         // Story 073: the nearest grid point within `range` (on the ground) of `point` whose ground block is a tower, or -1. A tower standing
         // on a wall is not one: the archer would only hit the wall under it.

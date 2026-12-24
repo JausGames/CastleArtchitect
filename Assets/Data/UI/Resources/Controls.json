@@ -1,0 +1,71 @@
+{
+  "groups": [
+    { "id": "siege", "title": "Siege", "mode": "siege" },
+    { "id": "sandbox", "title": "Sandbox", "mode": "sandbox" },
+    { "id": "build", "title": "Build", "mode": "" },
+    { "id": "view", "title": "View", "mode": "" },
+    { "id": "files", "title": "Files", "mode": "" },
+    { "id": "game", "title": "Game", "mode": "" }
+  ],
+  "rows": [
+    { "group": "siege", "keys": ["Enter"], "text": "Test · Continue", "reads": ["PhaseSlot:enter"], "pending": "" },
+    { "group": "siege", "keys": ["K"], "text": "Mend tool, then click", "reads": ["BetweenWavesPanel:k", "BetweenWavesPanel:mouseleft"], "pending": "" },
+    { "group": "siege", "keys": ["Shift+K"], "text": "Repair all", "reads": ["BetweenWavesPanel:shift", "BetweenWavesPanel:k"], "pending": "" },
+    { "group": "siege", "keys": ["1", "2", "3"], "text": "Pick a reward", "reads": ["RewardPickerSlot:1", "RewardPickerSlot:2", "RewardPickerSlot:3"], "pending": "" },
+    { "group": "siege", "keys": ["R"], "text": "Reroll the rewards", "reads": ["RewardPickerSlot:r", "RewardPickerSlot:ctrl"], "pending": "" },
+
+    { "group": "sandbox", "keys": ["Enter"], "text": "Attack · Continue", "reads": ["PhaseSlot:enter"], "pending": "" },
+    { "group": "sandbox", "keys": ["S"], "text": "Stop the attack", "reads": [], "pending": "078" },
+    { "group": "sandbox", "keys": ["Ctrl+R"], "text": "Reset to before the attack", "reads": ["PhaseSlot:ctrl", "PhaseSlot:r"], "pending": "" },
+
+    { "group": "build", "keys": ["Left drag"], "text": "Build: the shape decides", "reads": ["BlockPlacementController:mouseleft"], "pending": "" },
+    { "group": "build", "keys": ["Right drag"], "text": "Erase", "reads": ["BlockPlacementController:mouseright"], "pending": "" },
+    { "group": "build", "keys": ["1", "2", "3"], "text": "Building · keep · moat", "reads": ["BlockPlacementController:1", "BlockPlacementController:2", "BlockPlacementController:3"], "pending": "" },
+    { "group": "build", "keys": ["L", "B", "F"], "text": "Line · box · fill", "reads": ["BlockPlacementController:l", "BlockPlacementController:b", "BlockPlacementController:f"], "pending": "" },
+    { "group": "build", "keys": ["M"], "text": "Mirror", "reads": ["BlockPlacementController:m"], "pending": "" },
+    { "group": "build", "keys": ["C"], "text": "Next colour", "reads": ["BlockPlacementController:c"], "pending": "" },
+    { "group": "build", "keys": ["Alt+click"], "text": "Pick a block's type", "reads": ["BlockPlacementController:alt"], "pending": "" },
+    { "group": "build", "keys": ["Ctrl+drag"], "text": "Select", "reads": ["BlockPlacementController:ctrl"], "pending": "" },
+    { "group": "build", "keys": ["Ctrl+C", "Ctrl+V"], "text": "Copy · paste", "reads": ["BlockPlacementController:ctrl", "BlockPlacementController:c", "BlockPlacementController:v"], "pending": "" },
+    { "group": "build", "keys": ["Ctrl+Z", "Ctrl+Y"], "text": "Undo · redo", "reads": ["BlockPlacementController:ctrl", "BlockPlacementController:z", "BlockPlacementController:y"], "pending": "" },
+
+    { "group": "view", "keys": ["Middle drag"], "text": "Turn the view", "reads": ["OrbitCamera:mousemiddle", "BlockPlacementController:mousemiddle"], "pending": "" },
+    { "group": "view", "keys": ["Scroll"], "text": "Zoom", "reads": ["OrbitCamera:scroll"], "pending": "" },
+    { "group": "view", "keys": ["Hold R"], "text": "Tower ranges", "reads": ["TowerFireController:r"], "pending": "" },
+    { "group": "view", "keys": ["G"], "text": "Grid on · off", "reads": ["BlockPlacementController:g"], "pending": "" },
+    { "group": "view", "keys": ["X"], "text": "Cutaway on · off", "reads": ["BlockPlacementController:x"], "pending": "" },
+    { "group": "view", "keys": ["Q", "E"], "text": "Cut level down · up", "reads": ["BlockPlacementController:q", "BlockPlacementController:e"], "pending": "" },
+    { "group": "view", "keys": ["P"], "text": "Attack route on · off", "reads": ["PhaseSlot:p"], "pending": "" },
+    { "group": "view", "keys": ["T"], "text": "Fold castle stats", "reads": ["StatsPanel:t"], "pending": "" },
+
+    { "group": "files", "keys": ["Ctrl+S"], "text": "Save the castle", "reads": ["SaveLoadPanel:ctrl", "SaveLoadPanel:s"], "pending": "" },
+    { "group": "files", "keys": ["Ctrl+B"], "text": "Save a blueprint", "reads": ["SaveLoadPanel:ctrl", "SaveLoadPanel:b"], "pending": "" },
+    { "group": "files", "keys": ["Ctrl+O"], "text": "Open saved castles", "reads": ["SaveLoadPanel:ctrl", "SaveLoadPanel:o"], "pending": "" },
+    { "group": "files", "keys": ["Tab"], "text": "Castles · blueprints", "reads": ["SaveLoadPanel:tab"], "pending": "" },
+    { "group": "files", "keys": ["Enter"], "text": "Confirm the save", "reads": ["SaveLoadPanel:enter"], "pending": "" },
+
+    { "group": "game", "keys": ["Esc"], "text": "Back out, else Pause", "reads": ["FrontEndRoot:escape", "BlockPlacementController:escape", "SaveLoadPanel:escape", "BetweenWavesPanel:escape", "RewardPickerSlot:escape", "UnitLegend:escape"], "pending": "" },
+    { "group": "game", "keys": ["H", "F1"], "text": "All controls", "reads": ["ControlsOverlay:h", "ControlsOverlay:f1"], "pending": "" },
+    { "group": "game", "keys": ["U"], "text": "Unit legend", "reads": ["UnitLegend:u"], "pending": "" },
+    { "group": "game", "keys": ["S", "H", "U", "T", "Q"], "text": "Pause buttons", "reads": ["PausePanel:s", "PausePanel:h", "PausePanel:u", "PausePanel:t", "PausePanel:q", "QuitConfirm:q"], "pending": "" },
+    { "group": "game", "keys": ["Up", "Down", "Enter"], "text": "Menus", "reads": ["FocusList:up", "FocusList:down", "FocusList:enter"], "pending": "" },
+    { "group": "game", "keys": ["Tab"], "text": "Next button or field", "reads": ["FocusList:tab"], "pending": "" },
+    { "group": "game", "keys": ["Left", "Right"], "text": "Change a value", "reads": ["FocusList:left", "FocusList:right"], "pending": "" },
+    { "group": "game", "keys": ["PgUp", "PgDn"], "text": "Scroll a long list", "reads": ["ControlsOverlay:pageup", "ControlsOverlay:pagedown", "ControlsOverlay:up", "ControlsOverlay:down", "ControlsOverlay:scroll"], "pending": "" },
+    { "group": "game", "keys": ["Enter", "R"], "text": "End of run: next · retry", "reads": ["EndScreens:enter", "EndScreens:r"], "pending": "" }
+  ],
+  "not_bindings": [
+    {
+      "reads": ["DualGridPlacementController:mouseleft", "DualGridPlacementController:mouseright", "DualGridPlacementController:mousemiddle", "DualGridPlacementController:ctrl", "DualGridPlacementController:y", "DualGridPlacementController:z"],
+      "reason": "DualGridPreview.unity only, a development scene that is not in the game"
+    },
+    {
+      "reads": ["DualWallModuleCompare:m"],
+      "reason": "DualGridPreview.unity only: the wall module comparison of the development scene"
+    },
+    {
+      "reads": ["SettingsCheckStage:down", "SettingsCheckStage:enter", "SettingsCheckStage:left", "SettingsCheckStage:right", "SettingsCheckStage:tab"],
+      "reason": "Story 062's capture and check stage: it sends these keys to the Settings screen, and does nothing without its --settings-* launch arguments"
+    }
+  ]
+}

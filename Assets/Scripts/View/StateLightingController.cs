@@ -1,4 +1,5 @@
 using System;
+using System.Reflection;
 using CastleArchitect.Grid;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -40,6 +41,10 @@ namespace CastleArchitect.View
         private Vignette _vignette;
         private ScreenSpaceAmbientOcclusion _ssao;
         private bool _ssaoWasActive;
+        private AmbientOcclusionStrength _aoStrength = AmbientOcclusionStrength.Full;
+        private object _ssaoSettings;
+        private FieldInfo _ssaoIntensityField;
+        private float _ssaoIntensityWas;
         private RenderObjects _exemptPass;
         private bool _exemptWasActive;
         private bool _emissivesEnabled = true;
@@ -61,6 +66,28 @@ namespace CastleArchitect.View
 
         /// <summary>Raised when <see cref="EmissivesEnabled"/> changes.</summary>
         public event Action<bool> EmissivesChanged;
+
+        /// <summary>The player's ambient occlusion strength (story 059); Full until <see cref="SetAmbientOcclusion"/> is called.</summary>
+        public AmbientOcclusionStrength AmbientOcclusion => _aoStrength;
+
+        /// <summary>
+        /// True under Constrained quality: SSAO is off in every state, so the player's setting shows as
+        /// "Off (set by quality)" and cannot be changed (UX spec, States).
+        /// </summary>
+        public bool AmbientOcclusionLocked => _quality == LightingQuality.Constrained;
+
+        /// <summary>
+        /// Set the player's ambient occlusion strength. Full keeps the SSAO renderer feature as configured, Soft sets its
+        /// strength to the data file's <c>ssao_soft_intensity</c>, Off keeps it off in every state. A state whose
+        /// <c>ao_mode</c> is not ssao, or that runs on the constrained stack, still has no SSAO. Takes effect the same frame.
+        /// </summary>
+        public void SetAmbientOcclusion(AmbientOcclusionStrength strength)
+        {
+            _aoStrength = strength;
+            if (!_started) return;
+            PushSsaoIntensity();
+            if (_shown != null) Push(_shown);
+        }
 
         /// <summary>Bind scene references when authoring a scene through Unity Editor APIs.</summary>
         public void Configure(TextAsset profileData, Light sun, UnityEngine.Camera viewCamera, GridRenderer grid,
@@ -134,6 +161,7 @@ namespace CastleArchitect.View
             _rim = CreateLight("State Rim Light");
             CreateVolume();
             FindSsao();
+            PushSsaoIntensity();
 
             _started = true;
             if (_grid != null) _grid.SetGridVisible(_profile.GridLines);
@@ -145,6 +173,7 @@ namespace CastleArchitect.View
         private void OnDestroy()
         {
             if (_ssao != null) _ssao.SetActive(_ssaoWasActive);
+            if (_ssaoIntensityField != null) _ssaoIntensityField.SetValue(_ssaoSettings, _ssaoIntensityWas);
             if (_exemptPass != null) _exemptPass.SetActive(_exemptWasActive);
             if (_volume != null && _volume.profile != null) Destroy(_volume.profile);
         }
@@ -194,6 +223,7 @@ namespace CastleArchitect.View
                 {
                     _ssao = ssao;
                     _ssaoWasActive = ssao.isActive;
+                    FindSsaoIntensity(ssao);
                 }
                 else if (feature is RenderObjects objects && objects.name == GradeExempt.FeatureName)
                 {
@@ -201,6 +231,30 @@ namespace CastleArchitect.View
                     _exemptWasActive = objects.isActive;
                 }
             }
+        }
+
+        // URP keeps the SSAO settings internal and allows one SSAO feature per renderer, so Soft reaches the strength
+        // through its serialized field. The pass reads it every frame. Not found: Soft shows as Full, with a warning.
+        private void FindSsaoIntensity(ScreenSpaceAmbientOcclusion ssao)
+        {
+            const BindingFlags Fields = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+            _ssaoSettings = typeof(ScreenSpaceAmbientOcclusion).GetField("m_Settings", Fields)?.GetValue(ssao);
+            _ssaoIntensityField = _ssaoSettings?.GetType().GetField("Intensity", Fields);
+            if (_ssaoIntensityField == null || _ssaoIntensityField.FieldType != typeof(float))
+            {
+                _ssaoIntensityField = null;
+                Debug.LogWarning("StateLightingController: the SSAO strength field was not found in this URP version; " +
+                    "ambient occlusion Soft shows as Full.");
+                return;
+            }
+            _ssaoIntensityWas = (float)_ssaoIntensityField.GetValue(_ssaoSettings);
+        }
+
+        private void PushSsaoIntensity()
+        {
+            if (_ssaoIntensityField == null) return;
+            float intensity = _aoStrength == AmbientOcclusionStrength.Soft ? Profiles.SsaoSoftIntensity : _ssaoIntensityWas;
+            _ssaoIntensityField.SetValue(_ssaoSettings, intensity);
         }
 
         private void SetEmissives(bool on)
@@ -238,7 +292,7 @@ namespace CastleArchitect.View
             _vignette.smoothness.value = look.VignetteSmoothness;
             _vignette.color.value = look.VignetteColor;
 
-            if (_ssao != null) _ssao.SetActive(look.AoWeight > 0.5f);
+            if (_ssao != null) _ssao.SetActive(look.AoWeight > 0.5f && _aoStrength != AmbientOcclusionStrength.Off);
             if (_exemptPass != null && _profile != null) _exemptPass.SetActive(_profile.GradeExemptObjects);
         }
 

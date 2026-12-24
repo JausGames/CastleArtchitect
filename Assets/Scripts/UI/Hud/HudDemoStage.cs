@@ -114,10 +114,7 @@ namespace CastleArchitect.UI
                 case AttackSetupSlot _:
                     return new StubSlot(_frame, place, StubKind.Panel, "SANDBOX · ATTACK SETUP", AttackSetupHeight,
                         AttackSetupFolded);
-                case RewardsListSlot _:
-                    return new StubSlot(_frame, place, StubKind.Panel, "REWARDS", RewardsListHeight, RewardsListFolded);
-                case RewardPickerSlot _:
-                    return new StubSlot(_frame, place, StubKind.Picker, "REWARD", CardHeight, 0f);
+                // The rewards list and the reward picker (story 083) are real slots now: they fill themselves.
                 case EndOfRunSlot _:
                     return new StubSlot(_frame, place, StubKind.Modal, "THE KEEP HAS FALLEN", EndOfRunHeight, 0f);
                 default: return new StubSlot(_frame, place, StubKind.Panel, place.GetType().Name, BetweenWavesHeight, 0f);

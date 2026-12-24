@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using CastleArchitect.Building;
 using CastleArchitect.Mode;
 using CastleArchitect.Pathfinding;
 using CastleArchitect.Siege;
@@ -10,7 +11,8 @@ namespace CastleArchitect.UI
     /// <summary>
     /// The phase panel (Brief MVP feature 5, clay-tile pass story 011), the first slot of the HUD frame's column (story
     /// 065, which moved it here from <c>PhaseHud</c> unchanged): a Glaze Cream tile with the phase name, a row of chips
-    /// (<see cref="IHudChip"/>: wave and enemies built in, others registered by their own stories), the water cut-off chip,
+    /// (<see cref="IHudChip"/>: wave and enemies built in, others registered by their own stories), the chip saying why Test
+    /// is refused (water cuts the keep off, story 029, or a closed wall needs a gate, story 081),
     /// the Review report and the Test / Continue button; under it in Build the enemy route button and, while a pre-wave
     /// snapshot can be restored, the restore button. Keep health is not shown here: it is diegetic (the keep's pennant and
     /// cracks, art bible 7.3).
@@ -25,6 +27,7 @@ namespace CastleArchitect.UI
 
         private readonly HudFrame _frame;
         private List<IHudChip> _chips;
+        private string _closedWallText;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         private static void Enlist()
@@ -61,7 +64,19 @@ namespace CastleArchitect.UI
             !context.EndScreenUp &&
             !(context.Mode == GameMode.Sandbox && context.Phase == GamePhase.Build && AttackSetupSlot.ReplacesPhasePanel);
 
-        private bool ShowsCutOff(GamePhase phase) => phase == GamePhase.Build && Director.CutOffByWater;
+        private bool ShowsCutOff(GamePhase phase) => RefusalLine(phase) != null;
+
+        // Why Test is refused in Build, if it is: water first (story 029), then a closed wall with no gate (story 081, its line
+        // from PlacementReasons.json). Null when Test may start.
+        private string RefusalLine(GamePhase phase)
+        {
+            if (phase != GamePhase.Build) return null;
+            if (Director.CutOffByWater) return CutOffText;
+            if (!Director.ClosedWithoutGate) return null;
+            return _closedWallText ?? (_closedWallText = Director.Placement.HoverPreview != null
+                ? Director.Placement.HoverPreview.Line(PlacementRefusal.ClosedWallNeedsGate)
+                : PlacementRefusal.ClosedWallNeedsGate.ToString());
+        }
 
         // In 1080p pixels: padding, title row, chips, then per phase the report and the button.
         private float BannerHeight(GamePhase phase)
@@ -135,7 +150,12 @@ namespace CastleArchitect.UI
         {
             if (Director.EndState != SiegeEndState.None) return;
             if (Director.Phases.Current == GamePhase.Build) Director.StartWave();
-            else if (Director.Phases.Current == GamePhase.Review) Director.Continue();
+            else if (Director.Phases.Current == GamePhase.Review)
+            {
+                // Story 083: a reward must be picked before Continue; while the picker is hidden the button brings it back.
+                if (Director.RewardPending) Director.PickerHidden = false;
+                else Director.Continue();
+            }
         }
 
         /// <inheritdoc/>
@@ -171,10 +191,11 @@ namespace CastleArchitect.UI
             if (phase == GamePhase.Test) return;
             y += chipHeight + gap;
 
-            bool cutOff = ShowsCutOff(phase);
+            string refusal = RefusalLine(phase);
+            bool cutOff = refusal != null;
             if (cutOff)
             {
-                ui.Chip(new Rect(x, y, width, chipHeight), ClayIcon.Refused, ClayUi.Tuning.InvalidGrey, CutOffText);
+                ui.Chip(new Rect(x, y, width, chipHeight), ClayIcon.Refused, ClayUi.Tuning.InvalidGrey, refusal);
                 y += chipHeight + gap;
             }
 
@@ -190,7 +211,10 @@ namespace CastleArchitect.UI
 
             var button = new Rect(x, y, width, ClayUi.S(ClayUi.Tuning.ButtonHeight));
             bool review = phase == GamePhase.Review;
-            if (ui.Button(button, review ? "continue" : "test", review ? "Continue" : "Test", "Enter", !cutOff))
+            bool pick = review && Director.RewardPending; // story 083: Continue stays locked until a reward is picked
+            if (pick && !Director.PickerHidden)
+                ui.Button(button, "continue", "Pick a reward first", "Enter", false, false);
+            else if (ui.Button(button, review ? "continue" : "test", pick ? "Choose reward" : review ? "Continue" : "Test", "Enter", !cutOff))
                 PressPrimary();
             if (phase == GamePhase.Build && Director.PathPreview != null)
             {

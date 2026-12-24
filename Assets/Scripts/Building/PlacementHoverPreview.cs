@@ -57,6 +57,9 @@ namespace CastleArchitect.Building
         /// <summary>Why the hovered placement is refused; <see cref="PlacementRefusal.None"/> when it is allowed.</summary>
         internal PlacementRefusal HoveredRefusal { get; private set; }
 
+        /// <summary>The player-facing line for <paramref name="refusal"/> (story 081: the HUD shows Test's refusal with it).</summary>
+        internal string Line(PlacementRefusal refusal) => _reasons != null ? _reasons.Line(refusal) : refusal.ToString();
+
         internal PlacementHoverPreview(Transform parent, GridData grid, VertexCastleState state, PlacementReasons reasons)
         {
             _grid = grid;
