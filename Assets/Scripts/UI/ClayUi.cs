@@ -20,7 +20,13 @@ namespace CastleArchitect.UI
         /// <summary>Arch frame: the selected or primary context (echoes the gate).</summary>
         Selected,
         /// <summary>X stamp: a refused placement (art bible 4.3, the non-colour backup for invalid; story 016).</summary>
-        Refused
+        Refused,
+        /// <summary>Coin: credits (a circle with an engraved ring; Panel Shade fill, Kiln Ink rim; story 058).</summary>
+        Coin,
+        /// <summary>Heavy wedge: a boss wave or unit (story 058).</summary>
+        Boss,
+        /// <summary>Star: a challenge (story 058).</summary>
+        Challenge
     }
 
     /// <summary>The text hierarchy at 1080p: 32 / 24 / 18 / 16 px (art bible 7.1).</summary>
@@ -35,7 +41,9 @@ namespace CastleArchitect.UI
         /// <summary>18 px bold (buttons and emphasis).</summary>
         Strong,
         /// <summary>16 px medium (the minimum).</summary>
-        Small
+        Small,
+        /// <summary>64 px bold: one large number (end of run; story 058, art direction to confirm).</summary>
+        Display
     }
 
     /// <summary>
@@ -43,8 +51,10 @@ namespace CastleArchitect.UI
     /// texture drawn 9-sliced, stamp icons, scaled humanist text, buttons with a Chalk focus outline, and the two UI
     /// tweens (press squash, slide on). One instance per HUD; it owns its generated textures and must be disposed from
     /// the owner's OnDestroy. IMGUI only: every draw call belongs in OnGUI.
+    /// The widgets of story 058 sit in ClayUi.Widgets.cs, the extra stamps and letter stamps in ClayUi.Icons.cs, and the
+    /// pure logic the tests reach without IMGUI in ClayUi.Logic.cs.
     /// </summary>
-    public sealed class ClayUi : IDisposable
+    public sealed partial class ClayUi : IDisposable
     {
         /// <summary>Every tunable of the clay UI in one place: sizes in 1080p pixels, times in seconds.</summary>
         public static class Tuning
@@ -68,7 +78,11 @@ namespace CastleArchitect.UI
             public const int TitlePx = 24;
             public const int BodyPx = 18;
             public const int SmallPx = 16;
+            public const int DisplayPx = 64;
             public const int MinFontPx = 16;
+            // The player's UI scale (story 058, set from Settings by story 059): a multiplier on Scale.
+            public const float UserScaleMin = 1f;
+            public const float UserScaleMax = 1.5f;
             public static readonly string[] HeadingFonts =
                 { "Nunito", "Segoe UI", "Trebuchet MS", "Verdana", "Arial" };
             public static readonly string[] BodyFonts =
@@ -128,6 +142,43 @@ namespace CastleArchitect.UI
             // X stamp: arm length and half-width in icon texture pixels, before the outline stroke.
             public const float RefusedArmHalfLength = 26f;
             public const float RefusedArmHalfWidth = 9f;
+            // Coin stamp: the engraved ring inside the rim, in icon texture pixels.
+            public const float CoinRingRadius = 16f;
+            public const float CoinRingHalfWidth = 2f;
+
+            // Story 058 widgets, in 1080p pixels.
+            public const int ShiftSteps = 5;
+            public const float StepperArrowSize = 18f;
+            public const float TrackHeight = 6f;
+            public const float CounterStepperWidth = 160f;
+            public const float ToggleWidth = 56f;
+            public const float ToggleHeight = 30f;
+            public const float ToggleKnobInset = 4f;
+            public const float FieldInset = 4f;
+            public const float CardIconSize = 64f;
+            public const float TagHeight = 28f;
+            public const float CostSuffixIconSize = 20f;
+            public const int PipCount = 3;
+            public const float PipGap = 6f;
+            public const float WedgeSize = 20f;
+            public const float WedgeTuck = 0.3f;
+            public const int WedgeTextureSize = 32;
+            public const float LetterTitleMinSize = 40f;
+            public const float PauseScrimAlpha = 0.4f;
+            // Caret flashes per second; 1 Hz keeps it under the 3 Hz limit (art bible 7.1). Reduce motion: steady.
+            public const float CaretFlashSpeed = 1f;
+            // Count-ups (spec "Transitions & Animations"): end-of-run display number, credits income.
+            public const float DisplayCountSeconds = 0.6f;
+            public const float CreditsCountSeconds = 0.3f;
+
+            /// <summary>
+            /// Placeholder tints of the seven unit types (walker, runner, brute, ram, climber, sapper, archer), for letter
+            /// stamps until the roster carries tints (story 071 data, used by 066). Each passes AA 4.5:1 with its ink.
+            /// </summary>
+            public static readonly Color[] PlaceholderUnitTints =
+            {
+                SiegeIndigo, Hex("3A5BC0"), Hex("5A2E78"), Hex("7A4E2C"), Hex("2F7A5C"), Hex("C99A30"), Hex("9C3B5A")
+            };
 
             private static Color Hex(string hex)
             {
@@ -146,12 +197,13 @@ namespace CastleArchitect.UI
         /// <summary>When true all UI tweens snap to their end state (no motion setting exists in the game yet).</summary>
         public static bool ReduceMotion;
 
-        private const int IconKinds = 5;
+        private static readonly int IconKinds = Enum.GetValues(typeof(ClayIcon)).Length;
+        private static float s_userScale = Tuning.UserScaleMin;
 
         private readonly Texture2D _tileTexture;
         private readonly Texture2D _ringTexture;
-        private readonly Texture2D[] _iconOutline = new Texture2D[IconKinds];
-        private readonly Texture2D[] _iconFill = new Texture2D[IconKinds];
+        private readonly Texture2D[] _iconOutline;
+        private readonly Texture2D[] _iconFill;
         private readonly GUIStyle _tileStyle;
         private readonly GUIStyle _ringStyle;
         private readonly Font _headingFont;
@@ -164,19 +216,30 @@ namespace CastleArchitect.UI
         private int _reportBridges = -1;
         private string _report;
 
-        /// <summary>Screen scale for layout: 1 at or below 1080p, growing with resolution.</summary>
-        public static float Scale => Mathf.Max(1f, Screen.height / 1080f);
+        /// <summary>
+        /// The player's UI scale, a multiplier on <see cref="Scale"/> held inside 1.0 to 1.5 (default 1.0; story 058,
+        /// set from the settings file by story 059).
+        /// </summary>
+        public static float UserScale
+        {
+            get => s_userScale;
+            set => s_userScale = ClampUserScale(value);
+        }
+
+        /// <summary>Screen scale for layout: 1 at or below 1080p, growing with resolution, times <see cref="UserScale"/>.</summary>
+        public static float Scale => ScaleFor(Screen.height, UserScale);
 
         /// <summary>A 1080p layout size in screen pixels.</summary>
         public static float S(float size) => size * Scale;
 
-        /// <summary>A 1080p font size scaled by <c>Screen.height / 1080</c>, never below 16 px.</summary>
-        public static int FontPx(int size) =>
-            Mathf.Max(Tuning.MinFontPx, Mathf.RoundToInt(size * Screen.height / 1080f));
+        /// <summary>A 1080p font size scaled by <c>Screen.height / 1080</c> and <see cref="UserScale"/>, never below 16 px.</summary>
+        public static int FontPx(int size) => FontPxFor(size, Screen.height, UserScale);
 
         /// <summary>Build the generated textures and resolve the fonts.</summary>
         public ClayUi()
         {
+            _iconOutline = new Texture2D[IconKinds];
+            _iconFill = new Texture2D[IconKinds];
             _tileTexture = BakeTile(false);
             _ringTexture = BakeTile(true);
             for (int i = 0; i < IconKinds; i++)
@@ -191,6 +254,7 @@ namespace CastleArchitect.UI
             _ringStyle.normal.background = _ringTexture;
             _headingFont = FindFont(Tuning.HeadingFonts);
             _bodyFont = FindFont(Tuning.BodyFonts);
+            BakeWedges();
         }
 
         /// <summary>Destroy every generated texture and font. Call from the owner's OnDestroy.</summary>
@@ -205,6 +269,7 @@ namespace CastleArchitect.UI
             }
             if (_headingFont != null) Object.Destroy(_headingFont);
             if (_bodyFont != null && _bodyFont != _headingFont) Object.Destroy(_bodyFont);
+            DisposeWedges();
         }
 
         // ---- Drawing -------------------------------------------------------------------------------------------
@@ -270,13 +335,30 @@ namespace CastleArchitect.UI
         /// A clay button with a keyboard hint keycap. Hover or keyboard focus draws the Chalk outline; a click squashes it
         /// for 120 ms. Returns true on the frame it is clicked. <paramref name="id"/> must be unique per button.
         /// </summary>
-        public bool Button(Rect rect, string id, string label, string hint, bool primary)
+        public bool Button(Rect rect, string id, string label, string hint, bool primary) =>
+            DrawButton(rect, id, label, hint, primary, true, null);
+
+        /// <summary>
+        /// A clay button that can be disabled (story 058): disabled, it draws a Panel Shade face with Inner Line text,
+        /// takes no outline and no click.
+        /// </summary>
+        public bool Button(Rect rect, string id, string label, string hint, bool primary, bool enabled) =>
+            DrawButton(rect, id, label, hint, primary, enabled, null);
+
+        /// <summary>
+        /// A clay button with a price chip before its keycap (story 058: Repair all, Reroll). The price is drawn in the
+        /// <see cref="CostForm.Suffix"/> form, so it reads on a Fired Terracotta face too.
+        /// </summary>
+        public bool Button(Rect rect, string id, string label, string hint, bool primary, bool enabled, CostTag cost) =>
+            DrawButton(rect, id, label, hint, primary, enabled, cost);
+
+        private bool DrawButton(Rect rect, string id, string label, string hint, bool primary, bool enabled, CostTag? cost)
         {
             Event current = Event.current;
-            bool outlined = rect.Contains(current.mousePosition) || GUI.GetNameOfFocusedControl() == id;
+            bool outlined = enabled && (rect.Contains(current.mousePosition) || GUI.GetNameOfFocusedControl() == id);
             Rect drawn = Squash(rect, id);
-            Color face = primary ? Tuning.FiredTerracotta : Tuning.PanelShade;
-            Color ink = primary ? Tuning.GlazeCream : Tuning.KilnInk;
+            Color face = primary && enabled ? Tuning.FiredTerracotta : Tuning.PanelShade;
+            Color ink = !enabled ? Tuning.InnerLine : primary ? Tuning.GlazeCream : Tuning.KilnInk;
             Tile(drawn, face);
 
             float inset = S(Tuning.Gap);
@@ -284,17 +366,23 @@ namespace CastleArchitect.UI
             if (!string.IsNullOrEmpty(hint))
             {
                 float keyHeight = S(Tuning.KeycapHeight);
-                float keyWidth = Measure(hint, ClayText.Small) + inset * 2f;
+                float keyWidth = KeycapWidth(hint);
                 var keycap = new Rect(drawn.xMax - inset - keyWidth, drawn.y + (drawn.height - keyHeight) * 0.5f,
                     keyWidth, keyHeight);
-                Tile(keycap, Tuning.PanelShade);
-                Label(keycap, hint, ClayText.Small, Tuning.KilnInk, TextAnchor.MiddleCenter);
+                Keycap(keycap, hint);
                 textRight = keycap.x - inset;
+            }
+            if (cost.HasValue)
+            {
+                float costWidth = CostWidth(cost.Value, CostForm.Suffix);
+                CostLabel(new Rect(textRight - costWidth, drawn.y, costWidth, drawn.height), cost.Value, CostForm.Suffix);
+                textRight -= costWidth + inset;
             }
             Label(new Rect(drawn.x + inset, drawn.y, textRight - drawn.x - inset, drawn.height), label,
                 ClayText.Strong, ink, TextAnchor.MiddleCenter);
             if (outlined) FocusRing(drawn);
 
+            if (!enabled) return false;
             GUI.SetNextControlName(id);
             if (!GUI.Button(rect, GUIContent.none, GUIStyle.none)) return false;
             _pressedAt[id] = Time.unscaledTime;
@@ -395,8 +483,10 @@ namespace CastleArchitect.UI
 
         private GUIStyle Style(ClayText kind, Color color, TextAnchor anchor, bool wrap)
         {
-            bool bold = kind == ClayText.Heading || kind == ClayText.Title || kind == ClayText.Strong;
-            int size = kind == ClayText.Heading ? Tuning.HeadingPx :
+            bool bold = kind == ClayText.Heading || kind == ClayText.Title || kind == ClayText.Strong ||
+                kind == ClayText.Display;
+            int size = kind == ClayText.Display ? Tuning.DisplayPx :
+                kind == ClayText.Heading ? Tuning.HeadingPx :
                 kind == ClayText.Title ? Tuning.TitlePx :
                 kind == ClayText.Small ? Tuning.SmallPx : Tuning.BodyPx;
             _text.font = bold ? _headingFont : _bodyFont;
@@ -450,7 +540,9 @@ namespace CastleArchitect.UI
                 {
                     var p = new Vector2(x + 0.5f - size * 0.5f, y + 0.5f - size * 0.5f);
                     float d = IconDistance(icon, p) + stroke;
-                    pixels[y * size + x] = new Color(1f, 1f, 1f, Mathf.Clamp01(0.5f - d));
+                    float alpha = Mathf.Clamp01(0.5f - d);
+                    if (stroke > 0f) alpha *= IconFillMask(icon, p);
+                    pixels[y * size + x] = new Color(1f, 1f, 1f, alpha);
                 }
             texture.SetPixels(pixels);
             texture.Apply();
@@ -503,6 +595,10 @@ namespace CastleArchitect.UI
                         SegmentDistance(p, new Vector2(-reach, -reach), new Vector2(reach, reach)),
                         SegmentDistance(p, new Vector2(-reach, reach), new Vector2(reach, -reach))) - Tuning.RefusedArmHalfWidth;
                 }
+                case ClayIcon.Coin:
+                case ClayIcon.Boss:
+                case ClayIcon.Challenge:
+                    return ExtraIconDistance(icon, p);
                 default:
                     float outer = Mathf.Min(RoundBox(p, new Vector2(0f, -11.5f), new Vector2(24f, 15.5f), 4f),
                         (p - new Vector2(0f, 4f)).magnitude - 24f);

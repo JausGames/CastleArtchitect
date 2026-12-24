@@ -1,7 +1,7 @@
 # Story 058: Clay UI widgets
 
 > **Epic**: game-modes
-> **Status**: Ready
+> **Status**: In Progress
 > **Layer**: Foundation
 > **Type**: UI
 > **Estimate**: L
@@ -78,10 +78,14 @@ authored unit and reward PNGs (076, art); colourblind mode (awaits accessibility
 
 ## Files
 
-- Assets/Scripts/UI/ClayUi.cs (may become `partial`, with new parts beside it: `ClayUi.Widgets.cs`, `ClayUi.Icons.cs`)
+- Assets/Scripts/UI/ClayUi.cs (modified: `partial`, `UserScale`, `ClayText.Display`, stamps `Coin`/`Boss`/`Challenge`, disabled and priced `Button` overloads, tuning)
+- Assets/Scripts/UI/ClayUi.Widgets.cs (new: Stepper, Counter, Toggle, ChoiceChip, TextField, Card, CostLabel, PipScale, Keycap, KeyRow, Scrim, Callout, DisplayNumber, Counted)
+- Assets/Scripts/UI/ClayUi.Icons.cs (new: `ClayGlyph`, `Icon(Rect, Texture)`, `LetterStamp`, new stamp shapes, wedges)
+- Assets/Scripts/UI/ClayUi.Logic.cs (new: pure logic: scale and font floor, stepper maths, text filter, cost text, contrast, count, callout clamp)
 - Assets/Scripts/UI/FocusList.cs (new)
-- Assets/Scripts/UI/UiGalleryStage.cs (new, `--ui-gallery`)
-- Assets/Tests/EditMode/UI/Editor/ (new: stepper, focus, filter, cost label, scale, stamp tests)
+- Assets/Scripts/UI/UiGalleryStage.cs (new, `--ui-gallery`, `--ui-gallery-scale`, `--ui-gallery-page`, `--reduce-motion`)
+- Assets/Scripts/UI/UiOpenPanelStage.cs (new, `--ui-open saveload`, AC-2 captures)
+- Assets/Tests/EditMode/UI/Editor/StepperTests.cs, FocusListTests.cs, TextFilterTests.cs, CostLabelTests.cs, UiScaleTests.cs, LetterStampTests.cs (new)
 
 Launch the game and Unity only through `tools/run-hidden.ps1` (`CLAUDE.md`, "Never interrupt the user's screen"). Reach every state with
 launch arguments; never drive the real desktop.
