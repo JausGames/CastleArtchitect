@@ -40,6 +40,9 @@ namespace CastleArchitect.Tests.Siege
                 if (omitKey != "idle_give_up_seconds") parts.Add("\"idle_give_up_seconds\": 9.5");
             }
             if (Types[typeIndex] == "sapper" && omitKey != "blast_keep_damage") parts.Add("\"blast_keep_damage\": 33.5");
+            // Story 073's keys.
+            if (Types[typeIndex] == "climber" && omitKey != "climb_time_per_level") parts.Add("\"climb_time_per_level\": 2.5");
+            if (Types[typeIndex] == "archer" && omitKey != "attack") parts.Add("\"attack\": \"ranged\"");
             return "{ " + string.Join(", ", parts) + " }";
         }
 
@@ -97,6 +100,8 @@ namespace CastleArchitect.Tests.Siege
                 Assert.AreEqual(Types[i] == "ram" ? 7.5f : 1f, stats.GateMultiplier, Types[i] + " gate_multiplier");
                 Assert.AreEqual(Types[i] == "ram" ? 9.5f : 0f, stats.IdleGiveUpSeconds, Types[i] + " idle_give_up_seconds");
                 Assert.AreEqual(Types[i] == "sapper" ? 33.5f : 0f, stats.BlastKeepDamage, Types[i] + " blast_keep_damage");
+                Assert.AreEqual(Types[i] == "climber" ? 2.5f : 0f, stats.ClimbTimePerLevel, Types[i] + " climb_time_per_level");
+                Assert.AreEqual(Types[i] == "archer", stats.Ranged, Types[i] + " attack");
             }
             Assert.IsFalse(set.LoadedOldFormat);
         }

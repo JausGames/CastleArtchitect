@@ -75,11 +75,29 @@ namespace CastleArchitect.Siege
         /// <summary>Whether this unit blows itself up on its first strike instead of striking again and again.</summary>
         public bool Blasts => BlastKeepDamage > 0f;
 
+        /// <summary>
+        /// Seconds a climb takes per block level (<c>climb_time_per_level</c>, story 073). Above 0 makes the unit a climber: its route goes
+        /// over walls where climbing is cheaper than breaking them; 0 for every other type.
+        /// </summary>
+        public float ClimbTimePerLevel { get; }
+
+        /// <summary>Whether this unit climbs walls (story 073): see <see cref="ClimbTimePerLevel"/>.</summary>
+        public bool Climbs => ClimbTimePerLevel > 0f;
+
+        /// <summary>
+        /// Whether this unit shoots instead of striking by hand (<c>attack</c> <c>"ranged"</c>, story 073, the archer): it stops for the
+        /// nearest tower within <see cref="AttackRange"/>, even off its route, and its strikes are shots that land when they arrive.
+        /// </summary>
+        public bool Ranged { get; }
+
         /// <summary>Create unit stats.</summary>
         public UnitStats(string type, float speed, float bodyScale, float health, float armour, float damage, float attackInterval,
             float attackRange, UnitStrikes strikes, float distractionThreshold, float distractionVariation, float minDamageAfterArmour,
-            float gateMultiplier = 1f, float blastKeepDamage = 0f, float idleGiveUpSeconds = 0f)
+            float gateMultiplier = 1f, float blastKeepDamage = 0f, float idleGiveUpSeconds = 0f, float climbTimePerLevel = 0f,
+            bool ranged = false)
         {
+            ClimbTimePerLevel = climbTimePerLevel;
+            Ranged = ranged;
             GateMultiplier = gateMultiplier;
             BlastKeepDamage = blastKeepDamage;
             IdleGiveUpSeconds = idleGiveUpSeconds;
@@ -210,6 +228,7 @@ namespace CastleArchitect.Siege
             public float attack_range = float.NaN; public string strikes;
             public float distraction_threshold = float.NaN; public float distraction_variation = float.NaN;
             public float gate_multiplier = float.NaN; public float blast_keep_damage = float.NaN; public float idle_give_up_seconds = float.NaN;
+            public float climb_time_per_level = float.NaN; public string attack;
         }
         [Serializable] private sealed class UnitsDto
         {
@@ -365,9 +384,16 @@ namespace CastleArchitect.Siege
                 // Keys of one behaviour: required on the type that has it, optional (and then still obeyed) on the others.
                 if (name == "ram") { Need(unit.gate_multiplier, at + ".gate_multiplier"); Need(unit.idle_give_up_seconds, at + ".idle_give_up_seconds"); }
                 if (name == "sapper") Need(unit.blast_keep_damage, at + ".blast_keep_damage");
+                if (name == "climber") Need(unit.climb_time_per_level, at + ".climb_time_per_level");
+                if (name == "archer" && unit.attack == null) throw new FormatException($"WaveData: {at}.attack is missing");
+                bool ranged;
+                if (unit.attack == null || unit.attack == "melee") ranged = false;
+                else if (unit.attack == "ranged") ranged = true;
+                else throw new FormatException($"WaveData: {at}.attack \"{unit.attack}\" is not \"melee\" or \"ranged\"");
                 types.Add(new UnitStats(name, unit.speed, unit.body_scale, unit.health, unit.armour, unit.damage, unit.attack_interval,
                     unit.attack_range, strikes, unit.distraction_threshold, unit.distraction_variation, minDamage,
-                    OrDefault(unit.gate_multiplier, 1f), OrDefault(unit.blast_keep_damage, 0f), OrDefault(unit.idle_give_up_seconds, 0f)));
+                    OrDefault(unit.gate_multiplier, 1f), OrDefault(unit.blast_keep_damage, 0f), OrDefault(unit.idle_give_up_seconds, 0f),
+                    Mathf.Max(0f, OrDefault(unit.climb_time_per_level, 0f)), ranged));
             }
             return new UnitRoster(types);
         }

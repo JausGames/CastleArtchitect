@@ -209,6 +209,13 @@ namespace CastleArchitect.Siege
             public int stamp_segments;
             /// <summary>Height of the line and stamp above the ground, in world units, so they do not flicker against it.</summary>
             public float ground_lift;
+            /// <summary>
+            /// Story 073 AC-2: colour (<c>#RRGGBB</c>) of the second dotted line, the climbers' route over the walls, drawn at
+            /// <see cref="line_alpha"/> when the next wave has climbers and their route differs from the walkers'.
+            /// </summary>
+            public string climber_line_colour;
+            /// <summary>Parsed <see cref="climber_line_colour"/>.</summary>
+            [NonSerialized] public Color ClimberLineColour;
         }
 
         /// <summary>
@@ -288,6 +295,8 @@ namespace CastleArchitect.Siege
             public float body_length_ratio;
             /// <summary>As <see cref="WalkerLook.spike_base_ratio"/>.</summary>
             public float spike_base_ratio;
+            /// <summary>Story 073: colour (<c>#RRGGBB</c>) of this type's shots, the tower shot recoloured; optional, for a ranged type.</summary>
+            public string shot_tint;
         }
 
         [Serializable] private sealed class FileDto { public MoatLook moat; public DecorLook decor; public WalkerLook walker; public ShotLook shot; public DamageLook damage; public MarkLook marks; public RangeLook range; public PathPreviewLook path_preview; public KeepLook keep; public UnitLook[] unit_looks; }
@@ -336,6 +345,11 @@ namespace CastleArchitect.Siege
             return found;
         }
 
+        private readonly System.Collections.Generic.Dictionary<string, Color> _shotTints = new System.Collections.Generic.Dictionary<string, Color>();
+
+        /// <summary>The shot colour of enemy type <paramref name="type"/> (<c>unit_looks</c> <c>shot_tint</c>, story 073); false when it has none.</summary>
+        public bool TryGetShotTint(string type, out Color tint) => _shotTints.TryGetValue(type, out tint);
+
         private SiegeLookSettings(FileDto file)
         {
             PathPreview = file.path_preview;
@@ -357,6 +371,7 @@ namespace CastleArchitect.Siege
                 look.spike_base_ratio = unit.spike_base_ratio;
                 ColorUtility.TryParseHtmlString(unit.tint, out Color tint);
                 _unitLooks[unit.type] = (look, tint);
+                if (!string.IsNullOrEmpty(unit.shot_tint) && ColorUtility.TryParseHtmlString(unit.shot_tint, out Color shot)) _shotTints[unit.type] = shot;
             }
         }
 
@@ -396,6 +411,8 @@ namespace CastleArchitect.Siege
                     if (string.IsNullOrEmpty(unit.type)) throw new System.FormatException("SiegeLookData.json: an entry of unit_looks has no type.");
                     if (!ColorUtility.TryParseHtmlString(unit.tint, out _))
                         throw new System.FormatException("SiegeLookData.json: unit_looks " + unit.type + " tint is not a colour: " + unit.tint);
+                    if (!string.IsNullOrEmpty(unit.shot_tint) && !ColorUtility.TryParseHtmlString(unit.shot_tint, out _))
+                        throw new System.FormatException("SiegeLookData.json: unit_looks " + unit.type + " shot_tint is not a colour: " + unit.shot_tint);
                     unit.body_length_ratio = unit.body_length_ratio > 0f ? unit.body_length_ratio : 1f;
                 }
             // A ring needs a few segments and dashes to be a circle; nothing is thinner than the art bible's minimum feature.
@@ -407,6 +424,9 @@ namespace CastleArchitect.Siege
             file.path_preview.dash_length = Mathf.Max(MinimumFeature, file.path_preview.dash_length);
             file.path_preview.dash_gap = Mathf.Max(0f, file.path_preview.dash_gap);
             file.path_preview.stamp_segments = Mathf.Max(MinimumRingSegments, file.path_preview.stamp_segments);
+            if (!ColorUtility.TryParseHtmlString(file.path_preview.climber_line_colour, out Color climberLine))
+                throw new System.FormatException("SiegeLookData.json: path_preview.climber_line_colour is not a colour: " + file.path_preview.climber_line_colour);
+            file.path_preview.ClimberLineColour = climberLine;
             return new SiegeLookSettings(file);
         }
 

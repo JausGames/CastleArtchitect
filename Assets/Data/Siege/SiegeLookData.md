@@ -33,6 +33,10 @@ types apart in greyscale by shape and size as well as tint. A type's height is `
 | `type` | unit type | A name in the `units` table of `WaveData.json`. |
 | `tint` | `#RRGGBB` | Body colour: a variation of Siege Indigo. Refused when it is not a colour. |
 | `lean_degrees`, `spike_height_fraction`, `body_width_ratio`, `body_length_ratio`, `spike_base_ratio` | as in `walker` | Replace the walker's value for this type. `spike_height_fraction` 0 gives no helmet. |
+| `shot_tint` | `#RRGGBB` | Story 073, optional: colour of this type's shots (the archer's), the tower shot with its size, speed, glow and trail recoloured. Refused when it is not a colour. |
+
+Story 073 traits: the climber hunches deepest (40 degrees), a long narrow body tipped forward under a short spike, the archer stands upright,
+thin, under a tall narrow hood (spike 0.6), so both read apart from the walker and runner at the far camera in grey.
 
 ## shot
 
@@ -130,6 +134,7 @@ with a wedge pointing the way the route arrives) marks the first block the route
 | `stamp_alpha` | 0 to 1 | Opacity of the stamp. |
 | `stamp_segments` | segments | Segments around the stamp's ring (at least 12). |
 | `ground_lift` | world units | Height of the line and stamp above the ground, so they do not flicker against it. |
+| `climber_line_colour` | `#RRGGBB` | Story 073: the climbers' route, a second dotted line at `line_alpha` that runs over the top of each wall they climb. Drawn only when the next wave has climbers and their route differs from the walkers'. Required; refused when it is not a colour. |
 
 ## keep
 

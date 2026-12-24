@@ -65,7 +65,8 @@ Asked one question at a time. Where the owner did not answer, the default used i
 
 **Units** (all seven in the first version)
 - Walker (the default), runner (fast, fragile), brute (slow, armoured, many hit points), ram (strikes gates and walls only),
-  climber (climbs walls of any height, slower the higher), sapper (blows up one block and dies), archer (shoots any block from range).
+  climber (climbs walls of any height, slower the higher), sapper (blows up one block and dies), archer (shoots the nearest tower in range, else what blocks its route, from range;
+  owner decision, balance Q&A 2026-12-24).
 - Organic siege: units do not march straight to the keep. Each has a distraction score; passing near a building raises it, and every hit
   a building lands on it raises it more. Thresholds differ by type, with a small variation per unit. Past the threshold the unit turns on
   the building that tipped it, can pull nearby units along (small groups, by type), and returns to its route afterwards.

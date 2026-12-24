@@ -8,11 +8,14 @@ format before story 071 (a `walker` block with the six walker keys, waves of `en
 armour, and logs one line; a file may mix the two wave forms.
 
 **Units (story 071).** `units` holds one entry for each of the seven types: `walker`, `runner`, `brute`, `ram`, `climber`, `sapper`,
-`archer`. Every entry has every key below except the three that name one behaviour, each required on the type that has it. The
+`archer`. Every entry has every key below except the five that name one behaviour, each required on the type that has it. The
 walker's values are the game's from before story 071; the other six are the first guesses from
 `production/qa/balance-2026-12-23.md` §3, to be tuned by stories 072 to 074. The runner and brute behave as walkers with their own
-numbers (the brute's armour does the rest); the ram and sapper have their behaviour from story 072; the climber and archer still
-behave as walkers, and the distraction keys are stored, not yet used (story 074).
+numbers (the brute's armour does the rest); the ram and sapper have their behaviour from story 072, the climber and archer from story
+073; the distraction keys are stored, not yet used (story 074). The archer's range 1.6 and damage 2 (from 2.0 and 4) are the owner's
+pick of 2026-12-24 for the rule "archers shoot the nearest tower in range": in the model of the balance report, §8, they leave a walled
+castle 14.0 waves and tower spam 6.0. Range is a cliff: above a 1-high tower's 1.5 archers outrange low towers, at 1.5 or below the rule
+changes almost nothing; damage sets how hard the walled castle is.
 
 | Key | Unit | Meaning |
 |---|---|---|
@@ -29,6 +32,8 @@ behave as walkers, and the distraction keys are stored, not yet used (story 074)
 | `units.ram.gate_multiplier` | multiple | Story 072: damage of one strike at a gate, gatehouse or drawbridge is `damage` times this (4 x 5 = 20). Optional on the other types (1). |
 | `units.ram.idle_give_up_seconds` | seconds | Story 072: how long the unit may stand in front of something it may not strike (a house, a tower, the keep) before it gives up and leaves the field; not a kill. 0 waits for ever. Required on `ram`, optional on the others (0). |
 | `units.sapper.blast_keep_damage` | health points | Story 072: a unit with this above 0 is a sapper. On reaching the first block on its route it destroys it whatever its health, then is gone (not a kill; the block counts as a breach in the Review report). With no block on its route it hurts the keep by this much. Required on `sapper`, optional on the others (0). |
+| `units.climber.climb_time_per_level` | seconds | Story 073: a unit with this above 0 is a climber. It goes over a wall (every block of the point wall masonry; never a tower, house, gate or the keep) instead of breaking it, taking this long per block level on the way up (1.5: a 1-high wall 1.5 s, a 3-high 4.5 s). The path search prices a level as the ground it would walk in that time (this times `speed`, in average grid edges, at the open cost), and climbs only where that is cheaper than breaking or going round. `SiegeDirector.ClimbLimit` caps the height climbed (no cap by default; story 083's reward lowers it; 0 makes it a walker). Required on `climber`, optional on the others (0). |
+| `units.archer.attack` | `"melee"` or `"ranged"` | Story 073: `ranged` (the archer) stops for the nearest tower within `attack_range` of where it stands, even off its route and over walls, and shoots it until it breaks; with no tower in range it shoots what blocks its route, the keep included, from `attack_range`. Its strikes are shots, the tower shot recoloured (`SiegeLookData.json` `unit_looks` `shot_tint`), that land when they arrive. Required on `archer`, optional on the others (`melee`). |
 | `armour_min_damage` | health points | The least a hit does to an armoured unit: a hit is `max(hit - armour, min(hit, armour_min_damage))`, so armour never makes a hit stronger. |
 | `health.gate` | health points | Full health of a gate (an implied door). Gates are the weak points; keep this lowest. |
 | `health.wall` | health points | Full health of a wall block. |

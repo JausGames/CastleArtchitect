@@ -47,6 +47,14 @@ namespace CastleArchitect.Siege
             public float Distance;
         }
 
+        // Story 073: an archer's shot at a block or the keep, which do not move; it strikes through Land when it arrives.
+        private sealed class UnitShot
+        {
+            public Transform Body;
+            public Vector3 Target;
+            public System.Action Land;
+        }
+
         [SerializeField] private SiegeDirector _director;
         [SerializeField] private GridRenderer _grid;
         [SerializeField] private TextAsset _towerData;
@@ -65,6 +73,8 @@ namespace CastleArchitect.Siege
         private readonly Dictionary<int, int> _tops = new Dictionary<int, int>();
         private readonly List<int> _gone = new List<int>();
         private readonly List<Shot> _shots = new List<Shot>();
+        private readonly List<UnitShot> _unitShots = new List<UnitShot>();
+        private readonly Dictionary<Color, Material> _unitShotMaterials = new Dictionary<Color, Material>();
         private readonly HashSet<int> _groundWalls = new HashSet<int>();
         private readonly HashSet<int> _flanked = new HashSet<int>();
         private int[] _borderDistance;
@@ -127,7 +137,68 @@ namespace CastleArchitect.Siege
             if (!testing) return;
 
             FlyShots(Time.deltaTime);
+            FlyUnitShots(Time.deltaTime);
             if (_settings.FireRate > 0f) FireTowers(Time.deltaTime);
+        }
+
+        /// <summary>
+        /// Story 073: fly an archer's shot from <paramref name="from"/> to <paramref name="to"/> (world positions) with the tower shot's
+        /// look, size, speed and trail, recoloured to <paramref name="tint"/>; <paramref name="land"/> is called when it arrives. A shot
+        /// still in flight when the wave ends lands nowhere. Before the tower fire has started (no castle yet) it lands at once.
+        /// </summary>
+        public void FireUnitShot(Vector3 from, Vector3 to, Color tint, System.Action land)
+        {
+            if (_shotRoot == null || _shotMaterial == null)
+            {
+                land();
+                return;
+            }
+            if (!_unitShotMaterials.TryGetValue(tint, out Material material))
+            {
+                // The tower shot glows as much again as its colour; the recoloured one keeps that ratio.
+                Color baseColour = _shotMaterial.color, glow = _shotMaterial.GetColor("_EmissionColor");
+                float ratio = baseColour.maxColorComponent > 0f ? glow.maxColorComponent / baseColour.maxColorComponent : 1f;
+                material = new Material(_shotMaterial) { name = _shotMaterial.name + " (unit)", color = tint };
+                material.SetColor("_EmissionColor", tint * ratio);
+                _unitShotMaterials[tint] = material;
+            }
+            Transform body = NewShotBody("Unit Shot", material, from);
+            _unitShots.Add(new UnitShot { Body = body, Target = to, Land = land });
+        }
+
+        private void FlyUnitShots(float deltaTime)
+        {
+            float step = _settings.ProjectileSpeed * deltaTime;
+            for (int i = _unitShots.Count - 1; i >= 0; i--)
+            {
+                UnitShot shot = _unitShots[i];
+                Vector3 toTarget = shot.Target - shot.Body.position;
+                if (toTarget.magnitude > step)
+                {
+                    shot.Body.position += toTarget.normalized * step;
+                    continue;
+                }
+                _unitShots.RemoveAt(i);
+                RetireShot(shot.Body.gameObject);
+                shot.Land();
+            }
+        }
+
+        // A shot's body at `position` (world): a small sphere with no collider and the motion trail of art bible 4.3, under the shot root.
+        // Placed before the trail is added, so the trail starts where the shot does.
+        private Transform NewShotBody(string name, Material material, Vector3 position)
+        {
+            GameObject body = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            body.name = name;
+            Destroy(body.GetComponent<Collider>());
+            body.transform.SetParent(_shotRoot, false);
+            body.transform.position = position;
+            body.transform.localScale = Vector3.one * _settings.ProjectileSize;
+            var renderer = body.GetComponent<MeshRenderer>();
+            renderer.sharedMaterial = material;
+            renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            AddTrail(body, material);
+            return body.transform;
         }
 
         private void MarkStale() => _towersStale = true;
@@ -156,6 +227,8 @@ namespace CastleArchitect.Siege
             if (previous != GamePhase.Test) return;
             foreach (Shot shot in _shots) Destroy(shot.Body.gameObject);
             _shots.Clear();
+            foreach (UnitShot shot in _unitShots) Destroy(shot.Body.gameObject); // a shot in flight when the wave ends lands nowhere
+            _unitShots.Clear();
         }
 
         // A tower is a column of blocks on one grid point that the castle classifies as tower masonry; its top block gives the height.
@@ -303,19 +376,10 @@ namespace CastleArchitect.Siege
                 if (nearest == null) continue;
 
                 tower.Cooldown = 1f / _settings.FireRate;
-                GameObject body = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-                body.name = "Tower Shot";
-                Destroy(body.GetComponent<Collider>());
-                body.transform.SetParent(_shotRoot, false);
                 Vector3 toTarget = nearest.transform.position - muzzle, drawnOffset = DrawnOffset(entry.Key, tower.HeightInBlocks, toTarget);
-                body.transform.position = muzzle + drawnOffset;
-                body.transform.localScale = Vector3.one * _settings.ProjectileSize;
-                var renderer = body.GetComponent<MeshRenderer>();
-                renderer.sharedMaterial = _shotMaterial;
-                renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-                AddTrail(body);
+                Transform body = NewShotBody("Tower Shot", _shotMaterial, muzzle + drawnOffset);
                 MarkFirstShot(entry.Key, nearest.transform.position - muzzle);
-                _shots.Add(new Shot { Body = body.transform, Target = nearest, TowerVertex = entry.Key, Position = muzzle, DrawnOffset = drawnOffset,
+                _shots.Add(new Shot { Body = body, Target = nearest, TowerVertex = entry.Key, Position = muzzle, DrawnOffset = drawnOffset,
                     Distance = toTarget.magnitude });
             }
         }
@@ -357,11 +421,11 @@ namespace CastleArchitect.Siege
             Destroy(body, trail.time);
         }
 
-        // The motion trail of art bible 4.3: the shot's own Ember Gold material, tapering to nothing behind it.
-        private void AddTrail(GameObject body)
+        // The motion trail of art bible 4.3: the shot's own material (Ember Gold on a tower's), tapering to nothing behind it.
+        private void AddTrail(GameObject body, Material material)
         {
             var trail = body.AddComponent<TrailRenderer>();
-            trail.sharedMaterial = _shotMaterial;
+            trail.sharedMaterial = material;
             trail.time = _look.Shot.trail_time;
             trail.widthMultiplier = _settings.ProjectileSize * _look.Shot.trail_width_ratio;
             trail.widthCurve = new AnimationCurve(new Keyframe(0f, 1f), new Keyframe(1f, 0f));

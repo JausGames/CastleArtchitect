@@ -48,7 +48,17 @@ namespace CastleArchitect.Pathfinding
         /// <paramref name="canBreak"/> refuses costs <see cref="ImpassableCost"/>, so the route goes round it, and takes it only when no
         /// other route reaches the keep (the unit then stands in front of it). Null means every block may be broken.
         /// </summary>
-        public static EnemyPath FindPath(VertexCastleState castle, PathfindingSettings settings, int start, Predicate<PathCellKind> canBreak)
+        public static EnemyPath FindPath(VertexCastleState castle, PathfindingSettings settings, int start, Predicate<PathCellKind> canBreak) =>
+            FindPath(castle, settings, start, canBreak, null);
+
+        /// <summary>
+        /// As the overload with a break rule, for a climber (story 073) when <paramref name="climb"/> is given: a wall point whose whole
+        /// column is wall masonry (<see cref="ClimbHeight"/>), of up to <see cref="ClimbRule.MaxLevels"/> levels, costs the open-ground cost
+        /// plus <see cref="ClimbRule.CostPerLevel"/> a level when that is cheaper than breaking it, and its step carries
+        /// <see cref="PathStep.ClimbLevels"/>. Null climbs nothing, so the route is the one of the overload without it.
+        /// </summary>
+        public static EnemyPath FindPath(VertexCastleState castle, PathfindingSettings settings, int start, Predicate<PathCellKind> canBreak,
+            ClimbRule? climb)
         {
             if (castle == null) throw new ArgumentNullException(nameof(castle));
             if (settings == null) throw new ArgumentNullException(nameof(settings));
@@ -61,6 +71,7 @@ namespace CastleArchitect.Pathfinding
             var costs = new float[count];
             var ground = new int[count];
             var neighbors = new int[count][];
+            var climbs = new int[count];
             for (int v = 0; v < count; v++)
             {
                 ground[v] = castle.GroundLevel(v);
@@ -68,6 +79,13 @@ namespace CastleArchitect.Pathfinding
                 costs[v] = castle.IsRock(v) && v != keep ? ImpassableCost
                     : canBreak != null && IsBlock(kinds[v]) && !canBreak(kinds[v]) ? ImpassableCost : CostOf(kinds[v], settings);
                 neighbors[v] = topology.GetVertexNeighbors(v);
+                if (climb == null || kinds[v] != PathCellKind.Wall || castle.IsRock(v)) continue;
+                int height = ClimbHeight(castle, v);
+                if (height == 0 || height > climb.Value.MaxLevels) continue;
+                float over = Sanitize(settings.OpenCost) + height * climb.Value.CostPerLevel;
+                if (over >= costs[v]) continue;
+                costs[v] = over;
+                climbs[v] = height;
             }
             float uphill = float.IsNaN(settings.UphillCost) ? 0f
                 : Mathf.Clamp(settings.UphillCost, 0f, PathfindingSettings.MaximumCost);
@@ -110,7 +128,7 @@ namespace CastleArchitect.Pathfinding
             }
 
             var steps = new List<PathStep>();
-            for (int v = keep; v >= 0; v = previous[v]) steps.Add(new PathStep(v, kinds[v], ground[v]));
+            for (int v = keep; v >= 0; v = previous[v]) steps.Add(new PathStep(v, kinds[v], ground[v], climbs[v]));
             steps.Reverse();
             return new EnemyPath(steps, distance[keep]);
         }
@@ -122,6 +140,26 @@ namespace CastleArchitect.Pathfinding
         public static bool IsGateOrWall(PathCellKind kind) =>
             kind == PathCellKind.Gate || kind == PathCellKind.Gatehouse || kind == PathCellKind.Drawbridge ||
             kind == PathCellKind.Wall || kind == PathCellKind.Column;
+
+        /// <summary>
+        /// The block levels a climber goes over at grid point <paramref name="vertex"/> (story 073): one more than its highest block, when
+        /// every block of its column is wall masonry (a derived stair included); 0 when it has none, or when any block of the column is a
+        /// tower, house or the keep, so a climber never climbs a tower or the keep.
+        /// </summary>
+        public static int ClimbHeight(VertexCastleState castle, int vertex)
+        {
+            int top = 0;
+            for (int level = 0; level < castle.LevelCap; level++)
+            {
+                var address = new VertexAddress(vertex, level);
+                if (level > 0 && !castle.Contains(address)) continue; // above ground only blocks count: a gap is no gate
+                CellShape shape = castle.Classify(address);
+                if (shape == CellShape.Empty) continue;
+                if (shape != CellShape.Wall && shape != CellShape.Stair) return 0;
+                top = level + 1;
+            }
+            return top;
+        }
 
         // A cell that has to be broken to enter: everything but open ground and the keep (see PathStep.MustBreak).
         private static bool IsBlock(PathCellKind kind) => kind != PathCellKind.Open && kind != PathCellKind.Keep;
