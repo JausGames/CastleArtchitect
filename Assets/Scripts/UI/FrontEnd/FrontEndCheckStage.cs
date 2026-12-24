@@ -523,7 +523,7 @@ namespace CastleArchitect.UI
         }
 
         // Units, their places and health, the wave's remaining spawns and the keep: what a frozen attack must keep.
-        private sealed class Snapshot
+        internal sealed class Snapshot
         {
             private readonly List<Vector3> _positions = new List<Vector3>();
             private readonly List<float> _health = new List<float>();
