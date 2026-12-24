@@ -21,6 +21,11 @@ in `WaveData.json` (0.081 gives 0.162 units, 0.45 of a one-block wall of 0.36 un
 | `fall_duration` | seconds | Time to tip over when defeated. |
 | `fallen_clear_delay` | seconds | How long a defeated walker stays after Review begins. 0 clears it as Review begins. |
 | `body_length_ratio` | multiple of body width | Story 072: body length along the way it faces; 1 is a round pebble. Zero or missing reads as 1. |
+| `raid_cue.size` | world units | Story 074: height of the raid cue, an ember-gold diamond shown above a unit's head the moment it turns aside to raid a building or goes back to its route (walker height 0.18). Required, above 0. Every type uses the walker's cue. |
+| `raid_cue.seconds` | seconds | How long the cue shows, then it hides. Required, above 0. |
+| `raid_cue.height_above_head` | world units | Gap between the top of the head and the diamond's lower point. Below 0 reads as 0. |
+| `raid_cue.spin_degrees_per_second` | degrees / second | The diamond turns about the vertical so it reads from any camera angle. |
+| `raid_cue.colour` | `#RRGGBB` | Ember gold `#FFB43C`, unlit so it reads in every phase light; the one colour here outside `CastleVisualStyle.Palette` (the art bible's Ember accent as asked by story 074). |
 
 ## unit_looks
 

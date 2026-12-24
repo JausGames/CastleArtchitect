@@ -103,8 +103,20 @@ namespace CastleArchitect.Siege
         private float _meanEdge;                // story 073: average grid edge length, to price a climb from its time
         private readonly List<int> _towerPoints = new List<int>(); // story 073: what archers aim at; re-derived after a castle change
         private bool _towerPointsStale = true;
+        private PathGraph _pathGraph;           // story 074: the castle read once for raid and return searches; null after any change
+        private readonly Dictionary<(int Goal, UnitStats Stats), PathField> _fields =
+            new Dictionary<(int, UnitStats), PathField>(); // story 074: routes to each raid goal (or the keep), for _pathGraph's castle
         private TowerFireController _fire;      // story 073: flies the archers' shots with the tower shot's look
         private WaveDefinition _nextWaveForDemo; // story 073: the wave the path preview plans for, in place of the preset's next
+        private DistractionField _distraction;   // story 074: raids; null for an old-format wave file
+        // Story 074: the threshold stream of a wave started by StartWaveForDemo (a preset wave uses its index), so a staged check repeats.
+        private const int CustomWaveSeed = 74;
+
+        /// <summary>
+        /// Story 074: the distraction field that turns units aside to raid buildings, ticked during Test. Null until the castle exists,
+        /// and for a wave file in the format before story 071 (no distraction).
+        /// </summary>
+        public DistractionField Distraction => _distraction;
 
         /// <summary>
         /// Story 073 check and screenshot aid: plan the path preview for <paramref name="wave"/> instead of the preset's next wave (null
@@ -124,6 +136,7 @@ namespace CastleArchitect.Siege
                 int limit = Mathf.Max(0, value);
                 if (limit == _climbLimit) return;
                 _climbLimit = limit;
+                _fields.Clear(); // story 074: raid and return routes were searched with the old limit
                 if (_spawner != null) _spawner.Repath(PathFor);
             }
         }
@@ -387,6 +400,8 @@ namespace CastleArchitect.Siege
             _breachShapes.Clear();
             _bridgesFallen = 0;
             _attackFrom.Clear(); // aprons and damaged faces show where this wave attacked from
+            // Story 074: the same wave always draws the same thresholds; story 084's run seed will join the wave index here.
+            if (_distraction != null) _distraction.StartWave(custom ? CustomWaveSeed : _waveIndex);
             _spawner.StartWave(wave);
             return true;
         }
@@ -498,6 +513,7 @@ namespace CastleArchitect.Siege
             }
             if (Phases.Current != GamePhase.Test) return;
             _spawner.Tick(Time.deltaTime);
+            if (_distraction != null) _distraction.Tick(Time.deltaTime); // story 074: after the spawner, so a new unit is scored at once
             if (_spawner.IsWaveOver) EndWave(WaveOutcome.Cleared);
         }
 
@@ -511,6 +527,7 @@ namespace CastleArchitect.Siege
                 _tracker.Dispose();
             }
             if (_ready && _placement != null && _placement.VertexState != null) _placement.VertexState.StateChanged -= MarkTowerPointsStale;
+            if (_distraction != null) _distraction.Dispose();
         }
 
         private void Initialise()
@@ -539,6 +556,9 @@ namespace CastleArchitect.Siege
             _spawner = new WaveSpawner(_waves.Units, _look.Walker, _walkerMaterial, _grid.transform, _grid.Data,
                 PathFor, OnStrike, _look, new UnitSurroundings(_placement.BlockHeight, NearestTower, Shoot));
             _spawner.EnemyRemoved += (walker, reason) => { if (reason == WalkerRemoval.Killed) _walkersKilled++; };
+            if (_waves.Distraction != null)
+                _distraction = new DistractionField(_waves.Distraction, new CastleBuildings(_placement.VertexState, () => Graph), _grid.Data.Vertices,
+                    _spawner.Alive, RaidPath, ReturnPath, kind => EnemyPathfinder.CostOf(kind, _pathSettings));
             RefreshEditingLock();
             if (_rewardData != null)
             {
@@ -633,6 +653,17 @@ namespace CastleArchitect.Siege
                 if (args[i] == UnitDemoStage.CheckArgument) unitCheck = args[i + 1];
             }
             if (unitDemo != null || unitCheck != null) gameObject.AddComponent<UnitDemoStage>().Begin(this, unitDemo, unitCheck);
+            // "--distraction-overlay" (story 074): each unit's top score, threshold and raid state over its head, for tuning.
+            if (_distraction != null && Array.IndexOf(args, DistractionOverlay.Argument) >= 0) gameObject.AddComponent<DistractionOverlay>().Begin(this);
+            // "--distraction-demo raid|cue|overlay" and "--distraction-check <log path>" (story 074): staged raids on fixed castles.
+            string distractionDemo = null, distractionCheck = null;
+            for (int i = 0; i < args.Length - 1; i++)
+            {
+                if (args[i] == DistractionCheckStage.DemoArgument) distractionDemo = args[i + 1];
+                if (args[i] == DistractionCheckStage.CheckArgument) distractionCheck = args[i + 1];
+            }
+            if (_distraction != null && (distractionDemo != null || distractionCheck != null))
+                gameObject.AddComponent<DistractionCheckStage>().Begin(this, _grid, distractionDemo, distractionCheck);
             // "--wave-replay <log path>" (story 071 AC-1): a fixed castle plays the preset waves at a fixed frame time.
             for (int i = 0; i < args.Length - 1; i++)
                 if (args[i] == WaveReplayStage.Argument) gameObject.AddComponent<WaveReplayStage>().Begin(this, args[i + 1]);
@@ -1040,6 +1071,35 @@ namespace CastleArchitect.Siege
 
         private static Predicate<PathCellKind> BreakRuleOf(UnitStrikes strikes) => strikes == UnitStrikes.GatesWalls ? EnemyPathfinder.IsGateOrWall : (Predicate<PathCellKind>)null;
 
+        // Story 074: a unit's route from the grid point it last stood on to a raid's goal, with its strike and climb rules.
+        private EnemyPath RaidPath(Walker unit, int goal) =>
+            FieldToward(goal, unit.Stats).PathFrom(unit.LastPoint);
+
+        // Story 074: a raider's way back, a fresh route to the keep from a grid point, with its strike and climb rules.
+        private Func<int, EnemyPath> ReturnPath(Walker unit) => point => FieldToward(-1, unit.Stats).PathFrom(point);
+
+        // Story 074: the castle as the pathfinder reads it, built on first use after each change (climb heights included, for climbers),
+        // so the raids, returns and building scan of one frame read the blocks once.
+        private PathGraph Graph
+        {
+            get
+            {
+                if (_pathGraph != null) return _pathGraph;
+                _fields.Clear();
+                return _pathGraph = new PathGraph(_placement.VertexState, true);
+            }
+        }
+
+        // Story 074: every grid point's route to a goal (-1: the keep) for units of one type, searched once per castle state, so a group
+        // called to one raid, or raiders going back together, share one search.
+        private PathField FieldToward(int goal, UnitStats stats)
+        {
+            PathGraph graph = Graph;
+            if (_fields.TryGetValue((goal, stats), out PathField field)) return field;
+            return _fields[(goal, stats)] = EnemyPathfinder.FieldToward(graph, _pathSettings, BreakRuleOf(stats.Strikes),
+                stats.Climbs ? ClimbRuleOf(stats) : (ClimbRule?)null, goal);
+        }
+
         private void OnPathChanged(EnemyPath path)
         {
             VertexCastleState castle = _placement.VertexState;
@@ -1075,7 +1135,11 @@ namespace CastleArchitect.Siege
             return count > 0 ? sum / count : 0f;
         }
 
-        private void MarkTowerPointsStale() => _towerPointsStale = true;
+        private void MarkTowerPointsStale()
+        {
+            _towerPointsStale = true;
+            _pathGraph = null;
+        }
 
         // Story 073: the nearest grid point within `range` (on the ground) of `point` whose ground block is a tower, or -1. A tower standing
         // on a wall is not one: the archer would only hit the wall under it.

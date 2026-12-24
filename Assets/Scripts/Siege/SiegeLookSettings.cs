@@ -39,6 +39,29 @@ namespace CastleArchitect.Siege
             public float fall_duration;
             /// <summary>Seconds a defeated walker stays down after Review begins; zero clears it as Review begins.</summary>
             public float fallen_clear_delay;
+            /// <summary>Story 074: the mark shown above the unit's head the moment it changes course (a raid begins or ends). Required.</summary>
+            public RaidCueLook raid_cue;
+        }
+
+        /// <summary>
+        /// Story 074: the raid cue, a small ember-gold diamond above a unit's head for a moment when it turns aside to raid a building or
+        /// goes back to its route. Unlit, so it reads in every phase light. Sizes are world units.
+        /// </summary>
+        [Serializable]
+        public sealed class RaidCueLook
+        {
+            /// <summary>Height of the diamond, point to point, in world units.</summary>
+            public float size;
+            /// <summary>Seconds the mark shows; then it hides.</summary>
+            public float seconds;
+            /// <summary>Gap between the top of the unit's head and the diamond's lower point, in world units.</summary>
+            public float height_above_head;
+            /// <summary>Turn of the diamond about the vertical, in degrees a second, so it reads from any camera angle.</summary>
+            public float spin_degrees_per_second;
+            /// <summary>Colour as <c>#RRGGBB</c> (ember gold, <c>#FFB43C</c>).</summary>
+            public string colour;
+            /// <summary>Parsed <see cref="colour"/>.</summary>
+            [NonSerialized] public Color Colour;
         }
 
         /// <summary>Tower shot look (art bible 4.3).</summary>
@@ -369,6 +392,7 @@ namespace CastleArchitect.Siege
                 look.body_width_ratio = unit.body_width_ratio;
                 look.body_length_ratio = unit.body_length_ratio;
                 look.spike_base_ratio = unit.spike_base_ratio;
+                look.raid_cue = file.walker.raid_cue; // story 074: one cue for every type (its parsed colour is not serialized, so not copied)
                 ColorUtility.TryParseHtmlString(unit.tint, out Color tint);
                 _unitLooks[unit.type] = (look, tint);
                 if (!string.IsNullOrEmpty(unit.shot_tint) && ColorUtility.TryParseHtmlString(unit.shot_tint, out Color shot)) _shotTints[unit.type] = shot;
@@ -405,6 +429,14 @@ namespace CastleArchitect.Siege
             file.walker.fall_duration = Mathf.Max(MinimumDuration, file.walker.fall_duration);
             file.walker.hit_duration = Mathf.Max(MinimumDuration, file.walker.hit_duration);
             file.walker.body_length_ratio = file.walker.body_length_ratio > 0f ? file.walker.body_length_ratio : 1f;
+            // Story 074: the raid cue is required; a missing group reads as zeros, which would show nothing.
+            RaidCueLook cue = file.walker.raid_cue;
+            if (cue == null || !(cue.size > 0f) || !(cue.seconds > 0f))
+                throw new System.FormatException("SiegeLookData.json: walker.raid_cue is missing, or its size or seconds is not above 0.");
+            if (!ColorUtility.TryParseHtmlString(cue.colour, out Color cueColour))
+                throw new System.FormatException("SiegeLookData.json: walker.raid_cue.colour is not a colour: " + cue.colour);
+            cue.Colour = cueColour;
+            cue.height_above_head = Mathf.Max(0f, cue.height_above_head);
             if (file.unit_looks != null)
                 foreach (UnitLook unit in file.unit_looks)
                 {
