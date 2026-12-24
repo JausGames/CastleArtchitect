@@ -64,6 +64,9 @@ namespace CastleArchitect.Siege
             _currentPath = currentPath;
         }
 
+        /// <summary>Story 083: the factor on the speed of every unit that spawns from now on (1 for none; a reward slows the next wave).</summary>
+        public float SpeedFactor { get; set; } = 1f;
+
         /// <summary>Begin a wave; the first walker spawns on the next <see cref="Tick"/>.</summary>
         public void StartWave(WaveDefinition wave)
         {
@@ -129,7 +132,7 @@ namespace CastleArchitect.Siege
 
         private void Spawn()
         {
-            UnitStats stats = _units[_wave.TypeAt(_spawned)];
+            UnitStats stats = _units[_wave.TypeAt(_spawned)].WithSpeedFactor(SpeedFactor); // story 083: a slowing reward
             EnemyPath path = _currentPath(stats);
             if (path == null || path.Steps.Count == 0)
             {

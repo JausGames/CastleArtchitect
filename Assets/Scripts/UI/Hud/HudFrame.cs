@@ -142,7 +142,8 @@ namespace CastleArchitect.UI
         public static bool AnyCovers(Vector2 gui) => s_live != null && s_live.Covers(gui);
 
         /// <summary>
-        /// Story 082: the IMGUI y below the lowest slot drawn last frame (0 when none), so <see cref="BetweenWavesPanel"/> sits
+        /// Story 082: the IMGUI y below the lowest top-right column slot drawn last frame (0 when none; the centre and bottom-left
+        /// slots of story 083 do not count), so <see cref="BetweenWavesPanel"/> sits
         /// under the column. Temporary until that panel fills <see cref="BetweenWavesSlot"/>.
         /// </summary>
         public static float ColumnBottom => s_live != null ? s_columnBottom : 0f;
@@ -191,7 +192,7 @@ namespace CastleArchitect.UI
             {
                 if (!arrangement.Visible[i]) continue;
                 _slots[i].Draw(arrangement.Rects[i], context, arrangement.Collapsed[i]);
-                bottom = Mathf.Max(bottom, arrangement.Rects[i].yMax);
+                if (_slots[i].Zone == HudZone.TopRightColumn) bottom = Mathf.Max(bottom, arrangement.Rects[i].yMax);
             }
             s_columnBottom = bottom;
         }

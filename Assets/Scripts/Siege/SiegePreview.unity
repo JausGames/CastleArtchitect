@@ -335,6 +335,7 @@ MonoBehaviour:
   _walkerMaterial: {fileID: 2100000, guid: 3c53da962567912499f44a1350d7dde9, type: 2}
   _lookData: {fileID: 4900000, guid: e7a3f9eb1035e824ca0a715ebf1ec73b, type: 3}
   _economyData: {fileID: 4900000, guid: 27b67ff1e752427fb4566eb139c20d3d, type: 3}
+  _rewardData: {fileID: 4900000, guid: eecd0cfe44424ec291a082fe78537f25, type: 3}
   _decorMaterial: {fileID: 2100000, guid: 3d3cc756ed023954aa637defc36bfaa2, type: 2}
   _decorGlowMaterial: {fileID: 2100000, guid: 8d222a96384fd5941b125f3f71e3b218, type: 2}
   _pathSettings:
