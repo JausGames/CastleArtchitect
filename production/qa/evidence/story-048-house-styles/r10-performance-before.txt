@@ -1,0 +1,24 @@
+# run R1 (before, committed 4f7f4d8)
+HOUSE-PERF houses-upper=16 towers=4
+HOUSE-PERF full-rebuild-ms median=44.8922 min=44.2198 max=51.9599 n=10
+HOUSE-PERF one-block-edit-ms median=5.4627 min=5.3818 max=21.1859 view-median=4.6752 n=10
+HOUSE-PERF geometry triangles=22806 draw-calls=289: all-view-meshes 22806t/289d
+HOUSE-PERF stroke100-ms median=32.3953 min=32.0397 max=38.2377 n=25
+# run R2 (before, committed 4f7f4d8)
+HOUSE-PERF houses-upper=16 towers=4
+HOUSE-PERF full-rebuild-ms median=50.1079 min=45.6878 max=146.3258 n=10
+HOUSE-PERF one-block-edit-ms median=5.7589 min=5.5778 max=27.6450 view-median=4.8666 n=10
+HOUSE-PERF geometry triangles=22806 draw-calls=289: all-view-meshes 22806t/289d
+HOUSE-PERF stroke100-ms median=36.6599 min=32.6323 max=117.2214 n=25
+# run R3 (before, committed 4f7f4d8)
+HOUSE-PERF houses-upper=16 towers=4
+HOUSE-PERF full-rebuild-ms median=53.6228 min=45.6709 max=135.6994 n=10
+HOUSE-PERF one-block-edit-ms median=5.9254 min=5.5939 max=44.0971 view-median=4.9940 n=10
+HOUSE-PERF geometry triangles=22806 draw-calls=289: all-view-meshes 22806t/289d
+HOUSE-PERF stroke100-ms median=35.9007 min=33.4336 max=127.6244 n=25
+# run R4 (before, committed 4f7f4d8)
+HOUSE-PERF houses-upper=16 towers=4
+HOUSE-PERF full-rebuild-ms median=48.5659 min=44.5070 max=138.1359 n=10
+HOUSE-PERF one-block-edit-ms median=5.9950 min=5.5955 max=21.1447 view-median=5.0977 n=10
+HOUSE-PERF geometry triangles=22806 draw-calls=289: all-view-meshes 22806t/289d
+HOUSE-PERF stroke100-ms median=35.0628 min=33.0107 max=83.8892 n=25

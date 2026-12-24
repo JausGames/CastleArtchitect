@@ -1,0 +1,6 @@
+DISAGREE generated-11 point 105@3 wall chip ray -180 deg: finder face at 0.715 shortest edges, normal (-0.73,0.69); oracle ray face at 0.571 (0 = none)
+DISAGREE generated-11 point 105@3 wall chip ray -180 deg: finder face at 0.715 shortest edges, normal (-0.73,0.69); oracle ray face at 0.571 (0 = none)
+DISAGREE generated-11 point 105@3 wall crack ray -180 deg: finder face at 0.696 shortest edges, normal (-0.73,0.69); oracle ray face at 0.571 (0 = none)
+DISAGREE generated-11 point 105@3 wall crack ray 180 deg: finder face at 0.696 shortest edges, normal (-0.73,0.69); oracle ray face at 0.571 (0 = none)
+DISAGREE generated-11 point 105@3 wall crack ray -180 deg: finder face at 0.696 shortest edges, normal (-0.73,0.69); oracle ray face at 0.571 (0 = none)
+DISAGREE generated-11 point 105@3 wall crack ray -180 deg: finder face at 0.696 shortest edges, normal (-0.73,0.69); oracle ray face at 0.571 (0 = none)

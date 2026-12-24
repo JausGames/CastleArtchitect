@@ -90,7 +90,7 @@ namespace CastleArchitect.DualGrid.Editor
                 _sample = sample;
                 _waterDepth = waterDepth;
                 IEnumerable<Mesh> meshes = CellMeshes(view).Select(cell => cell.Value).Concat(new[] { "_towers", "_batters", "_gatehouses" }
-                    .SelectMany(table => PointObjects(view, table)).Select(entry => entry.Mesh));
+                    .SelectMany(table => PointObjects(view, table)).Select(entry => entry.Mesh)).Concat(HouseSideMeshes(view));
                 foreach (Mesh mesh in meshes)
                 {
                     if (Vector2.Distance(new Vector2(mesh.bounds.center.x, mesh.bounds.center.z), near) > reach + mesh.bounds.extents.magnitude) continue;
@@ -135,6 +135,14 @@ namespace CastleArchitect.DualGrid.Editor
             }
 
             // Whether a place lies inside the drawn castle: more faces above it look up than down.
+            /// <summary>How far outward along <paramref name="direction"/> a place inside the drawn castle must move to leave it (0.2 at most).</summary>
+            public float Sunk(Vector3 at, Vector2 direction)
+            {
+                for (float step = 0f; step <= 0.2f; step += 0.002f)
+                    if (!Inside(new Vector3(at.x + direction.x * step, at.y, at.z + direction.y * step))) return step;
+                return 0.2f;
+            }
+
             public bool Inside(Vector3 at)
             {
                 int solids = 0;
@@ -145,6 +153,9 @@ namespace CastleArchitect.DualGrid.Editor
         }
 
         // AC-5 for damage: see the class comment.
+        /// <summary>The deepest course groove a wall has had (story 048 rework 4h fixed it at half of this): how far past the front of a patch a wall may stand before the patch counts as buried.</summary>
+        private const float WallGrooveReach = 0.012f;
+
         private static void CheckTowerDamage(DualWallModuleSet set)
         {
             const float chip = 0.45f, crack = 0.8f, reach = 2.5f, settled = 0.005f, crossing = 0.004f;
@@ -195,8 +206,11 @@ namespace CastleArchitect.DualGrid.Editor
                                 bool crosses = inner < shaft.Apothem - crossing && outer > shaft.Apothem + crossing;
                                 if (!crosses) offSurface++;
                                 Vector2 front = shaft.Centre + shaft.Normal(side) * outer;
-                                bool hidden = around.Inside(new Vector3(front.x, middle.y, front.y));
-                                if (hidden) hiddenPatches++;
+                                // The patch is tested at the height of the course groove, whose void hid a front that touched a wall by a few millimetres (it did
+                                // before story 048 rework 4h halved the groove). The front counts as buried only if the wall is still over it one groove further out.
+                                Vector2 tested = shaft.Centre + shaft.Normal(side) * (outer + WallGrooveReach);
+                                bool hidden = around.Inside(new Vector3(tested.x, middle.y, tested.y));
+                                if (hidden) { hiddenPatches++; Log.AppendLine($"  hidden {sample.Name} {part.name} tower {block.VertexIndex}@{block.Level} side {side} tested {tested.x:F4},{middle.y:F4},{tested.y:F4} reach {outer:F4} apothem {shaft.Apothem:F4} sunk {around.Sunk(new Vector3(tested.x, middle.y, tested.y), shaft.Normal(side)):F3}"); }
                                 if (doorSides.Contains(side)) onDoors++;
                                 if (part.name == "Kiln Core patch" && crosses && !hidden) seen++;
                             }

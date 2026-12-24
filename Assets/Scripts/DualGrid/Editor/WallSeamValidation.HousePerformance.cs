@@ -127,7 +127,37 @@ namespace CastleArchitect.DualGrid.Editor
                 output.WriteLine("Story 047 house performance, " + DateTime.Now.ToString("yyyy-MM-dd HH:mm"));
                 MeasureHouseRing(AssetDatabase.LoadAssetAtPath<DualWallModuleSet>(SetPath), output);
                 MeasureHouseStroke(AssetDatabase.LoadAssetAtPath<DualWallModuleSet>(SetPath), output);
+                MeasureHouseStyleChange(AssetDatabase.LoadAssetAtPath<DualWallModuleSet>(SetPath), output);
             }
+        }
+
+        // Story 048 AC-10, the rest: the edit that changes the style of the largest house. Two-level house of 16 points inside the ring (plaster); one
+        // block on level 2 gives it a framed storey, so every point of the house at levels 0 and 1 turns to stone and the new storey is framed.
+        private static void MeasureHouseStyleChange(DualWallModuleSet set, TextWriter output)
+        {
+            Sample sample = HousePerformanceRing(2);
+            DualCastleView view = BindHouseView(sample, set);
+            var address = new VertexAddress(V(3, 3), 2);
+            var edit = new List<double>();
+            var redraw = new List<double>();
+            int restyled = 0, redrawn = 0;
+            view.TrackRebuiltCells = true;
+            for (int i = 0; i < HousePerformanceRepeats; i++)
+            {
+                var before = HouseStyleRule.Compute(sample.Castle).ToDictionary(pair => pair.Key, pair => pair.Value);
+                view.ClearRebuiltCells();
+                Stopwatch watch = Stopwatch.StartNew();
+                sample.Castle.ApplyEdits(new[] { VertexEdit.Place(address, BlockId, 0) });
+                watch.Stop();
+                edit.Add(watch.Elapsed.TotalMilliseconds);
+                redraw.Add(view.LastRedrawMilliseconds);
+                var after = HouseStyleRule.Compute(sample.Castle);
+                restyled = after.Count(pair => !before.TryGetValue(pair.Key, out HouseStyle old) || old != pair.Value);
+                redrawn = view.RebuiltCells.Distinct().Count();
+                sample.Castle.ApplyEdits(new[] { VertexEdit.Remove(address) });
+            }
+            Release(view);
+            output.WriteLine($"HOUSE-PERF style-change-edit-ms median={Median(edit):F4} min={edit.Min():F4} max={edit.Max():F4} view-median={Median(redraw):F4} n={HousePerformanceRepeats} blocks-restyled={restyled} cells-redrawn={redrawn}");
         }
 
         private static void MeasureHouseStroke(DualWallModuleSet set, TextWriter output)

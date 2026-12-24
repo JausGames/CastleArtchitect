@@ -1,0 +1,849 @@
+PASS house cap kit linked: expected True
+PASS house cap canonical depth .05 False: expected True
+PASS house cap canonical height .05 False: expected True
+PASS house cap straight profile False 0019: expected True
+PASS house cap straight profile False 0099: expected True
+PASS house cap straight profile False 0119: expected True
+PASS house cap straight profile False 0199: expected True
+PASS house cap straight profile False 1019: expected True
+PASS house cap planted wrong endpoint flag False 1019: expected False
+PASS house cap planted flattened bevel False 1019: expected False
+PASS house cap straight profile False 1099: expected True
+PASS house cap planted wrong endpoint flag False 1099: expected False
+PASS house cap planted flattened bevel False 1099: expected False
+PASS house cap straight profile False 1119: expected True
+PASS house cap planted wrong endpoint flag False 1119: expected False
+PASS house cap planted flattened bevel False 1119: expected False
+PASS house cap straight profile False 1199: expected True
+PASS house cap planted wrong endpoint flag False 1199: expected False
+PASS house cap planted flattened bevel False 1199: expected False
+PASS house cap straight profile False 0062: expected True
+PASS house cap straight profile False 0462: expected True
+PASS house cap straight profile False 0262: expected True
+PASS house cap straight profile False 0662: expected True
+PASS house cap straight profile False 2062: expected True
+PASS house cap planted wrong endpoint flag False 2062: expected False
+PASS house cap planted flattened bevel False 2062: expected False
+PASS house cap straight profile False 2462: expected True
+PASS house cap planted wrong endpoint flag False 2462: expected False
+PASS house cap planted flattened bevel False 2462: expected False
+PASS house cap straight profile False 2262: expected True
+PASS house cap planted wrong endpoint flag False 2262: expected False
+PASS house cap planted flattened bevel False 2262: expected False
+PASS house cap straight profile False 2662: expected True
+PASS house cap planted wrong endpoint flag False 2662: expected False
+PASS house cap planted flattened bevel False 2662: expected False
+PASS house cap canonical depth .05 True: expected True
+PASS house cap canonical height .05 True: expected True
+PASS house cap straight profile True 0019: expected True
+PASS house cap straight profile True 0099: expected True
+PASS house cap straight profile True 0119: expected True
+PASS house cap straight profile True 0199: expected True
+PASS house cap straight profile True 1019: expected True
+PASS house cap planted wrong endpoint flag True 1019: expected False
+PASS house cap planted flattened bevel True 1019: expected False
+PASS house cap straight profile True 1099: expected True
+PASS house cap planted wrong endpoint flag True 1099: expected False
+PASS house cap planted flattened bevel True 1099: expected False
+PASS house cap straight profile True 1119: expected True
+PASS house cap planted wrong endpoint flag True 1119: expected False
+PASS house cap planted flattened bevel True 1119: expected False
+PASS house cap straight profile True 1199: expected True
+PASS house cap planted wrong endpoint flag True 1199: expected False
+PASS house cap planted flattened bevel True 1199: expected False
+PASS house cap straight profile True 0062: expected True
+PASS house cap straight profile True 0462: expected True
+PASS house cap straight profile True 0262: expected True
+PASS house cap straight profile True 0662: expected True
+PASS house cap straight profile True 2062: expected True
+PASS house cap planted wrong endpoint flag True 2062: expected False
+PASS house cap planted flattened bevel True 2062: expected False
+PASS house cap straight profile True 2462: expected True
+PASS house cap planted wrong endpoint flag True 2462: expected False
+PASS house cap planted flattened bevel True 2462: expected False
+PASS house cap straight profile True 2262: expected True
+PASS house cap planted wrong endpoint flag True 2262: expected False
+PASS house cap planted flattened bevel True 2262: expected False
+PASS house cap straight profile True 2662: expected True
+PASS house cap planted wrong endpoint flag True 2662: expected False
+PASS house cap planted flattened bevel True 2662: expected False
+PASS house cap closure False 0000: expected True
+PASS house cap cached False 0000: expected True
+PASS house cap closure False 0001: expected True
+PASS house cap exact compact positions/normals False 0001: expected True
+PASS house cap cached False 0001: expected True
+PASS house cap closure False 0002: expected True
+PASS house cap exact compact positions/normals False 0002: expected True
+PASS house cap cached False 0002: expected True
+PASS house cap closure False 0009: expected True
+PASS house cap exact compact positions/normals False 0009: expected True
+PASS house cap cached False 0009: expected True
+PASS house cap closure False 0011: expected True
+PASS house cap exact compact positions/normals False 0011: expected True
+PASS house cap cached False 0011: expected True
+PASS house cap closure False 0019: expected True
+PASS house cap exact compact positions/normals False 0019: expected True
+PASS house cap cached False 0019: expected True
+PASS house cap closure False 0022: expected True
+PASS house cap exact compact positions/normals False 0022: expected True
+PASS house cap cached False 0022: expected True
+PASS house cap closure False 0042: expected True
+PASS house cap exact compact positions/normals False 0042: expected True
+PASS house cap cached False 0042: expected True
+PASS house cap closure False 0053: expected True
+PASS house cap exact compact positions/normals False 0053: expected True
+PASS house cap corner profile False 0053: expected True
+PASS house cap cached False 0053: expected True
+PASS house cap closure False 005B: expected True
+PASS house cap exact compact positions/normals False 005B: expected True
+PASS house cap corner profile False 005B: expected True
+PASS house cap cached False 005B: expected True
+PASS house cap closure False 0062: expected True
+PASS house cap exact compact positions/normals False 0062: expected True
+PASS house cap cached False 0062: expected True
+PASS house cap closure False 0073: expected True
+PASS house cap exact compact positions/normals False 0073: expected True
+PASS house cap corner profile False 0073: expected True
+PASS house cap cached False 0073: expected True
+PASS house cap closure False 007B: expected True
+PASS house cap exact compact positions/normals False 007B: expected True
+PASS house cap corner profile False 007B: expected True
+PASS house cap cached False 007B: expected True
+PASS house cap closure False 0800: expected True
+PASS house cap covered source unchanged False 0800: expected True
+PASS house cap cached False 0800: expected True
+PASS house cap closure False 0801: expected True
+PASS house cap covered source unchanged False 0801: expected True
+PASS house cap cached False 0801: expected True
+PASS house cap closure False 0802: expected True
+PASS house cap covered source unchanged False 0802: expected True
+PASS house cap cached False 0802: expected True
+PASS house cap closure False 0809: expected True
+PASS house cap covered source unchanged False 0809: expected True
+PASS house cap cached False 0809: expected True
+PASS house cap closure False 0811: expected True
+PASS house cap covered source unchanged False 0811: expected True
+PASS house cap cached False 0811: expected True
+PASS house cap closure False 0819: expected True
+PASS house cap covered source unchanged False 0819: expected True
+PASS house cap cached False 0819: expected True
+PASS house cap closure False 0822: expected True
+PASS house cap covered source unchanged False 0822: expected True
+PASS house cap cached False 0822: expected True
+PASS house cap closure False 0842: expected True
+PASS house cap covered source unchanged False 0842: expected True
+PASS house cap cached False 0842: expected True
+PASS house cap closure False 0853: expected True
+PASS house cap covered source unchanged False 0853: expected True
+PASS house cap cached False 0853: expected True
+PASS house cap closure False 0857: expected True
+PASS house cap covered source unchanged False 0857: expected True
+PASS house cap cached False 0857: expected True
+PASS house cap closure False 085B: expected True
+PASS house cap covered source unchanged False 085B: expected True
+PASS house cap cached False 085B: expected True
+PASS house cap closure False 085F: expected True
+PASS house cap covered source unchanged False 085F: expected True
+PASS house cap cached False 085F: expected True
+PASS house cap closure False 0862: expected True
+PASS house cap covered source unchanged False 0862: expected True
+PASS house cap cached False 0862: expected True
+PASS house cap closure False 0873: expected True
+PASS house cap covered source unchanged False 0873: expected True
+PASS house cap cached False 0873: expected True
+PASS house cap closure False 0877: expected True
+PASS house cap covered source unchanged False 0877: expected True
+PASS house cap cached False 0877: expected True
+PASS house cap closure False 087B: expected True
+PASS house cap covered source unchanged False 087B: expected True
+PASS house cap cached False 087B: expected True
+PASS house cap closure False 087F: expected True
+PASS house cap covered source unchanged False 087F: expected True
+PASS house cap cached False 087F: expected True
+PASS house cap closure False 1001: expected True
+PASS house cap exact compact positions/normals False 1001: expected True
+PASS house cap cached False 1001: expected True
+PASS house cap closure False 1011: expected True
+PASS house cap exact compact positions/normals False 1011: expected True
+PASS house cap cached False 1011: expected True
+PASS house cap closure False 1089: expected True
+PASS house cap exact compact positions/normals False 1089: expected True
+PASS house cap cached False 1089: expected True
+PASS house cap closure False 1099: expected True
+PASS house cap exact compact positions/normals False 1099: expected True
+PASS house cap cached False 1099: expected True
+PASS house cap closure False 1111: expected True
+PASS house cap exact compact positions/normals False 1111: expected True
+PASS house cap cached False 1111: expected True
+PASS house cap closure False 1153: expected True
+PASS house cap exact compact positions/normals False 1153: expected True
+PASS house cap corner profile False 1153: expected True
+PASS house cap cached False 1153: expected True
+PASS house cap closure False 1157: expected True
+PASS house cap exact compact positions/normals False 1157: expected True
+PASS house cap corner profile False 1157: expected True
+PASS house cap planted corner continuation flag False 1157: expected False
+PASS house cap cached False 1157: expected True
+PASS house cap closure False 1173: expected True
+PASS house cap exact compact positions/normals False 1173: expected True
+PASS house cap corner profile False 1173: expected True
+PASS house cap cached False 1173: expected True
+PASS house cap closure False 1177: expected True
+PASS house cap exact compact positions/normals False 1177: expected True
+PASS house cap corner profile False 1177: expected True
+PASS house cap planted corner continuation flag False 1177: expected False
+PASS house cap cached False 1177: expected True
+PASS house cap closure False 1199: expected True
+PASS house cap exact compact positions/normals False 1199: expected True
+PASS house cap cached False 1199: expected True
+PASS house cap closure False 11DB: expected True
+PASS house cap exact compact positions/normals False 11DB: expected True
+PASS house cap corner profile False 11DB: expected True
+PASS house cap cached False 11DB: expected True
+PASS house cap closure False 11DF: expected True
+PASS house cap exact compact positions/normals False 11DF: expected True
+PASS house cap corner profile False 11DF: expected True
+PASS house cap planted corner continuation flag False 11DF: expected False
+PASS house cap cached False 11DF: expected True
+PASS house cap closure False 11FB: expected True
+PASS house cap exact compact positions/normals False 11FB: expected True
+PASS house cap corner profile False 11FB: expected True
+PASS house cap cached False 11FB: expected True
+PASS house cap closure False 11FF: expected True
+PASS house cap exact compact positions/normals False 11FF: expected True
+PASS house cap corner profile False 11FF: expected True
+PASS house cap planted corner continuation flag False 11FF: expected False
+PASS house cap cached False 11FF: expected True
+PASS house cap closure False 1801: expected True
+PASS house cap covered source unchanged False 1801: expected True
+PASS house cap cached False 1801: expected True
+PASS house cap closure False 1811: expected True
+PASS house cap covered source unchanged False 1811: expected True
+PASS house cap cached False 1811: expected True
+PASS house cap closure False 1853: expected True
+PASS house cap covered source unchanged False 1853: expected True
+PASS house cap cached False 1853: expected True
+PASS house cap closure False 1857: expected True
+PASS house cap covered source unchanged False 1857: expected True
+PASS house cap cached False 1857: expected True
+PASS house cap closure False 1873: expected True
+PASS house cap covered source unchanged False 1873: expected True
+PASS house cap cached False 1873: expected True
+PASS house cap closure False 1877: expected True
+PASS house cap covered source unchanged False 1877: expected True
+PASS house cap cached False 1877: expected True
+PASS house cap closure False 1889: expected True
+PASS house cap covered source unchanged False 1889: expected True
+PASS house cap cached False 1889: expected True
+PASS house cap closure False 1899: expected True
+PASS house cap covered source unchanged False 1899: expected True
+PASS house cap cached False 1899: expected True
+PASS house cap closure False 18DB: expected True
+PASS house cap covered source unchanged False 18DB: expected True
+PASS house cap cached False 18DB: expected True
+PASS house cap closure False 18DF: expected True
+PASS house cap covered source unchanged False 18DF: expected True
+PASS house cap cached False 18DF: expected True
+PASS house cap closure False 18FB: expected True
+PASS house cap covered source unchanged False 18FB: expected True
+PASS house cap cached False 18FB: expected True
+PASS house cap closure False 18FF: expected True
+PASS house cap covered source unchanged False 18FF: expected True
+PASS house cap cached False 18FF: expected True
+PASS house cap closure False 1911: expected True
+PASS house cap covered source unchanged False 1911: expected True
+PASS house cap cached False 1911: expected True
+PASS house cap closure False 1999: expected True
+PASS house cap covered source unchanged False 1999: expected True
+PASS house cap cached False 1999: expected True
+PASS house cap closure False 2002: expected True
+PASS house cap exact compact positions/normals False 2002: expected True
+PASS house cap cached False 2002: expected True
+PASS house cap closure False 2042: expected True
+PASS house cap exact compact positions/normals False 2042: expected True
+PASS house cap cached False 2042: expected True
+PASS house cap closure False 2222: expected True
+PASS house cap exact compact positions/normals False 2222: expected True
+PASS house cap cached False 2222: expected True
+PASS house cap closure False 2262: expected True
+PASS house cap exact compact positions/normals False 2262: expected True
+PASS house cap cached False 2262: expected True
+PASS house cap closure False 2442: expected True
+PASS house cap exact compact positions/normals False 2442: expected True
+PASS house cap cached False 2442: expected True
+PASS house cap closure False 2453: expected True
+PASS house cap exact compact positions/normals False 2453: expected True
+PASS house cap corner profile False 2453: expected True
+PASS house cap cached False 2453: expected True
+PASS house cap closure False 2457: expected True
+PASS house cap exact compact positions/normals False 2457: expected True
+PASS house cap corner profile False 2457: expected True
+PASS house cap planted corner continuation flag False 2457: expected False
+PASS house cap cached False 2457: expected True
+PASS house cap closure False 245B: expected True
+PASS house cap exact compact positions/normals False 245B: expected True
+PASS house cap corner profile False 245B: expected True
+PASS house cap cached False 245B: expected True
+PASS house cap closure False 245F: expected True
+PASS house cap exact compact positions/normals False 245F: expected True
+PASS house cap corner profile False 245F: expected True
+PASS house cap planted corner continuation flag False 245F: expected False
+PASS house cap cached False 245F: expected True
+PASS house cap closure False 2662: expected True
+PASS house cap exact compact positions/normals False 2662: expected True
+PASS house cap cached False 2662: expected True
+PASS house cap closure False 2673: expected True
+PASS house cap exact compact positions/normals False 2673: expected True
+PASS house cap corner profile False 2673: expected True
+PASS house cap cached False 2673: expected True
+PASS house cap closure False 2677: expected True
+PASS house cap exact compact positions/normals False 2677: expected True
+PASS house cap corner profile False 2677: expected True
+PASS house cap planted corner continuation flag False 2677: expected False
+PASS house cap cached False 2677: expected True
+PASS house cap closure False 267B: expected True
+PASS house cap exact compact positions/normals False 267B: expected True
+PASS house cap corner profile False 267B: expected True
+PASS house cap cached False 267B: expected True
+PASS house cap closure False 267F: expected True
+PASS house cap exact compact positions/normals False 267F: expected True
+PASS house cap corner profile False 267F: expected True
+PASS house cap planted corner continuation flag False 267F: expected False
+PASS house cap cached False 267F: expected True
+PASS house cap closure False 2802: expected True
+PASS house cap covered source unchanged False 2802: expected True
+PASS house cap cached False 2802: expected True
+PASS house cap closure False 2842: expected True
+PASS house cap covered source unchanged False 2842: expected True
+PASS house cap cached False 2842: expected True
+PASS house cap closure False 2853: expected True
+PASS house cap covered source unchanged False 2853: expected True
+PASS house cap cached False 2853: expected True
+PASS house cap closure False 2857: expected True
+PASS house cap covered source unchanged False 2857: expected True
+PASS house cap cached False 2857: expected True
+PASS house cap closure False 285B: expected True
+PASS house cap covered source unchanged False 285B: expected True
+PASS house cap cached False 285B: expected True
+PASS house cap closure False 285F: expected True
+PASS house cap covered source unchanged False 285F: expected True
+PASS house cap cached False 285F: expected True
+PASS house cap closure False 2A22: expected True
+PASS house cap covered source unchanged False 2A22: expected True
+PASS house cap cached False 2A22: expected True
+PASS house cap closure False 2A62: expected True
+PASS house cap covered source unchanged False 2A62: expected True
+PASS house cap cached False 2A62: expected True
+PASS house cap closure False 2A73: expected True
+PASS house cap covered source unchanged False 2A73: expected True
+PASS house cap cached False 2A73: expected True
+PASS house cap closure False 2A77: expected True
+PASS house cap covered source unchanged False 2A77: expected True
+PASS house cap cached False 2A77: expected True
+PASS house cap closure False 2A7B: expected True
+PASS house cap covered source unchanged False 2A7B: expected True
+PASS house cap cached False 2A7B: expected True
+PASS house cap closure False 2A7F: expected True
+PASS house cap covered source unchanged False 2A7F: expected True
+PASS house cap cached False 2A7F: expected True
+PASS house cap closure False 2C42: expected True
+PASS house cap covered source unchanged False 2C42: expected True
+PASS house cap cached False 2C42: expected True
+PASS house cap closure False 2E62: expected True
+PASS house cap covered source unchanged False 2E62: expected True
+PASS house cap cached False 2E62: expected True
+PASS house cap closure False 3553: expected True
+PASS house cap exact compact positions/normals False 3553: expected True
+PASS house cap corner profile False 3553: expected True
+PASS house cap cached False 3553: expected True
+PASS house cap closure False 35DB: expected True
+PASS house cap exact compact positions/normals False 35DB: expected True
+PASS house cap corner profile False 35DB: expected True
+PASS house cap cached False 35DB: expected True
+PASS house cap closure False 3773: expected True
+PASS house cap exact compact positions/normals False 3773: expected True
+PASS house cap corner profile False 3773: expected True
+PASS house cap cached False 3773: expected True
+PASS house cap closure False 37FB: expected True
+PASS house cap exact compact positions/normals False 37FB: expected True
+PASS house cap corner profile False 37FB: expected True
+PASS house cap cached False 37FB: expected True
+PASS house cap closure False 3D53: expected True
+PASS house cap covered source unchanged False 3D53: expected True
+PASS house cap cached False 3D53: expected True
+PASS house cap closure False 3D57: expected True
+PASS house cap covered source unchanged False 3D57: expected True
+PASS house cap cached False 3D57: expected True
+PASS house cap closure False 3DDB: expected True
+PASS house cap covered source unchanged False 3DDB: expected True
+PASS house cap cached False 3DDB: expected True
+PASS house cap closure False 3DDF: expected True
+PASS house cap covered source unchanged False 3DDF: expected True
+PASS house cap cached False 3DDF: expected True
+PASS house cap closure False 3F73: expected True
+PASS house cap covered source unchanged False 3F73: expected True
+PASS house cap cached False 3F73: expected True
+PASS house cap closure False 3F77: expected True
+PASS house cap covered source unchanged False 3F77: expected True
+PASS house cap cached False 3F77: expected True
+PASS house cap closure False 3FFB: expected True
+PASS house cap covered source unchanged False 3FFB: expected True
+PASS house cap cached False 3FFB: expected True
+PASS house cap closure False 3FFF: expected True
+PASS house cap covered source unchanged False 3FFF: expected True
+PASS house cap cached False 3FFF: expected True
+PASS house cap closure False 4057: expected True
+PASS house cap exact compact positions/normals False 4057: expected True
+PASS house cap corner profile False 4057: expected True
+PASS house cap planted corner continuation flag False 4057: expected False
+PASS house cap cached False 4057: expected True
+PASS house cap closure False 405F: expected True
+PASS house cap exact compact positions/normals False 405F: expected True
+PASS house cap corner profile False 405F: expected True
+PASS house cap planted corner continuation flag False 405F: expected False
+PASS house cap cached False 405F: expected True
+PASS house cap closure False 4077: expected True
+PASS house cap exact compact positions/normals False 4077: expected True
+PASS house cap corner profile False 4077: expected True
+PASS house cap planted corner continuation flag False 4077: expected False
+PASS house cap cached False 4077: expected True
+PASS house cap closure False 407F: expected True
+PASS house cap exact compact positions/normals False 407F: expected True
+PASS house cap corner profile False 407F: expected True
+PASS house cap planted corner continuation flag False 407F: expected False
+PASS house cap cached False 407F: expected True
+PASS house cap closure False 7557: expected True
+PASS house cap exact compact positions/normals False 7557: expected True
+PASS house cap corner profile False 7557: expected True
+PASS house cap planted corner continuation flag False 7557: expected False
+PASS house cap cached False 7557: expected True
+PASS house cap closure False 75DF: expected True
+PASS house cap exact compact positions/normals False 75DF: expected True
+PASS house cap corner profile False 75DF: expected True
+PASS house cap planted corner continuation flag False 75DF: expected False
+PASS house cap cached False 75DF: expected True
+PASS house cap closure False 7777: expected True
+PASS house cap exact compact positions/normals False 7777: expected True
+PASS house cap corner profile False 7777: expected True
+PASS house cap planted corner continuation flag False 7777: expected False
+PASS house cap cached False 7777: expected True
+PASS house cap closure False 77FF: expected True
+PASS house cap exact compact positions/normals False 77FF: expected True
+PASS house cap corner profile False 77FF: expected True
+PASS house cap planted corner continuation flag False 77FF: expected False
+PASS house cap cached False 77FF: expected True
+PASS house cap closure False 7D57: expected True
+PASS house cap covered source unchanged False 7D57: expected True
+PASS house cap cached False 7D57: expected True
+PASS house cap closure False 7DDF: expected True
+PASS house cap covered source unchanged False 7DDF: expected True
+PASS house cap cached False 7DDF: expected True
+PASS house cap closure False 7F77: expected True
+PASS house cap covered source unchanged False 7F77: expected True
+PASS house cap cached False 7F77: expected True
+PASS house cap closure False 7FFF: expected True
+PASS house cap covered source unchanged False 7FFF: expected True
+PASS house cap cached False 7FFF: expected True
+PASS house cap closure True 0000: expected True
+PASS house cap cached True 0000: expected True
+PASS house cap closure True 0001: expected True
+PASS house cap exact compact positions/normals True 0001: expected True
+PASS house cap cached True 0001: expected True
+PASS house cap closure True 0002: expected True
+PASS house cap exact compact positions/normals True 0002: expected True
+PASS house cap cached True 0002: expected True
+PASS house cap closure True 0009: expected True
+PASS house cap exact compact positions/normals True 0009: expected True
+PASS house cap cached True 0009: expected True
+PASS house cap closure True 0011: expected True
+PASS house cap exact compact positions/normals True 0011: expected True
+PASS house cap cached True 0011: expected True
+PASS house cap closure True 0019: expected True
+PASS house cap exact compact positions/normals True 0019: expected True
+PASS house cap cached True 0019: expected True
+PASS house cap closure True 0022: expected True
+PASS house cap exact compact positions/normals True 0022: expected True
+PASS house cap cached True 0022: expected True
+PASS house cap closure True 0042: expected True
+PASS house cap exact compact positions/normals True 0042: expected True
+PASS house cap cached True 0042: expected True
+PASS house cap closure True 0053: expected True
+PASS house cap exact compact positions/normals True 0053: expected True
+PASS house cap corner profile True 0053: expected True
+PASS house cap cached True 0053: expected True
+PASS house cap closure True 005B: expected True
+PASS house cap exact compact positions/normals True 005B: expected True
+PASS house cap corner profile True 005B: expected True
+PASS house cap cached True 005B: expected True
+PASS house cap closure True 0062: expected True
+PASS house cap exact compact positions/normals True 0062: expected True
+PASS house cap cached True 0062: expected True
+PASS house cap closure True 0073: expected True
+PASS house cap exact compact positions/normals True 0073: expected True
+PASS house cap corner profile True 0073: expected True
+PASS house cap cached True 0073: expected True
+PASS house cap closure True 007B: expected True
+PASS house cap exact compact positions/normals True 007B: expected True
+PASS house cap corner profile True 007B: expected True
+PASS house cap cached True 007B: expected True
+PASS house cap closure True 0800: expected True
+PASS house cap covered source unchanged True 0800: expected True
+PASS house cap cached True 0800: expected True
+PASS house cap closure True 0801: expected True
+PASS house cap covered source unchanged True 0801: expected True
+PASS house cap cached True 0801: expected True
+PASS house cap closure True 0802: expected True
+PASS house cap covered source unchanged True 0802: expected True
+PASS house cap cached True 0802: expected True
+PASS house cap closure True 0809: expected True
+PASS house cap covered source unchanged True 0809: expected True
+PASS house cap cached True 0809: expected True
+PASS house cap closure True 0811: expected True
+PASS house cap covered source unchanged True 0811: expected True
+PASS house cap cached True 0811: expected True
+PASS house cap closure True 0819: expected True
+PASS house cap covered source unchanged True 0819: expected True
+PASS house cap cached True 0819: expected True
+PASS house cap closure True 0822: expected True
+PASS house cap covered source unchanged True 0822: expected True
+PASS house cap cached True 0822: expected True
+PASS house cap closure True 0842: expected True
+PASS house cap covered source unchanged True 0842: expected True
+PASS house cap cached True 0842: expected True
+PASS house cap closure True 0853: expected True
+PASS house cap covered source unchanged True 0853: expected True
+PASS house cap cached True 0853: expected True
+PASS house cap closure True 0857: expected True
+PASS house cap covered source unchanged True 0857: expected True
+PASS house cap cached True 0857: expected True
+PASS house cap closure True 085B: expected True
+PASS house cap covered source unchanged True 085B: expected True
+PASS house cap cached True 085B: expected True
+PASS house cap closure True 085F: expected True
+PASS house cap covered source unchanged True 085F: expected True
+PASS house cap cached True 085F: expected True
+PASS house cap closure True 0862: expected True
+PASS house cap covered source unchanged True 0862: expected True
+PASS house cap cached True 0862: expected True
+PASS house cap closure True 0873: expected True
+PASS house cap covered source unchanged True 0873: expected True
+PASS house cap cached True 0873: expected True
+PASS house cap closure True 0877: expected True
+PASS house cap covered source unchanged True 0877: expected True
+PASS house cap cached True 0877: expected True
+PASS house cap closure True 087B: expected True
+PASS house cap covered source unchanged True 087B: expected True
+PASS house cap cached True 087B: expected True
+PASS house cap closure True 087F: expected True
+PASS house cap covered source unchanged True 087F: expected True
+PASS house cap cached True 087F: expected True
+PASS house cap closure True 1001: expected True
+PASS house cap exact compact positions/normals True 1001: expected True
+PASS house cap cached True 1001: expected True
+PASS house cap closure True 1011: expected True
+PASS house cap exact compact positions/normals True 1011: expected True
+PASS house cap cached True 1011: expected True
+PASS house cap closure True 1089: expected True
+PASS house cap exact compact positions/normals True 1089: expected True
+PASS house cap cached True 1089: expected True
+PASS house cap closure True 1099: expected True
+PASS house cap exact compact positions/normals True 1099: expected True
+PASS house cap cached True 1099: expected True
+PASS house cap closure True 1111: expected True
+PASS house cap exact compact positions/normals True 1111: expected True
+PASS house cap cached True 1111: expected True
+PASS house cap closure True 1153: expected True
+PASS house cap exact compact positions/normals True 1153: expected True
+PASS house cap corner profile True 1153: expected True
+PASS house cap cached True 1153: expected True
+PASS house cap closure True 1157: expected True
+PASS house cap exact compact positions/normals True 1157: expected True
+PASS house cap corner profile True 1157: expected True
+PASS house cap planted corner continuation flag True 1157: expected False
+PASS house cap cached True 1157: expected True
+PASS house cap closure True 1173: expected True
+PASS house cap exact compact positions/normals True 1173: expected True
+PASS house cap corner profile True 1173: expected True
+PASS house cap cached True 1173: expected True
+PASS house cap closure True 1177: expected True
+PASS house cap exact compact positions/normals True 1177: expected True
+PASS house cap corner profile True 1177: expected True
+PASS house cap planted corner continuation flag True 1177: expected False
+PASS house cap cached True 1177: expected True
+PASS house cap closure True 1199: expected True
+PASS house cap exact compact positions/normals True 1199: expected True
+PASS house cap cached True 1199: expected True
+PASS house cap closure True 11DB: expected True
+PASS house cap exact compact positions/normals True 11DB: expected True
+PASS house cap corner profile True 11DB: expected True
+PASS house cap cached True 11DB: expected True
+PASS house cap closure True 11DF: expected True
+PASS house cap exact compact positions/normals True 11DF: expected True
+PASS house cap corner profile True 11DF: expected True
+PASS house cap planted corner continuation flag True 11DF: expected False
+PASS house cap cached True 11DF: expected True
+PASS house cap closure True 11FB: expected True
+PASS house cap exact compact positions/normals True 11FB: expected True
+PASS house cap corner profile True 11FB: expected True
+PASS house cap cached True 11FB: expected True
+PASS house cap closure True 11FF: expected True
+PASS house cap exact compact positions/normals True 11FF: expected True
+PASS house cap corner profile True 11FF: expected True
+PASS house cap planted corner continuation flag True 11FF: expected False
+PASS house cap cached True 11FF: expected True
+PASS house cap closure True 1801: expected True
+PASS house cap covered source unchanged True 1801: expected True
+PASS house cap cached True 1801: expected True
+PASS house cap closure True 1811: expected True
+PASS house cap covered source unchanged True 1811: expected True
+PASS house cap cached True 1811: expected True
+PASS house cap closure True 1853: expected True
+PASS house cap covered source unchanged True 1853: expected True
+PASS house cap cached True 1853: expected True
+PASS house cap closure True 1857: expected True
+PASS house cap covered source unchanged True 1857: expected True
+PASS house cap cached True 1857: expected True
+PASS house cap closure True 1873: expected True
+PASS house cap covered source unchanged True 1873: expected True
+PASS house cap cached True 1873: expected True
+PASS house cap closure True 1877: expected True
+PASS house cap covered source unchanged True 1877: expected True
+PASS house cap cached True 1877: expected True
+PASS house cap closure True 1889: expected True
+PASS house cap covered source unchanged True 1889: expected True
+PASS house cap cached True 1889: expected True
+PASS house cap closure True 1899: expected True
+PASS house cap covered source unchanged True 1899: expected True
+PASS house cap cached True 1899: expected True
+PASS house cap closure True 18DB: expected True
+PASS house cap covered source unchanged True 18DB: expected True
+PASS house cap cached True 18DB: expected True
+PASS house cap closure True 18DF: expected True
+PASS house cap covered source unchanged True 18DF: expected True
+PASS house cap cached True 18DF: expected True
+PASS house cap closure True 18FB: expected True
+PASS house cap covered source unchanged True 18FB: expected True
+PASS house cap cached True 18FB: expected True
+PASS house cap closure True 18FF: expected True
+PASS house cap covered source unchanged True 18FF: expected True
+PASS house cap cached True 18FF: expected True
+PASS house cap closure True 1911: expected True
+PASS house cap covered source unchanged True 1911: expected True
+PASS house cap cached True 1911: expected True
+PASS house cap closure True 1999: expected True
+PASS house cap covered source unchanged True 1999: expected True
+PASS house cap cached True 1999: expected True
+PASS house cap closure True 2002: expected True
+PASS house cap exact compact positions/normals True 2002: expected True
+PASS house cap cached True 2002: expected True
+PASS house cap closure True 2042: expected True
+PASS house cap exact compact positions/normals True 2042: expected True
+PASS house cap cached True 2042: expected True
+PASS house cap closure True 2222: expected True
+PASS house cap exact compact positions/normals True 2222: expected True
+PASS house cap cached True 2222: expected True
+PASS house cap closure True 2262: expected True
+PASS house cap exact compact positions/normals True 2262: expected True
+PASS house cap cached True 2262: expected True
+PASS house cap closure True 2442: expected True
+PASS house cap exact compact positions/normals True 2442: expected True
+PASS house cap cached True 2442: expected True
+PASS house cap closure True 2453: expected True
+PASS house cap exact compact positions/normals True 2453: expected True
+PASS house cap corner profile True 2453: expected True
+PASS house cap cached True 2453: expected True
+PASS house cap closure True 2457: expected True
+PASS house cap exact compact positions/normals True 2457: expected True
+PASS house cap corner profile True 2457: expected True
+PASS house cap planted corner continuation flag True 2457: expected False
+PASS house cap cached True 2457: expected True
+PASS house cap closure True 245B: expected True
+PASS house cap exact compact positions/normals True 245B: expected True
+PASS house cap corner profile True 245B: expected True
+PASS house cap cached True 245B: expected True
+PASS house cap closure True 245F: expected True
+PASS house cap exact compact positions/normals True 245F: expected True
+PASS house cap corner profile True 245F: expected True
+PASS house cap planted corner continuation flag True 245F: expected False
+PASS house cap cached True 245F: expected True
+PASS house cap closure True 2662: expected True
+PASS house cap exact compact positions/normals True 2662: expected True
+PASS house cap cached True 2662: expected True
+PASS house cap closure True 2673: expected True
+PASS house cap exact compact positions/normals True 2673: expected True
+PASS house cap corner profile True 2673: expected True
+PASS house cap cached True 2673: expected True
+PASS house cap closure True 2677: expected True
+PASS house cap exact compact positions/normals True 2677: expected True
+PASS house cap corner profile True 2677: expected True
+PASS house cap planted corner continuation flag True 2677: expected False
+PASS house cap cached True 2677: expected True
+PASS house cap closure True 267B: expected True
+PASS house cap exact compact positions/normals True 267B: expected True
+PASS house cap corner profile True 267B: expected True
+PASS house cap cached True 267B: expected True
+PASS house cap closure True 267F: expected True
+PASS house cap exact compact positions/normals True 267F: expected True
+PASS house cap corner profile True 267F: expected True
+PASS house cap planted corner continuation flag True 267F: expected False
+PASS house cap cached True 267F: expected True
+PASS house cap closure True 2802: expected True
+PASS house cap covered source unchanged True 2802: expected True
+PASS house cap cached True 2802: expected True
+PASS house cap closure True 2842: expected True
+PASS house cap covered source unchanged True 2842: expected True
+PASS house cap cached True 2842: expected True
+PASS house cap closure True 2853: expected True
+PASS house cap covered source unchanged True 2853: expected True
+PASS house cap cached True 2853: expected True
+PASS house cap closure True 2857: expected True
+PASS house cap covered source unchanged True 2857: expected True
+PASS house cap cached True 2857: expected True
+PASS house cap closure True 285B: expected True
+PASS house cap covered source unchanged True 285B: expected True
+PASS house cap cached True 285B: expected True
+PASS house cap closure True 285F: expected True
+PASS house cap covered source unchanged True 285F: expected True
+PASS house cap cached True 285F: expected True
+PASS house cap closure True 2A22: expected True
+PASS house cap covered source unchanged True 2A22: expected True
+PASS house cap cached True 2A22: expected True
+PASS house cap closure True 2A62: expected True
+PASS house cap covered source unchanged True 2A62: expected True
+PASS house cap cached True 2A62: expected True
+PASS house cap closure True 2A73: expected True
+PASS house cap covered source unchanged True 2A73: expected True
+PASS house cap cached True 2A73: expected True
+PASS house cap closure True 2A77: expected True
+PASS house cap covered source unchanged True 2A77: expected True
+PASS house cap cached True 2A77: expected True
+PASS house cap closure True 2A7B: expected True
+PASS house cap covered source unchanged True 2A7B: expected True
+PASS house cap cached True 2A7B: expected True
+PASS house cap closure True 2A7F: expected True
+PASS house cap covered source unchanged True 2A7F: expected True
+PASS house cap cached True 2A7F: expected True
+PASS house cap closure True 2C42: expected True
+PASS house cap covered source unchanged True 2C42: expected True
+PASS house cap cached True 2C42: expected True
+PASS house cap closure True 2E62: expected True
+PASS house cap covered source unchanged True 2E62: expected True
+PASS house cap cached True 2E62: expected True
+PASS house cap closure True 3553: expected True
+PASS house cap exact compact positions/normals True 3553: expected True
+PASS house cap corner profile True 3553: expected True
+PASS house cap cached True 3553: expected True
+PASS house cap closure True 35DB: expected True
+PASS house cap exact compact positions/normals True 35DB: expected True
+PASS house cap corner profile True 35DB: expected True
+PASS house cap cached True 35DB: expected True
+PASS house cap closure True 3773: expected True
+PASS house cap exact compact positions/normals True 3773: expected True
+PASS house cap corner profile True 3773: expected True
+PASS house cap cached True 3773: expected True
+PASS house cap closure True 37FB: expected True
+PASS house cap exact compact positions/normals True 37FB: expected True
+PASS house cap corner profile True 37FB: expected True
+PASS house cap cached True 37FB: expected True
+PASS house cap closure True 3D53: expected True
+PASS house cap covered source unchanged True 3D53: expected True
+PASS house cap cached True 3D53: expected True
+PASS house cap closure True 3D57: expected True
+PASS house cap covered source unchanged True 3D57: expected True
+PASS house cap cached True 3D57: expected True
+PASS house cap closure True 3DDB: expected True
+PASS house cap covered source unchanged True 3DDB: expected True
+PASS house cap cached True 3DDB: expected True
+PASS house cap closure True 3DDF: expected True
+PASS house cap covered source unchanged True 3DDF: expected True
+PASS house cap cached True 3DDF: expected True
+PASS house cap closure True 3F73: expected True
+PASS house cap covered source unchanged True 3F73: expected True
+PASS house cap cached True 3F73: expected True
+PASS house cap closure True 3F77: expected True
+PASS house cap covered source unchanged True 3F77: expected True
+PASS house cap cached True 3F77: expected True
+PASS house cap closure True 3FFB: expected True
+PASS house cap covered source unchanged True 3FFB: expected True
+PASS house cap cached True 3FFB: expected True
+PASS house cap closure True 3FFF: expected True
+PASS house cap covered source unchanged True 3FFF: expected True
+PASS house cap cached True 3FFF: expected True
+PASS house cap closure True 4057: expected True
+PASS house cap exact compact positions/normals True 4057: expected True
+PASS house cap corner profile True 4057: expected True
+PASS house cap planted corner continuation flag True 4057: expected False
+PASS house cap cached True 4057: expected True
+PASS house cap closure True 405F: expected True
+PASS house cap exact compact positions/normals True 405F: expected True
+PASS house cap corner profile True 405F: expected True
+PASS house cap planted corner continuation flag True 405F: expected False
+PASS house cap cached True 405F: expected True
+PASS house cap closure True 4077: expected True
+PASS house cap exact compact positions/normals True 4077: expected True
+PASS house cap corner profile True 4077: expected True
+PASS house cap planted corner continuation flag True 4077: expected False
+PASS house cap cached True 4077: expected True
+PASS house cap closure True 407F: expected True
+PASS house cap exact compact positions/normals True 407F: expected True
+PASS house cap corner profile True 407F: expected True
+PASS house cap planted corner continuation flag True 407F: expected False
+PASS house cap cached True 407F: expected True
+PASS house cap closure True 7557: expected True
+PASS house cap exact compact positions/normals True 7557: expected True
+PASS house cap corner profile True 7557: expected True
+PASS house cap planted corner continuation flag True 7557: expected False
+PASS house cap cached True 7557: expected True
+PASS house cap closure True 75DF: expected True
+PASS house cap exact compact positions/normals True 75DF: expected True
+PASS house cap corner profile True 75DF: expected True
+PASS house cap planted corner continuation flag True 75DF: expected False
+PASS house cap cached True 75DF: expected True
+PASS house cap closure True 7777: expected True
+PASS house cap exact compact positions/normals True 7777: expected True
+PASS house cap corner profile True 7777: expected True
+PASS house cap planted corner continuation flag True 7777: expected False
+PASS house cap cached True 7777: expected True
+PASS house cap closure True 77FF: expected True
+PASS house cap exact compact positions/normals True 77FF: expected True
+PASS house cap corner profile True 77FF: expected True
+PASS house cap planted corner continuation flag True 77FF: expected False
+PASS house cap cached True 77FF: expected True
+PASS house cap closure True 7D57: expected True
+PASS house cap covered source unchanged True 7D57: expected True
+PASS house cap cached True 7D57: expected True
+PASS house cap closure True 7DDF: expected True
+PASS house cap covered source unchanged True 7DDF: expected True
+PASS house cap cached True 7DDF: expected True
+PASS house cap closure True 7F77: expected True
+PASS house cap covered source unchanged True 7F77: expected True
+PASS house cap cached True 7F77: expected True
+PASS house cap closure True 7FFF: expected True
+PASS house cap covered source unchanged True 7FFF: expected True
+PASS house cap cached True 7FFF: expected True
+PASS house raw cap source closure 0: expected True
+PASS house raw cap source closure 32768: expected True
+PASS house raw cap source closure 1: expected True
+PASS house raw cap source closure 32769: expected True
+PASS house raw cap source closure 2049: expected True
+PASS house raw cap source closure 34817: expected True
+PASS house raw cap source closure 2: expected True
+PASS house raw cap source closure 32770: expected True
+PASS house raw cap source closure 2050: expected True
+PASS house raw cap source closure 34818: expected True
+PASS house raw cap source closure 83: expected True
+PASS house raw cap source closure 32851: expected True
+PASS house raw cap source closure 2131: expected True
+PASS house raw cap source closure 34899: expected True
+PASS house raw cap source closure 87: expected True
+PASS house raw cap source closure 32855: expected True
+PASS house raw cap source closure 2135: expected True
+PASS house raw cap source closure 34903: expected True
+PASS house cap planted flipped face: expected False
+PASS house cap planted doubled face: expected False
+PASS house cap planted missing triangle: expected True
+PASS house cap planted duplicate indexed vertex: expected False
+PASS house cap source cache invalidated: expected False
+PASS house covered side remains flat for gable and neck: expected True
+HOUSE-CAPS selector variants=220; maximum triangles=106; source slots=18; full-castle seams are checked by the fit oracle separately
+RESULT PASS

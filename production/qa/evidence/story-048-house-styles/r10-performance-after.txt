@@ -1,0 +1,30 @@
+# run S0 (after, this tree)
+HOUSE-PERF houses-upper=16 towers=4
+HOUSE-PERF full-rebuild-ms median=76.0687 min=66.5581 max=157.3679 n=10
+HOUSE-PERF one-block-edit-ms median=6.6691 min=6.4493 max=31.2441 view-median=5.7821 n=10
+HOUSE-PERF geometry triangles=24614 draw-calls=269: all-view-meshes 24614t/269d
+HOUSE-PERF stroke100-ms median=40.6135 min=35.0108 max=107.1383 n=25
+# run S1 (after, this tree)
+HOUSE-PERF houses-upper=16 towers=4
+HOUSE-PERF full-rebuild-ms median=68.2715 min=65.3742 max=144.9308 n=10
+HOUSE-PERF one-block-edit-ms median=8.1390 min=6.6857 max=49.9032 view-median=7.2570 n=10
+HOUSE-PERF geometry triangles=24614 draw-calls=269: all-view-meshes 24614t/269d
+HOUSE-PERF stroke100-ms median=36.4549 min=34.8507 max=86.1439 n=25
+# run S2 (after, this tree)
+HOUSE-PERF houses-upper=16 towers=4
+HOUSE-PERF full-rebuild-ms median=67.8712 min=66.2372 max=99.9687 n=10
+HOUSE-PERF one-block-edit-ms median=6.9081 min=6.6480 max=24.2751 view-median=6.0382 n=10
+HOUSE-PERF geometry triangles=24614 draw-calls=269: all-view-meshes 24614t/269d
+HOUSE-PERF stroke100-ms median=36.5861 min=34.7897 max=154.4118 n=25
+# run S3 (after, this tree)
+HOUSE-PERF houses-upper=16 towers=4
+HOUSE-PERF full-rebuild-ms median=72.7658 min=65.2575 max=128.7948 n=10
+HOUSE-PERF one-block-edit-ms median=6.5827 min=6.4548 max=33.3482 view-median=5.7405 n=10
+HOUSE-PERF geometry triangles=24614 draw-calls=269: all-view-meshes 24614t/269d
+HOUSE-PERF stroke100-ms median=38.9880 min=34.7658 max=102.6620 n=25
+# run S4 (after, this tree)
+HOUSE-PERF houses-upper=16 towers=4
+HOUSE-PERF full-rebuild-ms median=76.0888 min=66.8262 max=233.4844 n=10
+HOUSE-PERF one-block-edit-ms median=6.8138 min=6.6628 max=23.5923 view-median=5.9596 n=10
+HOUSE-PERF geometry triangles=24614 draw-calls=269: all-view-meshes 24614t/269d
+HOUSE-PERF stroke100-ms median=37.5955 min=34.9425 max=161.1636 n=25

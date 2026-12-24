@@ -33,6 +33,7 @@ in `WaveData.json` (0.081 gives 0.162 units, 0.45 of a one-block wall of 0.36 un
 | Key | Unit | Meaning |
 |---|---|---|
 | `patch_centre`, `patch_depth`, `patch_width` | cell edge | Placement and size of a Kiln Core patch on a face. |
+| `patch_stand_out` | shortest edge | Story 050: how far the front of a patch stands past the face it marks (range 0.02 to 0.03, clears timber beams that stand out 0.02). Read by the face-fit checks; unused by the placement until story 050 slice 2. |
 | `chip_patch_height`, `chip_patch_lift` | blocks | Chip patch height and centre height. |
 | `crack_patch_height`, `crack_patch_lift` | blocks | Crack patch height and centre height. |
 | `scar_size` | cell edge | Breach scar on the ground. |

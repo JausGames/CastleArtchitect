@@ -1,16 +1,21 @@
 # Game Brief: Castle Architect
 
-**One-sentence pitch:** Paint one kind of building onto the points of an organic, irregular grid and watch it assemble itself into walls, houses, towers and gates from the shape you paint, then press *Test* and see whether it survives the siege.
+**One-sentence pitch:** Paint one kind of building onto the points of an organic, irregular grid and watch it assemble itself into walls, houses, towers and gates from the shape you paint, then defend it in an endless roguelike siege, or test it freely in a sandbox.
 
 ## Core loop
-- **Build:** paint and stack blocks of a single building type (plus the one keep); blocks sit on grid points, and the shape you paint decides what each part of the castle becomes
-- **Test:** a wave spawns at the map edge, paths toward the keep, attacks whatever blocks the way; towers fire automatically
-- **Review:** damaged blocks show where it broke; reshape and run the next wave
+Two modes share one builder (decided 2026-12-23, see "Game modes and siege AI" below).
+
+- **Sandbox:** build without limits → choose the attacking units and their sides → watch one attack → continue from the damaged castle (repair freely) or reset to how it stood before the attack
+- **Siege:** build with credits → watch a wave → repair, clear or rebuild for credits and pick 1 of 3 rewards → the next, harder wave, forever
+
+In both, the shape you paint decides what each part of the castle becomes; blocks sit on grid points; during an attack the player only watches and towers fire automatically.
 
 ## Player goal & fail state — what "working" looks like
-- Goal: the keep survives every wave in the preset (3–5 escalating waves)
-- Fail: the keep's health reaches 0 → lose screen → back to Build with the castle intact
+- **Sandbox:** no goal set by the game. An attack ends when the keep falls, when the player stops it, or when every unit is dead
+- **Siege:** survive as many waves as possible. The run ends when the keep falls; the score is the number of waves survived
 - A session feels complete when a wave breaks through and the player can point to the part of the castle that let it
+
+The original MVP loop (a preset of 3–5 waves, a lost wave returns to Build) is what stories 001–050 built; the two modes replace it.
 
 ## MVP — what must exist to be the game
 1. Deterministic irregular quad grid (hex → triangles → quads → subdivide → relax) with ground mesh
@@ -57,14 +62,38 @@ Stories 014–030 in `production/epics/castle-architect/`. Each one ties the bui
 27. Moat and drawbridge (story 029)
 28. [x] Automatic decor — banners, torches, trees — placed by rule, never by the player (story 030)
 
+## Game modes and siege AI (decided 2026-12-23)
+Stories 070–087 in `production/epics/game-modes/`. Decided by the owner question by question; the decisions log is that epic's `EPIC.md`.
+
+*Modes*
+29. Mode setting, Siege or Sandbox; a random board per run or a typed seed (story 070)
+30. Sandbox attack: pick unit counts per type and the attack sides; one attack; continue or reset (story 078)
+31. Sandbox extras: switch any Siege reward on, save a scenario (castle and attack) (story 079)
+
+*Enemies*
+32. Seven unit types, as data: walker (the default), runner (fast, fragile), brute (slow, armoured), ram (gates and walls only), climber (any height, slower the higher), sapper (blows up one block and dies), archer (shoots any block from range) (stories 071–073)
+33. Organic siege: each unit has a distraction score that grows near buildings and when buildings hit it; past its threshold it turns on the building that tipped it, may pull nearby units along, then returns to its route (story 074)
+34. Wave formations: one big column or several groups at once, never one group after another (story 075)
+35. Models for the new units; houses show flames as their damage look, with no fire mechanic (stories 076, 077)
+
+*Siege (roguelike)*
+36. Credits: a block costs a flat base × a height factor ± its current role, shown live under the cursor; support columns are priced into the block that needs them; stairs and gates are free; a gatehouse is charged when its last piece is placed; moat water costs where enemies can reach it. Full refund until a block has faced a wave, none after (story 080)
+37. A closed wall must have a gate: Test is refused otherwise (story 081)
+38. Between waves: repair damaged blocks for credits, clear rubble, or rebuild at full price; no restore; endless waves; score = waves survived (story 082)
+39. Rewards: pick 1 of 3 after each wave, reroll for credits; most last the run, some a few waves (story 083)
+40. Wave generator: units introduced gradually, a boss every 5 waves, the next wave shown during Build (story 084)
+41. Challenges every 5 waves for bonus credits (story 085)
+42. One autosave per run, written right after each wave ends, so quitting can never replay a bad wave (story 086)
+43. Siege balance pass (story 087)
+
 ## Out of scope — not building this
 - Separate tower, wall or gate block types: the shape is always inferred
 - A roof/walkway toggle
 - Walkable thick ramparts (a wall two points wide becomes a house); furnished interiors
-- Climber and ram enemy types; gates that open for the player
-- Resources, repair costs, economy (building is free in the MVP)
-- Player control during a siege (watch only)
-- More than one map, a campaign
+- Gates that open for the player
+- Player control during an attack (watch only; repairs happen between attacks)
+- Hand-made maps and a campaign (random boards come from the one grid generator)
+- A fire mechanic (flames are only the house damage look); meta progression across runs (noted for a V2)
 - Final audio; player-placed decor (decor is automatic, see item 28); the "sticky" anti-flicker module selection
 - Any decompiled Townscaper code or assets
 

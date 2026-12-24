@@ -1,12 +1,12 @@
 # Story 049: Bevelled keep
 
 > **Epic**: castle-architect
-> **Status**: Ready (start after story 048 is closed)
+> **Status**: Ready (start after story 050 is closed)
 > **Layer**: Presentation
 > **Type**: Visual/Feel
 > **Estimate**: L
 > **Manifest Version**: N/A (minimal — no control manifest)
-> **Last Updated**: 2026-12-17
+> **Last Updated**: 2026-12-23
 
 ## Context
 
@@ -78,7 +78,8 @@ Work to do:
 5. **Blocks on top.** When a block or column stands on the keep, roof and crenels go and the pole moves up, as the cap does today.
 6. **Pole height.** `GetPole` measures towers by their blocks. Count their crowns and cones too, so the keep's flag is always the highest.
    This replaces the exception accepted in story 045.
-7. **Damage.** `HealthDamageView` places keep patches from the cell's size. Move them onto the new faces, so all damage tiers can be seen.
+7. **Damage.** `HealthDamageView` places keep patches from the cell's size. Move them onto the new faces with story 050's face finder, and
+   run story 050's oracle on the keep, so all damage tiers can be seen.
 8. **Colour.** Yellow also marks the keep in the palette button and the hover. Check each use and keep those that serve the interface.
 9. **Switch.** With authored walls off, the keep is drawn as today, in yellow.
 
@@ -132,7 +133,8 @@ Work to do:
 
 ## Dependencies
 
-- Depends on: 048 (must be closed and committed first: baseline of AC-11, same files), 047 to 043, 030, 025 and 023.
+- Depends on: 050 (must be closed and committed first: its face finder places the keep's damage marks, and it changes the same
+  `HealthDamageView.cs`), 048 (baseline of AC-11, same files), 047 to 043, 030, 025 and 023.
 - Unlocks: the materials pass. With this story, every building type has modelled pieces. The drawbridge, decor, damage pieces and
   enemies are still simple shapes.
 

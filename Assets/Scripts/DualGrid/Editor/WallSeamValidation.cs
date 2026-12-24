@@ -217,6 +217,10 @@ namespace CastleArchitect.DualGrid.Editor
                 CheckProceduralReference(set);
                 CheckDetails(set);
                 CheckTowers(set);
+                CheckGrooveFit(set);
+                ValidateHouseStyles(set);
+                CheckHouseFraming(set);
+                CheckHouseDamage(set);
                 MeasureRings(set);
             }
             finally
@@ -243,6 +247,7 @@ namespace CastleArchitect.DualGrid.Editor
         {
             public int Triangles, Degenerate, Open, TJunctions, SameDirection, NonManifold;
             public string FirstOpen = "", FirstSame = "";
+            public readonly List<string> OpenEdges = new List<string>(); // story 048 diagnostic: every open edge, as its end points
             public readonly List<(Vector3 From, Vector3 To)> Doubled = new List<(Vector3, Vector3)>(); // same-direction and non-manifold edges
 
             // The doubled edges that do not lie on a doubled edge of `baseline`. Where two solids touch along a line the procedural faces
@@ -351,6 +356,7 @@ namespace CastleArchitect.DualGrid.Editor
                 {
                     report.Open++;
                     if (report.FirstOpen.Length == 0) report.FirstOpen = positions[chain[0].Item1] + " - " + positions[chain[chain.Count - 1].Item2];
+                    if (report.OpenEdges.Count < 40) report.OpenEdges.Add(positions[chain[0].Item1].ToString("F4") + " - " + positions[chain[chain.Count - 1].Item2].ToString("F4"));
                 }
                 else if (chain.Count > 1) report.TJunctions++;
             }
@@ -475,6 +481,7 @@ namespace CastleArchitect.DualGrid.Editor
             SeamReport authored = SeamsOf(sample, set, out int authoredTriangles);
             // Authored walls add no open edge to those the procedural baseline may have.
             if (procedural.Open > 0) Log.AppendLine($"FINDING {sample.Name}: the procedural baseline has {procedural.Open} open edges, first {procedural.FirstOpen}; authored first {authored.FirstOpen}");
+            if (authored.Open > procedural.Open) foreach (string edge in authored.OpenEdges) Log.AppendLine($"OPEN {sample.Name}: {edge}");
             Check(sample.Name + ": authored walls add no open edge beyond the procedural baseline (baseline " + procedural.Open + ")", true, authored.Open <= procedural.Open);
             List<(Vector3 From, Vector3 To)> doubled = authored.DoubledBeyond(procedural);
             Check($"{sample.Name}: flipped or doubled edges of authored walls that are not doubled in the procedural baseline (of {authored.Doubled.Count}, baseline {procedural.Doubled.Count})", 0, doubled.Count);

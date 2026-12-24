@@ -25,6 +25,7 @@ Mirrored pieces (NEXT only vs PREVIOUS only) are generated here, never flipped a
 """
 import argparse
 import hashlib
+import json
 import math
 import os
 import sys
@@ -36,14 +37,17 @@ CODE_COUNT = 1 << 15
 TRIANGLE_BUDGET = 200  # DualWallModuleSet._triangleBudget
 EPS = 1e-6
 
+with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "groove.json"), encoding="utf-8") as _groove_file:
+    GROOVE = json.load(_groove_file)
+
 
 def parse_args():
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:]
     p = argparse.ArgumentParser()
     p.add_argument("--out", default="Assets/Art/Buildings/Wall")
     p.add_argument("--bevel", type=float, default=0.05, help="bevel radius, world units (art bible 8.4)")
-    p.add_argument("--course-depth", type=float, default=0.012, help="depth of the course-line groove, world units")
-    p.add_argument("--groove-width", type=float, default=0.05, help="total width of the groove, world units")
+    p.add_argument("--course-depth", type=float, default=GROOVE["course_depth"], help="depth of the course-line groove, world units (default: groove.json)")
+    p.add_argument("--groove-width", type=float, default=GROOVE["groove_width"], help="total width of the groove, world units (default: groove.json)")
     p.add_argument("--taper", type=float, default=0.12, help="length over which a bevel tapers to sharp, world units")
     p.add_argument("--groove-taper", type=float, default=0.04, help="length over which the groove ramps in at a tapered end, world units")
     p.add_argument("--corner-taper", type=float, default=0.12, help="height over which a corner bevel tapers to sharp where it does not continue, world units")
@@ -161,7 +165,17 @@ def ear_clip(points):
 
 
 def build_piece(code, top, s):
-    """Return (vertices, triangles) of one half piece in piece space.
+    """Return (vertices, triangles) of one half piece in piece space (see build_piece_tagged)."""
+    verts, tris, _ = build_piece_tagged(code, top, s)
+    return verts, tris
+
+
+def build_piece_tagged(code, top, s):
+    """Return (vertices, triangles, groove) of one half piece in piece space.
+
+    groove[i] = (dx, dz) is the piece-space groove inset of vertex i: where the vertex would stand without any groove, minus where
+    it stands (x and z only). It is (0, 0) on every vertex that no groove moves. The importer's runtime uses it to give the groove one
+    fixed world depth on every cell, whatever the cell's size or warp (story 048 rework 4h).
 
     Every column of a face carries the same rows (the union of the half's feature rows), so pieces that meet on a plane have the
     same vertices there. A feature is a depth added to a row's inset: the course groove (centred on y = 0.5), the roof bevel or
@@ -273,27 +287,35 @@ def build_piece(code, top, s):
             p_col.append((1.0 - dn - e, y, 1.0 - dp))
         return n_col, p_col
 
-    # The path: columns (lists of points by row) with the outward direction of the strip that follows each.
-    path = []   # (column, hint of the strip from the previous column)
-    if join:
-        n_corner, p_corner = corner_columns()
-    if nxt:
-        cols, kind = face_columns("N")
-        for idx, (t, m, e) in enumerate(cols):
-            col = n_corner if (join and idx == len(cols) - 1) else plain("N", t, m, e, kind)
-            if join and col is not n_corner:  # a column the corner bevel has moved past folds onto the corner column
-                col = [(c[0], c[1], min(c[2], n_corner[i][2])) for i, c in enumerate(col)]
-            path.append((col, (1.0, 0.0)))
-    if prv:
-        cols, kind = face_columns("P")
-        for idx, (t, m, e) in enumerate(cols):
-            if join and idx == 0:
-                path.append((p_corner, (math.sqrt(0.5), math.sqrt(0.5))))
-            else:
-                col = plain("P", t, m, e, kind)
-                if join:
-                    col = [(min(c[0], p_corner[i][0]), c[1], c[2]) for i, c in enumerate(col)]
-                path.append((col, (0.0, 1.0)))
+    def make_path():
+        # The path: columns (lists of points by row) with the outward direction of the strip that follows each.
+        path = []   # (column, hint of the strip from the previous column)
+        if join:
+            n_corner, p_corner = corner_columns()
+        if nxt:
+            cols, kind = face_columns("N")
+            for idx, (t, m, e) in enumerate(cols):
+                col = n_corner if (join and idx == len(cols) - 1) else plain("N", t, m, e, kind)
+                if join and col is not n_corner:  # a column the corner bevel has moved past folds onto the corner column
+                    col = [(c[0], c[1], min(c[2], n_corner[i][2])) for i, c in enumerate(col)]
+                path.append((col, (1.0, 0.0)))
+        if prv:
+            cols, kind = face_columns("P")
+            for idx, (t, m, e) in enumerate(cols):
+                if join and idx == 0:
+                    path.append((p_corner, (math.sqrt(0.5), math.sqrt(0.5))))
+                else:
+                    col = plain("P", t, m, e, kind)
+                    if join:
+                        col = [(min(c[0], p_corner[i][0]), c[1], c[2]) for i, c in enumerate(col)]
+                    path.append((col, (0.0, 1.0)))
+        return path
+
+    path = make_path()
+    depth_grooved = depth
+    depth = 0.0   # the same path without any groove: where each vertex would stand
+    path_plain = make_path()
+    depth = depth_grooved
 
     mesh = Mesh()
     for (ca, _), (cb, hint) in zip(path, path[1:]):
@@ -318,7 +340,15 @@ def build_piece(code, top, s):
         hint = (0.0, 1.0 if top else -1.0, 0.0)
         for a, b, c in ear_clip(flat):
             mesh.tri((flat[a][0], y, flat[a][1]), (flat[b][0], y, flat[b][1]), (flat[c][0], y, flat[c][1]), hint)
-    return mesh.verts, mesh.tris
+    # The groove tag of every vertex: ungrooved position minus grooved position, in x and z. Points weld by position as in Mesh.vid.
+    tag_of = {}
+    for (col, _), (col0, _) in zip(path, path_plain):
+        for p, p0 in zip(col, col0):
+            d = (p0[0] - p[0], p0[2] - p[2])
+            if abs(d[0]) > EPS or abs(d[1]) > EPS:
+                tag_of[(round(p[0] / EPS), round(p[1] / EPS), round(p[2] / EPS))] = d
+    groove = [tag_of.get((round(v[0] / EPS), round(v[1] / EPS), round(v[2] / EPS)), (0.0, 0.0)) for v in mesh.verts]
+    return mesh.verts, mesh.tris, groove
 
 
 def check_piece(code, top, verts, tris):
@@ -362,7 +392,7 @@ def main():
         if not is_valid_code(code):
             raise SystemExit("piece list holds an invalid code %04X" % code)
         if True:
-            verts, tris = build_piece(code, top, s)
+            verts, tris, groove = build_piece_tagged(code, top, s)
             most = max(most, len(tris))
             if len(tris) > TRIANGLE_BUDGET:
                 failures += 1
@@ -380,6 +410,9 @@ def main():
             faces = [(t[0], t[2], t[1]) if s.flip_winding else t for t in tris]
             mesh.from_pydata([conv(v) for v in verts], [], faces)
             mesh.update()
+            uv = mesh.uv_layers.new(name="Groove")  # the groove tag: (dx, dz) per vertex, read back by DualCellMeshBuilder
+            for loop in mesh.loops:
+                uv.data[loop.index].uv = groove[loop.vertex_index]
             for poly in mesh.polygons:
                 poly.use_smooth = False
             obj = bpy.data.objects.new(name, mesh)

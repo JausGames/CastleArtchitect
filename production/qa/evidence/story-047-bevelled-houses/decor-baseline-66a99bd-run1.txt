@@ -1,0 +1,6 @@
+Story 022 AC-8, same warped 25x25 grid and 100-point filled stroke, median of 25 runs
+Control: roof planner disabled in the current view (approximates the pre-022 path).
+ApplyEdits: control 22.460 ms, roofs 27.974 ms, change 24.5%
+Redraw: control 15.281 ms, roofs 20.152 ms, change 31.9%
+Roofs alone: 4.213 ms
+Control is an approximation, not a checkout of the pre-022 revision.
