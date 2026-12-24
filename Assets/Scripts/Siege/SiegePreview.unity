@@ -240,6 +240,7 @@ GameObject:
   - component: {fileID: 782290440}
   - component: {fileID: 782290439}
   - component: {fileID: 782290438}
+  - component: {fileID: 782290445}
   m_Layer: 0
   m_Name: Siege
   m_TagString: Untagged
@@ -794,6 +795,19 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &782290445
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 782290437}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2410e391c7f86a7478c91093fd0b91e6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CastleArchitect.UI.FrontEndRoot
+  _director: {fileID: 782290443}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

@@ -1,7 +1,7 @@
 # Story 060: Front-end state, Pause and Quit confirm
 
 > **Epic**: game-modes
-> **Status**: Ready
+> **Status**: In Progress
 > **Layer**: Core
 > **Type**: UI
 > **Estimate**: M
@@ -67,11 +67,17 @@ Settings, Controls and Unit legend screens (062, 063, 066); the autosave (086).
 
 ## Files
 
-- Assets/Scripts/UI/FrontEnd/ (new: `FrontEndController.cs`, `EscOrder.cs`, `PausePanel.cs`, `QuitConfirm.cs`, strings)
-- Assets/Scripts/Building/BlockPlacementController.cs (Esc routed through `EscOrder`; input lock while not Playing)
-- Assets/Scripts/UI/SaveLoadPanel.cs (registers its Esc step)
-- Assets/Scripts/Siege/Editor/SiegePreviewBuild.cs (adds the controller), then rebuild Assets/Scripts/Siege/SiegePreview.unity
-- Assets/Tests/EditMode/UI/Editor/ (Esc order and state tests)
+- Assets/Scripts/UI/FrontEnd/FrontEndController.cs (new: Title / Playing / Paused, FrontEndChanged)
+- Assets/Scripts/UI/FrontEnd/EscOrder.cs (new: the one Esc resolver; tiers Modal, Picker, SaveLoad, BuildTool)
+- Assets/Scripts/UI/FrontEnd/FrontEndRoot.cs (new: owns the above, only Esc reader, input lock, HUD hide, attack freeze, focus loss)
+- Assets/Scripts/UI/FrontEnd/PausePanel.cs, QuitConfirm.cs (new: the two modals)
+- Assets/Scripts/UI/FrontEnd/PauseStrings.cs, QuitConfirmStrings.cs (new: strings per surface)
+- Assets/Scripts/UI/FrontEnd/FrontEndCheckStage.cs (new: --front-end paused|quit, --front-end-check esc|freeze|lock)
+- Assets/Scripts/Building/BlockPlacementController.cs (SetInputLocked/InputLocked, CanBackOut/BackOut, SetEscapeRouted)
+- Assets/Scripts/UI/SaveLoadPanel.cs (registers its Esc step; no opening while locked)
+- Assets/Scripts/Siege/Editor/SiegePreviewBuild.cs (adds FrontEndRoot)
+- Assets/Scripts/Siege/SiegePreview.unity (FrontEndRoot on the Siege object, 14-line hand edit)
+- Assets/Tests/EditMode/UI/Editor/EscOrderTests.cs, FrontEndControllerTests.cs, PauseAndQuitTests.cs
 
 Launch the game and Unity only through `tools/run-hidden.ps1` (`CLAUDE.md`, "Never interrupt the user's screen"). Reach every state with
 launch arguments; never drive the real desktop.
