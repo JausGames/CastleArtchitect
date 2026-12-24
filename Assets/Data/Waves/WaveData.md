@@ -2,10 +2,39 @@
 
 Read at runtime by `CastleArchitect.Siege.WaveSet.Parse` (Story 005, Brief MVP feature 5). Keys are snake_case.
 
+A file is refused, with a message that names the key, when a key below is missing, a wave names a unit type that does not exist, or
+`strikes` holds another value. Exceptions: the `health` block and the single keys after it are read as before, missing as zero. The
+format before story 071 (a `walker` block with the six walker keys, waves of `enemy_count`) still loads, as walkers only, with no
+armour, and logs one line; a file may mix the two wave forms.
+
+**Units (story 071).** `units` holds one entry for each of the seven types: `walker`, `runner`, `brute`, `ram`, `climber`, `sapper`,
+`archer`. Every entry has every key below except the five that name one behaviour, each required on the type that has it. The
+walker's values are the game's from before story 071; the other six are the first guesses from
+`production/qa/balance-2026-12-23.md` §3, to be tuned by stories 072 to 074. The runner and brute behave as walkers with their own
+numbers (the brute's armour does the rest); the ram and sapper have their behaviour from story 072, the climber and archer from story
+073; the distraction keys are stored, not yet used (story 074). The archer's range 1.6 and damage 2 (from 2.0 and 4) are the owner's
+pick of 2026-12-24 for the rule "archers shoot the nearest tower in range": in the model of the balance report, §8, they leave a walled
+castle 14.0 waves and tower spam 6.0. Range is a cliff: above a 1-high tower's 1.5 archers outrange low towers, at 1.5 or below the rule
+changes almost nothing; damage sets how hard the walled castle is.
+
 | Key | Unit | Meaning |
 |---|---|---|
-| `walker.speed` | world units / second | Walking speed of the walker enemy. One grid quad is about 0.5 units across. |
-| `walker.body_scale` | half-height, world units | Half the walker's total height (story 010); 0.09 is 0.5 of a one-block wall (0.36), the top of art bible 3.3 range, for the ~24 px far-camera read. The look is in `SiegeLookData.json`. |
+| `units.<type>.speed` | world units / second | Walking speed. One grid quad is about 0.5 units across. |
+| `units.<type>.body_scale` | half-height, world units | Half the unit's total height (story 010); the walker's 0.09 is 0.5 of a one-block wall (0.36), the top of art bible 3.3 range, for the ~24 px far-camera read. The look is in `SiegeLookData.json`. |
+| `units.<type>.health` | health points | Health of one unit (Story 007). At zero it dies as killed. Compare with `damage` in `TowerData.json`. |
+| `units.<type>.armour` | health points | Taken off every hit the unit receives, never below `armour_min_damage`. 0 is no armour: every hit counts whole. |
+| `units.<type>.damage` | health points | Damage dealt to the attacked block, gate or keep per strike. |
+| `units.<type>.attack_interval` | seconds | Time between strikes; the first strike lands on arrival. |
+| `units.<type>.attack_range` | world units | The unit stops this far from the centre of the block or keep it attacks. |
+| `units.<type>.strikes` | `"any"` or `"gates_walls"` | What the unit may strike. `any`: every block, gate and the keep. `gates_walls` (the ram, story 072): gates, gatehouses, drawbridges, walls and columns only; its route goes round houses and towers while any other route exists, and it never strikes a house, a tower or the keep. |
+| `units.<type>.distraction_threshold` | distraction score | Score past which the unit turns on a building near its route (story 074); with a hit weight of 1, about the hits it takes before it turns. 0 means it never turns aside (the ram). |
+| `units.<type>.distraction_variation` | fraction 0 to 1 | Each unit's threshold varies by up to this fraction of the type's, either way (story 074). |
+| `units.ram.gate_multiplier` | multiple | Story 072: damage of one strike at a gate, gatehouse or drawbridge is `damage` times this (4 x 5 = 20). Optional on the other types (1). |
+| `units.ram.idle_give_up_seconds` | seconds | Story 072: how long the unit may stand in front of something it may not strike (a house, a tower, the keep) before it gives up and leaves the field; not a kill. 0 waits for ever. Required on `ram`, optional on the others (0). |
+| `units.sapper.blast_keep_damage` | health points | Story 072: a unit with this above 0 is a sapper. On reaching the first block on its route it destroys it whatever its health, then is gone (not a kill; the block counts as a breach in the Review report). With no block on its route it hurts the keep by this much. Required on `sapper`, optional on the others (0). |
+| `units.climber.climb_time_per_level` | seconds | Story 073: a unit with this above 0 is a climber. It goes over a wall (every block of the point wall masonry; never a tower, house, gate or the keep) instead of breaking it, taking this long per block level on the way up (1.5: a 1-high wall 1.5 s, a 3-high 4.5 s). The path search prices a level as the ground it would walk in that time (this times `speed`, in average grid edges, at the open cost), and climbs only where that is cheaper than breaking or going round. `SiegeDirector.ClimbLimit` caps the height climbed (no cap by default; story 083's reward lowers it; 0 makes it a walker). Required on `climber`, optional on the others (0). |
+| `units.archer.attack` | `"melee"` or `"ranged"` | Story 073: `ranged` (the archer) stops for the nearest tower within `attack_range` of where it stands, even off its route and over walls, and shoots it until it breaks; with no tower in range it shoots what blocks its route, the keep included, from `attack_range`. Its strikes are shots, the tower shot recoloured (`SiegeLookData.json` `unit_looks` `shot_tint`), that land when they arrive. Required on `archer`, optional on the others (`melee`). |
+| `armour_min_damage` | health points | The least a hit does to an armoured unit: a hit is `max(hit - armour, min(hit, armour_min_damage))`, so armour never makes a hit stronger. |
 | `health.gate` | health points | Full health of a gate (an implied door). Gates are the weak points; keep this lowest. |
 | `health.wall` | health points | Full health of a wall block. |
 | `health.tower` | health points | Full health of a tower block. |
@@ -14,10 +43,6 @@ Read at runtime by `CastleArchitect.Siege.WaveSet.Parse` (Story 005, Brief MVP f
 | `health.column` | health points | Full health of a support column (story 040), struck where it stands on the ground. When it breaks it stays broken for the Test phase and every block that no longer meets the reach rule falls. Between wall and tower. |
 | `health.chip_below_fraction` | fraction 0 to 1 | A block shows chips once its remaining health is below this fraction of full. |
 | `health.crack_below_fraction` | fraction 0 to 1 | A block shows cracks below this fraction. Keep it below the chip fraction. |
-| `walker.health` | health points | Health of one walker (Story 007). At zero it dies as killed. Compare with `damage` in `TowerData.json`. |
-| `walker.damage` | health points | Damage dealt to the attacked block, gate or keep per strike. |
-| `walker.attack_interval` | seconds | Time between strikes; the first strike lands on arrival. |
-| `walker.attack_range` | world units | The walker stops this far from the centre of the block or keep it attacks. |
 | `gatehouse_health` | health points | Full health of a gatehouse (story 017): a gate with a tower at the end of each wall side. Higher than `health.gate`, so building one is a real choice. Values below 1 are raised to 1. |
 | `gatehouse_fire_bonus` | damage multiplier | Multiplier on a shot's damage from either of the two towers flanking a gatehouse, at a walker attacking that gatehouse (story 017). 1.5 is half again as much; 1 is no bonus, below 1 is raised to 1. Stacks with the wall-flanking bonus in `TowerData.json`. |
 | `keep_storey_blocks` | blocks | Blocks in the castle (the keep excluded; every block of a stack counts) that add one storey to the keep (story 023): `storeys = clamp(1 + floor(blocks / keep_storey_blocks), 1, keep_max_storeys)`. Values below 1 are raised to 1. The keep stops one storey lower where a block stands above it on its own point; it never removes a block. |
@@ -29,5 +54,8 @@ Read at runtime by `CastleArchitect.Siege.WaveSet.Parse` (Story 005, Brief MVP f
 | `stair_health` | health points | Full health of a derived wall-walk stair (story 020), struck where it stands on the ground. It blocks the way like a wall (the wall break cost in the path search); when it breaks it stays broken for the Test phase. Between gate and wall. Values below 1 are raised to 1. |
 | `drawbridge_health` | health points | Full health of a derived drawbridge (story 029), struck from the far bank while it is raised. It costs the path search the gate break cost; when it breaks it lies across the water and can be walked over for the rest of the wave. A little over a gate, so a moat roughly doubles the time at the gate. Values below 1 are raised to 1. |
 | `waves[]` | | Waves in play order; list at least one. Later entries should escalate. |
-| `waves[].enemy_count` | enemies | Walkers spawned during the wave. |
-| `waves[].spawn_rate` | enemies / second | Spawn pace; 0 or less spawns the whole wave at once. |
+| `waves[].mix` | | The wave's units (story 071): a list of `{ "type", "count" }`, spawned in list order, every unit of one entry before the next. |
+| `waves[].mix[].type` | unit type | One of the seven `units` names; any other name refuses the file. |
+| `waves[].mix[].count` | units | Units of that type in the wave; 0 or more. |
+| `waves[].enemy_count` | enemies | Old format, read only when `mix` is absent: that many walkers. |
+| `waves[].spawn_rate` | units / second | Spawn pace across the whole mix; 0 or less spawns the whole wave at once. |

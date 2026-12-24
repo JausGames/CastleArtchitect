@@ -38,7 +38,7 @@ namespace CastleArchitect.DualGrid.Editor
                 _tracker = new EnemyPathTracker(sample.Castle, new PathfindingSettings());
                 DamageRig.Set(director, "_tracker", _tracker);
                 DamageRig.Set(director, "_waves", waves);
-                DamageRig.Set(director, "_spawner", new WaveSpawner(waves.Walker, look.Walker, null, _views.transform, sample.Grid, () => _tracker.Current, (point, damage, from) => { }));
+                DamageRig.Set(director, "_spawner", new WaveSpawner(waves.Units, look.Walker, null, _views.transform, sample.Grid, strikes => _tracker.Current, (point, damage, from) => { }));
                 var keep = Rig.Holder.AddComponent<KeepStoreyView>();
                 DamageRig.Set(keep, "_director", director);
                 DamageRig.Set(keep, "_grid", grid);

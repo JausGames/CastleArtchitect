@@ -76,8 +76,56 @@ namespace CastleArchitect.Siege
         private int _bridgesFallen;
         private int _walkersKilled;
         private int _waveIndex;
+        private bool _customWave; // a wave started by StartWaveForDemo: it moves neither the wave number nor the win
         private bool _ready;
         private RunSettings _run;
+        private int _climbLimit = int.MaxValue; // story 073: walls taller than this, in block levels, are not climbed
+        private float _meanEdge;                // story 073: average grid edge length, to price a climb from its time
+        private readonly List<int> _towerPoints = new List<int>(); // story 073: what archers aim at; re-derived after a castle change
+        private bool _towerPointsStale = true;
+        private TowerFireController _fire;      // story 073: flies the archers' shots with the tower shot's look
+        private WaveDefinition _nextWaveForDemo; // story 073: the wave the path preview plans for, in place of the preset's next
+
+        /// <summary>
+        /// Story 073 check and screenshot aid: plan the path preview for <paramref name="wave"/> instead of the preset's next wave (null
+        /// goes back to the preset). Starts nothing.
+        /// </summary>
+        public void ShowNextWaveForDemo(WaveDefinition wave) => _nextWaveForDemo = wave;
+
+        /// <summary>
+        /// Story 073: the tallest wall, in block levels, a climber goes over; a taller one it breaks or goes round, as a walker. No limit
+        /// by default; 0 makes a climber take the walkers' route. Set from outside (story 083's reward); units on the field re-route.
+        /// </summary>
+        public int ClimbLimit
+        {
+            get => _climbLimit;
+            set
+            {
+                int limit = Mathf.Max(0, value);
+                if (limit == _climbLimit) return;
+                _climbLimit = limit;
+                if (_spawner != null) _spawner.Repath(PathFor);
+            }
+        }
+
+        /// <summary>
+        /// Story 073 AC-2: the climbers' route for the path preview, when the next wave has climbers and their route differs from the
+        /// walkers'; null otherwise. The same object until the castle or the climb rule changes.
+        /// </summary>
+        public EnemyPath ClimberRoute
+        {
+            get
+            {
+                WaveDefinition next = _nextWaveForDemo ?? (_ready && _waveIndex < _waves.Waves.Length ? _waves.Waves[_waveIndex] : null);
+                if (!_ready || next == null) return null;
+                UnitStats climber = null;
+                foreach (WaveGroup group in next.Mix)
+                    if (_waves.Units.Has(group.Type) && _waves.Units[group.Type].Climbs) { climber = _waves.Units[group.Type]; break; }
+                if (climber == null) return null;
+                EnemyPath route = PathFor(climber);
+                return SameRoute(route, _tracker.Current) ? null : route;
+            }
+        }
 
         /// <summary>The one phase state machine. Other systems subscribe to <see cref="PhaseMachine.PhaseChanged"/>.</summary>
         public PhaseMachine Phases => _phases ?? (_phases = new PhaseMachine());
@@ -93,6 +141,9 @@ namespace CastleArchitect.Siege
 
         /// <summary>Block and keep health. Null until the castle exists.</summary>
         public HealthModel Health => _health;
+
+        /// <summary>Stats of every enemy type, from the wave data file (story 071). Null until the castle exists.</summary>
+        public UnitRoster Units => _waves?.Units;
 
         /// <summary>The enemy path the next walkers follow.</summary>
         public EnemyPath CurrentPath => _tracker.Current;
@@ -206,9 +257,21 @@ namespace CastleArchitect.Siege
         }
 
         /// <summary>The Test button: start the next wave. Only valid in Build, and refused while <see cref="CutOffByWater"/>.</summary>
-        public bool StartWave()
+        public bool StartWave() => _ready && StartWave(_waves.Waves[_waveIndex], false);
+
+        /// <summary>
+        /// Screenshot and check aid (story 072): start a wave of your own, a mix of the roster's types, instead of the next one of the
+        /// preset. Refused in the same cases as <see cref="StartWave()"/>; it moves neither the preset's wave number nor the win.
+        /// </summary>
+        public bool StartWaveForDemo(WaveDefinition wave) => _ready && StartWave(wave, true);
+
+        /// <summary>The roster of unit types and the preset waves, as read from the wave data. Null until the castle exists.</summary>
+        public WaveSet Waves => _waves;
+
+        private bool StartWave(WaveDefinition wave, bool custom)
         {
-            if (!_ready || CutOffByWater || !Phases.TryTransition(GamePhase.Test)) return false;
+            if (CutOffByWater || !Phases.TryTransition(GamePhase.Test)) return false;
+            _customWave = custom;
             _preWaveSnapshot = _placement.VertexState.Capture();
             _placement.VertexState.BeginSiege(); // story 040: columns freeze for the wave, no new ones, destroyed ones stay broken; the drawbridges go up (story 029)
             _piecesLost = 0;
@@ -216,7 +279,7 @@ namespace CastleArchitect.Siege
             _breachShapes.Clear();
             _bridgesFallen = 0;
             _attackFrom.Clear(); // aprons and damaged faces show where this wave attacked from
-            _spawner.StartWave(_waves.Waves[_waveIndex]);
+            _spawner.StartWave(wave);
             return true;
         }
 
@@ -316,6 +379,7 @@ namespace CastleArchitect.Siege
                 _tracker.PathChanged -= OnPathChanged;
                 _tracker.Dispose();
             }
+            if (_ready && _placement != null && _placement.VertexState != null) _placement.VertexState.StateChanged -= MarkTowerPointsStale;
         }
 
         private void Initialise()
@@ -339,8 +403,10 @@ namespace CastleArchitect.Siege
             _placement.SetHouseLook(_decorGlowMaterial,_look.Decor,()=>Phases.Current==GamePhase.Build?null:DecorView.Decor,Phases.Current==GamePhase.Test);
             gameObject.AddComponent<MoatView>().Begin(this, _grid);
             _placement.SetGateLook(Phases.Current == GamePhase.Build, Phases.Current == GamePhase.Test);
-            _spawner = new WaveSpawner(_waves.Walker, _look.Walker, _walkerMaterial, _grid.transform, _grid.Data,
-                () => _tracker.Current, OnStrike);
+            _meanEdge = MeanEdgeLength(_placement.VertexState.Topology, _grid.Data);
+            _placement.VertexState.StateChanged += MarkTowerPointsStale;
+            _spawner = new WaveSpawner(_waves.Units, _look.Walker, _walkerMaterial, _grid.transform, _grid.Data,
+                PathFor, OnStrike, _look, new UnitSurroundings(_placement.BlockHeight, NearestTower, Shoot));
             _spawner.EnemyRemoved += (walker, reason) => { if (reason == WalkerRemoval.Killed) _walkersKilled++; };
             RefreshEditingLock();
             _ready = true;
@@ -404,6 +470,18 @@ namespace CastleArchitect.Siege
             for (int i = 0; i < args.Length - 1; i++)
                 if (args[i] == HouseRoofCheckArgument && roofCheckOut != null)
                     gameObject.AddComponent<HouseRoofCheckStage>().Begin(this, _grid, args[i + 1], roofCheckOut);
+            // "--unit-demo lineup|lineup-near|mixed|climb-low|climb-tall|archer|preview-climber" and "--unit-check <log path>"
+            // (stories 072, 073): a fixed castle with the new unit types.
+            string unitDemo = null, unitCheck = null;
+            for (int i = 0; i < args.Length - 1; i++)
+            {
+                if (args[i] == UnitDemoStage.DemoArgument) unitDemo = args[i + 1];
+                if (args[i] == UnitDemoStage.CheckArgument) unitCheck = args[i + 1];
+            }
+            if (unitDemo != null || unitCheck != null) gameObject.AddComponent<UnitDemoStage>().Begin(this, unitDemo, unitCheck);
+            // "--wave-replay <log path>" (story 071 AC-1): a fixed castle plays the preset waves at a fixed frame time.
+            for (int i = 0; i < args.Length - 1; i++)
+                if (args[i] == WaveReplayStage.Argument) gameObject.AddComponent<WaveReplayStage>().Begin(this, args[i + 1]);
             // "--cutaway <level>" (story 025): start with the view cut at that level, counted from 1 like the HUD.
             for (int i = 0; i < args.Length - 1; i++)
             {
@@ -694,25 +772,115 @@ namespace CastleArchitect.Siege
         private void EndWave(WaveOutcome outcome)
         {
             _spawner.Abort();
-            bool lastWaveCleared = outcome == WaveOutcome.Cleared && _waveIndex == WaveCount - 1;
+            bool lastWaveCleared = !_customWave && outcome == WaveOutcome.Cleared && _waveIndex == WaveCount - 1;
             if (outcome == WaveOutcome.KeepDestroyed)
             {
                 _health.RestoreKeep(); // the castle stays as the wave left it; only the keep heals
                 EndState = SiegeEndState.WaveLost;
             }
             else if (lastWaveCleared) EndState = SiegeEndState.RunWon;
-            if (outcome == WaveOutcome.Cleared && _waveIndex < WaveCount - 1) _waveIndex++;
+            if (!_customWave && outcome == WaveOutcome.Cleared && _waveIndex < WaveCount - 1) _waveIndex++;
             WaveEnded?.Invoke(outcome);
             if (lastWaveCleared) AllWavesCleared?.Invoke();
             Phases.TryTransition(GamePhase.Review);
         }
 
+        /// <summary>
+        /// The route a unit of type <paramref name="stats"/> takes: the walkers' own; the ram's round houses and towers (story 072); or a
+        /// climber's over walls where climbing is cheaper (story 073, <see cref="ClimbRuleOf"/>).
+        /// </summary>
+        public EnemyPath PathFor(UnitStats stats) =>
+            stats.Climbs ? _tracker.Climbing(ClimbRuleOf(stats))
+            : stats.Strikes == UnitStrikes.GatesWalls ? _tracker.GatesAndWalls : _tracker.Current;
+
+        /// <summary>
+        /// How a climber of type <paramref name="stats"/> prices a wall (story 073): up to <see cref="ClimbLimit"/> levels, each level at
+        /// the path cost of the ground it would walk in the same time (<see cref="UnitStats.ClimbTimePerLevel"/> times its speed, in
+        /// average grid edges, at the open-ground cost), so the route weighs a climb against walking round by time.
+        /// </summary>
+        public ClimbRule ClimbRuleOf(UnitStats stats) =>
+            new ClimbRule(stats.Climbs ? _climbLimit : 0,
+                _meanEdge > 0f ? stats.ClimbTimePerLevel * stats.Speed / _meanEdge * _pathSettings.OpenCost : 0f);
+
+        private static Predicate<PathCellKind> BreakRuleOf(UnitStrikes strikes) => strikes == UnitStrikes.GatesWalls ? EnemyPathfinder.IsGateOrWall : (Predicate<PathCellKind>)null;
+
         private void OnPathChanged(EnemyPath path)
         {
             VertexCastleState castle = _placement.VertexState;
-            if (castle.Water.Count == 0) _spawner.Repath(path);
+            if (castle.Water.Count == 0) _spawner.Repath(PathFor);
             // Story 029: heading straight for the nearest point of the new route could cut across water.
-            else if (Phases.Current == GamePhase.Test) _spawner.RepathFrom(point => EnemyPathfinder.FindPath(castle, _pathSettings, point));
+            else if (Phases.Current == GamePhase.Test)
+                _spawner.RepathFrom((stats, point) => EnemyPathfinder.FindPath(castle, _pathSettings, point, BreakRuleOf(stats.Strikes),
+                    stats.Climbs ? ClimbRuleOf(stats) : (ClimbRule?)null));
+        }
+
+        /// <summary>
+        /// Whether two routes are one: the same points, each climbed over or not alike (story 073: a climber that crosses a wall where the
+        /// walkers break it takes another route through the same points).
+        /// </summary>
+        public static bool SameRoute(EnemyPath a, EnemyPath b)
+        {
+            if (a.Steps.Count != b.Steps.Count) return false;
+            for (int i = 0; i < a.Steps.Count; i++)
+                if (a.Steps[i].VertexIndex != b.Steps[i].VertexIndex || a.Steps[i].ClimbLevels != b.Steps[i].ClimbLevels) return false;
+            return true;
+        }
+
+        private static float MeanEdgeLength(QuadTopology topology, GridData grid)
+        {
+            float sum = 0f;
+            int count = 0;
+            for (int v = 0; v < topology.VertexCount; v++)
+                foreach (int next in topology.GetVertexNeighbors(v))
+                {
+                    sum += Vector2.Distance(grid.Vertices[v], grid.Vertices[next]);
+                    count++;
+                }
+            return count > 0 ? sum / count : 0f;
+        }
+
+        private void MarkTowerPointsStale() => _towerPointsStale = true;
+
+        // Story 073: the nearest grid point within `range` (on the ground) of `point` whose ground block is a tower, or -1. A tower standing
+        // on a wall is not one: the archer would only hit the wall under it.
+        private int NearestTower(Vector2 point, float range)
+        {
+            VertexCastleState castle = _placement.VertexState;
+            if (_towerPointsStale)
+            {
+                _towerPointsStale = false;
+                _towerPoints.Clear();
+                foreach (KeyValuePair<VertexAddress, BlockRecord> block in castle.Blocks)
+                    if (block.Key.Level == 0 && castle.Classify(block.Key) == CellShape.Tower) _towerPoints.Add(block.Key.VertexIndex);
+                _towerPoints.Sort(); // the same castle always gives the same order, so ties resolve the same way
+            }
+            int nearest = -1;
+            float best = range * range;
+            foreach (int tower in _towerPoints)
+            {
+                float distance = (_grid.Data.Vertices[tower] - point).sqrMagnitude;
+                if (distance > best) continue;
+                best = distance;
+                nearest = tower;
+            }
+            return nearest;
+        }
+
+        // Story 073: an archer's shot, flown by the tower fire with the tower shot's look in the type's shot tint, at the foot of the target.
+        // It strikes when it arrives. Without the tower fire (an editor check) it strikes at once.
+        private void Shoot(Walker archer, int vertex, float damage, Vector2 fromDirection)
+        {
+            if (_fire == null) _fire = FindFirstObjectByType<TowerFireController>();
+            if (_fire == null)
+            {
+                OnStrike(vertex, damage, fromDirection);
+                return;
+            }
+            Vector2 point = _grid.Data.Vertices[vertex];
+            float foot = _placement.VertexState.GroundLevel(vertex) * _grid.Data.TerrainLevelHeight + _placement.BlockHeight * 0.5f;
+            Vector3 target = _grid.transform.TransformPoint(new Vector3(point.x, foot, point.y));
+            Color tint = _look.TryGetShotTint(archer.Stats.Type, out Color shot) ? shot : Color.white;
+            _fire.FireUnitShot(archer.transform.position, target, tint, () => OnStrike(vertex, damage, fromDirection));
         }
 
         // Registered after DecorView, so its Build recomputation has completed before Test freezes opening reservations.

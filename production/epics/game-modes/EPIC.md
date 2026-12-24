@@ -23,8 +23,8 @@ and an endless roguelike **Siege** with credits, repairs, rewards and seven enem
 | 065 | HUD frame per mode | UI | Ready | 058, 070 |
 | 066 | Unit legend | UI | Ready | 058, 060, 071 |
 | 070 | Mode setting and run seed | Logic | Complete | — |
-| 071 | Unit roster as data | Logic | Ready | — |
-| 072 | Units I: runner, brute, ram, sapper | Integration | Ready | 071 |
+| 071 | Unit roster as data | Logic | Complete | — |
+| 072 | Units I: runner, brute, ram, sapper | Integration | Complete | 071 |
 | 073 | Units II: climber and archer | Integration | Ready | 072 |
 | 074 | Distraction score: an organic siege | Integration | Ready | 072 |
 | 075 | Wave formations and attack sides | Integration | Ready | 071 |
@@ -75,7 +75,8 @@ Asked one question at a time. Where the owner did not answer, the default used i
 
 **Units** (all seven in the first version)
 - Walker (the default), runner (fast, fragile), brute (slow, armoured, many hit points), ram (strikes gates and walls only),
-  climber (climbs walls of any height, slower the higher), sapper (blows up one block and dies), archer (shoots any block from range).
+  climber (climbs walls of any height, slower the higher), sapper (blows up one block and dies), archer (shoots the nearest tower in range, else what blocks its route, from range;
+  owner decision, balance Q&A 2026-12-24).
 - Organic siege: units do not march straight to the keep. Each has a distraction score; passing near a building raises it, and every hit
   a building lands on it raises it more. Thresholds differ by type, with a small variation per unit. Past the threshold the unit turns on
   the building that tipped it, can pull nearby units along (small groups, by type), and returns to its route afterwards.

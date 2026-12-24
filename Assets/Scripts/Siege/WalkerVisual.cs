@@ -48,16 +48,19 @@ namespace CastleArchitect.Siege
             Destroy(body.GetComponent<Collider>());
             body.transform.SetParent(root.transform, false);
             body.transform.localPosition = new Vector3(0f, bodyHeight * 0.5f, 0f);
-            body.transform.localScale = new Vector3(width, bodyHeight, width);
+            body.transform.localScale = new Vector3(width, bodyHeight, width * look.body_length_ratio); // z is the way it faces (story 072: a ram is long)
             body.GetComponent<MeshRenderer>().sharedMaterial = material;
 
-            var helmet = new GameObject("Spike Helmet");
-            helmet.transform.SetParent(root.transform, false);
-            helmet.transform.localPosition = new Vector3(0f, bodyHeight * HelmetSeat, 0f);
-            float baseDiameter = width * look.spike_base_ratio;
-            helmet.transform.localScale = new Vector3(baseDiameter, spikeHeight, baseDiameter);
-            helmet.AddComponent<MeshFilter>().sharedMesh = HelmetMesh;
-            helmet.AddComponent<MeshRenderer>().sharedMaterial = material;
+            if (spikeHeight > 0f) // story 072: a sapper has none
+            {
+                var helmet = new GameObject("Spike Helmet");
+                helmet.transform.SetParent(root.transform, false);
+                helmet.transform.localPosition = new Vector3(0f, bodyHeight * HelmetSeat, 0f);
+                float baseDiameter = width * look.spike_base_ratio;
+                helmet.transform.localScale = new Vector3(baseDiameter, spikeHeight, baseDiameter);
+                helmet.AddComponent<MeshFilter>().sharedMesh = HelmetMesh;
+                helmet.AddComponent<MeshRenderer>().sharedMaterial = material;
+            }
 
             var visual = root.AddComponent<WalkerVisual>();
             visual._look = look;

@@ -71,7 +71,7 @@ Stories 070–087 in `production/epics/game-modes/`. Decided by the owner questi
 31. Sandbox extras: switch any Siege reward on, save a scenario (castle and attack) (story 079)
 
 *Enemies*
-32. Seven unit types, as data: walker (the default), runner (fast, fragile), brute (slow, armoured), ram (gates and walls only), climber (any height, slower the higher), sapper (blows up one block and dies), archer (shoots any block from range) (stories 071–073)
+32. Seven unit types, as data: walker (the default), runner (fast, fragile), brute (slow, armoured), ram (gates and walls only), climber (any height, slower the higher), sapper (blows up one block and dies), archer (shoots the nearest tower in range, else what blocks its route, from range; owner decision 2026-12-24) (stories 071–073)
 33. Organic siege: each unit has a distraction score that grows near buildings and when buildings hit it; past its threshold it turns on the building that tipped it, may pull nearby units along, then returns to its route (story 074)
 34. Wave formations: one big column or several groups at once, never one group after another (story 075)
 35. Models for the new units; houses show flames as their damage look, with no fire mechanic (stories 076, 077)

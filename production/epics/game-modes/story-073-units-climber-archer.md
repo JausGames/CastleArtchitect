@@ -1,12 +1,12 @@
 # Story 073: Units II: climber and archer
 
 > **Epic**: game-modes
-> **Status**: Ready
+> **Status**: In Progress
 > **Layer**: Core
 > **Type**: Integration
 > **Estimate**: M
 > **Manifest Version**: N/A (minimal — no control manifest)
-> **Last Updated**: 2026-12-23
+> **Last Updated**: 2026-12-24
 
 ## Context
 
@@ -16,10 +16,13 @@
 
 **Goal:** two enemies that do not have to break their way in.
 
+**Owner decision (balance Q&A, 2026-12-24):** archers shoot the nearest tower in range, not any block. Range 1.6 and damage 2
+retune them against `production/qa/balance-2026-12-23.md` §8 (model: walled castle 14.0 waves, tower spam 6.0).
+
 | Type | Behaviour |
 |---|---|
 | Climber | Goes over a wall of any height instead of breaking it; each level takes extra time. The path search prices a climb by the wall's height |
-| Archer | Stops at its range and shoots any block, the keep included, instead of walking up to it |
+| Archer | Stops at its range and shoots the nearest tower in range, even off its route and over walls. With no tower in range it shoots what blocks its route, the keep included, from range, instead of walking up to it |
 
 ## Scope
 
@@ -32,6 +35,7 @@
 - [ ] AC-1 A climber facing a closed wall climbs it; a taller wall takes visibly longer; it never climbs a tower or the keep.
 - [ ] AC-2 The path preview (story 014) shows a climber's route over a wall when climbing is cheaper than going round or breaking through.
 - [ ] AC-3 An archer stops at its range and shoots its target until it breaks, then moves on; it damages the keep from range.
+  A tower in range is shot even off its route, over walls (owner decision, balance Q&A 2026-12-24).
 - [ ] AC-4 With the climb height limit at 0 the climber behaves as a walker.
 - [ ] AC-5 Walkers and the four types of 072 behave as before (regression replay).
 
@@ -41,9 +45,22 @@
 
 ## Files
 
-- Assets/Scripts/Siege/Walker.cs, TowerFireController.cs (shot look reuse)
-- Assets/Scripts/Pathfinding/EnemyPathfinder.cs, PathPreviewView.cs
-- Assets/Data/Waves/WaveData.json, WaveData.md
+- `Assets/Scripts/Pathfinding/EnemyPath.cs` — modified (`PathStep.ClimbLevels`, `IsClimb`; a climb step is not a break; `ClimbRule`)
+- `Assets/Scripts/Pathfinding/EnemyPathfinder.cs` — modified (route with a climb rule; `ClimbHeight`, walls and stairs only)
+- `Assets/Scripts/Pathfinding/EnemyPathTracker.cs` — modified (`Climbing(ClimbRule)`, the climber's route, cached)
+- `Assets/Scripts/Pathfinding/PathPreviewView.cs` — modified (the climbers' line, when the next wave has climbers and their route differs)
+- `Assets/Scripts/Siege/WaveSet.cs` — modified (`climb_time_per_level`, `attack`; `Climbs`, `Ranged`)
+- `Assets/Scripts/Siege/UnitSurroundings.cs` — created (what a unit may ask of the board: nearest tower in range, ranged shot)
+- `Assets/Scripts/Siege/Walker.cs` — modified (climb legs up and down the wall face; ranged look-ahead, nearest tower in range, ranged strike)
+- `Assets/Scripts/Siege/WaveSpawner.cs` — modified (route per unit type, surroundings handed to each unit)
+- `Assets/Scripts/Siege/SiegeDirector.cs` — modified (`ClimbLimit`, `ClimberRoute`, `PathFor(UnitStats)`, `NearestTower`, archer shots, `ShowNextWaveForDemo`)
+- `Assets/Scripts/Siege/TowerFireController.cs` — modified (`FireUnitShot`: the tower shot recoloured, for archers)
+- `Assets/Scripts/Siege/SiegeLookSettings.cs` — modified (`climber_line_colour`, `shot_tint`, `TryGetShotTint`)
+- `Assets/Scripts/Siege/UnitDemoStage.cs` — modified (seven-type line-up; `--unit-demo climb-low|climb-tall|archer|preview-climber`; 073 scenarios in `--unit-check`)
+- `Assets/Data/Waves/WaveData.json`, `Assets/Data/Waves/WaveData.md` — modified (climber `climb_time_per_level` 1.5; archer `attack: ranged`, range 1.6, damage 2)
+- `Assets/Data/Siege/SiegeLookData.json`, `Assets/Data/Siege/SiegeLookData.md` — modified (climber and archer looks, archer shot tint, climbers' line colour)
+- `Assets/Tests/EditMode/Siege/Editor/UnitBehaviourTests.cs` — modified (14 tests for 073)
+- `Assets/Tests/EditMode/Siege/Editor/UnitRosterTests.cs` — modified (fixtures carry the new keys)
 
 Launch the game and Unity only through `tools/run-hidden.ps1` (`CLAUDE.md`, "Never interrupt the user's screen").
 
@@ -53,4 +70,6 @@ Launch the game and Unity only through `tools/run-hidden.ps1` (`CLAUDE.md`, "Nev
 **Required evidence**: screenshots of a climb over a low and a tall wall and of an archer at range, in
 `production/qa/evidence/story-073-units-climber-archer/`; regression replay log
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created: `01-climb-low.png`, `02-climb-tall.png`, `03-archer-at-range.png`, `04-preview-climber-route.png`,
+`05-lineup-seven.png` (+ `-near`, `-grey`), `unit-check.log` (climb 1 level 1.50 s, 3 levels 4.50 s; limit 0; archers from 1.59–1.60),
+`replay-after-073.log` (identical to story 071's), `editmode.xml` 169/169, `stamp.txt`
