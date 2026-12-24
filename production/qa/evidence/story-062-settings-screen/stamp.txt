@@ -1,0 +1,7 @@
+Reviewed-Content-Hash: Assets/Scripts/UI/FrontEnd/SettingsScreen.cs 145fff796df311268da5e2b0ae11465b7c6f210d
+Reviewed-Content-Hash: Assets/Scripts/UI/FrontEnd/SettingsRows.cs f839459b6887408dc01075693466ecd65fb978d7
+Reviewed-Content-Hash: Assets/Scripts/UI/FrontEnd/SettingsLayout.cs 7d506cb6f7c9546596854dcf206caedf550290cb
+Reviewed-Content-Hash: Assets/Scripts/UI/FrontEnd/SettingsStrings.cs 552e1d320c0215a63ee73bba056125ec94c3afa4
+Reviewed-Content-Hash: Assets/Scripts/UI/FrontEnd/SettingsCheckStage.cs d57663e942e2b093c395253f144c64de7628c8b8
+Reviewed-Content-Hash: Assets/Scripts/UI/Settings/SettingsBoot.cs 40095e69359676517b157eeb2bf22a78618cc5c0
+Reviewed-Content-Hash: Assets/Tests/EditMode/UI/Editor/SettingsScreenTests.cs b2c6c0277edb557bcaba168befe93bf5674a9928
