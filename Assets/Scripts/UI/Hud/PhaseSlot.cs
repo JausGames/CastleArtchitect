@@ -150,7 +150,12 @@ namespace CastleArchitect.UI
         {
             if (Director.EndState != SiegeEndState.None) return;
             if (Director.Phases.Current == GamePhase.Build) Director.StartWave();
-            else if (Director.Phases.Current == GamePhase.Review) Director.Continue();
+            else if (Director.Phases.Current == GamePhase.Review)
+            {
+                // Story 083: a reward must be picked before Continue; while the picker is hidden the button brings it back.
+                if (Director.RewardPending) Director.PickerHidden = false;
+                else Director.Continue();
+            }
         }
 
         /// <inheritdoc/>
@@ -206,7 +211,10 @@ namespace CastleArchitect.UI
 
             var button = new Rect(x, y, width, ClayUi.S(ClayUi.Tuning.ButtonHeight));
             bool review = phase == GamePhase.Review;
-            if (ui.Button(button, review ? "continue" : "test", review ? "Continue" : "Test", "Enter", !cutOff))
+            bool pick = review && Director.RewardPending; // story 083: Continue stays locked until a reward is picked
+            if (pick && !Director.PickerHidden)
+                ui.Button(button, "continue", "Pick a reward first", "Enter", false, false);
+            else if (ui.Button(button, review ? "continue" : "test", pick ? "Choose reward" : review ? "Continue" : "Test", "Enter", !cutOff))
                 PressPrimary();
             if (phase == GamePhase.Build && Director.PathPreview != null)
             {

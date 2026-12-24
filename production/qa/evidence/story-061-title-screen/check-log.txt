@@ -109,3 +109,357 @@ confirm-castle-unsaved-150: EVIDENCE title build: 4 blocks placed while playing
 confirm-castle-unsaved-150: EVIDENCE title title-from-play: Title (from play), phase Build, mode Sandbox, seed 173, buttons Resume, NewSiege, Sandbox, LoadCastle, Quit, primary Resume, no autosave, castle unsaved True, seed field "", column Idle, confirm "Start an empty board? This castle is not saved. Ctrl+S saves it first.", castle list False, lighting menu (held menu), turntable True, camera input locked True, HUD hidden, board build 1.38 s, scale 1.5, reduce motion False
 confirm-run-lost-100: EVIDENCE title title: Title, phase Build, mode Siege, seed 173, buttons Continue, NewSiege, Sandbox, LoadCastle, Quit, primary Continue, autosave at wave 7, castle unsaved False, seed field "", column Idle, confirm "Start a new run? Your run at wave 7 will be lost.", castle list False, lighting menu (held menu), turntable True, camera input locked True, HUD hidden, board build 1.36 s, scale 1, reduce motion False
 confirm-run-lost-150: EVIDENCE title title: Title, phase Build, mode Siege, seed 173, buttons Continue, NewSiege, Sandbox, LoadCastle, Quit, primary Continue, autosave at wave 7, castle unsaved False, seed field "", column Idle, confirm "Start a new run? Your run at wave 7 will be lost.", castle list False, lighting menu (held menu), turntable True, camera input locked True, HUD hidden, board build 1.34 s, scale 1.5, reduce motion False
+
+# after merging main (062 settings, 063 controls, 066 unit legend) into 061
+check-controls-test: EVIDENCE front-end-check timing Controls opens on H during an attack: key pressed in frame 116, drawn in frame 116, longest frame 20.8 ms (frame 119) of 11 from the key; baseline 30 frames before the key: median 6.9 ms, longest 13.9 ms; front end's own CPU: transition 2.89 ms, first draw 0.00 ms
+check-controls-test: EVIDENCE front-end-check controls: overlay's own CPU: open 7.58 ms (pause underneath included), first draw 2.27 ms
+check-controls-test: EVIDENCE front-end-check controls H during an attack: expected open from Play, Paused, time scale 0, got Play, Paused, time scale 0: PASS
+check-controls-test: EVIDENCE front-end-check controls Pause not drawn under Controls: expected no Pause frame, got Pause drawn frame -1: PASS
+check-controls-test: EVIDENCE front-end-check controls: open    units 2, unspawned 2, unit health total 60.0, keep 150.0
+check-controls-test: EVIDENCE front-end-check controls: +120 frames units 2, unspawned 2, unit health total 60.0, keep 150.0
+check-controls-test: EVIDENCE front-end-check controls frozen 120 frames: expected no unit moved, nothing changed, got none: PASS
+check-controls-test: EVIDENCE front-end-check controls H closes: expected closed, Playing, time scale > 0, got closed, Playing, time scale 1: PASS
+check-controls-test: EVIDENCE front-end-check timing Controls closes on H during an attack: key pressed in frame 249, drawn in frame 249, longest frame 13.9 ms (frame 249) of 11 from the key; baseline 30 frames before the key: median 7.0 ms, longest 13.9 ms; front end's own CPU: transition 1.45 ms, first draw 0.00 ms
+check-controls-test: EVIDENCE front-end-check controls the attack goes on: expected units moved, got 2 moved: PASS
+check-controls-test: EVIDENCE front-end-check timing Controls opens on F1: key pressed in frame 322, drawn in frame 322, longest frame 13.9 ms (frame 325) of 11 from the key; baseline 30 frames before the key: median 6.9 ms, longest 7.0 ms; front end's own CPU: transition 0.15 ms, first draw 0.00 ms
+check-controls-test: EVIDENCE front-end-check controls: overlay's own CPU: open 0.27 ms (pause underneath included), first draw 2.37 ms
+check-controls-test: EVIDENCE front-end-check controls F1: expected open from Play, got Play: PASS
+check-controls-test: EVIDENCE front-end-check controls Esc closes: expected closed, Playing, got closed, Playing: PASS
+check-controls-test: EVIDENCE front-end-check controls H on Pause: expected open from Pause, got Pause, Paused: PASS
+check-controls-test: EVIDENCE front-end-check controls H closes to Pause: expected closed, Paused, got closed, Paused: PASS
+check-controls-test: EVIDENCE front-end-check controls Esc resumes: expected Playing, got Playing: PASS
+check-controls-test: EVIDENCE front-end-check controls: result PASS
+check-controls: EVIDENCE front-end-check controls: FAIL no attack with units (phase Build)
+check-controls: EVIDENCE front-end-check controls: result 1 FAIL
+check-esc: EVIDENCE front-end-check esc 1 modal: expected Step Quit confirm (Modal), got Step Quit confirm (Modal): PASS
+check-esc: EVIDENCE front-end-check esc Paused -> Resume: expected Resume, got Resume: PASS
+check-esc: EVIDENCE front-end-check esc 2 picker: expected Step Reward picker (stub for 083) (Picker), got Step Reward picker (stub for 083) (Picker): PASS
+check-esc: EVIDENCE front-end-check esc 3 save/load: expected Step Save/Load (SaveLoad), got Step Save/Load (SaveLoad): PASS
+check-esc: EVIDENCE front-end-check esc 4 build tool: expected Step Build tool (BuildTool), got Step Build tool (BuildTool), tool Line -> Brush: PASS
+check-esc: EVIDENCE front-end-check esc 5 pause: expected Pause, got Pause: PASS
+check-esc: EVIDENCE front-end-check timing Pause opens: key pressed in frame 87, drawn in frame 87, longest frame 13.9 ms (frame 90) of 11 from the key; baseline 30 frames before the key: median 6.9 ms, longest 69.5 ms; front end's own CPU: transition 0.15 ms, first draw 0.86 ms
+check-esc: EVIDENCE front-end-check esc T on Pause: expected Title (from play), got Title (from play): PASS
+check-esc: EVIDENCE front-end-check esc Title from play: expected Resume, got Resume: PASS
+check-esc: EVIDENCE front-end-check esc Q while playing: expected no Quit confirm, got no Quit confirm: PASS
+check-esc: EVIDENCE front-end-check esc Q on Pause: expected Quit confirm, got Quit confirm: PASS
+check-esc: EVIDENCE front-end-check timing Quit confirm opens: key pressed in frame 112, drawn in frame 112, longest frame 7.0 ms (frame 114) of 11 from the key; baseline 30 frames before the key: median 6.9 ms, longest 13.9 ms; front end's own CPU: transition 0.07 ms, first draw 0.44 ms
+check-esc: EVIDENCE front-end-check esc close and resume: expected Playing, got Playing: PASS
+check-esc: EVIDENCE front-end-check timing Pause and Quit close: key pressed in frame 125, drawn in frame 125, longest frame 7.0 ms (frame 128) of 11 from the key; baseline 30 frames before the key: median 6.9 ms, longest 13.9 ms; front end's own CPU: transition 0.07 ms, first draw 0.44 ms
+check-esc: EVIDENCE front-end-check esc: result PASS
+check-lock: EVIDENCE front-end-check lock control click while playing: expected placed blocks, got 2 placed at (480.00, 405.00) (one stroke, one undo step): PASS
+check-lock: EVIDENCE front-end-check lock pause in Build: expected Paused, input locked, got Paused, input locked: PASS
+check-lock: EVIDENCE front-end-check lock clicks, drag, tool keys, undo while paused: expected castle and tool unchanged, got 0 blocks changed, tool Brush -> Brush, moat False, 68 clicks + drag: PASS
+check-lock: EVIDENCE front-end-check lock undo after resume: expected back to 2 blocks (the control stroke undone), got 4 -> 2 blocks: PASS
+check-lock: EVIDENCE front-end-check lock: result PASS
+check-title-1: EVIDENCE front-end-check title staged launch: expected Playing (a check skips Title), got Playing: PASS
+check-title-1: EVIDENCE front-end-check title T on Pause: expected Title (from play), got Title (from play): PASS
+check-title-1: EVIDENCE front-end-check timing Title opens: key pressed in frame 65, drawn in frame 65, longest frame 13.9 ms (frame 66) of 11 from the key; baseline 30 frames before the key: median 7.0 ms, longest 13.9 ms; front end's own CPU: transition 0.81 ms, first draw 5.41 ms
+check-title-1: EVIDENCE front-end-check title Title over the run: expected menu held, turntable, camera locked, HUD hidden, got Title (from play), phase Build, mode Siege, seed 173, buttons Resume, NewSiege, Sandbox, LoadCastle, Settings, Controls, Units, Quit, primary Resume, no autosave, castle unsaved False, seed field "", column Idle, confirm closed, castle list False, lighting menu (held menu), turntable True, camera input locked True, HUD hidden, board build 1.52 s, scale 1, reduce motion False: PASS
+check-title-1: EVIDENCE front-end-check title buttons from play: expected Resume first, New Siege run, Sandbox, Load castle, Quit last, got Resume, NewSiege, Sandbox, LoadCastle, Settings, Controls, Units, Quit: PASS
+check-title-1: [title] Quit
+check-title-1: EVIDENCE front-end-check title Q on Title: expected Quit confirm, got Quit confirm: PASS
+check-title-1: EVIDENCE front-end-check title Esc on the Quit confirm: expected closed, Title, got closed, Title: PASS
+check-title-1: [title] NewSiege
+check-title-1: [title] NewSiege asks: RunLost (wave 1)
+check-title-1: EVIDENCE front-end-check title N from a Siege run with no autosave: expected confirm "Start a new run? Your run at wave 1 will be lost.", got "Start a new run? Your run at wave 1 will be lost.": PASS
+check-title-1: EVIDENCE front-end-check title Esc on the confirm (Cancel): expected closed, Title, nothing started, got closed, Title, column Idle: PASS
+check-title-1: [title] Resume
+check-title-1: EVIDENCE front-end-check title Enter on Title from play: expected Resume (the primary), got Playing: PASS
+check-title-1: EVIDENCE front-end-check timing Title closes: key pressed in frame 90, drawn in frame 90, longest frame 13.9 ms (frame 93) of 11 from the key; baseline 30 frames before the key: median 7.0 ms, longest 27.8 ms; front end's own CPU: transition 1.26 ms, first draw 5.57 ms
+check-title-1: EVIDENCE front-end-check title Resume loses nothing: expected same blocks, phase and camera; menu released; input back, got blocks 2 -> 2, phase Build -> Build, camera yaw off by 0.00, held none, camera locked False: PASS
+check-title-1: [title] NewSiege
+check-title-1: [title] NewSiege asks: RunLost (wave 1)
+check-title-1: [title] RunRequested(Siege, seed 780346154 Random, continue False)
+check-title-1: [title] Board ready to build after 0.01 s (loading line shown)
+check-title-1: [title] Arrived: NewSiege started Siege
+check-title-1: EVIDENCE front-end-check title Start on the confirm: expected the column locks, got column Loading: PASS
+check-title-1: EVIDENCE front-end-check title the new scene: expected Title leaving, menu released, camera easing, got Title, phase Build, mode Siege, seed 780346154, buttons NewSiege, Sandbox, LoadCastle, Settings, Controls, Quit, primary NewSiege, no autosave, castle unsaved False, seed field "", column Leaving, confirm closed, castle list False, lighting build (held none), turntable False, camera input locked True, HUD hidden, board build 0.21 s, scale 1, reduce motion False: PASS
+check-title-1: EVIDENCE front-end-check title after the transition: expected Playing a Siege run on a new random seed, got Playing, Run: Siege, seed 780346154 (random) (old seed 173): PASS
+check-title-1: EVIDENCE front-end-check title: result PASS
+check-title-2: EVIDENCE front-end-check title staged launch: expected Playing (a check skips Title), got Playing: PASS
+check-title-2: EVIDENCE front-end-check title T on Pause: expected Title (from play), got Title (from play): PASS
+check-title-2: EVIDENCE front-end-check timing Title opens: key pressed in frame 65, drawn in frame 65, longest frame 20.8 ms (frame 64) of 11 from the key; baseline 30 frames before the key: median 7.0 ms, longest 13.9 ms; front end's own CPU: transition 1.07 ms, first draw 4.93 ms
+check-title-2: EVIDENCE front-end-check title Title over the run: expected menu held, turntable, camera locked, HUD hidden, got Title (from play), phase Build, mode Siege, seed 173, buttons Resume, NewSiege, Sandbox, LoadCastle, Settings, Controls, Units, Quit, primary Resume, no autosave, castle unsaved False, seed field "", column Idle, confirm closed, castle list False, lighting menu (held menu), turntable True, camera input locked True, HUD hidden, board build 1.63 s, scale 1, reduce motion False: PASS
+check-title-2: EVIDENCE front-end-check title buttons from play: expected Resume first, New Siege run, Sandbox, Load castle, Quit last, got Resume, NewSiege, Sandbox, LoadCastle, Settings, Controls, Units, Quit: PASS
+check-title-2: [title] Quit
+check-title-2: EVIDENCE front-end-check title Q on Title: expected Quit confirm, got Quit confirm: PASS
+check-title-2: EVIDENCE front-end-check title Esc on the Quit confirm: expected closed, Title, got closed, Title: PASS
+check-title-2: [title] NewSiege
+check-title-2: [title] NewSiege asks: RunLost (wave 1)
+check-title-2: EVIDENCE front-end-check title N from a Siege run with no autosave: expected confirm "Start a new run? Your run at wave 1 will be lost.", got "Start a new run? Your run at wave 1 will be lost.": PASS
+check-title-2: EVIDENCE front-end-check title Esc on the confirm (Cancel): expected closed, Title, nothing started, got closed, Title, column Idle: PASS
+check-title-2: [title] Resume
+check-title-2: EVIDENCE front-end-check title Enter on Title from play: expected Resume (the primary), got Playing: PASS
+check-title-2: EVIDENCE front-end-check timing Title closes: key pressed in frame 90, drawn in frame 90, longest frame 7.0 ms (frame 98) of 11 from the key; baseline 30 frames before the key: median 7.0 ms, longest 27.8 ms; front end's own CPU: transition 1.18 ms, first draw 4.38 ms
+check-title-2: EVIDENCE front-end-check title Resume loses nothing: expected same blocks, phase and camera; menu released; input back, got blocks 2 -> 2, phase Build -> Build, camera yaw off by 0.00, held none, camera locked False: PASS
+check-title-2: [title] NewSiege
+check-title-2: [title] NewSiege asks: RunLost (wave 1)
+check-title-2: [title] RunRequested(Siege, seed 1409071758 Random, continue False)
+check-title-2: [title] Board ready to build after 0.01 s (loading line shown)
+check-title-2: [title] Arrived: NewSiege started Siege
+check-title-2: EVIDENCE front-end-check title Start on the confirm: expected the column locks, got column Loading: PASS
+check-title-2: EVIDENCE front-end-check title the new scene: expected Title leaving, menu released, camera easing, got Title, phase Build, mode Siege, seed 1409071758, buttons NewSiege, Sandbox, LoadCastle, Settings, Controls, Quit, primary NewSiege, no autosave, castle unsaved False, seed field "", column Leaving, confirm closed, castle list False, lighting build (held none), turntable False, camera input locked True, HUD hidden, board build 0.21 s, scale 1, reduce motion False: PASS
+check-title-2: EVIDENCE front-end-check title after the transition: expected Playing a Siege run on a new random seed, got Playing, Run: Siege, seed 1409071758 (random) (old seed 173): PASS
+check-title-2: EVIDENCE front-end-check title: result PASS
+check-title-3: EVIDENCE front-end-check title staged launch: expected Playing (a check skips Title), got Playing: PASS
+check-title-3: EVIDENCE front-end-check title T on Pause: expected Title (from play), got Title (from play): PASS
+check-title-3: EVIDENCE front-end-check timing Title opens: key pressed in frame 65, drawn in frame 65, longest frame 13.9 ms (frame 74) of 11 from the key; baseline 30 frames before the key: median 7.0 ms, longest 13.9 ms; front end's own CPU: transition 1.01 ms, first draw 4.34 ms
+check-title-3: EVIDENCE front-end-check title Title over the run: expected menu held, turntable, camera locked, HUD hidden, got Title (from play), phase Build, mode Siege, seed 173, buttons Resume, NewSiege, Sandbox, LoadCastle, Settings, Controls, Units, Quit, primary Resume, no autosave, castle unsaved False, seed field "", column Idle, confirm closed, castle list False, lighting menu (held menu), turntable True, camera input locked True, HUD hidden, board build 1.66 s, scale 1, reduce motion False: PASS
+check-title-3: EVIDENCE front-end-check title buttons from play: expected Resume first, New Siege run, Sandbox, Load castle, Quit last, got Resume, NewSiege, Sandbox, LoadCastle, Settings, Controls, Units, Quit: PASS
+check-title-3: [title] Quit
+check-title-3: EVIDENCE front-end-check title Q on Title: expected Quit confirm, got Quit confirm: PASS
+check-title-3: EVIDENCE front-end-check title Esc on the Quit confirm: expected closed, Title, got closed, Title: PASS
+check-title-3: [title] NewSiege
+check-title-3: [title] NewSiege asks: RunLost (wave 1)
+check-title-3: EVIDENCE front-end-check title N from a Siege run with no autosave: expected confirm "Start a new run? Your run at wave 1 will be lost.", got "Start a new run? Your run at wave 1 will be lost.": PASS
+check-title-3: EVIDENCE front-end-check title Esc on the confirm (Cancel): expected closed, Title, nothing started, got closed, Title, column Idle: PASS
+check-title-3: [title] Resume
+check-title-3: EVIDENCE front-end-check title Enter on Title from play: expected Resume (the primary), got Playing: PASS
+check-title-3: EVIDENCE front-end-check timing Title closes: key pressed in frame 90, drawn in frame 90, longest frame 13.9 ms (frame 95) of 11 from the key; baseline 30 frames before the key: median 7.0 ms, longest 34.7 ms; front end's own CPU: transition 1.30 ms, first draw 6.13 ms
+check-title-3: EVIDENCE front-end-check title Resume loses nothing: expected same blocks, phase and camera; menu released; input back, got blocks 2 -> 2, phase Build -> Build, camera yaw off by 0.00, held none, camera locked False: PASS
+check-title-3: [title] NewSiege
+check-title-3: [title] NewSiege asks: RunLost (wave 1)
+check-title-3: [title] RunRequested(Siege, seed 331536744 Random, continue False)
+check-title-3: [title] Board ready to build after 0.01 s (loading line shown)
+check-title-3: [title] Arrived: NewSiege started Siege
+check-title-3: EVIDENCE front-end-check title Start on the confirm: expected the column locks, got column Loading: PASS
+check-title-3: EVIDENCE front-end-check title the new scene: expected Title leaving, menu released, camera easing, got Title, phase Build, mode Siege, seed 331536744, buttons NewSiege, Sandbox, LoadCastle, Settings, Controls, Quit, primary NewSiege, no autosave, castle unsaved False, seed field "", column Leaving, confirm closed, castle list False, lighting build (held none), turntable False, camera input locked True, HUD hidden, board build 0.24 s, scale 1, reduce motion False: PASS
+check-title-3: EVIDENCE front-end-check title after the transition: expected Playing a Siege run on a new random seed, got Playing, Run: Siege, seed 331536744 (random) (old seed 173): PASS
+check-title-3: EVIDENCE front-end-check title: result PASS
+check-title-load: EVIDENCE title build: 4 blocks placed while playing
+check-title-load: EVIDENCE front-end-check title-load Ctrl+S, Enter: expected saved, castle no longer unsaved, got blocks 6, unsaved False, castles 1: PASS
+check-title-load: [title] LoadCastle
+check-title-load: EVIDENCE front-end-check title-load Ctrl+O on Title: expected the castle list, got castle list: PASS
+check-title-load: EVIDENCE title pick "My castle.json"
+check-title-load: [title] RunRequested(Sandbox, seed 173 Typed, continue False) to load "My castle.json"
+check-title-load: [title] Board ready to build after 0.04 s (loading line shown)
+check-title-load: EVIDENCE front-end-check title-load castle chosen (saved, so no confirm): expected the column locks, got column Loading, confirm False: PASS
+check-title-load: [title] Arrived: LoadCastle started Sandbox with "My castle.json"
+check-title-load: [title] Load castle "My castle.json": loaded
+check-title-load: EVIDENCE front-end-check title-load after the reload: expected Sandbox on the castle's board, the same blocks, not unsaved, got Playing, Run: Sandbox, seed 173 (typed) (saved on seed 173), blocks 6 -> 6, unsaved False: PASS
+check-title-load: EVIDENCE front-end-check title-load: result PASS
+legend-freeze: EVIDENCE unit-legend-check freeze: FAIL no attack with units to freeze (phase Build)
+legend-freeze: EVIDENCE unit-legend-check freeze: result 1 FAIL
+legend-keys: EVIDENCE unit-legend-check timing U opens the legend in play: key pressed in frame 33, legend opened in frame 33, drawn in frame 33, longest frame 13.9 ms (frame 35) of 11 from the key; baseline 30 frames before: median 6.9 ms, longest 1875.2 ms; legend's own CPU on its first drawn frame 6.96 ms, front end's transition 2.52 ms
+legend-keys: EVIDENCE unit-legend-check keys U in play: expected open from Play, Paused, got open from Play, Paused, time scale 1: PASS
+legend-keys: EVIDENCE unit-legend-check keys all seven listed: expected 7 rows, got 7 rows: PASS
+legend-keys: EVIDENCE unit-legend-check keys Down x3: expected row 2 focused, got focus 2: PASS
+legend-keys: EVIDENCE unit-legend-check timing U closes the legend in play: key pressed in frame 46, legend opened in frame 33, drawn in frame 33, longest frame 13.9 ms (frame 48) of 11 from the key; baseline 30 frames before: median 6.9 ms, longest 13.9 ms; legend's own CPU on its first drawn frame 6.96 ms, front end's transition 0.51 ms
+legend-keys: EVIDENCE unit-legend-check keys U closes to play: expected closed, Playing, got closed, Playing, time scale 1: PASS
+legend-keys: EVIDENCE unit-legend-check keys Esc opens Pause: expected Paused, got Paused: PASS
+legend-keys: EVIDENCE unit-legend-check keys Units on Pause: expected Units button shows, got Resume, Settings, Controls, Units, TitleScreen, Quit: PASS
+legend-keys: EVIDENCE unit-legend-check keys U on Pause: expected open from Pause (not closed by the same press), got open from Pause, Paused, time scale 1: PASS
+legend-keys: EVIDENCE unit-legend-check keys Esc closes to Pause: expected closed, Paused, got closed, Paused, time scale 1: PASS
+legend-keys: EVIDENCE unit-legend-check keys U, U on Pause: expected closed, Paused, got closed, Paused, time scale 1: PASS
+legend-keys: EVIDENCE unit-legend-check keys Esc resumes: expected Playing, got Playing: PASS
+legend-keys: EVIDENCE unit-legend-check keys opened on archer: expected row 6 focused and inside the list, got focus 6, in view: PASS
+legend-keys: EVIDENCE unit-legend-check keys panel on screen: expected inside the screen, got (485,20 950x1040): PASS
+legend-keys: EVIDENCE unit-legend-check keys: open from Play, Paused, time scale 1, phase Build, scale 1.25, screen 1920x1080, panel (485,20 950x1040) on screen, list (505,105 910x865), scroll 36 of 36, focus 6; rows: [0 walker "Walker" W #2E3A8F ink 9.24 speed 2 health 1 attacks "anything in its way" scrolled out] [1 runner "Runner" R #5266D9 ink 4.59 speed 3 health 1 attacks "anything in its way" in view] [2 brute "Brute" B #1B2260 ink 13.55 speed 1 health 3 attacks "anything in its way" in view] [3 ram "Ram" M #4A4E7C ink 7.32 speed 1 health 3 attacks "gates and walls only" in view] [4 climber "Climber" C #3C3A9E ink 8.54 speed 1 health 1 attacks "anything in its way" in view] [5 sapper "Sapper" S #6A3FA0 ink 6.91 speed 2 health 1 attacks "one block, then dies" in view] [6 archer "Archer" A #7A5FC4 ink 4.59 speed 1 health 1 attacks "towers in range, from afar" in view]
+legend-keys: EVIDENCE unit-legend-check keys keyboard walk scrolls: expected every focused row inside the list (max scroll 36 px), got 5 4 3 2 1 0 7 0 1 2 3 4 5 6: PASS
+legend-keys: EVIDENCE unit-legend-check keys close to play: expected closed, Playing, got closed, Playing, time scale 1: PASS
+legend-keys: EVIDENCE unit-legend-check keys: result PASS
+settings-keys: EVIDENCE settings boot: file C:/Users/user/AppData/LocalLow/DefaultCompany/CastleArchitect\settings.json, read from file False, UI scale 100 %, AO Full, orbit 100 %, zoom 100 %, reduce motion False, hints True, seen hints 0
+settings-keys: EVIDENCE settings-check keys S on Pause: expected Settings open over Pause, got open, Paused: PASS
+settings-keys: EVIDENCE settings-check timing Settings opens: key pressed in frame 64, acted in frame 64, drawn in frame 64, first draw CPU 2.61 ms, longest frame 27.8 ms (frame 66) of 11 from the key; baseline 30 frames before: median 6.9 ms, longest 13.9 ms
+settings-keys: EVIDENCE settings-check keys Down: expected focus UiScale, got focus UiScale: PASS
+settings-keys: EVIDENCE settings-check keys Right x2 on UI scale: expected UI scale 150 %, ClayUi scale 1.5, modal on screen, got UI scale 150 %, ClayUi scale 1.5, panel 480,45 960x990 inside True, smallest text 24 px: PASS
+settings-keys: EVIDENCE settings-check keys Left x2 on UI scale: expected UI scale 100 %, got UI scale 100 %: PASS
+settings-keys: EVIDENCE settings-check keys Left on AO: expected Soft, applied Soft, got AO Soft, applied Soft: PASS
+settings-keys: EVIDENCE settings-check keys Left x2 more on AO: expected Off (held at the bottom), got AO Off, applied Off: PASS
+settings-keys: EVIDENCE settings-check keys Right x2 on AO: expected Full, got AO Full, applied Full: PASS
+settings-keys: EVIDENCE settings-check keys Right, Shift+Right on orbit speed: expected 160 %, got 160 %: PASS
+settings-keys: EVIDENCE settings-check keys Left on zoom speed: expected 90 %, got 90 %: PASS
+settings-keys: EVIDENCE settings-check keys Enter on reduce motion: expected on, ClayUi reduce motion on, got reduce motion True, ClayUi True: PASS
+settings-keys: EVIDENCE settings-check keys Enter on hints: expected off, got hints False: PASS
+settings-keys: EVIDENCE settings-check keys Down: expected focus ShowAgain, got focus ShowAgain: PASS
+settings-keys: EVIDENCE settings-check keys Enter on Show again: expected seen flags cleared, hints on, got seen 0, hints True: PASS
+settings-keys: EVIDENCE settings-check keys Enter on Restore defaults: expected the data-file values, AO Full, got UI scale 100 %, AO Full, orbit 100 %, zoom 100 %, reduce motion False, hints True, seen hints 0: PASS
+settings-keys: EVIDENCE settings-check keys Enter on Back: expected closed, Pause shows again, got closed, Paused: PASS
+settings-keys: EVIDENCE settings-check keys S, Shift+Tab: expected open, focus wraps to Back, got open, Paused, focus Back: PASS
+settings-keys: EVIDENCE settings-check keys Esc: expected closed, still Paused, got closed, Paused, last Esc Step Settings (Modal): PASS
+settings-keys: EVIDENCE settings-check timing Settings closes: key pressed in frame 145, acted in frame 145, drawn in frame 145, first draw CPU 0.57 ms, longest frame 13.9 ms (frame 147) of 11 from the key; baseline 30 frames before: median 6.9 ms, longest 20.8 ms
+settings-keys: EVIDENCE settings-check keys Esc again: expected Playing, got Playing: PASS
+settings-keys: EVIDENCE settings-check keys: result PASS
+settings-locked: EVIDENCE settings boot: file C:/Users/user/AppData/LocalLow/DefaultCompany/CastleArchitect\settings.json, read from file True, UI scale 100 %, AO Full, orbit 100 %, zoom 100 %, reduce motion False, hints True, seen hints 0
+settings-locked: EVIDENCE settings-check locked Down from UI scale: expected focus OrbitSpeed (AO skipped), got focus AmbientOcclusion, AO text "Full": FAIL
+settings-locked: EVIDENCE settings-check locked Step the locked row: expected AO unchanged (Full), got AO Soft: FAIL
+settings-locked: EVIDENCE settings-check locked: result 2 FAIL
+settings-set: EVIDENCE settings boot: file C:/Users/user/AppData/LocalLow/DefaultCompany/CastleArchitect\settings.json, read from file True, UI scale 100 %, AO Soft, orbit 100 %, zoom 100 %, reduce motion False, hints True, seen hints 0
+settings-set: EVIDENCE settings-check set set: expected four rows changed and written, got UI scale 125 %, AO Off, orbit 150 %, zoom 100 %, reduce motion True, hints True, seen hints 0, file C:/Users/user/AppData/LocalLow/DefaultCompany/CastleArchitect\settings.json: FAIL
+settings-set: EVIDENCE settings-check set: result 1 FAIL
+title-controls-100: [title] Launch opens on Title (no autosave)
+title-controls-100: [title] Controls
+title-controls-100: EVIDENCE title title: Title, phase Build, mode Siege, seed 173, buttons NewSiege, Sandbox, LoadCastle, Settings, Controls, Units, Quit, primary NewSiege, no autosave, castle unsaved False, seed field "", column Idle, confirm closed, castle list False, lighting menu (held menu), turntable True, camera input locked True, HUD hidden, board build 1.24 s, scale 1, reduce motion False
+title-from-play-100: EVIDENCE title title-from-play: Title (from play), phase Build, mode Siege, seed 173, buttons Resume, NewSiege, Sandbox, LoadCastle, Settings, Controls, Units, Quit, primary Resume, no autosave, castle unsaved False, seed field "", column Idle, confirm closed, castle list False, lighting menu (held menu), turntable True, camera input locked True, HUD hidden, board build 1.78 s, scale 1, reduce motion False
+title-from-play-150: EVIDENCE title title-from-play: Title (from play), phase Build, mode Siege, seed 173, buttons Resume, NewSiege, Sandbox, LoadCastle, Settings, Controls, Units, Quit, primary Resume, no autosave, castle unsaved False, seed field "", column Idle, confirm closed, castle list False, lighting menu (held menu), turntable True, camera input locked True, HUD hidden, board build 1.36 s, scale 1.5, reduce motion False
+title-launch-100: [title] Launch opens on Title (no autosave)
+title-launch-100: EVIDENCE title title: Title, phase Build, mode Siege, seed 173, buttons NewSiege, Sandbox, LoadCastle, Settings, Controls, Units, Quit, primary NewSiege, no autosave, castle unsaved False, seed field "", column Idle, confirm closed, castle list False, lighting menu (held menu), turntable True, camera input locked True, HUD hidden, board build 1.40 s, scale 1, reduce motion False
+title-launch-150: [title] Launch opens on Title (no autosave)
+title-launch-150: EVIDENCE title title: Title, phase Build, mode Siege, seed 173, buttons NewSiege, Sandbox, LoadCastle, Settings, Controls, Units, Quit, primary NewSiege, no autosave, castle unsaved False, seed field "", column Idle, confirm closed, castle list False, lighting menu (held menu), turntable True, camera input locked True, HUD hidden, board build 1.43 s, scale 1.5, reduce motion False
+title-settings-100: [title] Launch opens on Title (no autosave)
+title-settings-100: [title] Settings
+title-settings-100: EVIDENCE title title: Title, phase Build, mode Siege, seed 173, buttons NewSiege, Sandbox, LoadCastle, Settings, Controls, Units, Quit, primary NewSiege, no autosave, castle unsaved False, seed field "", column Idle, confirm closed, castle list False, lighting menu (held menu), turntable True, camera input locked True, HUD hidden, board build 1.17 s, scale 1, reduce motion False
+title-units-100: [title] Launch opens on Title (no autosave)
+title-units-100: [title] Units
+title-units-100: EVIDENCE title title: Title, phase Build, mode Siege, seed 173, buttons NewSiege, Sandbox, LoadCastle, Settings, Controls, Units, Quit, primary NewSiege, no autosave, castle unsaved False, seed field "", column Idle, confirm closed, castle list False, lighting menu (held menu), turntable True, camera input locked True, HUD hidden, board build 1.27 s, scale 1, reduce motion False
+
+# after merging main (062 settings, 063 controls, 066 unit legend) into 061; each run with its own --settings-folder
+title-controls-100: EVIDENCE title title: Title, phase Build, mode Siege, seed 173, buttons NewSiege, Sandbox, LoadCastle, Settings, Controls, Units, Quit, primary NewSiege, no autosave, castle unsaved False, seed field "", column Idle, confirm closed, castle list False, lighting menu (held menu), turntable True, camera input locked True, HUD hidden, board build 1.24 s, scale 1, reduce motion False
+title-from-play-100: EVIDENCE title title-from-play: Title (from play), phase Build, mode Siege, seed 173, buttons Resume, NewSiege, Sandbox, LoadCastle, Settings, Controls, Units, Quit, primary Resume, no autosave, castle unsaved False, seed field "", column Idle, confirm closed, castle list False, lighting menu (held menu), turntable True, camera input locked True, HUD hidden, board build 1.78 s, scale 1, reduce motion False
+title-from-play-150: EVIDENCE title title-from-play: Title (from play), phase Build, mode Siege, seed 173, buttons Resume, NewSiege, Sandbox, LoadCastle, Settings, Controls, Units, Quit, primary Resume, no autosave, castle unsaved False, seed field "", column Idle, confirm closed, castle list False, lighting menu (held menu), turntable True, camera input locked True, HUD hidden, board build 1.36 s, scale 1.5, reduce motion False
+title-launch-100: EVIDENCE title title: Title, phase Build, mode Siege, seed 173, buttons NewSiege, Sandbox, LoadCastle, Settings, Controls, Units, Quit, primary NewSiege, no autosave, castle unsaved False, seed field "", column Idle, confirm closed, castle list False, lighting menu (held menu), turntable True, camera input locked True, HUD hidden, board build 1.40 s, scale 1, reduce motion False
+title-launch-150: EVIDENCE title title: Title, phase Build, mode Siege, seed 173, buttons NewSiege, Sandbox, LoadCastle, Settings, Controls, Units, Quit, primary NewSiege, no autosave, castle unsaved False, seed field "", column Idle, confirm closed, castle list False, lighting menu (held menu), turntable True, camera input locked True, HUD hidden, board build 1.43 s, scale 1.5, reduce motion False
+title-settings-100: EVIDENCE title title: Title, phase Build, mode Siege, seed 173, buttons NewSiege, Sandbox, LoadCastle, Settings, Controls, Units, Quit, primary NewSiege, no autosave, castle unsaved False, seed field "", column Idle, confirm closed, castle list False, lighting menu (held menu), turntable True, camera input locked True, HUD hidden, board build 1.17 s, scale 1, reduce motion False
+title-units-100: EVIDENCE title title: Title, phase Build, mode Siege, seed 173, buttons NewSiege, Sandbox, LoadCastle, Settings, Controls, Units, Quit, primary NewSiege, no autosave, castle unsaved False, seed field "", column Idle, confirm closed, castle list False, lighting menu (held menu), turntable True, camera input locked True, HUD hidden, board build 1.27 s, scale 1, reduce motion False
+check-controls-sandbox: EVIDENCE front-end-check timing Controls opens on H during an attack: key pressed in frame 110, drawn in frame 110, longest frame 27.8 ms (frame 112) of 11 from the key; baseline 30 frames before the key: median 7.0 ms, longest 13.9 ms; front end's own CPU: transition 3.32 ms, first draw 0.00 ms
+check-controls-sandbox: EVIDENCE front-end-check controls: overlay's own CPU: open 9.57 ms (pause underneath included), first draw 2.70 ms
+check-controls-sandbox: EVIDENCE front-end-check controls H during an attack: expected open from Play, Paused, time scale 0, got Play, Paused, time scale 0: PASS
+check-controls-sandbox: EVIDENCE front-end-check controls Pause not drawn under Controls: expected no Pause frame, got Pause drawn frame -1: PASS
+check-controls-sandbox: EVIDENCE front-end-check controls: open    units 2, unspawned 2, unit health total 60.0, keep 150.0
+check-controls-sandbox: EVIDENCE front-end-check controls: +120 frames units 2, unspawned 2, unit health total 60.0, keep 150.0
+check-controls-sandbox: EVIDENCE front-end-check controls frozen 120 frames: expected no unit moved, nothing changed, got none: PASS
+check-controls-sandbox: EVIDENCE front-end-check controls H closes: expected closed, Playing, time scale > 0, got closed, Playing, time scale 1: PASS
+check-controls-sandbox: EVIDENCE front-end-check timing Controls closes on H during an attack: key pressed in frame 243, drawn in frame 243, longest frame 90.3 ms (frame 247) of 11 from the key; baseline 30 frames before the key: median 20.8 ms, longest 62.5 ms; front end's own CPU: transition 0.61 ms, first draw 0.00 ms
+check-controls-sandbox: EVIDENCE front-end-check controls the attack goes on: expected units moved, got units 2 -> 3; unspawned 2 -> 1; 2 moved: PASS
+check-controls-sandbox: EVIDENCE front-end-check timing Controls opens on F1: key pressed in frame 316, drawn in frame 316, longest frame 34.7 ms (frame 319) of 11 from the key; baseline 30 frames before the key: median 7.0 ms, longest 48.6 ms; front end's own CPU: transition 0.10 ms, first draw 0.00 ms
+check-controls-sandbox: EVIDENCE front-end-check controls: overlay's own CPU: open 0.18 ms (pause underneath included), first draw 1.60 ms
+check-controls-sandbox: EVIDENCE front-end-check controls F1: expected open from Play, got Play: PASS
+check-controls-sandbox: EVIDENCE front-end-check controls Esc closes: expected closed, Playing, got closed, Playing: PASS
+check-controls-sandbox: EVIDENCE front-end-check controls H on Pause: expected open from Pause, got Pause, Paused: PASS
+check-controls-sandbox: EVIDENCE front-end-check controls H closes to Pause: expected closed, Paused, got closed, Paused: PASS
+check-controls-sandbox: EVIDENCE front-end-check controls Esc resumes: expected Playing, got Playing: PASS
+check-controls-sandbox: EVIDENCE front-end-check controls: result PASS
+check-controls: EVIDENCE front-end-check timing Controls opens on H during an attack: key pressed in frame 112, drawn in frame 112, longest frame 20.9 ms (frame 116) of 11 from the key; baseline 30 frames before the key: median 6.9 ms, longest 20.8 ms; front end's own CPU: transition 2.23 ms, first draw 0.00 ms
+check-controls: EVIDENCE front-end-check controls: overlay's own CPU: open 6.85 ms (pause underneath included), first draw 2.84 ms
+check-controls: EVIDENCE front-end-check controls H during an attack: expected open from Play, Paused, time scale 0, got Play, Paused, time scale 0: PASS
+check-controls: EVIDENCE front-end-check controls Pause not drawn under Controls: expected no Pause frame, got Pause drawn frame -1: PASS
+check-controls: EVIDENCE front-end-check controls: open    units 2, unspawned 2, unit health total 60.0, keep 150.0
+check-controls: EVIDENCE front-end-check controls: +120 frames units 2, unspawned 2, unit health total 60.0, keep 150.0
+check-controls: EVIDENCE front-end-check controls frozen 120 frames: expected no unit moved, nothing changed, got none: PASS
+check-controls: EVIDENCE front-end-check controls H closes: expected closed, Playing, time scale > 0, got closed, Playing, time scale 1: PASS
+check-controls: EVIDENCE front-end-check timing Controls closes on H during an attack: key pressed in frame 245, drawn in frame 245, longest frame 13.9 ms (frame 246) of 11 from the key; baseline 30 frames before the key: median 7.0 ms, longest 13.9 ms; front end's own CPU: transition 0.51 ms, first draw 0.00 ms
+check-controls: EVIDENCE front-end-check controls the attack goes on: expected units moved, got 2 moved: PASS
+check-controls: EVIDENCE front-end-check timing Controls opens on F1: key pressed in frame 318, drawn in frame 318, longest frame 27.8 ms (frame 324) of 11 from the key; baseline 30 frames before the key: median 7.0 ms, longest 13.9 ms; front end's own CPU: transition 0.11 ms, first draw 0.00 ms
+check-controls: EVIDENCE front-end-check controls: overlay's own CPU: open 0.20 ms (pause underneath included), first draw 4.27 ms
+check-controls: EVIDENCE front-end-check controls F1: expected open from Play, got Play: PASS
+check-controls: EVIDENCE front-end-check controls Esc closes: expected closed, Playing, got closed, Playing: PASS
+check-controls: EVIDENCE front-end-check controls H on Pause: expected open from Pause, got Pause, Paused: PASS
+check-controls: EVIDENCE front-end-check controls H closes to Pause: expected closed, Paused, got closed, Paused: PASS
+check-controls: EVIDENCE front-end-check controls Esc resumes: expected Playing, got Playing: PASS
+check-controls: EVIDENCE front-end-check controls: result PASS
+check-esc: EVIDENCE front-end-check esc 1 modal: expected Step Quit confirm (Modal), got Step Quit confirm (Modal): PASS
+check-esc: EVIDENCE front-end-check esc Paused -> Resume: expected Resume, got Resume: PASS
+check-esc: EVIDENCE front-end-check esc 2 picker: expected Step Reward picker (stub for 083) (Picker), got Step Reward picker (stub for 083) (Picker): PASS
+check-esc: EVIDENCE front-end-check esc 3 save/load: expected Step Save/Load (SaveLoad), got Step Save/Load (SaveLoad): PASS
+check-esc: EVIDENCE front-end-check esc 4 build tool: expected Step Build tool (BuildTool), got Step Build tool (BuildTool), tool Line -> Brush: PASS
+check-esc: EVIDENCE front-end-check esc 5 pause: expected Pause, got Pause: PASS
+check-esc: EVIDENCE front-end-check timing Pause opens: key pressed in frame 87, drawn in frame 87, longest frame 13.9 ms (frame 92) of 11 from the key; baseline 30 frames before the key: median 7.0 ms, longest 90.3 ms; front end's own CPU: transition 0.36 ms, first draw 0.63 ms
+check-esc: EVIDENCE front-end-check esc T on Pause: expected Title (from play), got Title (from play): PASS
+check-esc: EVIDENCE front-end-check esc Title from play: expected Resume, got Resume: PASS
+check-esc: EVIDENCE front-end-check esc Q while playing: expected no Quit confirm, got no Quit confirm: PASS
+check-esc: EVIDENCE front-end-check esc Q on Pause: expected Quit confirm, got Quit confirm: PASS
+check-esc: EVIDENCE front-end-check timing Quit confirm opens: key pressed in frame 112, drawn in frame 112, longest frame 13.9 ms (frame 111) of 11 from the key; baseline 30 frames before the key: median 7.0 ms, longest 13.9 ms; front end's own CPU: transition 0.09 ms, first draw 0.30 ms
+check-esc: EVIDENCE front-end-check esc close and resume: expected Playing, got Playing: PASS
+check-esc: EVIDENCE front-end-check timing Pause and Quit close: key pressed in frame 125, drawn in frame 125, longest frame 34.7 ms (frame 132) of 11 from the key; baseline 30 frames before the key: median 7.0 ms, longest 13.9 ms; front end's own CPU: transition 0.09 ms, first draw 0.30 ms
+check-esc: EVIDENCE front-end-check esc: result PASS
+check-lock: EVIDENCE front-end-check lock control click while playing: expected placed blocks, got 2 placed at (480.00, 405.00) (one stroke, one undo step): PASS
+check-lock: EVIDENCE front-end-check lock pause in Build: expected Paused, input locked, got Paused, input locked: PASS
+check-lock: EVIDENCE front-end-check lock clicks, drag, tool keys, undo while paused: expected castle and tool unchanged, got 0 blocks changed, tool Brush -> Brush, moat False, 80 clicks + drag: PASS
+check-lock: EVIDENCE front-end-check lock undo after resume: expected back to 2 blocks (the control stroke undone), got 4 -> 2 blocks: PASS
+check-lock: EVIDENCE front-end-check lock: result PASS
+check-title-load: EVIDENCE title build: 4 blocks placed while playing
+check-title-load: EVIDENCE front-end-check title-load Ctrl+S, Enter: expected saved, castle no longer unsaved, got blocks 6, unsaved False, castles 1: PASS
+check-title-load: [title] LoadCastle
+check-title-load: EVIDENCE front-end-check title-load Ctrl+O on Title: expected the castle list, got castle list: PASS
+check-title-load: EVIDENCE title pick "My castle.json"
+check-title-load: [title] RunRequested(Sandbox, seed 173 Typed, continue False) to load "My castle.json"
+check-title-load: [title] Board ready to build after 0.05 s (loading line shown)
+check-title-load: EVIDENCE front-end-check title-load castle chosen (saved, so no confirm): expected the column locks, got column Loading, confirm False: PASS
+check-title-load: [title] Arrived: LoadCastle started Sandbox with "My castle.json"
+check-title-load: [title] Load castle "My castle.json": loaded
+check-title-load: EVIDENCE front-end-check title-load after the reload: expected Sandbox on the castle's board, the same blocks, not unsaved, got Playing, Run: Sandbox, seed 173 (typed) (saved on seed 173), blocks 6 -> 6, unsaved False: PASS
+check-title-load: EVIDENCE front-end-check title-load: result PASS
+check-title: EVIDENCE front-end-check title staged launch: expected Playing (a check skips Title), got Playing: PASS
+check-title: EVIDENCE front-end-check title T on Pause: expected Title (from play), got Title (from play): PASS
+check-title: EVIDENCE front-end-check timing Title opens: key pressed in frame 65, drawn in frame 65, longest frame 20.8 ms (frame 64) of 11 from the key; baseline 30 frames before the key: median 7.0 ms, longest 13.9 ms; front end's own CPU: transition 0.89 ms, first draw 5.97 ms
+check-title: EVIDENCE front-end-check title Title over the run: expected menu held, turntable, camera locked, HUD hidden, got Title (from play), phase Build, mode Siege, seed 173, buttons Resume, NewSiege, Sandbox, LoadCastle, Settings, Controls, Units, Quit, primary Resume, no autosave, castle unsaved False, seed field "", column Idle, confirm closed, castle list False, lighting menu (held menu), turntable True, camera input locked True, HUD hidden, board build 1.45 s, scale 1, reduce motion False: PASS
+check-title: EVIDENCE front-end-check title buttons from play: expected Resume first, New Siege run, Sandbox, Load castle, Quit last, got Resume, NewSiege, Sandbox, LoadCastle, Settings, Controls, Units, Quit: PASS
+check-title: [title] Quit
+check-title: EVIDENCE front-end-check title Q on Title: expected Quit confirm, got Quit confirm: PASS
+check-title: EVIDENCE front-end-check title Esc on the Quit confirm: expected closed, Title, got closed, Title: PASS
+check-title: [title] NewSiege
+check-title: [title] NewSiege asks: RunLost (wave 1)
+check-title: EVIDENCE front-end-check title N from a Siege run with no autosave: expected confirm "Start a new run? Your run at wave 1 will be lost.", got "Start a new run? Your run at wave 1 will be lost.": PASS
+check-title: EVIDENCE front-end-check title Esc on the confirm (Cancel): expected closed, Title, nothing started, got closed, Title, column Idle: PASS
+check-title: [title] Resume
+check-title: EVIDENCE front-end-check title Enter on Title from play: expected Resume (the primary), got Playing: PASS
+check-title: EVIDENCE front-end-check timing Title closes: key pressed in frame 90, drawn in frame 90, longest frame 13.9 ms (frame 92) of 11 from the key; baseline 30 frames before the key: median 7.0 ms, longest 27.8 ms; front end's own CPU: transition 1.27 ms, first draw 4.07 ms
+check-title: EVIDENCE front-end-check title Resume loses nothing: expected same blocks, phase and camera; menu released; input back, got blocks 2 -> 2, phase Build -> Build, camera yaw off by 0.00, held none, camera locked False: PASS
+check-title: [title] NewSiege
+check-title: [title] NewSiege asks: RunLost (wave 1)
+check-title: [title] RunRequested(Siege, seed 2124038511 Random, continue False)
+check-title: [title] Board ready to build after 0.01 s (loading line shown)
+check-title: [title] Arrived: NewSiege started Siege
+check-title: EVIDENCE front-end-check title Start on the confirm: expected the column locks, got column Loading: PASS
+check-title: EVIDENCE front-end-check title the new scene: expected Title leaving, menu released, camera easing, got Title, phase Build, mode Siege, seed 2124038511, buttons NewSiege, Sandbox, LoadCastle, Settings, Controls, Quit, primary NewSiege, no autosave, castle unsaved False, seed field "", column Leaving, confirm closed, castle list False, lighting build (held none), turntable False, camera input locked True, HUD hidden, board build 0.21 s, scale 1, reduce motion False: PASS
+check-title: EVIDENCE front-end-check title after the transition: expected Playing a Siege run on a new random seed, got Playing, Run: Siege, seed 2124038511 (random) (old seed 173): PASS
+check-title: EVIDENCE front-end-check title: result PASS
+legend-freeze: EVIDENCE unit-legend-check timing U opens the legend during an attack: key pressed in frame 54, legend opened in frame 54, drawn in frame 54, longest frame 34.7 ms (frame 53) of 11 from the key; baseline 30 frames before: median 13.9 ms, longest 41.7 ms; legend's own CPU on its first drawn frame 21.74 ms, front end's transition 3.25 ms
+legend-freeze: EVIDENCE unit-legend-check freeze U during an attack: expected open from Play, Paused, time scale 0, got open from Play, Paused, time scale 0: PASS
+legend-freeze: EVIDENCE unit-legend-check freeze: before  units 2, unspawned 2, unit health total 60.0, keep 150.0
+legend-freeze: EVIDENCE unit-legend-check freeze: opened  units 2, unspawned 2, unit health total 60.0, keep 150.0
+legend-freeze: EVIDENCE unit-legend-check freeze: +120 frames units 2, unspawned 2, unit health total 60.0, keep 150.0
+legend-freeze: EVIDENCE unit-legend-check freeze frozen 120 frames: expected no unit moved, nothing changed, got none: PASS
+legend-freeze: EVIDENCE unit-legend-check timing U closes the legend during an attack: key pressed in frame 186, legend opened in frame 54, drawn in frame 54, longest frame 27.8 ms (frame 190) of 11 from the key; baseline 30 frames before: median 13.9 ms, longest 34.7 ms; legend's own CPU on its first drawn frame 21.74 ms, front end's transition 1.35 ms
+legend-freeze: EVIDENCE unit-legend-check freeze: closed  units 2, unspawned 2, unit health total 60.0, keep 150.0
+legend-freeze: EVIDENCE unit-legend-check freeze U closes and resumes: expected Playing, same units and health (none lost or doubled), got Playing, none: PASS
+legend-freeze: EVIDENCE unit-legend-check freeze: +60 frames after closing units 2, unspawned 2, unit health total 60.0, keep 150.0
+legend-freeze: EVIDENCE unit-legend-check freeze the attack goes on: expected units moved, got 2 moved: PASS
+legend-freeze: EVIDENCE unit-legend-check freeze: result PASS
+legend-keys: EVIDENCE unit-legend-check timing U opens the legend in play: key pressed in frame 33, legend opened in frame 33, drawn in frame 33, longest frame 41.7 ms (frame 37) of 11 from the key; baseline 30 frames before: median 13.9 ms, longest 4785.1 ms; legend's own CPU on its first drawn frame 19.98 ms, front end's transition 11.61 ms
+legend-keys: EVIDENCE unit-legend-check keys U in play: expected open from Play, Paused, got open from Play, Paused, time scale 1: PASS
+legend-keys: EVIDENCE unit-legend-check keys all seven listed: expected 7 rows, got 7 rows: PASS
+legend-keys: EVIDENCE unit-legend-check keys Down x3: expected row 2 focused, got focus 2: PASS
+legend-keys: EVIDENCE unit-legend-check timing U closes the legend in play: key pressed in frame 46, legend opened in frame 33, drawn in frame 33, longest frame 34.7 ms (frame 45) of 11 from the key; baseline 30 frames before: median 13.9 ms, longest 41.7 ms; legend's own CPU on its first drawn frame 19.98 ms, front end's transition 0.70 ms
+legend-keys: EVIDENCE unit-legend-check keys U closes to play: expected closed, Playing, got closed, Playing, time scale 1: PASS
+legend-keys: EVIDENCE unit-legend-check keys Esc opens Pause: expected Paused, got Paused: PASS
+legend-keys: EVIDENCE unit-legend-check keys Units on Pause: expected Units button shows, got Resume, Settings, Controls, Units, TitleScreen, Quit: PASS
+legend-keys: EVIDENCE unit-legend-check keys U on Pause: expected open from Pause (not closed by the same press), got open from Pause, Paused, time scale 1: PASS
+legend-keys: EVIDENCE unit-legend-check keys Esc closes to Pause: expected closed, Paused, got closed, Paused, time scale 1: PASS
+legend-keys: EVIDENCE unit-legend-check keys U, U on Pause: expected closed, Paused, got closed, Paused, time scale 1: PASS
+legend-keys: EVIDENCE unit-legend-check keys Esc resumes: expected Playing, got Playing: PASS
+legend-keys: EVIDENCE unit-legend-check keys opened on archer: expected row 6 focused and inside the list, got focus 6, in view: PASS
+legend-keys: EVIDENCE unit-legend-check keys panel on screen: expected inside the screen, got (580,107 760x866): PASS
+legend-keys: EVIDENCE unit-legend-check keys: open from Play, Paused, time scale 1, phase Build, scale 1, screen 1920x1080, panel (580,107 760x866) on screen, list (596,175 728x726), scroll 0 of 0, focus 6; rows: [0 walker "Walker" W #2E3A8F ink 9.24 speed 2 health 1 attacks "anything in its way" in view] [1 runner "Runner" R #5266D9 ink 4.59 speed 3 health 1 attacks "anything in its way" in view] [2 brute "Brute" B #1B2260 ink 13.55 speed 1 health 3 attacks "anything in its way" in view] [3 ram "Ram" M #4A4E7C ink 7.32 speed 1 health 3 attacks "gates and walls only" in view] [4 climber "Climber" C #3C3A9E ink 8.54 speed 1 health 1 attacks "anything in its way" in view] [5 sapper "Sapper" S #6A3FA0 ink 6.91 speed 2 health 1 attacks "one block, then dies" in view] [6 archer "Archer" A #7A5FC4 ink 4.59 speed 1 health 1 attacks "towers in range, from afar" in view]
+legend-keys: EVIDENCE unit-legend-check keys keyboard walk scrolls: expected every focused row inside the list (max scroll 0 px), got 5 4 3 2 1 0 7 0 1 2 3 4 5 6: PASS
+legend-keys: EVIDENCE unit-legend-check keys close to play: expected closed, Playing, got closed, Playing, time scale 1: PASS
+legend-keys: EVIDENCE unit-legend-check keys: result PASS
+settings-keys: EVIDENCE settings boot: file C:/Users/user/AppData/Local/Temp/claude/s/159916820328/scratchpad/settings-1798148887166324500-settings-keys\settings.json, read from file False, UI scale 100 %, AO Full, orbit 100 %, zoom 100 %, reduce motion False, hints True, seen hints 0
+settings-keys: EVIDENCE settings-check keys S on Pause: expected Settings open over Pause, got open, Paused: PASS
+settings-keys: EVIDENCE settings-check timing Settings opens: key pressed in frame 64, acted in frame 64, drawn in frame 64, first draw CPU 3.93 ms, longest frame 27.8 ms (frame 65) of 11 from the key; baseline 30 frames before: median 7.0 ms, longest 20.9 ms
+settings-keys: EVIDENCE settings-check keys Down: expected focus UiScale, got focus UiScale: PASS
+settings-keys: EVIDENCE settings-check keys Right x2 on UI scale: expected UI scale 150 %, ClayUi scale 1.5, modal on screen, got UI scale 150 %, ClayUi scale 1.5, panel 480,45 960x990 inside True, smallest text 24 px: PASS
+settings-keys: EVIDENCE settings-check keys Left x2 on UI scale: expected UI scale 100 %, got UI scale 100 %: PASS
+settings-keys: EVIDENCE settings-check keys Left on AO: expected Soft, applied Soft, got AO Soft, applied Soft: PASS
+settings-keys: EVIDENCE settings-check keys Left x2 more on AO: expected Off (held at the bottom), got AO Off, applied Off: PASS
+settings-keys: EVIDENCE settings-check keys Right x2 on AO: expected Full, got AO Full, applied Full: PASS
+settings-keys: EVIDENCE settings-check keys Right, Shift+Right on orbit speed: expected 160 %, got 160 %: PASS
+settings-keys: EVIDENCE settings-check keys Left on zoom speed: expected 90 %, got 90 %: PASS
+settings-keys: EVIDENCE settings-check keys Enter on reduce motion: expected on, ClayUi reduce motion on, got reduce motion True, ClayUi True: PASS
+settings-keys: EVIDENCE settings-check keys Enter on hints: expected off, got hints False: PASS
+settings-keys: EVIDENCE settings-check keys Down: expected focus ShowAgain, got focus ShowAgain: PASS
+settings-keys: EVIDENCE settings-check keys Enter on Show again: expected seen flags cleared, hints on, got seen 0, hints True: PASS
+settings-keys: EVIDENCE settings-check keys Enter on Restore defaults: expected the data-file values, AO Full, got UI scale 100 %, AO Full, orbit 100 %, zoom 100 %, reduce motion False, hints True, seen hints 0: PASS
+settings-keys: EVIDENCE settings-check keys Enter on Back: expected closed, Pause shows again, got closed, Paused: PASS
+settings-keys: EVIDENCE settings-check keys S, Shift+Tab: expected open, focus wraps to Back, got open, Paused, focus Back: PASS
+settings-keys: EVIDENCE settings-check keys Esc: expected closed, still Paused, got closed, Paused, last Esc Step Settings (Modal): PASS
+settings-keys: EVIDENCE settings-check timing Settings closes: key pressed in frame 145, acted in frame 145, drawn in frame 145, first draw CPU 0.55 ms, longest frame 13.9 ms (frame 153) of 11 from the key; baseline 30 frames before: median 7.0 ms, longest 13.9 ms
+settings-keys: EVIDENCE settings-check keys Esc again: expected Playing, got Playing: PASS
+settings-keys: EVIDENCE settings-check keys: result PASS
+settings-locked: EVIDENCE settings boot: file C:/Users/user/AppData/Local/Temp/claude/s/159916820328/scratchpad/settings-1798148900394477800-settings-locked\settings.json, read from file False, UI scale 100 %, AO Full, orbit 100 %, zoom 100 %, reduce motion False, hints True, seen hints 0
+settings-locked: EVIDENCE settings-check locked Down from UI scale: expected focus OrbitSpeed (AO skipped), got focus OrbitSpeed, AO text "Off (set by quality)": PASS
+settings-locked: EVIDENCE settings-check locked Step the locked row: expected AO unchanged (Full), got AO Full: PASS
+settings-locked: EVIDENCE settings-check locked: result PASS
+settings-set: EVIDENCE settings boot: file C:/Users/user/AppData/Local/Temp/claude/s/159916820328/scratchpad/settings-1798148911698441900-settings-set\settings.json, read from file False, UI scale 100 %, AO Full, orbit 100 %, zoom 100 %, reduce motion False, hints True, seen hints 0
+settings-set: EVIDENCE settings-check set set: expected four rows changed and written, got UI scale 125 %, AO Soft, orbit 150 %, zoom 100 %, reduce motion True, hints True, seen hints 0, file C:/Users/user/AppData/Local/Temp/claude/s/159916820328/scratchpad/settings-1798148911698441900-settings-set\settings.json: PASS
+settings-set: EVIDENCE settings-check set: result PASS

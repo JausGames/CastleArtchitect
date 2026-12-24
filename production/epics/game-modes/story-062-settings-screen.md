@@ -1,7 +1,7 @@
 # Story 062: Settings screen
 
 > **Epic**: game-modes
-> **Status**: Ready
+> **Status**: In Progress
 > **Layer**: Presentation
 > **Type**: UI
 > **Estimate**: S
@@ -51,11 +51,13 @@ once.
 
 ## Files
 
-- Assets/Scripts/UI/FrontEnd/SettingsScreen.cs (new) and its strings
-- Assets/Tests/EditMode/UI/Editor/ (row-to-store mapping)
-
-Launch the game and Unity only through `tools/run-hidden.ps1` (`CLAUDE.md`, "Never interrupt the user's screen"). Reach every state with
-launch arguments; never drive the real desktop.
+- Assets/Scripts/UI/FrontEnd/SettingsScreen.cs (new)
+- Assets/Scripts/UI/FrontEnd/SettingsRows.cs (new)
+- Assets/Scripts/UI/FrontEnd/SettingsLayout.cs (new)
+- Assets/Scripts/UI/FrontEnd/SettingsStrings.cs (new)
+- Assets/Scripts/UI/FrontEnd/SettingsCheckStage.cs (new, captures)
+- Assets/Scripts/UI/Settings/SettingsBoot.cs (`--settings-folder`)
+- Assets/Tests/EditMode/UI/Editor/SettingsScreenTests.cs (new, 21 tests)
 
 ## Test Evidence
 

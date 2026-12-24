@@ -64,6 +64,9 @@ namespace CastleArchitect.Siege
             _currentPath = currentPath;
         }
 
+        /// <summary>Story 083: the factor on the speed of every unit that spawns from now on (1 for none; a reward slows the next wave).</summary>
+        public float SpeedFactor { get; set; } = 1f;
+
         /// <summary>Begin a wave; the first walker spawns on the next <see cref="Tick"/>.</summary>
         public void StartWave(WaveDefinition wave)
         {
@@ -95,21 +98,27 @@ namespace CastleArchitect.Siege
             }
         }
 
-        /// <summary>Point every walker on the field at a new path: <paramref name="pathFor"/> gives the one for a unit of that type (stories 072, 073).</summary>
+        /// <summary>
+        /// Point every walker on the field at a new path: <paramref name="pathFor"/> gives the one for a unit of that type (stories 072,
+        /// 073). A raiding walker (story 074) is skipped: the distraction field owns its route.
+        /// </summary>
         public void Repath(Func<UnitStats, EnemyPath> pathFor)
         {
-            foreach (Walker walker in _alive) walker.SetPath(pathFor(walker.Stats));
+            foreach (Walker walker in _alive)
+                if (!walker.IsRaiding) walker.SetPath(pathFor(walker.Stats));
         }
 
         /// <summary>
         /// Re-route every walker on the field from where it stands (story 029, castles with water): <paramref name="pathFrom"/> gives
-        /// the route from a grid point for a unit of that type and is asked once per kind of route (strike rule, climbing) and point.
+        /// the route from a grid point for a unit of that type and is asked once per kind of route (strike rule, climbing) and point. A
+        /// raiding walker (story 074) is skipped: the distraction field owns its route.
         /// </summary>
         public void RepathFrom(Func<UnitStats, int, EnemyPath> pathFrom)
         {
             var routes = new Dictionary<(UnitStrikes, bool, int), EnemyPath>();
             foreach (Walker walker in _alive)
             {
+                if (walker.IsRaiding) continue;
                 UnitStats stats = walker.Stats;
                 walker.Reroute(point => routes.TryGetValue((stats.Strikes, stats.Climbs, point), out EnemyPath route)
                     ? route : routes[(stats.Strikes, stats.Climbs, point)] = pathFrom(stats, point));
@@ -129,7 +138,7 @@ namespace CastleArchitect.Siege
 
         private void Spawn()
         {
-            UnitStats stats = _units[_wave.TypeAt(_spawned)];
+            UnitStats stats = _units[_wave.TypeAt(_spawned)].WithSpeedFactor(SpeedFactor); // story 083: a slowing reward
             EnemyPath path = _currentPath(stats);
             if (path == null || path.Steps.Count == 0)
             {

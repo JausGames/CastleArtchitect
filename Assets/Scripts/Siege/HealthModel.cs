@@ -60,7 +60,8 @@ namespace CastleArchitect.Siege
         public float KeepHealth => _keepFraction * KeepMaxHealth;
 
         /// <summary>The keep's full health now: <c>health.keep</c> plus <c>keep_health_per_storey</c> for each storey above the first (story 023).</summary>
-        public float KeepMaxHealth => _settings.Keep.MaxHealthFor(_settings.HealthFor(CellShape.Keep), _keepStoreys);
+        public float KeepMaxHealth => _settings.Keep.MaxHealthFor(_settings.HealthFor(CellShape.Keep), _keepStoreys) +
+            (Rewards?.KeepHealthPerStoreyAdd ?? 0f) * Math.Max(0, _keepStoreys - 1); // story 083: a reward adds per storey above the first
 
         /// <summary>
         /// The keep's storeys, derived from the castle (<see cref="KeepSettings.StoreysOf"/>) each time its blocks change, so undo,
@@ -93,9 +94,26 @@ namespace CastleArchitect.Siege
         public float MaxHealthOf(VertexAddress vertex) =>
             vertex.Equals(_castle.KeepVertex) ? KeepMaxHealth : MaxHealthFor(vertex, _castle.Classify(vertex));
 
-        private float MaxHealthFor(VertexAddress vertex, CellShape shape) =>
-            _settings.HealthFor(shape) * (vertex.Level == 0 && _castle.IsBattered(vertex.VertexIndex)
-                ? 1f + _settings.Batter.HealthBonus : 1f);
+        private float MaxHealthFor(VertexAddress vertex, CellShape shape)
+        {
+            RewardModifiers rewards = Rewards;
+            float health = _settings.HealthFor(shape);
+            if (rewards != null)
+            {
+                if (shape == CellShape.Wall) health *= rewards.WallHealthFactor;
+                else if (shape == CellShape.Gate || shape == CellShape.Drawbridge) health *= rewards.GateHealthFactor;
+                else if (shape == CellShape.Gatehouse) health += rewards.GatehouseHealthAdd;
+            }
+            float batter = vertex.Level == 0 && _castle.IsBattered(vertex.VertexIndex)
+                ? 1f + _settings.Batter.HealthBonus + (rewards?.BatterBonusAdd ?? 0f) : 1f;
+            return health * batter;
+        }
+
+        /// <summary>
+        /// Story 083: what the active rewards add to full health (walls, gates, gatehouses, the battered base, the keep's storeys); null
+        /// for none. Remaining health is a fraction, so a piece keeps its damage when its full health changes.
+        /// </summary>
+        public RewardModifiers Rewards { get; set; }
 
         /// <summary>Remaining health fraction of a vertex, 1 when undamaged.</summary>
         public float FractionAt(VertexAddress vertex)

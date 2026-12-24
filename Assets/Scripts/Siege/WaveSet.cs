@@ -45,11 +45,17 @@ namespace CastleArchitect.Siege
         /// <summary>What the unit may strike (story 072): see <see cref="CanStrike"/>.</summary>
         public UnitStrikes Strikes { get; }
 
-        /// <summary>Distraction score past which the unit turns aside (story 074); 0 means it never does. Stored only until then.</summary>
+        /// <summary>Distraction score past which the unit turns aside (story 074, <see cref="DistractionScore"/>); 0 means it never does, and never scores.</summary>
         public float DistractionThreshold { get; }
 
-        /// <summary>Per-unit variation of <see cref="DistractionThreshold"/>, as a fraction of it (story 074). Stored only until then.</summary>
+        /// <summary>Per-unit variation of <see cref="DistractionThreshold"/>, as a fraction of it, either way (story 074, <see cref="DistractionScore.DrawThreshold"/>).</summary>
         public float DistractionVariation { get; }
+
+        /// <summary>
+        /// Most units of this type on one raid, one building (story 074, <c>group_size</c>): a unit whose type already has this many on
+        /// the building does not divert to it. 1 or more.
+        /// </summary>
+        public int GroupSize { get; }
 
         /// <summary>The least damage a hit does once armour has reduced it (<c>armour_min_damage</c>).</summary>
         public float MinDamageAfterArmour { get; }
@@ -94,8 +100,9 @@ namespace CastleArchitect.Siege
         public UnitStats(string type, float speed, float bodyScale, float health, float armour, float damage, float attackInterval,
             float attackRange, UnitStrikes strikes, float distractionThreshold, float distractionVariation, float minDamageAfterArmour,
             float gateMultiplier = 1f, float blastKeepDamage = 0f, float idleGiveUpSeconds = 0f, float climbTimePerLevel = 0f,
-            bool ranged = false)
+            bool ranged = false, int groupSize = 1)
         {
+            GroupSize = groupSize;
             ClimbTimePerLevel = climbTimePerLevel;
             Ranged = ranged;
             GateMultiplier = gateMultiplier;
@@ -120,6 +127,15 @@ namespace CastleArchitect.Siege
         /// <see cref="MinDamageAfterArmour"/>, and never more than the hit itself, so a unit without armour takes every hit whole.
         /// </summary>
         public float DamageAfterArmour(float hit) => Mathf.Max(hit - Armour, Mathf.Min(hit, MinDamageAfterArmour));
+
+        /// <summary>
+        /// Story 083 (a slowing reward): these stats with the unit walking <paramref name="factor"/> times as fast, and climbing
+        /// <c>1 / factor</c> times as long a level. Everything else is copied. 1 returns this object.
+        /// </summary>
+        public UnitStats WithSpeedFactor(float factor) => Mathf.Approximately(factor, 1f) || factor <= 0f ? this :
+            new UnitStats(Type, Speed * factor, BodyScale, Health, Armour, Damage, AttackInterval, AttackRange, Strikes,
+                DistractionThreshold, DistractionVariation, MinDamageAfterArmour, GateMultiplier, BlastKeepDamage, IdleGiveUpSeconds,
+                ClimbTimePerLevel / factor, Ranged);
 
         /// <summary>
         /// Whether this unit may strike a cell of kind <paramref name="kind"/> on its route (a block, or the keep).
@@ -228,7 +244,7 @@ namespace CastleArchitect.Siege
             public float attack_range = float.NaN; public string strikes;
             public float distraction_threshold = float.NaN; public float distraction_variation = float.NaN;
             public float gate_multiplier = float.NaN; public float blast_keep_damage = float.NaN; public float idle_give_up_seconds = float.NaN;
-            public float climb_time_per_level = float.NaN; public string attack;
+            public float climb_time_per_level = float.NaN; public string attack; public int group_size = -1;
         }
         [Serializable] private sealed class UnitsDto
         {
@@ -249,13 +265,24 @@ namespace CastleArchitect.Siege
         }
         [Serializable] private sealed class FileDto
         {
-            public UnitsDto units; public float armour_min_damage = float.NaN;
+            public UnitsDto units; public float armour_min_damage = float.NaN; public DistractionDto distraction;
             public WalkerDto walker; public HealthDto health; public WaveDto[] waves;
             public float gatehouse_health; public float gatehouse_fire_bonus;
             public int keep_storey_blocks; public int keep_max_storeys; public float keep_health_per_storey;
             public int batter_height; public float batter_width; public float batter_health_bonus;
             public float stair_health;
             public float drawbridge_health;
+        }
+
+        [Serializable] private sealed class NearWeightDto // story 074
+        {
+            public float tower = float.NaN; public float house = float.NaN; public float wall = float.NaN; public float gate = float.NaN;
+        }
+        [Serializable] private sealed class DistractionDto // story 074
+        {
+            public float near_radius = float.NaN; public NearWeightDto near_weight; public float hit_weight = float.NaN;
+            public float fade_per_second = float.NaN; public float cooldown_seconds = float.NaN; public float give_up_path_cost = float.NaN;
+            public float raid_call_radius = float.NaN; public float raid_call_points = float.NaN; public float raid_call_chain_factor = float.NaN;
         }
 
         private const string WalkerType = "walker";
@@ -275,16 +302,24 @@ namespace CastleArchitect.Siege
         /// <summary>Waves in play order; later entries escalate.</summary>
         public WaveDefinition[] Waves { get; }
 
+        /// <summary>
+        /// The distraction settings (story 074, the <c>distraction</c> block); null for a file in the format before story 071, which
+        /// plays without distraction.
+        /// </summary>
+        public DistractionSettings Distraction { get; }
+
         /// <summary>True when the file was in the format before story 071, in whole or in part, and was read as walkers.</summary>
         public bool LoadedOldFormat { get; }
 
-        private WaveSet(UnitRoster units, HealthSettings health, WaveDefinition[] waves, float gatehouseFireBonus, bool oldFormat)
+        private WaveSet(UnitRoster units, HealthSettings health, WaveDefinition[] waves, float gatehouseFireBonus, bool oldFormat,
+            DistractionSettings distraction)
         {
             GatehouseFireBonus = Mathf.Max(1f, gatehouseFireBonus);
             Units = units;
             Health = health;
             Waves = waves;
             LoadedOldFormat = oldFormat;
+            Distraction = distraction;
         }
 
         /// <summary>Parse the JSON text of a wave data file; throws <see cref="FormatException"/> with the reason when it is refused.</summary>
@@ -294,6 +329,7 @@ namespace CastleArchitect.Siege
             if (file == null) throw new FormatException("WaveData: the text is not a JSON object");
             bool oldUnits = IsMissing(file.units);
             UnitRoster units = oldUnits ? ReadOldWalker(file.walker) : ReadUnits(file.units, file.armour_min_damage);
+            DistractionSettings distraction = oldUnits ? null : ReadDistraction(file.distraction);
 
             if (file.waves == null || file.waves.Length == 0) throw new FormatException("WaveData: waves is missing or empty");
             bool oldWaves = false;
@@ -339,7 +375,7 @@ namespace CastleArchitect.Siege
                     new KeepSettings(file.keep_storey_blocks, file.keep_max_storeys, file.keep_health_per_storey),
                     new BatterSettings(file.batter_height, file.batter_width, file.batter_health_bonus),
                     file.stair_health, file.drawbridge_health), waves,
-                file.gatehouse_fire_bonus, oldUnits || oldWaves);
+                file.gatehouse_fire_bonus, oldUnits || oldWaves, distraction);
         }
 
         // A units table the file does not have: absent, or present with not one key of any type.
@@ -376,6 +412,7 @@ namespace CastleArchitect.Siege
                 Need(unit.attack_range, at + ".attack_range");
                 Need(unit.distraction_threshold, at + ".distraction_threshold");
                 Need(unit.distraction_variation, at + ".distraction_variation");
+                if (unit.group_size < 1) throw new FormatException($"WaveData: {at}.group_size is missing or below 1");
                 UnitStrikes strikes;
                 if (unit.strikes == null) throw new FormatException($"WaveData: {at}.strikes is missing");
                 else if (unit.strikes == "any") strikes = UnitStrikes.Any;
@@ -393,7 +430,7 @@ namespace CastleArchitect.Siege
                 types.Add(new UnitStats(name, unit.speed, unit.body_scale, unit.health, unit.armour, unit.damage, unit.attack_interval,
                     unit.attack_range, strikes, unit.distraction_threshold, unit.distraction_variation, minDamage,
                     OrDefault(unit.gate_multiplier, 1f), OrDefault(unit.blast_keep_damage, 0f), OrDefault(unit.idle_give_up_seconds, 0f),
-                    Mathf.Max(0f, OrDefault(unit.climb_time_per_level, 0f)), ranged));
+                    Mathf.Max(0f, OrDefault(unit.climb_time_per_level, 0f)), ranged, unit.group_size));
             }
             return new UnitRoster(types);
         }
@@ -418,6 +455,36 @@ namespace CastleArchitect.Siege
             return new UnitRoster(new[] { new UnitStats(WalkerType, walker.speed, walker.body_scale, walker.health, 0f, walker.damage,
                 walker.attack_interval, walker.attack_range, UnitStrikes.Any, 0f, 0f, 0f) });
         }
+
+        // Story 074: the distraction block, every key required.
+        private static DistractionSettings ReadDistraction(DistractionDto block)
+        {
+            // JsonUtility fills an absent block with a default object, so "missing" is: absent, or not one key of it given.
+            if (block == null || IsMissingNear(block.near_weight) && float.IsNaN(block.near_radius) && float.IsNaN(block.hit_weight) &&
+                float.IsNaN(block.fade_per_second) && float.IsNaN(block.cooldown_seconds) && float.IsNaN(block.give_up_path_cost) &&
+                float.IsNaN(block.raid_call_radius) && float.IsNaN(block.raid_call_points) && float.IsNaN(block.raid_call_chain_factor))
+                throw new FormatException("WaveData: distraction is missing");
+            Need(block.near_radius, "distraction.near_radius");
+            NearWeightDto near = block.near_weight;
+            if (IsMissingNear(near)) throw new FormatException("WaveData: distraction.near_weight is missing");
+            Need(near.tower, "distraction.near_weight.tower");
+            Need(near.house, "distraction.near_weight.house");
+            Need(near.wall, "distraction.near_weight.wall");
+            Need(near.gate, "distraction.near_weight.gate");
+            Need(block.hit_weight, "distraction.hit_weight");
+            Need(block.fade_per_second, "distraction.fade_per_second");
+            Need(block.cooldown_seconds, "distraction.cooldown_seconds");
+            Need(block.give_up_path_cost, "distraction.give_up_path_cost");
+            Need(block.raid_call_radius, "distraction.raid_call_radius");
+            Need(block.raid_call_points, "distraction.raid_call_points");
+            Need(block.raid_call_chain_factor, "distraction.raid_call_chain_factor");
+            return new DistractionSettings(block.near_radius, near.tower, near.house, near.wall, near.gate, block.hit_weight,
+                block.fade_per_second, block.cooldown_seconds, block.give_up_path_cost, block.raid_call_radius, block.raid_call_points,
+                block.raid_call_chain_factor);
+        }
+
+        private static bool IsMissingNear(NearWeightDto near) => near == null ||
+            float.IsNaN(near.tower) && float.IsNaN(near.house) && float.IsNaN(near.wall) && float.IsNaN(near.gate);
 
         private static float OrDefault(float value, float fallback) => float.IsNaN(value) ? fallback : value;
 

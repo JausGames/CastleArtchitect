@@ -31,6 +31,7 @@ namespace CastleArchitect.Building
             if (economy == null) throw new ArgumentNullException(nameof(economy));
             if (role == CellShape.Keep) return 0;
             double raw = economy.BaseCost * Math.Pow(economy.HeightFactor, Math.Max(0, level)) + economy.RoleModifier(role);
+            if (role == CellShape.House) raw *= economy.HouseCostFactor; // story 083: a house reward
             return Math.Max(0, (int)Math.Round(raw, MidpointRounding.AwayFromZero));
         }
 

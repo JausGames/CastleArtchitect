@@ -26,6 +26,9 @@ namespace CastleArchitect.Siege
     /// goes straight up, taking <see cref="UnitStats.ClimbTimePerLevel"/> a level, crosses the top and drops down the far side. An archer
     /// (<see cref="UnitStats.Ranged"/>) stops for the nearest tower within its range, even off its route, and its strikes are shots
     /// (<see cref="UnitSurroundings.Shoot"/>) that land when they arrive.
+    /// Story 074: the <see cref="DistractionField"/> may turn it off its route to raid a building (<see cref="BeginRaid"/>) and send it
+    /// back (<see cref="EndRaid"/>); while it raids, the spawner leaves its route alone. An archer still shoots the nearest tower in range
+    /// first, raid or not, and a raid on a tower ends at range like any block on its route.
     /// </summary>
     public sealed class Walker : MonoBehaviour
     {
@@ -48,6 +51,27 @@ namespace CastleArchitect.Siege
         private float _health;
         private float _clearDelay;
         private bool _removed;
+
+        /// <summary>
+        /// Story 074: raised when a tower's shot hits this unit and it survives, with the tower's grid point; the distraction field adds
+        /// <c>hit_weight</c> toward that tower.
+        /// </summary>
+        public event Action<Walker, int> HitByTower;
+
+        /// <summary>The grid point this walker last stood on (story 029); raids and returns start from it (story 074).</summary>
+        public int LastPoint => _lastPoint;
+
+        /// <summary>Story 074: this unit's distraction score, given by the <see cref="DistractionField"/> when it first sees the unit; null without one.</summary>
+        public DistractionScore Distraction { get; set; }
+
+        /// <summary>Story 074: the grid point of the building this unit raids; -1 while it follows its route to the keep.</summary>
+        public int RaidTarget { get; private set; } = -1;
+
+        /// <summary>Story 074: whether the raid cue shows above this unit now (screenshot aid).</summary>
+        public bool CueShowing => _visual.CueShowing;
+
+        /// <summary>Story 074: whether the unit has left its route to raid a building (<see cref="BeginRaid"/>).</summary>
+        public bool IsRaiding => RaidTarget >= 0;
 
         /// <summary>Raised once when the walker leaves the field, before it is destroyed or tips over.</summary>
         public event Action<Walker, WalkerRemoval> Removed;
@@ -141,20 +165,65 @@ namespace CastleArchitect.Siege
             _target = _steps.Count > 1 && _steps[1].VertexIndex == heading ? 1 : 0;
         }
 
+        /// <summary>
+        /// Story 074: leave the route to raid the building at grid point <paramref name="goal"/>, following <paramref name="path"/> (a
+        /// route from <see cref="LastPoint"/> to it, as <see cref="Reroute"/> follows one), and show the cue mark above the head.
+        /// </summary>
+        public void BeginRaid(int goal, EnemyPath path)
+        {
+            RaidTarget = goal;
+            Reroute(_ => path);
+            _visual.Cue();
+        }
+
+        /// <summary>Story 074: follow a new route to the raided building (the castle changed during the raid), from <see cref="LastPoint"/>. No cue.</summary>
+        public void FollowRaid(EnemyPath path)
+        {
+            if (IsRaiding) Reroute(_ => path);
+        }
+
+        /// <summary>
+        /// Story 074: whether the rest of this unit's route (from the point it heads for) still meets what it was planned to meet:
+        /// <paramref name="kindAt"/> gives each point's kind now (the keep's point is not asked). False once a block it meant to break
+        /// is gone, or a point changed kind, so its route must be searched again; true while it can follow it as it is.
+        /// </summary>
+        public bool RouteMatches(Func<int, PathCellKind> kindAt)
+        {
+            for (int i = _target; i < _steps.Count; i++)
+                if (_steps[i].Kind != PathCellKind.Keep && kindAt(_steps[i].VertexIndex) != _steps[i].Kind) return false;
+            return true;
+        }
+
+        /// <summary>
+        /// Story 074: the raid is over (its target broke, or the unit gave up): back to a fresh route to the keep, asked of
+        /// <paramref name="pathFrom"/> from <see cref="LastPoint"/> (<see cref="Reroute"/>), with the cue mark shown.
+        /// </summary>
+        public void EndRaid(Func<int, EnemyPath> pathFrom)
+        {
+            RaidTarget = -1;
+            Reroute(pathFrom);
+            _visual.Cue();
+        }
+
         /// <summary>Remove the walker as killed. <see cref="TakeDamage"/> calls this when health reaches zero.</summary>
         public void Kill() => Remove(WalkerRemoval.Killed);
 
         /// <summary>
         /// Take tower damage (Story 007), less the type's armour (story 071, <see cref="UnitStats.DamageAfterArmour"/>); the walker is
-        /// killed when its health reaches zero. Ignored once removed.
+        /// killed when its health reaches zero. Ignored once removed. <paramref name="fromTower"/> (story 074) is the grid point of the tower
+        /// that shot, or -1; a unit that survives a tower's hit raises <see cref="HitByTower"/>.
         /// </summary>
-        public void TakeDamage(float amount)
+        public void TakeDamage(float amount, int fromTower = -1)
         {
             if (_removed) return;
             HitsTaken++;
             _health -= _stats.DamageAfterArmour(amount);
             if (_health <= 0f) Kill();
-            else _visual.Hit();
+            else
+            {
+                _visual.Hit();
+                if (fromTower >= 0) HitByTower?.Invoke(this, fromTower);
+            }
         }
 
         /// <summary>Remove the walker without a kill (the wave was aborted).</summary>

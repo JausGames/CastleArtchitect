@@ -26,6 +26,9 @@ namespace CastleArchitect.UI
     /// (AC-1); <c>freeze</c>, with <c>--siege-phase test</c>, pauses an attack and compares units before, during and after
     /// (AC-2); <c>lock</c> sends clicks, drags, tool keys and undo to the board while paused (AC-3). Each opening logs the
     /// key frame, the first drawn frame and the longest frame around it (AC-8).</item>
+    /// <item>Story 063: <c>--front-end controls</c> opens the Controls overlay as H does in play (<c>--front-end-focus
+    /// &lt;n&gt;</c> scrolls it n rows); <c>--front-end-check controls</c>, with <c>--siege-phase test</c>, opens and closes it
+    /// by H, F1, Esc and from Pause, checks the attack freezes, and logs the timing of each opening.</item>
     /// </list>
     /// <c>--ui-gallery-scale 150</c> (story 058) sets the UI scale for either.
     /// </summary>
@@ -116,6 +119,11 @@ namespace CastleArchitect.UI
             if (_open != null)
             {
                 for (int i = 0; i < _after; i++) yield return null;
+                if (_open == "controls") // story 063: the Controls overlay, opened as H opens it in play
+                {
+                    yield return OpenControlsForCapture();
+                    yield break;
+                }
                 _root.Controller.Pause();
                 if (_open == "quit") _root.OpenQuit();
                 yield return null;
@@ -140,6 +148,7 @@ namespace CastleArchitect.UI
                 case "lock": yield return LockCheck(); break;
                 case "title": yield return TitleCheck(); break;
                 case "title-load": yield return TitleLoadCheck(); break;
+                case "controls": yield return ControlsCheck(); break;
                 default: Fail("unknown check '" + _check + "'"); break;
             }
             Debug.Log("EVIDENCE front-end-check " + _check + ": result " + (_failures == 0 ? "PASS" : _failures + " FAIL"));
@@ -269,6 +278,110 @@ namespace CastleArchitect.UI
             Debug.Log("EVIDENCE front-end-check freeze: +" + ResumedFrames + " frames after resume " + later);
             Expect("the attack goes on", "units moved", later.Differences(resumed), later.Differences(resumed) != "none");
         }
+
+        // ---- Story 063: the Controls overlay ----------------------------------------------------------------------
+
+        // --front-end controls: open it as H does in play, scroll --front-end-focus rows as Down would, log the layout.
+        private IEnumerator OpenControlsForCapture()
+        {
+            ControlsOverlay controls = _root.GetComponent<ControlsOverlay>();
+            if (controls == null)
+            {
+                Debug.LogWarning("EVIDENCE front-end open controls: no ControlsOverlay on the FrontEndRoot");
+                yield break;
+            }
+            controls.Open();
+            if (_focus != 0) controls.ScrollRows(_focus);
+            yield return null;
+            yield return null;
+            var shown = new List<string>();
+            foreach (ControlsTable.ShownGroup group in controls.Table.Shown(controls.Mode))
+                shown.Add(group.Group.title + " " + group.Rows.Count);
+            int pending = 0;
+            foreach (ControlsTable.Row row in controls.Table.Rows)
+                if (row.IsPending) pending++;
+            Debug.Log("EVIDENCE front-end open controls: opener " + controls.Opener + ", " + _root.Controller.State +
+                      ", phase " + _root.Director.Phases.Current + ", mode " + controls.Mode + ", time scale " +
+                      Time.timeScale.ToString(CultureInfo.InvariantCulture) + ", groups [" + string.Join(", ", shown) +
+                      "], pending rows hidden " + pending + ", columns " + controls.LastColumns + ", content " +
+                      controls.LastContentHeight.ToString("F0", CultureInfo.InvariantCulture) + " px, viewport " +
+                      controls.LastViewportHeight.ToString("F0", CultureInfo.InvariantCulture) + " px, panel " +
+                      controls.LastRect + " on " + Screen.width + "x" + Screen.height + ", scale " +
+                      ClayUi.UserScale.ToString(CultureInfo.InvariantCulture) + ", " + Units());
+        }
+
+        // --front-end-check controls (with --siege-phase test): H opens on the next frame and freezes the attack, H closes
+        // and the attack goes on; F1 opens and Esc closes; from Pause, H opens over it and H returns to Pause (AC-3, AC-7).
+        private IEnumerator ControlsCheck()
+        {
+            ControlsOverlay controls = _root.GetComponent<ControlsOverlay>();
+            if (controls == null)
+            {
+                Fail("no ControlsOverlay on the FrontEndRoot");
+                yield break;
+            }
+            SiegeDirector director = _root.Director;
+            FrontEndController controller = _root.Controller;
+            for (int i = 0; i < WaitForUnitsFrames && director.Spawner.Alive.Count < 2; i++) yield return null;
+            if (director.Phases.Current != GamePhase.Test || director.Spawner.Alive.Count == 0)
+            {
+                Fail("no attack with units (phase " + director.Phases.Current + ")");
+                yield break;
+            }
+
+            int key = Time.frameCount;
+            yield return Press(Key.H);
+            yield return Timing("Controls opens on H during an attack", key, () => controls.DrawnFrame);
+            LogControlsCost(controls);
+            Snapshot open = Snapshot.Take(director);
+            Expect("H during an attack", "open from Play, Paused, time scale 0",
+                controls.Opener + ", " + controller.State + ", time scale " + Time.timeScale,
+                controls.Opener == ControlsOpener.Play && controller.State == FrontEndState.Paused && Time.timeScale == 0f);
+            Expect("Pause not drawn under Controls", "no Pause frame", "Pause drawn frame " + _root.PauseDrawnFrame,
+                _root.PauseDrawnFrame < 0);
+            for (int i = 0; i < FrozenFrames; i++) yield return null;
+            Snapshot frozen = Snapshot.Take(director);
+            Debug.Log("EVIDENCE front-end-check controls: open    " + open);
+            Debug.Log("EVIDENCE front-end-check controls: +" + FrozenFrames + " frames " + frozen);
+            Expect("frozen " + FrozenFrames + " frames", "no unit moved, nothing changed", frozen.Differences(open),
+                frozen.Differences(open) == "none");
+
+            key = Time.frameCount;
+            yield return Press(Key.H);
+            Expect("H closes", "closed, Playing, time scale > 0",
+                (controls.IsOpen ? "open" : "closed") + ", " + controller.State + ", time scale " + Time.timeScale,
+                !controls.IsOpen && controller.IsPlaying && Time.timeScale > 0f);
+            yield return Timing("Controls closes on H during an attack", key, () => key + 1);
+            for (int i = 0; i < ResumedFrames; i++) yield return null;
+            Snapshot later = Snapshot.Take(director);
+            Expect("the attack goes on", "units moved", later.Differences(frozen), later.Differences(frozen) != "none");
+
+            key = Time.frameCount;
+            yield return Press(Key.F1);
+            yield return Timing("Controls opens on F1", key, () => controls.DrawnFrame);
+            LogControlsCost(controls);
+            Expect("F1", "open from Play", controls.Opener.ToString(), controls.Opener == ControlsOpener.Play);
+            yield return Press(Key.Escape);
+            Expect("Esc closes", "closed, Playing", (controls.IsOpen ? "open" : "closed") + ", " + controller.State,
+                !controls.IsOpen && controller.IsPlaying);
+
+            yield return Press(Key.Escape);
+            yield return Press(Key.H);
+            Expect("H on Pause", "open from Pause", controls.Opener + ", " + controller.State,
+                controls.Opener == ControlsOpener.Pause && controller.State == FrontEndState.Paused);
+            yield return Press(Key.H);
+            Expect("H closes to Pause", "closed, Paused", (controls.IsOpen ? "open" : "closed") + ", " + controller.State,
+                !controls.IsOpen && controller.State == FrontEndState.Paused);
+            yield return Press(Key.Escape);
+            Expect("Esc resumes", "Playing", controller.State.ToString(), controller.IsPlaying);
+            // Back is a ClayUi.Button, answered from IMGUI events, which a virtual Input System mouse does not send (as for
+            // Pause's buttons in story 060): it calls the same Close as Esc above.
+        }
+
+        private static void LogControlsCost(ControlsOverlay controls) =>
+            Debug.Log("EVIDENCE front-end-check controls: overlay's own CPU: open " +
+                      controls.OpenMs.ToString("F2", CultureInfo.InvariantCulture) + " ms (pause underneath included), first draw " +
+                      controls.FirstDrawMs.ToString("F2", CultureInfo.InvariantCulture) + " ms");
 
         // ---- AC-3: the board takes no input while paused ----------------------------------------------------------
 
@@ -671,7 +784,7 @@ namespace CastleArchitect.UI
         }
 
         // Units, their places and health, the wave's remaining spawns and the keep: what a frozen attack must keep.
-        private sealed class Snapshot
+        internal sealed class Snapshot
         {
             private readonly List<Vector3> _positions = new List<Vector3>();
             private readonly List<float> _health = new List<float>();

@@ -1131,7 +1131,7 @@ namespace CastleArchitect.Building
 
         // The Build help panel in the top-left corner, in IMGUI coordinates (y counts from the top). In 1080p pixels:
         // padding, a heading line, the type chips, then one small line per hint.
-        private const int HelpLines = 8;
+        private const int HelpLines = 9; // story 063: the last line points at the Controls overlay
         private const float HelpWidth = 340f;
 
         /// <summary>
@@ -1217,7 +1217,8 @@ namespace CastleArchitect.Building
                 "C: color " + (_selectedColorIndex + 1) + "/" +
                     CastleArchitect.View.CastleVisualStyle.ColorCount + "  •  G: grid " + (_gridRenderer.GridVisible ? "on" : "off"),
                 "X: cutaway " + (Cutaway.Enabled ? "on" : "off") + "  •  Q / E: level" +
-                    (Cutaway.CutLevel == int.MaxValue ? "" : " " + (Cutaway.CutLevel + 1))
+                    (Cutaway.CutLevel == int.MaxValue ? "" : " " + (Cutaway.CutLevel + 1)),
+                ControlsStrings.HelpLine
             };
             float smallLine = ClayUi.S(ClayUi.Tuning.SmallLine);
             foreach (string hint in hints)

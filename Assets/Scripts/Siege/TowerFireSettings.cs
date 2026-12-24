@@ -47,6 +47,15 @@ namespace CastleArchitect.Siege
         /// </summary>
         public float FlankMinProjection { get; }
 
+        /// <summary>
+        /// Story 083: the range rewards' factor on every tower's range (1 without one). Set by whoever holds the rewards, so the
+        /// range rings, the flanking reach and the shots all follow it.
+        /// </summary>
+        public float RangeFactor { get; set; } = 1f;
+
+        /// <summary>Story 083: added to <see cref="FlankDamageBonus"/> by the flanking reward (0 without one).</summary>
+        public float FlankBonusAdd { get; set; }
+
         private TowerFireSettings(FileDto file)
         {
             BaseRange = file.base_range;
@@ -66,10 +75,10 @@ namespace CastleArchitect.Siege
         /// Damage of one shot: <see cref="Damage"/>, plus <see cref="FlankDamageBonus"/> of it when the shot comes from a
         /// tower flanking the wall its target stands next to (story 018).
         /// </summary>
-        public float DamageAgainst(bool flanked) => flanked ? Damage * (1f + FlankDamageBonus) : Damage;
+        public float DamageAgainst(bool flanked) => flanked ? Damage * (1f + FlankDamageBonus + FlankBonusAdd) : Damage;
 
         /// <summary>Range in world units of a tower whose column is <paramref name="heightInBlocks"/> blocks tall.</summary>
-        public float RangeFor(int heightInBlocks) => BaseRange + RangePerHeightStep * (heightInBlocks - 1);
+        public float RangeFor(int heightInBlocks) => (BaseRange + RangePerHeightStep * (heightInBlocks - 1)) * RangeFactor;
 
         /// <summary>
         /// Horizontal reach on the ground of a tower <paramref name="heightInBlocks"/> blocks tall whose muzzle stands

@@ -11,6 +11,7 @@
     "hit_recoil": 0.03,
     "fall_duration": 0.4,
     "fallen_clear_delay": 0.0,
+    "raid_cue": { "size": 0.09, "seconds": 1.2, "height_above_head": 0.05, "spin_degrees_per_second": 180, "colour": "#FFB43C" },
     "body_length_ratio": 1.0
   },
   "unit_looks": [

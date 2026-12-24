@@ -91,6 +91,7 @@ undecided); Retry this board on End of run (082; Open Question 5).
 - Assets/Scripts/Building/CastleSaveFile.cs (read a castle file's board seed; store with a chosen root) — outside the planned list, approved
 - Assets/Scripts/Siege/SiegeDirector.cs (`QueueRun`) — outside the planned list, approved
 - Assets/Scripts/Pathfinding/PathPreviewView.cs (hides its line when disabled, so Title shows no route)
+- Assets/Data/UI/Resources/Controls.json (story 063's table: rows for Title's Enter and Ctrl+Backspace, added at the merge with main)
 - Assets/Tests/EditMode/UI/Editor/TitleScreenTests.cs (variant, confirm, seed, lighting hold, camera ease, castle seed, tuning)
 
 Not changed after all: GridRenderer.cs (the menu lighting profile already turns grid lines off) and SiegePreviewBuild.cs / the scene

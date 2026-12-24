@@ -40,7 +40,7 @@ namespace CastleArchitect.UI
             }
             SettingsDefaults defaults = SettingsDefaults.Parse(asset.text);
             Action<string> warn = line => Debug.LogWarning("Settings: " + line);
-            Store = new SettingsStore(defaults, new FileSettingsStorage(Application.persistentDataPath), warn);
+            Store = new SettingsStore(defaults, new FileSettingsStorage(Folder(Environment.GetCommandLineArgs())), warn);
             Debug.Log(Store.LoadedFromFile
                 ? "Settings: read " + Store.Location + "."
                 : "Settings: no settings file at " + Store.Location + "; using the defaults.");
@@ -49,6 +49,20 @@ namespace CastleArchitect.UI
             Applier.ApplyUi();
             SceneManager.sceneLoaded += OnSceneLoaded;
         }
+
+        /// <summary>
+        /// The folder of the settings file: <c>--settings-folder &lt;dir&gt;</c> when given (captures and restart checks, story
+        /// 062, so they never touch the player's own file), else <c>Application.persistentDataPath</c>.
+        /// </summary>
+        public static string Folder(string[] args)
+        {
+            for (int i = 0; i < args.Length - 1; i++)
+                if (args[i] == SettingsFolderArgument && !string.IsNullOrEmpty(args[i + 1])) return args[i + 1];
+            return Application.persistentDataPath;
+        }
+
+        /// <summary>The launch argument that moves the settings file to another folder.</summary>
+        public const string SettingsFolderArgument = "--settings-folder";
 
         // After the scene's Awake and before its Start, so the lighting controller starts with the player's AO.
         private static void OnSceneLoaded(Scene scene, LoadSceneMode mode) => Applier?.ApplyScene();

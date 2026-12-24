@@ -1,0 +1,18 @@
+{
+  "units": [
+    { "id": "walker",  "name": "Walker",  "letter": "W", "icon": "", "attacks": "anything in its way",
+      "description": "The common attacker. Walks the shortest route to the keep and strikes what blocks it." },
+    { "id": "runner",  "name": "Runner",  "letter": "R", "icon": "", "attacks": "anything in its way",
+      "description": "Fast and fragile. Slips through gaps before the towers can turn." },
+    { "id": "brute",   "name": "Brute",   "letter": "B", "icon": "", "attacks": "anything in its way",
+      "description": "Slow and armoured. Light hits barely hurt it." },
+    { "id": "ram",     "name": "Ram",     "letter": "M", "icon": "", "attacks": "gates and walls only",
+      "description": "Armoured and heavy. Hits gates hardest and gives up on anything else." },
+    { "id": "climber", "name": "Climber", "letter": "C", "icon": "", "attacks": "anything in its way",
+      "description": "Climbs over walls and stairs instead of breaking them. Towers and the keep are too tall." },
+    { "id": "sapper",  "name": "Sapper",  "letter": "S", "icon": "", "attacks": "one block, then dies",
+      "description": "Runs at the castle and blows itself up, taking the first block in its way." },
+    { "id": "archer",  "name": "Archer",  "letter": "A", "icon": "", "attacks": "towers in range, from afar",
+      "description": "Stops at range and shoots the nearest tower, else what blocks its route." }
+  ]
+}
