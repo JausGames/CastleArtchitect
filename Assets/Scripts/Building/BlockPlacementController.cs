@@ -890,7 +890,11 @@ namespace CastleArchitect.Building
         private const int HelpLines = 8;
         private const float HelpWidth = 340f;
 
-        private static Rect HelpPanel
+        /// <summary>
+        /// The Build help panel's rect (top-left, IMGUI coordinates), drawn while <see cref="EditingAllowed"/>. Public so
+        /// the HUD frame (story 065) keeps its slots clear of it.
+        /// </summary>
+        public static Rect HelpPanel
         {
             get
             {

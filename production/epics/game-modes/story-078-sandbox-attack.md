@@ -47,7 +47,9 @@
 ## Files
 
 - Assets/Scripts/Siege/SiegeDirector.cs, WaveSpawner.cs
-- Assets/Scripts/UI/: the Sandbox section of the HUD from UX story 065 (which splits `PhaseHud.cs` per screen), EndScreens.cs
+- Assets/Scripts/UI/Hud/AttackSetupSlot.cs: its HUD slot from UX story 065 (replace the placeholder body, set `ReplacesPhasePanel`
+  when filled); the attack's Stop, Continue and Reset belong to the phase slot's Sandbox state or a new slot file of their own
+- Assets/Scripts/UI/EndScreens.cs
 
 Launch the game and Unity only through `tools/run-hidden.ps1` (`CLAUDE.md`, "Never interrupt the user's screen").
 

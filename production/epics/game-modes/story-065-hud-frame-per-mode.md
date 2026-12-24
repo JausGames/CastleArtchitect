@@ -1,7 +1,7 @@
 # Story 065: HUD frame per mode
 
 > **Epic**: game-modes
-> **Status**: Ready
+> **Status**: In Progress
 > **Layer**: Core
 > **Type**: UI
 > **Estimate**: M
@@ -73,16 +73,22 @@ button unchanged); the front-end state and Pause (060); Title (061); `EndScreens
 
 ## Files
 
-- Assets/Scripts/UI/PhaseHud.cs (becomes the phase slot, or is replaced by it)
-- Assets/Scripts/UI/Hud/ (new: `HudFrame.cs`, `IHudSlot.cs`, `IHudChip.cs`, `HudColumnLayout.cs`, `PhaseSlot.cs`, one placeholder file
-  per mode slot, `HudDemoStage.cs`)
-- Assets/Scripts/UI/StatsPanel.cs (fold request only)
-- Assets/Scripts/Siege/Editor/SiegePreviewBuild.cs (adds `HudFrame` where it adds `PhaseHud` today), then rebuild
-  Assets/Scripts/Siege/SiegePreview.unity with it, never by hand-editing the scene YAML
-- Assets/Tests/EditMode/UI/Editor/ (layout and registration tests)
-
-Launch the game and Unity only through `tools/run-hidden.ps1` (`CLAUDE.md`, "Never interrupt the user's screen"). Reach every state with
-launch arguments; never drive the real desktop.
+- Assets/Scripts/UI/Hud/IHudSlot.cs (new: `IHudSlot`, `HudZone`, `HudFold`, `HudContext`)
+- Assets/Scripts/UI/Hud/IHudChip.cs (new)
+- Assets/Scripts/UI/Hud/HudColumnLayout.cs (new: pure layout, `HudSlotSize`, `HudStack`, `HudScreen`, `HudArrangement`)
+- Assets/Scripts/UI/Hud/HudFrame.cs (new: the frame, `Register`/`RegisterChip`, hit test, stats fold request)
+- Assets/Scripts/UI/Hud/PhaseSlot.cs (new: today's phase panel moved from PhaseHud.cs, built-in wave and enemy chips)
+- Assets/Scripts/UI/Hud/HudPlaceholderSlot.cs (new: base of the placeholders)
+- Assets/Scripts/UI/Hud/NextWaveSlot.cs (084, 085), BetweenWavesSlot.cs (082), AttackSetupSlot.cs (078), RewardsListSlot.cs (083),
+  RewardPickerSlot.cs (083), EndOfRunSlot.cs (082) (new placeholders)
+- Assets/Scripts/UI/Hud/HudDemoStage.cs (new: `--hud-demo`, `--hud-click-check`)
+- Assets/Scripts/UI/PhaseHud.cs (removed)
+- Assets/Scripts/UI/StatsPanel.cs (fold request: `FoldRequested`, `ExpandedRect`, `DrawnRect`)
+- Assets/Scripts/Building/BlockPlacementController.cs (`HelpPanel` made public, read for overlap)
+- Assets/Scripts/Siege/Editor/SiegePreviewBuild.cs (adds `HudFrame` in place of `PhaseHud`)
+- Assets/Scripts/Siege/SiegePreview.unity (the PhaseHud component's script reference now HudFrame; regenerated, only that change kept)
+- Assets/Tests/EditMode/UI/Editor/HudColumnLayoutTests.cs (17 tests), HudFrameRegistrationTests.cs (5 tests)
+- production/epics/game-modes/EPIC.md, story-078, 083, 084, 085 (File lists point to their slots, AC-6)
 
 ## Test Evidence
 

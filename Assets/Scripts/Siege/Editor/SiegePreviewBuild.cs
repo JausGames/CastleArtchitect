@@ -54,7 +54,7 @@ namespace CastleArchitect.Siege.Editor
             // One lighting authority: the data-driven controller, fed by the phase (story 009; replaces PhaseAtmosphere).
             var lighting = CastleArchitect.View.Editor.StateLightingBuild.AddController("build");
             siege.AddComponent<SiegePhaseLighting>().Configure(director, lighting);
-            siege.AddComponent<PhaseHud>().Configure(director);
+            siege.AddComponent<HudFrame>().Configure(director);
             siege.AddComponent<HealthDamageView>().Configure(director, grid);
             siege.AddComponent<EndScreens>().Configure(director);
             AssetDatabase.ImportAsset(TowerDataPath);

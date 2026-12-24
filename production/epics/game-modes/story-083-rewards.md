@@ -56,7 +56,9 @@ Every value is a setting in a rewards data file.
 - Assets/Scripts/Siege/ (new reward model and effects), TowerFireController.cs, TowerFireSettings.cs, HealthModel.cs
 - Assets/Scripts/Building/ (cost modifiers via story 080's rule)
 - Assets/Data/ (new rewards data file and its .md)
-- Assets/Scripts/UI/: the reward picker, its section of the HUD from UX story 065 (which splits `PhaseHud.cs` per screen), Assets/Tests/EditMode/Siege/Editor/
+- Assets/Scripts/UI/Hud/RewardPickerSlot.cs and RewardsListSlot.cs: its HUD slots from UX story 065 (replace the placeholder bodies;
+  the picker fits its three cards into the width the centre gives, about 700 px at UI scale 150 %)
+- Assets/Tests/EditMode/Siege/Editor/
 
 Launch the game and Unity only through `tools/run-hidden.ps1` (`CLAUDE.md`, "Never interrupt the user's screen").
 

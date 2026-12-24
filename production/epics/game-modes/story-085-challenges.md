@@ -35,7 +35,8 @@
 
 ## Files
 
-- Assets/Scripts/Siege/ (new challenge model), SiegeDirector.cs, Assets/Scripts/UI/: its section of the HUD from UX story 065 (which splits `PhaseHud.cs` per screen)
+- Assets/Scripts/Siege/ (new challenge model), SiegeDirector.cs
+- Assets/Scripts/UI/Hud/NextWaveSlot.cs: the challenge row inside 084's next-wave slot (UX story 065)
 - Assets/Data/ (challenge settings in the economy data file), Assets/Tests/EditMode/Siege/Editor/
 
 Launch the game and Unity only through `tools/run-hidden.ps1` (`CLAUDE.md`, "Never interrupt the user's screen").

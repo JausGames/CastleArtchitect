@@ -1,0 +1,17 @@
+Story 058 AC-2: existing screens before and after the widget change, 1920x1080, Builds/SiegePreview, hidden desktop.
+before/ = commit 7c251fa code (plus UiOpenPanelStage.cs, which only opens the save panel); after/ = story 058 code, UserScale 1.
+Launches: plain (build-hud), --siege-demo win, --siege-demo lose, --ui-open saveload; each --screenshot <png> --after 120.
+The board is random per plain launch (story 070), so only the opaque UI panels are compared, pixel by pixel.
+A pixel counts as different when any channel differs by more than 8 (of 255).
+
+panel                         rect (x,y w x h)       differing pixels    max channel delta
+help panel (build-hud)        16,16 340x290          0 of 98600          0
+phase panel (build-hud)       1524,16 380x236        0 of 89680          0
+stats header (build-hud)      1586,788 316x56        0 of 17696          0
+save/load modal (saveload)    570,246 780x588        0 of 458640         3
+lose panel (end-lose)         702,388 516x304        0 of 156864         1
+win panel (end-win)           702,446 516x188        0 of 97008          1
+
+The stats rows below the header carry board numbers (enemy route steps 18 before, 20 after: a different random board),
+so they were compared by eye: same layout, icons and type.
+Result: no visible change to the existing screens.
