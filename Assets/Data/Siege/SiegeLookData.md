@@ -20,6 +20,19 @@ in `WaveData.json` (0.081 gives 0.162 units, 0.45 of a one-block wall of 0.36 un
 | `hit_recoil` | world units | Peak backward shove when hit. |
 | `fall_duration` | seconds | Time to tip over when defeated. |
 | `fallen_clear_delay` | seconds | How long a defeated walker stays after Review begins. 0 clears it as Review begins. |
+| `body_length_ratio` | multiple of body width | Story 072: body length along the way it faces; 1 is a round pebble. Zero or missing reads as 1. |
+
+## unit_looks
+
+Story 072: a list, one entry per enemy type that does not look like the walker. A type without an entry looks like the walker, in
+Siege Indigo. These are placeholders until the models of story 076; they follow art bible 3.3 (one trait per archetype) and tell the
+types apart in greyscale by shape and size as well as tint. A type's height is `2 * body_scale` in `WaveData.json`.
+
+| Key | Unit | Meaning |
+|---|---|---|
+| `type` | unit type | A name in the `units` table of `WaveData.json`. |
+| `tint` | `#RRGGBB` | Body colour: a variation of Siege Indigo. Refused when it is not a colour. |
+| `lean_degrees`, `spike_height_fraction`, `body_width_ratio`, `body_length_ratio`, `spike_base_ratio` | as in `walker` | Replace the walker's value for this type. `spike_height_fraction` 0 gives no helmet. |
 
 ## shot
 

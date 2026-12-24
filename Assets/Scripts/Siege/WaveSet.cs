@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using CastleArchitect.Building;
+using CastleArchitect.Pathfinding;
 using UnityEngine;
 
 namespace CastleArchitect.Siege
@@ -41,22 +42,47 @@ namespace CastleArchitect.Siege
         /// <summary>Distance, in world units from the target point, at which the unit stops and strikes.</summary>
         public float AttackRange { get; }
 
-        /// <summary>What the unit may strike. Stored for stories 072 to 074; every type strikes as a walker today.</summary>
+        /// <summary>What the unit may strike (story 072): see <see cref="CanStrike"/>.</summary>
         public UnitStrikes Strikes { get; }
 
-        /// <summary>Distraction score past which the unit turns aside (story 074); 0 means it never does. Stored only.</summary>
+        /// <summary>Distraction score past which the unit turns aside (story 074); 0 means it never does. Stored only until then.</summary>
         public float DistractionThreshold { get; }
 
-        /// <summary>Per-unit variation of <see cref="DistractionThreshold"/>, as a fraction of it (story 074). Stored only.</summary>
+        /// <summary>Per-unit variation of <see cref="DistractionThreshold"/>, as a fraction of it (story 074). Stored only until then.</summary>
         public float DistractionVariation { get; }
 
         /// <summary>The least damage a hit does once armour has reduced it (<c>armour_min_damage</c>).</summary>
         public float MinDamageAfterArmour { get; }
 
+        /// <summary>Multiplier on <see cref="Damage"/> against a gate, gatehouse or drawbridge (<c>gate_multiplier</c>); 1 for every other type.</summary>
+        public float GateMultiplier { get; }
+
+        /// <summary>
+        /// Damage to the keep from this unit's blast (<c>blast_keep_damage</c>). Above 0 makes the unit a sapper: it blows up
+        /// the first block on its route, whatever its health, or the keep with this damage, and is gone (story 072).
+        /// </summary>
+        public float BlastKeepDamage { get; }
+
+        /// <summary>
+        /// Seconds the unit may stand in front of something it may not strike before it gives up and leaves the field
+        /// (<c>idle_give_up_seconds</c>); 0 means it waits for ever (story 072, the ram).
+        /// </summary>
+        public float IdleGiveUpSeconds { get; }
+
+        /// <summary>Whether a unit that has stood <paramref name="idleSeconds"/> in front of something it may not strike gives up (<see cref="IdleGiveUpSeconds"/>).</summary>
+        public bool GivesUpAfter(float idleSeconds) => IdleGiveUpSeconds > 0f && idleSeconds >= IdleGiveUpSeconds;
+
+        /// <summary>Whether this unit blows itself up on its first strike instead of striking again and again.</summary>
+        public bool Blasts => BlastKeepDamage > 0f;
+
         /// <summary>Create unit stats.</summary>
         public UnitStats(string type, float speed, float bodyScale, float health, float armour, float damage, float attackInterval,
-            float attackRange, UnitStrikes strikes, float distractionThreshold, float distractionVariation, float minDamageAfterArmour)
+            float attackRange, UnitStrikes strikes, float distractionThreshold, float distractionVariation, float minDamageAfterArmour,
+            float gateMultiplier = 1f, float blastKeepDamage = 0f, float idleGiveUpSeconds = 0f)
         {
+            GateMultiplier = gateMultiplier;
+            BlastKeepDamage = blastKeepDamage;
+            IdleGiveUpSeconds = idleGiveUpSeconds;
             Type = type;
             Speed = speed;
             BodyScale = bodyScale;
@@ -76,6 +102,22 @@ namespace CastleArchitect.Siege
         /// <see cref="MinDamageAfterArmour"/>, and never more than the hit itself, so a unit without armour takes every hit whole.
         /// </summary>
         public float DamageAfterArmour(float hit) => Mathf.Max(hit - Armour, Mathf.Min(hit, MinDamageAfterArmour));
+
+        /// <summary>
+        /// Whether this unit may strike a cell of kind <paramref name="kind"/> on its route (a block, or the keep).
+        /// <see cref="UnitStrikes.Any"/> strikes every block and the keep; <see cref="UnitStrikes.GatesWalls"/> only
+        /// <see cref="EnemyPathfinder.IsGateOrWall"/> cells, never a house, a tower or the keep.
+        /// </summary>
+        public bool CanStrike(PathCellKind kind) => Strikes == UnitStrikes.Any
+            ? kind != PathCellKind.Open
+            : EnemyPathfinder.IsGateOrWall(kind);
+
+        /// <summary>
+        /// The damage of one strike at a cell of kind <paramref name="kind"/>: <see cref="Damage"/>, times
+        /// <see cref="GateMultiplier"/> at a gate, gatehouse or drawbridge.
+        /// </summary>
+        public float StrikeDamageAt(PathCellKind kind) =>
+            kind == PathCellKind.Gate || kind == PathCellKind.Gatehouse || kind == PathCellKind.Drawbridge ? Damage * GateMultiplier : Damage;
     }
 
     /// <summary>Every enemy type the wave data file defines, by name (story 071).</summary>
@@ -167,6 +209,7 @@ namespace CastleArchitect.Siege
             public float armour = float.NaN; public float damage = float.NaN; public float attack_interval = float.NaN;
             public float attack_range = float.NaN; public string strikes;
             public float distraction_threshold = float.NaN; public float distraction_variation = float.NaN;
+            public float gate_multiplier = float.NaN; public float blast_keep_damage = float.NaN; public float idle_give_up_seconds = float.NaN;
         }
         [Serializable] private sealed class UnitsDto
         {
@@ -319,8 +362,12 @@ namespace CastleArchitect.Siege
                 else if (unit.strikes == "any") strikes = UnitStrikes.Any;
                 else if (unit.strikes == "gates_walls") strikes = UnitStrikes.GatesWalls;
                 else throw new FormatException($"WaveData: {at}.strikes \"{unit.strikes}\" is not \"any\" or \"gates_walls\"");
+                // Keys of one behaviour: required on the type that has it, optional (and then still obeyed) on the others.
+                if (name == "ram") { Need(unit.gate_multiplier, at + ".gate_multiplier"); Need(unit.idle_give_up_seconds, at + ".idle_give_up_seconds"); }
+                if (name == "sapper") Need(unit.blast_keep_damage, at + ".blast_keep_damage");
                 types.Add(new UnitStats(name, unit.speed, unit.body_scale, unit.health, unit.armour, unit.damage, unit.attack_interval,
-                    unit.attack_range, strikes, unit.distraction_threshold, unit.distraction_variation, minDamage));
+                    unit.attack_range, strikes, unit.distraction_threshold, unit.distraction_variation, minDamage,
+                    OrDefault(unit.gate_multiplier, 1f), OrDefault(unit.blast_keep_damage, 0f), OrDefault(unit.idle_give_up_seconds, 0f)));
             }
             return new UnitRoster(types);
         }
@@ -345,6 +392,8 @@ namespace CastleArchitect.Siege
             return new UnitRoster(new[] { new UnitStats(WalkerType, walker.speed, walker.body_scale, walker.health, 0f, walker.damage,
                 walker.attack_interval, walker.attack_range, UnitStrikes.Any, 0f, 0f, 0f) });
         }
+
+        private static float OrDefault(float value, float fallback) => float.IsNaN(value) ? fallback : value;
 
         private static void Need(float value, string key)
         {

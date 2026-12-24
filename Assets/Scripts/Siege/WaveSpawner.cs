@@ -16,9 +16,11 @@ namespace CastleArchitect.Siege
         private readonly Material _material;
         private readonly Transform _parent;
         private readonly GridData _grid;
-        private readonly Func<EnemyPath> _currentPath;
+        private readonly Func<UnitStrikes, EnemyPath> _currentPath;
         private readonly Action<int, float, Vector2> _strike;
         private readonly SiegeLookSettings.WalkerLook _look;
+        private readonly SiegeLookSettings _looks; // per-type looks (story 072); null: every type looks like the walker
+        private readonly Dictionary<string, Material> _tinted = new Dictionary<string, Material>();
         private readonly List<Walker> _alive = new List<Walker>();
         private readonly List<Walker> _fallen = new List<Walker>();
         private WaveDefinition _wave;
@@ -40,14 +42,16 @@ namespace CastleArchitect.Siege
 
         /// <summary>
         /// Create a spawner that takes each unit's stats from <paramref name="units"/> by its type. <paramref name="currentPath"/> is asked
-        /// for the live path at each spawn;
+        /// for the live path of a unit with a given strike rule at each spawn (story 072: a ram has its own);
         /// <paramref name="strike"/> receives (grid point index, damage, direction from the point toward the walker) each time a
-        /// walker hits what blocks its way.
+        /// walker hits what blocks its way. A sapper's blast is a strike of infinite damage on a block. <paramref name="looks"/> gives each
+        /// type its own look and tint (<c>unit_looks</c>); without it every unit looks like the walker.
         /// </summary>
         public WaveSpawner(UnitRoster units, SiegeLookSettings.WalkerLook look, Material material, Transform parent,
-            GridData grid, Func<EnemyPath> currentPath, Action<int, float, Vector2> strike)
+            GridData grid, Func<UnitStrikes, EnemyPath> currentPath, Action<int, float, Vector2> strike, SiegeLookSettings looks = null)
         {
             _strike = strike;
+            _looks = looks;
             _look = look;
             _units = units;
             _material = material;
@@ -87,21 +91,24 @@ namespace CastleArchitect.Siege
             }
         }
 
-        /// <summary>Point every walker on the field at a new path.</summary>
-        public void Repath(EnemyPath path)
+        /// <summary>Point every walker on the field at a new path: <paramref name="pathFor"/> gives the one for a unit with that strike rule (story 072).</summary>
+        public void Repath(Func<UnitStrikes, EnemyPath> pathFor)
         {
-            foreach (Walker walker in _alive) walker.SetPath(path);
+            foreach (Walker walker in _alive) walker.SetPath(pathFor(walker.Stats.Strikes));
         }
 
         /// <summary>
         /// Re-route every walker on the field from where it stands (story 029, castles with water): <paramref name="pathFrom"/> gives
-        /// the route from a grid point and is asked once per point.
+        /// the route from a grid point for a unit with that strike rule (story 072) and is asked once per rule and point.
         /// </summary>
-        public void RepathFrom(Func<int, EnemyPath> pathFrom)
+        public void RepathFrom(Func<UnitStrikes, int, EnemyPath> pathFrom)
         {
-            var routes = new Dictionary<int, EnemyPath>();
-            EnemyPath Route(int point) => routes.TryGetValue(point, out EnemyPath route) ? route : routes[point] = pathFrom(point);
-            foreach (Walker walker in _alive) walker.Reroute(Route);
+            var routes = new Dictionary<(UnitStrikes, int), EnemyPath>();
+            foreach (Walker walker in _alive)
+            {
+                UnitStrikes strikes = walker.Stats.Strikes;
+                walker.Reroute(point => routes.TryGetValue((strikes, point), out EnemyPath route) ? route : routes[(strikes, point)] = pathFrom(strikes, point));
+            }
         }
 
         /// <summary>
@@ -117,16 +124,27 @@ namespace CastleArchitect.Siege
 
         private void Spawn()
         {
-            EnemyPath path = _currentPath();
+            UnitStats stats = _units[_wave.TypeAt(_spawned)];
+            EnemyPath path = _currentPath(stats.Strikes);
             if (path == null || path.Steps.Count == 0)
             {
                 _spawned++; // nowhere to walk: the enemy is skipped so the wave cannot wait on it forever
                 return;
             }
-            Walker walker = Walker.Create(_units[_wave.TypeAt(_spawned)], _look, _material, _parent, _grid, path, _strike);
+            Walker walker = Walker.Create(stats, _looks != null ? _looks.WalkerLookOf(stats.Type) : _look, MaterialOf(stats.Type), _parent, _grid, path, _strike);
             walker.Removed += OnRemoved;
             _alive.Add(walker);
             _spawned++;
+        }
+
+        // The walker material, or a copy of it in the type's tint (story 072); one copy per type, shared by its units.
+        private Material MaterialOf(string type)
+        {
+            if (_material == null || _looks == null || !_looks.TryGetTint(type, out Color tint)) return _material;
+            if (_tinted.TryGetValue(type, out Material material)) return material;
+            material = new Material(_material) { name = _material.name + " (" + type + ")", color = tint };
+            _tinted[type] = material;
+            return material;
         }
 
         private void OnRemoved(Walker walker, WalkerRemoval reason)

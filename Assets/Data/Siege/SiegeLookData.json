@@ -10,8 +10,15 @@
     "hit_squash": 0.3,
     "hit_recoil": 0.03,
     "fall_duration": 0.4,
-    "fallen_clear_delay": 0.0
+    "fallen_clear_delay": 0.0,
+    "body_length_ratio": 1.0
   },
+  "unit_looks": [
+    { "type": "runner",  "tint": "#5266D9", "lean_degrees": 22, "spike_height_fraction": 0.45, "body_width_ratio": 0.42, "body_length_ratio": 1.0, "spike_base_ratio": 0.8 },
+    { "type": "brute",   "tint": "#1B2260", "lean_degrees": 8,  "spike_height_fraction": 0.22, "body_width_ratio": 0.95, "body_length_ratio": 1.0, "spike_base_ratio": 0.5 },
+    { "type": "ram",     "tint": "#4A4E7C", "lean_degrees": 4,  "spike_height_fraction": 0.12, "body_width_ratio": 0.8,  "body_length_ratio": 2.6, "spike_base_ratio": 0.4 },
+    { "type": "sapper",  "tint": "#6A3FA0", "lean_degrees": 12, "spike_height_fraction": 0.0,  "body_width_ratio": 0.8,  "body_length_ratio": 1.0, "spike_base_ratio": 0.7 }
+  ],
   "shot": {
     "trail_time": 0.2,
     "trail_width_ratio": 1.0

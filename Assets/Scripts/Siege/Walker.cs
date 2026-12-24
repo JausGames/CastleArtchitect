@@ -16,10 +16,12 @@ namespace CastleArchitect.Siege
     }
 
     /// <summary>
-    /// An enemy unit of any type (story 071), with the stats of its type; every type behaves as the walker so far. Walks the current <see cref="EnemyPath"/> grid point by grid point, at each point's ground height. When the next cell
-    /// must be broken, or is the keep, it stops at attack range and strikes it at the data-defined rate (Story 006).
-    /// Its look is a <see cref="WalkerVisual"/> (story 010). A killed walker leaves the count at once but tips over and
-    /// stays down until <see cref="Dismiss"/>; a despawned one is destroyed.
+    /// An enemy unit of any type (story 071), with the stats of its type. Walks the current <see cref="EnemyPath"/> grid point by grid point,
+    /// at each point's ground height. When the next cell must be broken, or is the keep, it stops at attack range and strikes it at the
+    /// data-defined rate (Story 006), if its type may strike that kind of cell (story 072: a ram never strikes a house, tower or the keep,
+    /// and gives up after <see cref="UnitStats.IdleGiveUpSeconds"/>); a sapper blows it up once and is gone. Its look is a
+    /// <see cref="WalkerVisual"/> (story 010). A killed walker leaves the count at once but tips over and stays down until
+    /// <see cref="Dismiss"/>; a despawned one is destroyed.
     /// </summary>
     public sealed class Walker : MonoBehaviour
     {
@@ -31,12 +33,16 @@ namespace CastleArchitect.Siege
         private Action<int, float, Vector2> _strike;
         private WalkerVisual _visual;
         private float _cooldown;
+        private float _idle; // seconds spent standing in front of something this type may not strike
         private float _health;
         private float _clearDelay;
         private bool _removed;
 
         /// <summary>Raised once when the walker leaves the field, before it is destroyed or tips over.</summary>
         public event Action<Walker, WalkerRemoval> Removed;
+
+        /// <summary>Hits this unit has taken from towers; counted before armour, so a hit that armour reduces still counts.</summary>
+        public int HitsTaken { get; private set; }
 
         /// <summary>The stats of this unit's type, its name included (story 071).</summary>
         public UnitStats Stats => _stats;
@@ -113,6 +119,7 @@ namespace CastleArchitect.Siege
         public void TakeDamage(float amount)
         {
             if (_removed) return;
+            HitsTaken++;
             _health -= _stats.DamageAfterArmour(amount);
             if (_health <= 0f) Kill();
             else _visual.Hit();
@@ -127,13 +134,24 @@ namespace CastleArchitect.Siege
         private void Update()
         {
             if (_removed) return;
+            if (Advance()) // standing in front of something it may not strike (story 072): it waits, and may give up
+            {
+                _idle += Time.deltaTime;
+                if (_stats.GivesUpAfter(_idle)) Despawn();
+            }
+            else _idle = 0f;
+        }
+
+        // Walks along the path for this frame, or strikes what blocks it. True when what blocks it is something this type may not strike.
+        private bool Advance()
+        {
             float budget = _stats.Speed * Time.deltaTime;
             while (_target < _steps.Count)
             {
                 PathStep step = _steps[_target];
                 // A block in the way, or the keep itself, is attacked from range instead of walked into.
-                bool attacks = step.MustBreak || step.Kind == PathCellKind.Keep;
-                float stopAt = attacks ? _stats.AttackRange : 0f;
+                bool blocked = step.MustBreak || step.Kind == PathCellKind.Keep;
+                float stopAt = blocked ? _stats.AttackRange : 0f;
                 Vector3 position = transform.localPosition;
                 Vector3 toGoal = PositionOf(step) - position;
                 float distance = toGoal.magnitude;
@@ -142,11 +160,16 @@ namespace CastleArchitect.Siege
                 {
                     if (walk > 0f) transform.localPosition = position + toGoal / distance * walk;
                     budget -= walk;
-                    if (attacks)
+                    if (blocked)
                     {
                         Face(toGoal);
-                        Strike(step, toGoal);
-                        return;
+                        if (_stats.CanStrike(step.Kind))
+                        {
+                            Strike(step, toGoal);
+                            return false;
+                        }
+                        AttackedVertex = -1;
+                        return true;
                     }
                     _lastPoint = step.VertexIndex;
                     _target++;
@@ -154,8 +177,9 @@ namespace CastleArchitect.Siege
                 }
                 transform.localPosition = position + toGoal / distance * budget;
                 Face(toGoal);
-                return;
+                return false;
             }
+            return false;
         }
 
         private void Face(Vector3 direction)
@@ -170,7 +194,15 @@ namespace CastleArchitect.Siege
             _cooldown -= Time.deltaTime;
             if (_cooldown > 0f) return;
             _cooldown = _stats.AttackInterval;
-            _strike(step.VertexIndex, _stats.Damage, new Vector2(-toGoal.x, -toGoal.z).normalized);
+            Vector2 from = new Vector2(-toGoal.x, -toGoal.z).normalized;
+            if (!_stats.Blasts)
+            {
+                _strike(step.VertexIndex, _stats.StrikeDamageAt(step.Kind), from);
+                return;
+            }
+            // A sapper (story 072): the blast destroys the block whatever its health, or hurts the keep by its data value, and is gone.
+            _strike(step.VertexIndex, step.Kind == PathCellKind.Keep ? _stats.BlastKeepDamage : float.PositiveInfinity, from);
+            Despawn();
         }
 
         private void Remove(WalkerRemoval reason)

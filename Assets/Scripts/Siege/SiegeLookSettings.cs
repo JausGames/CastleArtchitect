@@ -21,6 +21,8 @@ namespace CastleArchitect.Siege
             public float spike_height_fraction;
             /// <summary>Body width as a fraction of the walker's total height.</summary>
             public float body_width_ratio;
+            /// <summary>Length of the body (along the way it faces) as a multiple of its width; 1 is a round pebble, a ram carries its log at about 2 (art bible 3.3). Zero or less reads as 1.</summary>
+            public float body_length_ratio;
             /// <summary>Helmet base diameter as a fraction of the body width.</summary>
             public float spike_base_ratio;
             /// <summary>Peak roll of the waddle in degrees (art bible: about 8).</summary>
@@ -265,7 +267,30 @@ namespace CastleArchitect.Siege
             public Color WaterColour { get; internal set; }
         }
 
-        [Serializable] private sealed class FileDto { public MoatLook moat; public DecorLook decor; public WalkerLook walker; public ShotLook shot; public DamageLook damage; public MarkLook marks; public RangeLook range; public PathPreviewLook path_preview; public KeepLook keep; }
+        /// <summary>
+        /// The look of one enemy type beyond the basic walker (story 072, art bible 3.3: one trait per archetype): a tint and the
+        /// walker keys of the same names, replacing the walker's for that type. A placeholder until the models of story 076.
+        /// </summary>
+        [Serializable]
+        public sealed class UnitLook
+        {
+            /// <summary>The unit type this is the look of: a name in <c>WaveData.json</c>'s units table.</summary>
+            public string type;
+            /// <summary>Body colour as <c>#RRGGBB</c>; a variation of Siege Indigo.</summary>
+            public string tint;
+            /// <summary>As <see cref="WalkerLook.lean_degrees"/>.</summary>
+            public float lean_degrees;
+            /// <summary>As <see cref="WalkerLook.spike_height_fraction"/>; 0 gives no helmet.</summary>
+            public float spike_height_fraction;
+            /// <summary>As <see cref="WalkerLook.body_width_ratio"/>.</summary>
+            public float body_width_ratio;
+            /// <summary>As <see cref="WalkerLook.body_length_ratio"/>.</summary>
+            public float body_length_ratio;
+            /// <summary>As <see cref="WalkerLook.spike_base_ratio"/>.</summary>
+            public float spike_base_ratio;
+        }
+
+        [Serializable] private sealed class FileDto { public MoatLook moat; public DecorLook decor; public WalkerLook walker; public ShotLook shot; public DamageLook damage; public MarkLook marks; public RangeLook range; public PathPreviewLook path_preview; public KeepLook keep; public UnitLook[] unit_looks; }
 
         /// <summary>The moat's water (story 029).</summary>
         public MoatLook Moat { get; }
@@ -294,6 +319,23 @@ namespace CastleArchitect.Siege
         /// <summary>Enemy path preview look settings (story 014).</summary>
         public PathPreviewLook PathPreview { get; }
 
+        private readonly System.Collections.Generic.Dictionary<string, (WalkerLook Look, Color Tint)> _unitLooks =
+            new System.Collections.Generic.Dictionary<string, (WalkerLook, Color)>();
+
+        /// <summary>
+        /// The walker look of enemy type <paramref name="type"/> (story 072): the walker's with the type's shape keys from
+        /// <c>unit_looks</c> applied, or the walker's own for a type without an entry.
+        /// </summary>
+        public WalkerLook WalkerLookOf(string type) => _unitLooks.TryGetValue(type, out var entry) ? entry.Look : Walker;
+
+        /// <summary>The body tint of enemy type <paramref name="type"/> from <c>unit_looks</c>; false for a type without an entry (it keeps the walker's colour).</summary>
+        public bool TryGetTint(string type, out Color tint)
+        {
+            bool found = _unitLooks.TryGetValue(type, out var entry);
+            tint = found ? entry.Tint : default;
+            return found;
+        }
+
         private SiegeLookSettings(FileDto file)
         {
             PathPreview = file.path_preview;
@@ -305,6 +347,17 @@ namespace CastleArchitect.Siege
             Damage = file.damage;
             Marks = file.marks;
             Range = file.range;
+            foreach (UnitLook unit in file.unit_looks ?? new UnitLook[0])
+            {
+                WalkerLook look = JsonUtility.FromJson<WalkerLook>(JsonUtility.ToJson(file.walker));
+                look.lean_degrees = unit.lean_degrees;
+                look.spike_height_fraction = unit.spike_height_fraction;
+                look.body_width_ratio = unit.body_width_ratio;
+                look.body_length_ratio = unit.body_length_ratio;
+                look.spike_base_ratio = unit.spike_base_ratio;
+                ColorUtility.TryParseHtmlString(unit.tint, out Color tint);
+                _unitLooks[unit.type] = (look, tint);
+            }
         }
 
         /// <summary>Parse the JSON text of the siege look data file.</summary>
@@ -336,6 +389,15 @@ namespace CastleArchitect.Siege
             // Durations divide an age: a missing or zero key would turn the walker's pose into NaN.
             file.walker.fall_duration = Mathf.Max(MinimumDuration, file.walker.fall_duration);
             file.walker.hit_duration = Mathf.Max(MinimumDuration, file.walker.hit_duration);
+            file.walker.body_length_ratio = file.walker.body_length_ratio > 0f ? file.walker.body_length_ratio : 1f;
+            if (file.unit_looks != null)
+                foreach (UnitLook unit in file.unit_looks)
+                {
+                    if (string.IsNullOrEmpty(unit.type)) throw new System.FormatException("SiegeLookData.json: an entry of unit_looks has no type.");
+                    if (!ColorUtility.TryParseHtmlString(unit.tint, out _))
+                        throw new System.FormatException("SiegeLookData.json: unit_looks " + unit.type + " tint is not a colour: " + unit.tint);
+                    unit.body_length_ratio = unit.body_length_ratio > 0f ? unit.body_length_ratio : 1f;
+                }
             // A ring needs a few segments and dashes to be a circle; nothing is thinner than the art bible's minimum feature.
             file.range.segments = Mathf.Max(MinimumRingSegments, file.range.segments);
             file.range.dash_count = Mathf.Max(1, file.range.dash_count);

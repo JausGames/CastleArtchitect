@@ -75,6 +75,7 @@ namespace CastleArchitect.Siege
         private int _bridgesFallen;
         private int _walkersKilled;
         private int _waveIndex;
+        private bool _customWave; // a wave started by StartWaveForDemo: it moves neither the wave number nor the win
         private bool _ready;
 
         /// <summary>The one phase state machine. Other systems subscribe to <see cref="PhaseMachine.PhaseChanged"/>.</summary>
@@ -187,9 +188,21 @@ namespace CastleArchitect.Siege
         }
 
         /// <summary>The Test button: start the next wave. Only valid in Build, and refused while <see cref="CutOffByWater"/>.</summary>
-        public bool StartWave()
+        public bool StartWave() => _ready && StartWave(_waves.Waves[_waveIndex], false);
+
+        /// <summary>
+        /// Screenshot and check aid (story 072): start a wave of your own, a mix of the roster's types, instead of the next one of the
+        /// preset. Refused in the same cases as <see cref="StartWave()"/>; it moves neither the preset's wave number nor the win.
+        /// </summary>
+        public bool StartWaveForDemo(WaveDefinition wave) => _ready && StartWave(wave, true);
+
+        /// <summary>The roster of unit types and the preset waves, as read from the wave data. Null until the castle exists.</summary>
+        public WaveSet Waves => _waves;
+
+        private bool StartWave(WaveDefinition wave, bool custom)
         {
-            if (!_ready || CutOffByWater || !Phases.TryTransition(GamePhase.Test)) return false;
+            if (CutOffByWater || !Phases.TryTransition(GamePhase.Test)) return false;
+            _customWave = custom;
             _preWaveSnapshot = _placement.VertexState.Capture();
             _placement.VertexState.BeginSiege(); // story 040: columns freeze for the wave, no new ones, destroyed ones stay broken; the drawbridges go up (story 029)
             _piecesLost = 0;
@@ -197,7 +210,7 @@ namespace CastleArchitect.Siege
             _breachShapes.Clear();
             _bridgesFallen = 0;
             _attackFrom.Clear(); // aprons and damaged faces show where this wave attacked from
-            _spawner.StartWave(_waves.Waves[_waveIndex]);
+            _spawner.StartWave(wave);
             return true;
         }
 
@@ -312,7 +325,7 @@ namespace CastleArchitect.Siege
             gameObject.AddComponent<MoatView>().Begin(this, _grid);
             _placement.SetGateLook(Phases.Current == GamePhase.Build, Phases.Current == GamePhase.Test);
             _spawner = new WaveSpawner(_waves.Units, _look.Walker, _walkerMaterial, _grid.transform, _grid.Data,
-                () => _tracker.Current, OnStrike);
+                PathFor, OnStrike, _look);
             _spawner.EnemyRemoved += (walker, reason) => { if (reason == WalkerRemoval.Killed) _walkersKilled++; };
             RefreshEditingLock();
             _ready = true;
@@ -376,6 +389,14 @@ namespace CastleArchitect.Siege
             for (int i = 0; i < args.Length - 1; i++)
                 if (args[i] == HouseRoofCheckArgument && roofCheckOut != null)
                     gameObject.AddComponent<HouseRoofCheckStage>().Begin(this, _grid, args[i + 1], roofCheckOut);
+            // "--unit-demo lineup|lineup-near|mixed" and "--unit-check <log path>" (story 072): a fixed castle with the new unit types.
+            string unitDemo = null, unitCheck = null;
+            for (int i = 0; i < args.Length - 1; i++)
+            {
+                if (args[i] == UnitDemoStage.DemoArgument) unitDemo = args[i + 1];
+                if (args[i] == UnitDemoStage.CheckArgument) unitCheck = args[i + 1];
+            }
+            if (unitDemo != null || unitCheck != null) gameObject.AddComponent<UnitDemoStage>().Begin(this, unitDemo, unitCheck);
             // "--wave-replay <log path>" (story 071 AC-1): a fixed castle plays the preset waves at a fixed frame time.
             for (int i = 0; i < args.Length - 1; i++)
                 if (args[i] == WaveReplayStage.Argument) gameObject.AddComponent<WaveReplayStage>().Begin(this, args[i + 1]);
@@ -669,25 +690,33 @@ namespace CastleArchitect.Siege
         private void EndWave(WaveOutcome outcome)
         {
             _spawner.Abort();
-            bool lastWaveCleared = outcome == WaveOutcome.Cleared && _waveIndex == WaveCount - 1;
+            bool lastWaveCleared = !_customWave && outcome == WaveOutcome.Cleared && _waveIndex == WaveCount - 1;
             if (outcome == WaveOutcome.KeepDestroyed)
             {
                 _health.RestoreKeep(); // the castle stays as the wave left it; only the keep heals
                 EndState = SiegeEndState.WaveLost;
             }
             else if (lastWaveCleared) EndState = SiegeEndState.RunWon;
-            if (outcome == WaveOutcome.Cleared && _waveIndex < WaveCount - 1) _waveIndex++;
+            if (!_customWave && outcome == WaveOutcome.Cleared && _waveIndex < WaveCount - 1) _waveIndex++;
             WaveEnded?.Invoke(outcome);
             if (lastWaveCleared) AllWavesCleared?.Invoke();
             Phases.TryTransition(GamePhase.Review);
         }
 
+        // The route a unit takes: the walkers' own, or for a type that strikes gates and walls only (the ram, story 072) the one that goes
+        // round houses and towers.
+        /// <summary>The route a unit with this strike rule takes (story 072): the walkers' own, or the ram's round houses and towers.</summary>
+        public EnemyPath PathFor(UnitStrikes strikes) => strikes == UnitStrikes.GatesWalls ? _tracker.GatesAndWalls : _tracker.Current;
+
+        private static Predicate<PathCellKind> BreakRuleOf(UnitStrikes strikes) => strikes == UnitStrikes.GatesWalls ? EnemyPathfinder.IsGateOrWall : (Predicate<PathCellKind>)null;
+
         private void OnPathChanged(EnemyPath path)
         {
             VertexCastleState castle = _placement.VertexState;
-            if (castle.Water.Count == 0) _spawner.Repath(path);
+            if (castle.Water.Count == 0) _spawner.Repath(PathFor);
             // Story 029: heading straight for the nearest point of the new route could cut across water.
-            else if (Phases.Current == GamePhase.Test) _spawner.RepathFrom(point => EnemyPathfinder.FindPath(castle, _pathSettings, point));
+            else if (Phases.Current == GamePhase.Test)
+                _spawner.RepathFrom((strikes, point) => EnemyPathfinder.FindPath(castle, _pathSettings, point, BreakRuleOf(strikes)));
         }
 
         // Registered after DecorView, so its Build recomputation has completed before Test freezes opening reservations.

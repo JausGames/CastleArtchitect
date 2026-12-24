@@ -33,6 +33,13 @@ namespace CastleArchitect.Tests.Siege
             for (int k = 0; k < NumberKeys.Length; k++)
                 if (NumberKeys[k] != omitKey) parts.Add($"\"{NumberKeys[k]}\": {Value(typeIndex, k).ToString(CultureInfo.InvariantCulture)}");
             if (omitKey != "strikes") parts.Add($"\"strikes\": \"{strikes}\"");
+            // The keys that name one behaviour (story 072), each required on its type.
+            if (Types[typeIndex] == "ram")
+            {
+                if (omitKey != "gate_multiplier") parts.Add("\"gate_multiplier\": 7.5");
+                if (omitKey != "idle_give_up_seconds") parts.Add("\"idle_give_up_seconds\": 9.5");
+            }
+            if (Types[typeIndex] == "sapper" && omitKey != "blast_keep_damage") parts.Add("\"blast_keep_damage\": 33.5");
             return "{ " + string.Join(", ", parts) + " }";
         }
 
@@ -87,6 +94,9 @@ namespace CastleArchitect.Tests.Siege
                 Assert.AreEqual(Value(i, 8), stats.DistractionVariation, 1e-5f, Types[i] + " distraction_variation");
                 Assert.AreEqual(Types[i] == "ram" ? UnitStrikes.GatesWalls : UnitStrikes.Any, stats.Strikes, Types[i] + " strikes");
                 Assert.AreEqual(1f, stats.MinDamageAfterArmour, Types[i] + " armour_min_damage");
+                Assert.AreEqual(Types[i] == "ram" ? 7.5f : 1f, stats.GateMultiplier, Types[i] + " gate_multiplier");
+                Assert.AreEqual(Types[i] == "ram" ? 9.5f : 0f, stats.IdleGiveUpSeconds, Types[i] + " idle_give_up_seconds");
+                Assert.AreEqual(Types[i] == "sapper" ? 33.5f : 0f, stats.BlastKeepDamage, Types[i] + " blast_keep_damage");
             }
             Assert.IsFalse(set.LoadedOldFormat);
         }
@@ -284,7 +294,7 @@ namespace CastleArchitect.Tests.Siege
             var parent = new GameObject("UnitRosterTests");
             try
             {
-                var spawner = new WaveSpawner(roster, LookOf(), null, parent.transform, grid, () => path, (v, d, f) => { });
+                var spawner = new WaveSpawner(roster, LookOf(), null, parent.transform, grid, strikes => path, (v, d, f) => { });
                 spawner.StartWave(new WaveDefinition(new[] { new WaveGroup("runner", 1), new WaveGroup("brute", 1), new WaveGroup("walker", 1) }, 0f));
                 spawner.Tick(0f); // rate 0: the whole wave at once
                 Assert.AreEqual(3, spawner.Alive.Count);

@@ -8,9 +8,11 @@ format before story 071 (a `walker` block with the six walker keys, waves of `en
 armour, and logs one line; a file may mix the two wave forms.
 
 **Units (story 071).** `units` holds one entry for each of the seven types: `walker`, `runner`, `brute`, `ram`, `climber`, `sapper`,
-`archer`. Every entry has every key below. The walker's values are the game's from before story 071; the other six are the first
-guesses from `production/qa/balance-2026-12-23.md` §3, to be tuned by stories 072 to 074. Until then every type behaves as a walker
-with its own numbers: `strikes` and the distraction keys are stored, not yet used.
+`archer`. Every entry has every key below except the three that name one behaviour, each required on the type that has it. The
+walker's values are the game's from before story 071; the other six are the first guesses from
+`production/qa/balance-2026-12-23.md` §3, to be tuned by stories 072 to 074. The runner and brute behave as walkers with their own
+numbers (the brute's armour does the rest); the ram and sapper have their behaviour from story 072; the climber and archer still
+behave as walkers, and the distraction keys are stored, not yet used (story 074).
 
 | Key | Unit | Meaning |
 |---|---|---|
@@ -21,9 +23,12 @@ with its own numbers: `strikes` and the distraction keys are stored, not yet use
 | `units.<type>.damage` | health points | Damage dealt to the attacked block, gate or keep per strike. |
 | `units.<type>.attack_interval` | seconds | Time between strikes; the first strike lands on arrival. |
 | `units.<type>.attack_range` | world units | The unit stops this far from the centre of the block or keep it attacks. |
-| `units.<type>.strikes` | `"any"` or `"gates_walls"` | What the unit may strike: any block, gate or the keep; or gates and walls only (the ram, story 072). |
+| `units.<type>.strikes` | `"any"` or `"gates_walls"` | What the unit may strike. `any`: every block, gate and the keep. `gates_walls` (the ram, story 072): gates, gatehouses, drawbridges, walls and columns only; its route goes round houses and towers while any other route exists, and it never strikes a house, a tower or the keep. |
 | `units.<type>.distraction_threshold` | distraction score | Score past which the unit turns on a building near its route (story 074); with a hit weight of 1, about the hits it takes before it turns. 0 means it never turns aside (the ram). |
 | `units.<type>.distraction_variation` | fraction 0 to 1 | Each unit's threshold varies by up to this fraction of the type's, either way (story 074). |
+| `units.ram.gate_multiplier` | multiple | Story 072: damage of one strike at a gate, gatehouse or drawbridge is `damage` times this (4 x 5 = 20). Optional on the other types (1). |
+| `units.ram.idle_give_up_seconds` | seconds | Story 072: how long the unit may stand in front of something it may not strike (a house, a tower, the keep) before it gives up and leaves the field; not a kill. 0 waits for ever. Required on `ram`, optional on the others (0). |
+| `units.sapper.blast_keep_damage` | health points | Story 072: a unit with this above 0 is a sapper. On reaching the first block on its route it destroys it whatever its health, then is gone (not a kill; the block counts as a breach in the Review report). With no block on its route it hurts the keep by this much. Required on `sapper`, optional on the others (0). |
 | `armour_min_damage` | health points | The least a hit does to an armoured unit: a hit is `max(hit - armour, min(hit, armour_min_damage))`, so armour never makes a hit stronger. |
 | `health.gate` | health points | Full health of a gate (an implied door). Gates are the weak points; keep this lowest. |
 | `health.wall` | health points | Full health of a wall block. |

@@ -47,7 +47,7 @@ namespace CastleArchitect.Siege
         {
             yield return null;
             VertexCastleState castle = _director.Placement.VertexState;
-            BuildCastle(castle);
+            StageCastle(_director);
             for (int i = 0; i < 5; i++) yield return null; // the views and the path settle
             _log.AppendLine($"castle: {castle.Blocks.Count()} blocks, keep health {_director.Health.KeepHealth:F2}, frame time {FrameTime}");
             _director.Health.VertexDestroyed += vertex => _log.AppendLine($"  frame {_frame}: destroyed {vertex.VertexIndex}/{vertex.Level}");
@@ -84,12 +84,14 @@ namespace CastleArchitect.Siege
             Application.Quit();
         }
 
+        /// <summary>The fixed castle the replay and the unit stages (story 072) use: see below.</summary>
         // The band: grid points RingDistance and RingDistance + 1 steps from the keep, off the map border; then towers on every
         // TowerEvery-th outer point, in grid order, so the same grid always gives the same castle.
-        private void BuildCastle(VertexCastleState castle)
+        public static void StageCastle(SiegeDirector director)
         {
             string typeId = null;
-            foreach (BlockDefinition definition in _director.Placement.Palette.Definitions)
+            VertexCastleState castle = director.Placement.VertexState;
+            foreach (BlockDefinition definition in director.Placement.Palette.Definitions)
                 if (definition.Id != castle.KeepTypeId) { typeId = definition.Id; break; }
             int keep = castle.KeepVertex.VertexIndex;
             var distance = new Dictionary<int, int> { { keep, 0 } };

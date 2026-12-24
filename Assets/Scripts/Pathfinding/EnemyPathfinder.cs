@@ -34,13 +34,21 @@ namespace CastleArchitect.Pathfinding
         /// <see cref="PathfindingSettings.MaximumCost"/>] (NaN becomes the minimum), so an infinite cost acts as a
         /// near-impassable block and a path is always found.
         /// </summary>
-        public static EnemyPath FindPath(VertexCastleState castle, PathfindingSettings settings) => FindPath(castle, settings, -1);
+        public static EnemyPath FindPath(VertexCastleState castle, PathfindingSettings settings) => FindPath(castle, settings, -1, null);
 
         /// <summary>
         /// As the border overload, but for a walker standing on grid point <paramref name="start"/> (story 029: walkers on the field
         /// re-route from where they are, so none cuts across water). A negative start means any border vertex.
         /// </summary>
-        public static EnemyPath FindPath(VertexCastleState castle, PathfindingSettings settings, int start)
+        public static EnemyPath FindPath(VertexCastleState castle, PathfindingSettings settings, int start) =>
+            FindPath(castle, settings, start, null);
+
+        /// <summary>
+        /// As the overload with a start point, for a unit that may break only some blocks (story 072): a block of a kind
+        /// <paramref name="canBreak"/> refuses costs <see cref="ImpassableCost"/>, so the route goes round it, and takes it only when no
+        /// other route reaches the keep (the unit then stands in front of it). Null means every block may be broken.
+        /// </summary>
+        public static EnemyPath FindPath(VertexCastleState castle, PathfindingSettings settings, int start, Predicate<PathCellKind> canBreak)
         {
             if (castle == null) throw new ArgumentNullException(nameof(castle));
             if (settings == null) throw new ArgumentNullException(nameof(settings));
@@ -57,7 +65,8 @@ namespace CastleArchitect.Pathfinding
             {
                 ground[v] = castle.GroundLevel(v);
                 kinds[v] = KindOf(castle, v, keep);
-                costs[v] = castle.IsRock(v) && v != keep ? ImpassableCost : CostOf(kinds[v], settings);
+                costs[v] = castle.IsRock(v) && v != keep ? ImpassableCost
+                    : canBreak != null && IsBlock(kinds[v]) && !canBreak(kinds[v]) ? ImpassableCost : CostOf(kinds[v], settings);
                 neighbors[v] = topology.GetVertexNeighbors(v);
             }
             float uphill = float.IsNaN(settings.UphillCost) ? 0f
@@ -105,6 +114,17 @@ namespace CastleArchitect.Pathfinding
             steps.Reverse();
             return new EnemyPath(steps, distance[keep]);
         }
+
+        /// <summary>
+        /// The kinds a ram may break (story 072): gates, gatehouses, drawbridges (part of a gate), walls and the columns that are
+        /// stone like them. Houses and towers are not.
+        /// </summary>
+        public static bool IsGateOrWall(PathCellKind kind) =>
+            kind == PathCellKind.Gate || kind == PathCellKind.Gatehouse || kind == PathCellKind.Drawbridge ||
+            kind == PathCellKind.Wall || kind == PathCellKind.Column;
+
+        // A cell that has to be broken to enter: everything but open ground and the keep (see PathStep.MustBreak).
+        private static bool IsBlock(PathCellKind kind) => kind != PathCellKind.Open && kind != PathCellKind.Keep;
 
         /// <summary>
         /// Extra cost of stepping from a vertex at terrain level <paramref name="fromLevel"/> to one at
