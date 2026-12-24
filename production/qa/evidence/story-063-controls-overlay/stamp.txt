@@ -1,0 +1,8 @@
+Reviewed-Content-Hash: Assets/Scripts/UI/FrontEnd/ControlsOverlay.cs f0c3f3dd5b736b6520e0d8107655a5fa1a014750
+Reviewed-Content-Hash: Assets/Scripts/UI/FrontEnd/ControlsTable.cs 79bc22a52787b8a575ffc0bcb2cac2fe5aa58d6d
+Reviewed-Content-Hash: Assets/Scripts/UI/FrontEnd/ControlsStrings.cs f9b7707419ef1865aae1eb3059e62987a7d0fee4
+Reviewed-Content-Hash: Assets/Scripts/UI/FrontEnd/FrontEndCheckStage.cs 954fb556d258d4833fb6e93a3888ebe26a8d164b
+Reviewed-Content-Hash: Assets/Scripts/Building/BlockPlacementController.cs d3b6fc177fd5207311cddb15555e43cfa57422c1
+Reviewed-Content-Hash: Assets/Data/UI/Resources/Controls.json 5ec4a652250ce864c507c5e703122e2ca34f0310
+Reviewed-Content-Hash: Assets/Data/UI/Controls.md d2027be819b0d20e97cc169a9836fad758346a79
+Reviewed-Content-Hash: Assets/Tests/EditMode/UI/Editor/ControlsTableTests.cs 65ec083d853e64fc346511d2be04e8fa6976793f

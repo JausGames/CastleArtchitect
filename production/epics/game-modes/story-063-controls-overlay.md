@@ -1,7 +1,7 @@
 # Story 063: Controls overlay
 
 > **Epic**: game-modes
-> **Status**: Ready
+> **Status**: In Progress
 > **Layer**: Presentation
 > **Type**: UI
 > **Estimate**: S
@@ -54,12 +54,13 @@ Checklist", spec AC 14
 ## Files
 
 - Assets/Scripts/UI/FrontEnd/ControlsOverlay.cs (new)
-- Assets/Data/UI/Controls.json and Controls.md (new)
-- Assets/Scripts/Building/BlockPlacementController.cs (help panel line; H/F1)
-- Assets/Tests/EditMode/UI/Editor/ (table completeness check)
-
-Launch the game and Unity only through `tools/run-hidden.ps1` (`CLAUDE.md`, "Never interrupt the user's screen"). Reach every state with
-launch arguments; never drive the real desktop.
+- Assets/Scripts/UI/FrontEnd/ControlsTable.cs (new)
+- Assets/Scripts/UI/FrontEnd/ControlsStrings.cs (new)
+- Assets/Data/UI/Resources/Controls.json (new; under Resources/ so it loads without a scene reference)
+- Assets/Data/UI/Controls.md (new; schema and the completeness check's tokens)
+- Assets/Scripts/Building/BlockPlacementController.cs (help panel: "H: all controls", 9 lines)
+- Assets/Scripts/UI/FrontEnd/FrontEndCheckStage.cs (`--front-end controls`, `--front-end-check controls`)
+- Assets/Tests/EditMode/UI/Editor/ControlsTableTests.cs (new; 17 tests)
 
 ## Test Evidence
 
