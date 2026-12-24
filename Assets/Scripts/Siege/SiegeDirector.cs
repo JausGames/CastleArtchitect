@@ -112,6 +112,17 @@ namespace CastleArchitect.Siege
         /// </summary>
         public bool CutOffByWater => _ready && EnemyPathfinder.IsCutOffByWater(_placement.VertexState, _tracker.Current);
 
+        /// <summary>
+        /// Story 081: a ring of blocks with no gate shuts the keep in (<see cref="GateRule"/>), in both modes. <see cref="StartWave"/>
+        /// refuses while it is true and the HUD says why (<see cref="PlacementRefusal.ClosedWallNeedsGate"/>). False while
+        /// <see cref="CutOffByWater"/> is, so the player reads one reason at a time.
+        /// </summary>
+        public bool ClosedWithoutGate => _ready && !CutOffByWater && _tracker.ClosedWall.NeedsGate;
+
+        /// <summary>The blocks of the closed wall the path preview marks (story 081); empty unless <see cref="ClosedWithoutGate"/>.</summary>
+        public IReadOnlyList<int> ClosedWallRing =>
+            ClosedWithoutGate ? _tracker.ClosedWall.Ring : ClosedWall.Open.Ring;
+
         /// <summary>The enemy path preview drawn during Build (story 014). Null until the castle exists.</summary>
         public PathPreviewView PathPreview { get; private set; }
 
@@ -205,10 +216,13 @@ namespace CastleArchitect.Siege
             _walkerMaterial = walkerMaterial;
         }
 
-        /// <summary>The Test button: start the next wave. Only valid in Build, and refused while <see cref="CutOffByWater"/>.</summary>
+        /// <summary>
+        /// The Test button: start the next wave. Only valid in Build, and refused while <see cref="CutOffByWater"/> or
+        /// <see cref="ClosedWithoutGate"/>.
+        /// </summary>
         public bool StartWave()
         {
-            if (!_ready || CutOffByWater || !Phases.TryTransition(GamePhase.Test)) return false;
+            if (!_ready || CutOffByWater || ClosedWithoutGate || !Phases.TryTransition(GamePhase.Test)) return false;
             _preWaveSnapshot = _placement.VertexState.Capture();
             _placement.VertexState.BeginSiege(); // story 040: columns freeze for the wave, no new ones, destroyed ones stay broken; the drawbridges go up (story 029)
             _piecesLost = 0;
@@ -385,6 +399,9 @@ namespace CastleArchitect.Siege
             }
             if (keepDemo != null || keepValidate != null)
                 gameObject.AddComponent<KeepDemoStage>().Begin(this, keepDemo, keepValidate);
+            // "--closed-wall-demo closed|gated|nested" stages story 081 evidence.
+            for (int i = 0; i < args.Length - 1; i++)
+                if (args[i] == "--closed-wall-demo") gameObject.AddComponent<ClosedWallDemoStage>().Begin(this, _grid, args[i + 1]);
             // "--wall-walk-demo ring|tower|noroom" (story 020).
             for (int i = 0; i < args.Length - 1; i++)
                 if (args[i] == WallWalkArgument) gameObject.AddComponent<WallWalkDemoStage>().Begin(this, _grid, args[i + 1]);

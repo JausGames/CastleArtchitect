@@ -25,3 +25,10 @@ produces. A story that adds a refusal (battered bases, terrain) adds the value, 
 `NothingToHoldIt` ("Nothing to hold it up") is returned for a block above level 0 with nothing solid under its point (block or
 column) and no block on a neighbouring point of its own level. `KeepNeedsSolidGround` is returned for a keep above level 0 with no
 block directly under it.
+
+## Story 081 notes
+
+`ClosedWallNeedsGate` ("A closed wall needs a gate") is Test's refusal, not a placement's: placing never returns it. A ring of
+blocks with no gate leaves no way from the board edge to the keep (`GateRule`), so `SiegeDirector.StartWave` refuses, in Siege and
+in Sandbox, and the phase panel shows this line under its chips (read through `PlacementHoverPreview.Line`). When water alone cuts
+the keep off, the water line shows instead.

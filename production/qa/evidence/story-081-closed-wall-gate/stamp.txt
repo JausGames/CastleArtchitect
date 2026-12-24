@@ -1,0 +1,12 @@
+Reviewed-Content-Hash: Assets/Scripts/Building/GateRule.cs 1972a34654c590f9e598326972eff05cc839ba32
+Reviewed-Content-Hash: Assets/Scripts/Siege/ClosedWallDemoStage.cs ec3226d21e8df1a8ddeaecb66710f1c369f97944
+Reviewed-Content-Hash: Assets/Tests/EditMode/Building/Editor/GateRuleTests.cs c18f430787c23edfd6fde617b866c469516c893a
+Reviewed-Content-Hash: Assets/Scripts/Pathfinding/EnemyPathfinder.cs 71bc0951ef74057439a4bd92439d476dd74b1fa7
+Reviewed-Content-Hash: Assets/Scripts/Pathfinding/EnemyPathTracker.cs 2223a9305468dccad9a42d0dd0368090b55e2a94
+Reviewed-Content-Hash: Assets/Scripts/Pathfinding/PathPreviewView.cs 2075f9447d9bbed0c393f8f3d32efc6735b2b278
+Reviewed-Content-Hash: Assets/Scripts/Siege/SiegeDirector.cs 73dcb5ea11bf7bbf176e261753c4cd6dc5b0acef
+Reviewed-Content-Hash: Assets/Scripts/Building/PlacementRefusal.cs b7ad43a31d85aad5401720c7b2d305fa9c20f53e
+Reviewed-Content-Hash: Assets/Scripts/Building/PlacementHoverPreview.cs 97ff4e76ae4eea367165d17ce47f589245bd5761
+Reviewed-Content-Hash: Assets/Scripts/UI/Hud/PhaseSlot.cs 967748bb367543d9a20a851f3ff816fb6541cf5b
+Reviewed-Content-Hash: Assets/Data/Building/PlacementReasons.json 1c64155fa1b482ee5d6e8fe30b608168f8df0f27
+Reviewed-Content-Hash: Assets/Data/Building/PlacementReasons.md 884c240a997294d0b85cbed717447eebadc861b3

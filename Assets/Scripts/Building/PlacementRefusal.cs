@@ -50,6 +50,11 @@ namespace CastleArchitect.Building
         /// <summary>Digging under a block, at any level.</summary>
         BlockInTheWay,
         /// <summary>Digging where a support column stands, at any level.</summary>
-        ColumnInTheWay
+        ColumnInTheWay,
+        /// <summary>
+        /// Story 081: not a placement refusal but Test's. A ring of blocks with no gate shuts the keep in (<see cref="GateRule"/>);
+        /// <c>SiegeDirector.StartWave</c> refuses and the HUD shows this line. Placement itself is never refused for it.
+        /// </summary>
+        ClosedWallNeedsGate
     }
 }

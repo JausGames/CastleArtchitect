@@ -21,6 +21,7 @@
     { "id": "UnevenGround", "text": "The ground around it is not level" },
     { "id": "KeepInTheWay", "text": "The keep is in the way" },
     { "id": "BlockInTheWay", "text": "A block is in the way" },
-    { "id": "ColumnInTheWay", "text": "A support column is in the way" }
+    { "id": "ColumnInTheWay", "text": "A support column is in the way" },
+    { "id": "ClosedWallNeedsGate", "text": "A closed wall needs a gate" }
   ]
 }
