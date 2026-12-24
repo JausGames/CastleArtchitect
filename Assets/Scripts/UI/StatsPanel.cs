@@ -25,6 +25,7 @@ namespace CastleArchitect.UI
         [SerializeField] private SiegeDirector _director;
 
         private static Rect s_rect;
+        private static Rect s_openRect;
 
         private ClayUi _ui;
         private VertexCastleState _castle;
@@ -40,10 +41,25 @@ namespace CastleArchitect.UI
         private string _killed, _lost, _hitFrom;
 
         /// <summary>
-        /// Whether a screen position (IMGUI coordinates, y from the top) is over the panel as last drawn, so the phase panel
+        /// Whether a screen position (IMGUI coordinates, y from the top) is over the panel as last drawn, so the HUD frame
         /// can add it to the placement controller's HUD hit test and a click on it never paints a block underneath.
         /// </summary>
         public static bool Covers(Vector2 guiPosition) => s_rect.Contains(guiPosition);
+
+        /// <summary>The panel as last drawn (IMGUI coordinates), <see cref="Rect.zero"/> while hidden: for overlap checks.</summary>
+        public static Rect DrawnRect => s_rect;
+
+        /// <summary>
+        /// The panel's rect at its open size while it is shown, folded or not, else <see cref="Rect.zero"/>: the HUD frame
+        /// (story 065) stops its column above it, and asks the panel to fold when the column would reach it.
+        /// </summary>
+        public static Rect ExpandedRect => s_openRect;
+
+        /// <summary>
+        /// Set by the HUD frame while its top-right column would reach this panel (UX spec "Layout Zones"): the panel is
+        /// drawn folded, whatever the player chose with T, until the request ends.
+        /// </summary>
+        public static bool FoldRequested { get; set; }
 
         /// <summary>Bind the director when authoring a scene through Unity Editor APIs.</summary>
         public void Configure(SiegeDirector director) => _director = director;
@@ -72,6 +88,7 @@ namespace CastleArchitect.UI
         {
             if (_castle != null) _castle.CellsChanged -= OnCellsChanged;
             s_rect = Rect.zero;
+            s_openRect = Rect.zero;
             _ui?.Dispose();
         }
 
@@ -172,6 +189,7 @@ namespace CastleArchitect.UI
         private void OnGUI()
         {
             s_rect = Rect.zero;
+            s_openRect = Rect.zero;
             if (_ui == null || _castle == null || !Visible) return;
 
             // Grid edges from the map border to the keep, or no route at all when water leaves no way in (story 029).
@@ -189,14 +207,17 @@ namespace CastleArchitect.UI
             float header = ClayUi.S(ClayUi.Tuning.StatsHeaderHeight);
             const int rows = 9;
             const int waveRows = 3;
-            float height = _collapsed ? header
-                : pad * 2f + header + gap + rows * line +
-                    (_waveFought ? gap + ClayUi.S(ClayUi.Tuning.BodyLine) + waveRows * line : 0f);
+            float openHeight = pad * 2f + header + gap + rows * line +
+                (_waveFought ? gap + ClayUi.S(ClayUi.Tuning.BodyLine) + waveRows * line : 0f);
+            float margin = ClayUi.S(ClayUi.Tuning.Margin);
+            s_openRect = new Rect(Screen.width - margin - width, Screen.height - margin - openHeight, width, openHeight);
+            bool collapsed = _collapsed || FoldRequested;
+            float height = collapsed ? header : openHeight;
             var panel = new Rect(Screen.width - ClayUi.S(ClayUi.Tuning.Margin) - width,
                 Screen.height - ClayUi.S(ClayUi.Tuning.Margin) - height, width, height);
             s_rect = panel;
 
-            if (_collapsed)
+            if (collapsed)
             {
                 if (_ui.Button(panel, "stats-toggle", "Show castle stats", "T", false)) _collapsed = false;
                 return;

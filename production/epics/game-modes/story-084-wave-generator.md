@@ -50,7 +50,8 @@ For wave `N` and `k = N - preset_waves` when `N` is past the preset:
 
 - Assets/Scripts/Siege/WaveSet.cs (or a new generator beside it), WaveSpawner.cs, SiegeDirector.cs
 - Assets/Data/Waves/WaveData.json, WaveData.md
-- Assets/Scripts/UI/: the next-wave preview, its section of the HUD from UX story 065 (which splits `PhaseHud.cs` per screen), Assets/Tests/EditMode/Siege/Editor/
+- Assets/Scripts/UI/Hud/NextWaveSlot.cs: its HUD slot from UX story 065 (replace the placeholder body)
+- Assets/Tests/EditMode/Siege/Editor/
 
 Launch the game and Unity only through `tools/run-hidden.ps1` (`CLAUDE.md`, "Never interrupt the user's screen").
 

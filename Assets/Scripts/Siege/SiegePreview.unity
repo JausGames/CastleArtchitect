@@ -299,9 +299,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 782290437}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 1dfa96e78c558f24e840aea3c6f31af3, type: 3}
+  m_Script: {fileID: 11500000, guid: 8f285ae60dc681d4a97b5b0551b51bd3, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CastleArchitect.UI.PhaseHud
+  m_EditorClassIdentifier: Assembly-CSharp::CastleArchitect.UI.HudFrame
   _director: {fileID: 782290443}
 --- !u!114 &782290442
 MonoBehaviour:

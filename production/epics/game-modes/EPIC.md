@@ -59,6 +59,14 @@ the main folder, and pause them while any story measures performance.
 | Small | 081, then 075 once 071 is merged | Worktree 2, between economy stories |
 | Joins | 084, 085, 078, 079, then 087 | After the lanes meet |
 
+**HUD slots (story 065, 2026-12-24).** `PhaseHud.cs` is gone: the right-hand HUD is `HudFrame` with one slot file per panel in
+`Assets/Scripts/UI/Hud/`. Each mode story replaces its placeholder's body and keeps the file: 078 `AttackSetupSlot.cs`, 082
+`BetweenWavesSlot.cs` and `EndOfRunSlot.cs`, 083 `RewardPickerSlot.cs` and `RewardsListSlot.cs`, 084 `NextWaveSlot.cs` (085 adds its
+challenge row there). 080's credits chip is a new `CreditsChip.cs` (`IHudChip`, order below 100, registered with
+`HudFrame.RegisterChip`), not an edit to `PhaseSlot.cs`. The File lists of 078, 083, 084 and 085 point there now. **Follow-up:** 080
+(committed) and 082 (in progress) still name `PhaseHud.cs` or "the HUD": their sessions update their own File lists when they adopt
+the slots. 081's refusal goes on the phase slot's cut-off chip row.
+
 Shared file between the two worktree lanes: `Assets/Data/Waves/WaveData.json` (new keys only). Merge one lane before the other adds keys
 next to the same lines.
 
