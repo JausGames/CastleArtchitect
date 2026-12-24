@@ -1,0 +1,15 @@
+Reviewed-Content-Hash: Assets/Scripts/UI/Settings/SettingsStore.cs 6fa7ebbf9b85ca7f66fb50167311d9d9a21c0324
+Reviewed-Content-Hash: Assets/Scripts/UI/Settings/SettingsDefaults.cs afe01c486ffc82d20595fc18b78acda76e3b4669
+Reviewed-Content-Hash: Assets/Scripts/UI/Settings/SettingsStorage.cs 7b54bea680b06fdba43b77863115c5bd11f43aba
+Reviewed-Content-Hash: Assets/Scripts/UI/Settings/SettingsLaunchOverrides.cs fa1e20d78a01f0a455f70912d185260c5370a6ab
+Reviewed-Content-Hash: Assets/Scripts/UI/Settings/SettingsApplier.cs afbcd4114408bc1061d991483b38697989f43795
+Reviewed-Content-Hash: Assets/Scripts/UI/Settings/SettingsBoot.cs 9506dd5b9a0dd8de421da3e5f915d79d1217ff6d
+Reviewed-Content-Hash: Assets/Scripts/View/StateLightingController.cs f1a6235c9b6dd0ffc63f296ca0d314d844a6b8f4
+Reviewed-Content-Hash: Assets/Scripts/View/LightingProfile.cs 48b2902298d66909d5cd6c74457d207382efdadc
+Reviewed-Content-Hash: Assets/Scripts/Camera/OrbitCamera.cs 505cedcdcbf41711c6ae7bd86a76a26818b8cbb4
+Reviewed-Content-Hash: Assets/Data/UI/Resources/SettingsDefaults.json 20794afdfedc1fc5b4cea0870ad0df942624d2d1
+Reviewed-Content-Hash: Assets/Data/UI/SettingsDefaults.md 2644b275553a8673bb430ef5857f06c0e609b6f2
+Reviewed-Content-Hash: Assets/Data/Lighting/LightingProfiles.json e3e8d796e331cc39c766a7be215bfc1a615bafc1
+Reviewed-Content-Hash: Assets/Data/Lighting/LightingProfiles.md 802107a3b6da6ceeedd8daf312db2755e21f63b9
+Reviewed-Content-Hash: Assets/Tests/EditMode/UI/Editor/SettingsStoreTests.cs 487e53103ffebfa94b3bee2271b9fc1ae03d8f8b
+Reviewed-Content-Hash: Assets/Tests/EditMode/UI/Editor/SettingsApplyTests.cs d071aef35101c31d4b7d907dd7e201ba199d448d

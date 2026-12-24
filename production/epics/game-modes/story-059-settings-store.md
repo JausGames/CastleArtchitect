@@ -1,7 +1,7 @@
 # Story 059: Settings store and apply
 
 > **Epic**: game-modes
-> **Status**: Ready
+> **Status**: In Progress
 > **Layer**: Foundation
 > **Type**: Logic
 > **Estimate**: S
@@ -59,14 +59,15 @@ occlusion. There is no screen in this story; 062 adds it.
 
 ## Files
 
-- Assets/Data/UI/SettingsDefaults.json and SettingsDefaults.md (new)
-- Assets/Scripts/UI/Settings/ (new: `SettingsStore.cs`, `SettingsApplier.cs`, launch argument overrides)
-- Assets/Scripts/View/StateLightingController.cs (AO strength method), Assets/Data/Lighting/LightingProfiles.json (Soft intensity)
-- Assets/Scripts/Camera/OrbitCamera.cs (sensitivity multipliers)
-- Assets/Tests/EditMode/UI/Editor/ (store tests)
-
-Launch the game and Unity only through `tools/run-hidden.ps1` (`CLAUDE.md`, "Never interrupt the user's screen"). Reach every state with
-launch arguments; never drive the real desktop.
+- Assets/Data/UI/Resources/SettingsDefaults.json (new; in Resources/ so it loads before the first scene, owner 2026-12-24)
+- Assets/Data/UI/SettingsDefaults.md (new)
+- Assets/Scripts/UI/Settings/SettingsStore.cs, SettingsDefaults.cs, SettingsStorage.cs, SettingsLaunchOverrides.cs, SettingsApplier.cs, SettingsBoot.cs (new)
+- Assets/Scripts/View/StateLightingController.cs (SetAmbientOcclusion, AmbientOcclusionLocked)
+- Assets/Scripts/View/LightingProfile.cs (AmbientOcclusionStrength, SsaoSoftIntensity)
+- Assets/Data/Lighting/LightingProfiles.json and .md (ssao_soft_intensity 0.5)
+- Assets/Scripts/Camera/OrbitCamera.cs (SetOrbitSpeedPercent, SetZoomSpeedPercent, OrbitSensitivity, ZoomSensitivity)
+- Assets/Tests/EditMode/UI/Editor/SettingsStoreTests.cs (22 tests), SettingsApplyTests.cs (13 tests)
+- production/qa/evidence/story-059-settings-store/ (AO captures, logs, test results, stamp)
 
 ## Test Evidence
 
