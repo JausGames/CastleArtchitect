@@ -28,6 +28,8 @@ namespace CastleArchitect.UI
         private ClayUi _ui;
         private readonly List<IHudSlot> _slots = new List<IHudSlot>();
         private readonly List<Rect> _hits = new List<Rect>();
+        private static HudFrame s_live; // story 082: the frame in the scene, for panels drawn outside it (BetweenWavesPanel)
+        private static float s_columnBottom;
         private GameMode? _modeOverride;
 
         /// <summary>
@@ -102,7 +104,7 @@ namespace CastleArchitect.UI
             Height = UnityEngine.Screen.height,
             Scale = ClayUi.Scale,
             HelpPanel = _director.Placement != null && _director.Placement.EditingAllowed
-                ? BlockPlacementController.HelpPanel : Rect.zero,
+                ? _director.Placement.HelpPanel : Rect.zero,
             StatsPanel = StatsPanel.ExpandedRect
         };
 
@@ -124,13 +126,26 @@ namespace CastleArchitect.UI
         {
             _ui = new ClayUi();
             _slots.AddRange(CreateSlots(this));
+            s_live = this;
             // Clicks on any panel must not paint blocks underneath (screen y counts from the bottom).
             _director.Placement.SetAdditionalHudHitTest(position =>
             {
                 var gui = new Vector2(position.x, UnityEngine.Screen.height - position.y);
-                return Covers(gui) || StatsPanel.Covers(gui);
+                return Covers(gui) || StatsPanel.Covers(gui) || BetweenWavesPanel.Covers(gui);
             });
         }
+
+        /// <summary>
+        /// Story 082: whether a screen position (IMGUI coordinates, y from the top) is over any slot of the frame in the scene. For
+        /// panels still drawn outside the frame (<see cref="BetweenWavesPanel"/>) until they move into their slot.
+        /// </summary>
+        public static bool AnyCovers(Vector2 gui) => s_live != null && s_live.Covers(gui);
+
+        /// <summary>
+        /// Story 082: the IMGUI y below the lowest slot drawn last frame (0 when none), so <see cref="BetweenWavesPanel"/> sits
+        /// under the column. Temporary until that panel fills <see cref="BetweenWavesSlot"/>.
+        /// </summary>
+        public static float ColumnBottom => s_live != null ? s_columnBottom : 0f;
 
         private bool Covers(Vector2 gui)
         {
@@ -146,6 +161,11 @@ namespace CastleArchitect.UI
         {
             if (_director != null && _director.Placement != null) _director.Placement.SetAdditionalHudHitTest(null);
             StatsPanel.FoldRequested = false;
+            if (s_live == this)
+            {
+                s_live = null;
+                s_columnBottom = 0f;
+            }
             _ui?.Dispose();
         }
 
@@ -166,8 +186,14 @@ namespace CastleArchitect.UI
             HudArrangement arrangement = Arrange();
             StatsPanel.FoldRequested = arrangement.FoldStats;
             HudContext context = Context;
+            float bottom = 0f;
             for (int i = 0; i < _slots.Count; i++)
-                if (arrangement.Visible[i]) _slots[i].Draw(arrangement.Rects[i], context, arrangement.Collapsed[i]);
+            {
+                if (!arrangement.Visible[i]) continue;
+                _slots[i].Draw(arrangement.Rects[i], context, arrangement.Collapsed[i]);
+                bottom = Mathf.Max(bottom, arrangement.Rects[i].yMax);
+            }
+            s_columnBottom = bottom;
         }
     }
 }

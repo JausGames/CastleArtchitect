@@ -1,12 +1,12 @@
 # Story 082: Between waves: repair, rubble, endless run
 
 > **Epic**: game-modes
-> **Status**: Ready
+> **Status**: In Progress
 > **Layer**: Feature
 > **Type**: Integration
 > **Estimate**: M
 > **Manifest Version**: N/A (minimal — no control manifest)
-> **Last Updated**: 2026-12-23
+> **Last Updated**: 2026-12-24
 
 ## Context
 
@@ -44,10 +44,26 @@
 
 ## Files
 
-- Assets/Scripts/Siege/SiegeDirector.cs, HealthModel.cs, HealthDamageView.cs (clear marks on repair; coordinate with the art lane)
-- Assets/Scripts/Building/ (repair and rubble actions), Assets/Scripts/UI/: its section of the HUD from UX story 065 (which splits `PhaseHud.cs` per screen), EndScreens.cs
-
-Launch the game and Unity only through `tools/run-hidden.ps1` (`CLAUDE.md`, "Never interrupt the user's screen").
+- `Assets/Data/Siege/EconomyData.json`
+- `Assets/Data/Siege/EconomyData.md`
+- `Assets/Scripts/Building/BlockPlacementController.cs`
+- `Assets/Scripts/Building/CreditLedger.cs`
+- `Assets/Scripts/Building/EconomySettings.cs`
+- `Assets/Scripts/Building/RepairRule.cs`
+- `Assets/Scripts/Siege/BestScoreStore.cs`
+- `Assets/Scripts/Siege/BetweenWaves.cs`
+- `Assets/Scripts/Siege/BetweenWavesDemoStage.cs`
+- `Assets/Scripts/Siege/CreditsDemoStage.cs`
+- `Assets/Scripts/Siege/HealthModel.cs`
+- `Assets/Scripts/Siege/SiegeDirector.cs`
+- `Assets/Scripts/Siege/SiegePhaseLighting.cs`
+- `Assets/Scripts/Siege/SiegeRun.cs`
+- `Assets/Scripts/UI/BetweenWavesPanel.cs`
+- `Assets/Scripts/UI/EndScreens.cs`
+- `Assets/Scripts/UI/PhaseHud.cs`
+- `Assets/Tests/EditMode/Building/Editor/CreditCostTests.cs`
+- `Assets/Tests/EditMode/Building/Editor/RepairCostTests.cs`
+- `Assets/Tests/EditMode/Siege/Editor/BetweenWavesTests.cs`
 
 ## Test Evidence
 

@@ -1,0 +1,15 @@
+Reviewed-Content-Hash: Assets/Scripts/Building/CostRule.cs 496779759ab696bb06e961bdd2c45d2b14496032
+Reviewed-Content-Hash: Assets/Scripts/Building/CreditLedger.cs 22183a964d27732295f67910500b4086a9d5bd9f
+Reviewed-Content-Hash: Assets/Scripts/Building/EconomySettings.cs bfd11c1fbf3c3ab11669c830d3690c75519cc6b9
+Reviewed-Content-Hash: Assets/Scripts/Building/BlockPlacementController.cs 7213a0de855dc7e3f53f1eb7e94eb3bc1c20e392
+Reviewed-Content-Hash: Assets/Scripts/Building/VertexCastleState.cs 61a9b90b10ec887026487d10f8898ad357504502
+Reviewed-Content-Hash: Assets/Scripts/Building/PlacementRefusal.cs 871f6b6dfa8c6712399b5bd8486df524a68500d5
+Reviewed-Content-Hash: Assets/Scripts/Siege/SiegeDirector.cs 1914cf290e3b90a760fd03189106eb60fb29325a
+Reviewed-Content-Hash: Assets/Scripts/Siege/CreditsDemoStage.cs 222ecbf5f540519718bb272b15a6b30f96706c1a
+Reviewed-Content-Hash: Assets/Scripts/Siege/Editor/SiegePreviewBuild.cs 1a218fab84479cedd2180f96a4c7fae281b28450
+Reviewed-Content-Hash: Assets/Scripts/Siege/SiegePreview.unity 721886355d5f630f1358a55b38cccc13fac70601
+Reviewed-Content-Hash: Assets/Data/Siege/EconomyData.json 9f73fa224c58111cfa660f409c0fd5810eb312e1
+Reviewed-Content-Hash: Assets/Data/Siege/EconomyData.md fcbdb90e9f5b0cd00e429a14fde920196b72fa78
+Reviewed-Content-Hash: Assets/Data/Building/PlacementReasons.json d30cf5d9cdf20d65f0bc2225e0599daa0c741bef
+Reviewed-Content-Hash: Assets/Data/Building/PlacementReasons.md 4a68aa312cd1c68518f46eacce93517be3f621af
+Reviewed-Content-Hash: Assets/Tests/EditMode/Building/Editor/CreditCostTests.cs 196e0fd7d7f6774d49487e1b6a52d06c22ffbdb9

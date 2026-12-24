@@ -13,7 +13,8 @@ namespace CastleArchitect.Siege
     /// entry). A gate is not a block but an inferred shape, so a destroyed gate takes the walls that frame it with it,
     /// which dissolves the gate. Either way the castle events fire, so the enemy path re-resolves. Rebuilding a block
     /// (a different record at its vertex) restores it to full health and clears its breach. Nothing else restores health:
-    /// Review heals nothing, except <see cref="ResetAll"/> after a restore.
+    /// Review heals nothing, except <see cref="ResetAll"/> after a restore and the player's own <see cref="Repair"/> and
+    /// <see cref="ClearRubble"/> between waves (story 082), which raise <see cref="HealthChanged"/> so the damage marks go.
     /// </summary>
     public sealed class HealthModel : IDisposable
     {
@@ -135,6 +136,65 @@ namespace CastleArchitect.Siege
                 return false;
             }
             Destroy(vertex, shape);
+            return true;
+        }
+
+        /// <summary>
+        /// Story 082: every point that stands damaged now, keep included: what <see cref="Repair"/> can mend. Breaches are not
+        /// here: they are rubble (<see cref="Breaches"/>).
+        /// </summary>
+        public IEnumerable<VertexAddress> DamagedVertices
+        {
+            get
+            {
+                foreach (VertexAddress vertex in _remaining.Keys) yield return vertex;
+                if (_keepFraction > 0f && _keepFraction < 1f) yield return _castle.KeepVertex;
+            }
+        }
+
+        /// <summary>Story 082: whether <paramref name="vertex"/> stands with less than full health (and is not destroyed).</summary>
+        public bool IsDamaged(VertexAddress vertex) =>
+            vertex.Equals(_castle.KeepVertex) ? _keepFraction > 0f && _keepFraction < 1f : _remaining.ContainsKey(vertex);
+
+        /// <summary>Story 082: whether <paramref name="vertex"/> is rubble: a ground point whose block or gate was destroyed.</summary>
+        public bool IsRubble(VertexAddress vertex) => _breaches.ContainsKey(vertex);
+
+        /// <summary>
+        /// Story 082: what the damaged thing at <paramref name="vertex"/> is now, for its repair price: the keep, or the shape
+        /// the castle infers there (a stair or drawbridge keeps the shape it was hurt as).
+        /// </summary>
+        public CellShape ShapeAt(VertexAddress vertex)
+        {
+            if (vertex.Equals(_castle.KeepVertex)) return CellShape.Keep;
+            if (_remaining.TryGetValue(vertex, out var entry) && entry.Derived != CellShape.Empty) return entry.Derived;
+            return _castle.Classify(vertex);
+        }
+
+        /// <summary>
+        /// Story 082: put the damaged thing at <paramref name="vertex"/> back to full health. The castle does not change and
+        /// nothing is paid here (the caller pays). Returns false when it was not damaged.
+        /// </summary>
+        public bool Repair(VertexAddress vertex)
+        {
+            if (!IsDamaged(vertex)) return false;
+            if (vertex.Equals(_castle.KeepVertex))
+            {
+                RestoreKeep();
+                return true;
+            }
+            _remaining.Remove(vertex);
+            HealthChanged?.Invoke(vertex);
+            return true;
+        }
+
+        /// <summary>
+        /// Story 082: clear the rubble of a destroyed block or gate at <paramref name="vertex"/>, for free: the breach and its
+        /// marks go and the point is bare ground. Returns false when there was no rubble.
+        /// </summary>
+        public bool ClearRubble(VertexAddress vertex)
+        {
+            if (!_breaches.Remove(vertex)) return false;
+            HealthChanged?.Invoke(vertex);
             return true;
         }
 

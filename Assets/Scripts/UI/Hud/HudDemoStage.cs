@@ -239,7 +239,7 @@ namespace CastleArchitect.UI
             if (_frame.Director.Placement.EditingAllowed)
             {
                 names.Add("help panel");
-                rects.Add(BlockPlacementController.HelpPanel);
+                rects.Add(_frame.Director.Placement.HelpPanel);
             }
             if (StatsPanel.DrawnRect.height > 0f)
             {
