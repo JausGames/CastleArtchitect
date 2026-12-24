@@ -1,7 +1,7 @@
 # Story 060: Front-end state, Pause and Quit confirm
 
 > **Epic**: game-modes
-> **Status**: In Progress
+> **Status**: Complete
 > **Layer**: Core
 > **Type**: UI
 > **Estimate**: M
@@ -88,4 +88,20 @@ launch arguments; never drive the real desktop.
 **Required evidence**: EditMode tests in `Assets/Tests/EditMode/UI/Editor/`; Pause and Quit confirm screenshots per mode and phase, and
 the freeze log, in `production/qa/evidence/story-060-front-end-state-and-pause/`
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created (see Completion Notes)
+
+## Completion Notes
+**Completed**: 2026-12-24
+**Criteria**: 7/8 passing (AC-8 deferred: profiler capture and the 20.8 ms frame 4 frames after Pause opens during an attack, both modes; to be checked in a playtest with a development build)
+**Deviations**: None. Advisory: AC-5's Enter and arrow keys are covered only by story 058's FocusList tests (a run cannot inject IMGUI key events). Siege Quit shows the Sandbox "not saved" line until story 086.
+**Test Evidence**: `production/qa/evidence/story-060-front-end-state-and-pause/` (editmode.xml 390/390, check-log.txt, 15 PNGs, story-060-evidence.md, stamp.txt)
+**Reviewed by**: self, no independent review
+**Run result**: OBSERVED — Pause and Quit captures, esc, freeze and lock checks
+
+## Calls beyond the design
+- Pause title icon is the arch stamp (`PausePanel.cs`) · kept 2026-12-24
+- Status line wave n = `WaveIndex + 1`, no units count (`FrontEndRoot.StatusLine`) · kept 2026-12-24
+- Tower ranges (R) not locked while paused (`BlockPlacementController`) · kept 2026-12-24
+- Orbit camera locked while not Playing (`FrontEndRoot`) · kept 2026-12-24
+- Pause not drawn while a modal is open over it (`FrontEndRoot.OnGUI`) · kept 2026-12-24
+- Esc closes an open Quit confirm even at end of run (`EscOrder.Resolve`) · kept 2026-12-24
