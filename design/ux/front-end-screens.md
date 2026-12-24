@@ -2,7 +2,7 @@
 
 > **Status**: In Design
 > **Author**: owner + ux-designer
-> **Last Updated**: 2026-12-23 (rev 3: unit legend, unit hints, autosave-aware quit)
+> **Last Updated**: 2026-12-24 (rev 4: error and loading states, data triggers, text limits, speed criterion)
 > **Journey Phase(s)**: unknown — no journey map (see Open Questions)
 > **Platform Target**: PC (Windows 64-bit) · Keyboard/Mouse primary · Gamepad partial · Touch none
 > **Template**: UX Spec (one flow, several surfaces)
@@ -11,6 +11,8 @@
 **Rev 2 (2026-12-23):** two modes, **Siege** (endless roguelike with credits and rewards) and **Sandbox** (free building, staged attacks). Adds mode choice, seed and Continue on Title; the Sandbox attack panel; the Siege HUD (credits, price, next wave, rewards, between-wave actions); the reward picker; the Siege end of run; hints per mode. The 3–5 wave run, its Victory screen and "Restore pre-wave castle" in Siege are gone (brief).
 
 **Rev 3 (2026-12-23):** the full change list from the game-modes planning session (sources committed in a1c13e5). Adds the **unit legend** (story 066), a first-appearance hint per unit type, the `CostLabel` widget, Quit text that follows the Siege autosave (story 086: saved right after each wave, after the reward pick and at each wave start — updated the same day), the closed-wall refusal string (story 081), and states plainly that Sandbox has no wave chips or credits and Siege has no restore button.
+
+**Rev 4 (2026-12-24):** fixes from `/ux-review` (verdict NEEDS REVISION). Adds the unreadable-autosave and board-loading states on Title, the load and settings error states, when each data item updates and what shows when it is missing, text length limits with 40 % room, a speed criterion, H/F1 during an attack, and aligns the mode switch rule and the Story Split table with decisions already in this spec.
 
 ---
 
@@ -66,7 +68,7 @@ Sandbox: Build (ATTACK PANEL) ─Attack─▶ attack ─(keep falls | Stop | all
 - **Front-end state is not a `GamePhase`.** A front-end controller (`Title`, `Playing`, `Paused`) sits over the phases; while it is not `Playing`, the phase is frozen.
 - **Title is an overlay in the play scene** (owner, 2026-12-23). Title → Resume loses nothing. Starting a mode from Title starts a new board (seed), so it may lose work and asks first (see Entry & Exit).
 - **Pause during an attack freezes it**, in both modes, and offers no way out of it (owner, 2026-12-23). Sandbox's own Stop is the way to end an attack early.
-- **Mode switch rule** (main session, 2026-12-23): Siege always starts a new run or continues its autosave; Sandbox starts an empty board on the chosen seed; a castle file can be loaded in either mode.
+- **Mode switch rule** (main session, 2026-12-23): Siege always starts a new run or continues its autosave; Sandbox starts an empty board on the chosen seed. A castle file loads into Sandbox only, for now (owner, Open Question 2); loading into Siege waits for its rule.
 
 ---
 
@@ -326,6 +328,10 @@ Unit and reward icons are art assets (authored PNGs from data), not code; until 
 | Title | Autosave exists | Continue run · wave N is primary; New Siege run asks to confirm (the run is lost) |
 | Title | Opened from play | Resume is primary; any mode button asks to confirm when the current castle would be lost (Sandbox castle unsaved; a Siege run is kept by its autosave, so New Siege run still confirms) |
 | Title | Seed field | Random by default; typing a digit switches to Typed; the dice button returns to Random. Invalid input never reaches the field (digits filter) |
+| Title | Saved run unreadable | Continue is replaced by a line with the Refused X: "Your saved run could not be read." New Siege run becomes primary and needs no confirm. The unreadable file is set aside, never deleted (story 086), and the reason is logged |
+| Title | Board loading | After a mode button, Continue or Load castle, the column's buttons lock and "Building the board…" shows under the pressed button until the board is ready; the turntable keeps turning; Esc does nothing. Shown only when loading takes longer than 0.3 s |
+| Load castle | File cannot be read | The Save/Load panel's existing message ("The castle could not be loaded: {reason}"); Title and the current castle stay as they were |
+| Settings | Settings file unreadable | Nothing shown: the defaults are used and the reason is logged (story 059) |
 | Pause | Build/Review | World input locked; no time to stop |
 | Pause | Attack (either mode) | `Time.timeScale = 0`; status line shows wave/units; no Title screen |
 | Quit confirm | Siege, Build or Review | "Your run is saved. Continue picks up right here." (story 086: saved right after each wave, again after the reward pick) |
@@ -359,6 +365,7 @@ Unit and reward icons are art assets (authored PNGs from data), not code; until 
 | Title | S, H, U, Q | Settings, Controls, Units, Quit |
 | Pause | Esc, S, H, U, T, Q | Resume, Settings, Controls, Units, Title screen, Quit |
 | Play (any phase) | U | Unit legend. During an attack it freezes the attack exactly like Pause, and closing it resumes |
+| Play (any phase) | H / F1 | Controls. During an attack it freezes the attack like U, and closing it resumes |
 | Unit icon | Click (next-wave panel, attack setup, unit hint) | Unit legend on that unit |
 | Unit legend | Up/Down, Esc/U/Back | Move between units, close |
 | Settings | Up/Down/Tab, Left/Right, Enter | Move, change (live), toggle |
@@ -382,22 +389,22 @@ Key notes: K, U, N, B (on Title) and H/F1 are new. S means Settings on Title/Pau
 
 ## Data Requirements
 
-| Data | Source (story) | Read / write |
-|---|---|---|
-| Mode, seed, typed or random | Run settings (070) | Write from Title, read by HUD |
-| Siege autosave exists, its wave | Autosave (086) | Read |
-| Credits, price and refund of the hovered edit, refusal reason | Credit ledger and cost rule (080) | Read |
-| Damaged / rubble counts, repair-all price | Between waves (082) | Read |
-| Next wave mix, boss flag | Wave generator (084) | Read |
-| Challenge text and bonus | Challenges (085) | Read |
-| Offer, reroll price, active rewards with duration | Rewards (083) | Read; pick and reroll are requests |
-| Sandbox counts, sides, last setup | Sandbox attack (078), sides (075) | Read/write the setup (requests) |
-| Score, best score | 082 | Read |
-| Settings values, seen-hint flags (incl. one per unit type) | Settings file (059) | Read/write |
-| Unit types: id, placeholder tint, speed, health, what it attacks | Unit roster data (071) | Read |
-| Unit legend text and icon path per unit id | UI data table `Assets/Data/UI/UnitLegend.json` (066), keyed by the roster's ids so 071's file is not edited | Read |
-| First wave each type appears | Wave generator (084) / Sandbox counts (078) | Read (unit hint triggers) |
-| Key rows, hint list | UI data tables (059, 063, 064) | Read |
+| Data | Source (story) | Read / write | Updates when | When missing |
+|---|---|---|---|---|
+| Mode, seed, typed or random | Run settings (070) | Write from Title, read by HUD | A run starts | Siege on a random seed (070's default) |
+| Siege autosave exists, its wave | Autosave (086) | Read | Title opens | No save: Continue hidden. Unreadable: the "Saved run unreadable" state |
+| Credits, price and refund of the hovered edit, refusal reason | Credit ledger and cost rule (080) | Read | Credits: each spend, refund or income. Price: each frame the hovered edit changes | Before 080: no chip, no price in the hover note |
+| Damaged / rubble counts, repair-all price | Between waves (082) | Read | A wave ends; each repair, clear or rebuild | Panel hidden when both counts are 0 |
+| Next wave mix, boss flag | Wave generator (084) | Read | Build starts | Panel hidden |
+| Challenge text and bonus | Challenges (085) | Read | Build starts before a boss wave | Row hidden |
+| Offer, reroll price, active rewards with duration | Rewards (083) | Read; pick and reroll are requests | Review starts; each reroll; each pick; durations at each wave end | No offer: no picker and Continue not locked. No active rewards: list hidden |
+| Sandbox counts, sides, last setup | Sandbox attack (078), sides (075) | Read/write the setup (requests) | Each counter or chip change | Counts 0, side Any |
+| Score, best score | 082 | Read | The keep falls | No best yet: "Best: —" |
+| Settings values, seen-hint flags (incl. one per unit type) | Settings file (059) | Read/write | Each Settings change; each hint shown or dismissed | Defaults from the data file |
+| Unit types: id, placeholder tint, speed, health, what it attacks | Unit roster data (071) | Read | Launch | The legend lists only the types the roster has |
+| Unit legend text and icon path per unit id | UI data table `Assets/Data/UI/UnitLegend.json` (066), keyed by the roster's ids so 071's file is not edited | Read | Launch | The row shows the id and a letter stamp; a warning is logged |
+| First wave each type appears | Wave generator (084) / Sandbox counts (078) | Read (unit hint triggers) | Build starts / a counter goes above 0 | The unit hint never fires |
+| Key rows, hint list | UI data tables (059, 063, 064) | Read | Launch | A row whose feature does not exist yet stays hidden |
 
 UI never owns game state: it sends requests (pick reward, reroll, repair, attack, stop, reset, start run) and reads the result.
 
@@ -451,11 +458,23 @@ The rest (`RewardPicked`, `RerollRequested`, `RepairRequested`, `AttackRequested
 ## Localization Considerations
 
 - No localization system yet; strings are kept per surface in the Strings section so a later pass lifts them at once.
-- Buttons, chips and cards fit +30 % text; card bodies wrap, never truncate.
+- Every button, chip, card and row is laid out with room for 40 % longer text; card bodies, hint text and legend descriptions wrap, never truncate.
+- Length limits for the English text (characters, spaces included):
+
+| Element | Max |
+|---|---|
+| Button label (without keycap) | 24 |
+| Chip text | 28 |
+| Panel and modal titles | 24 |
+| Title mode lines, help lines | 60 (two lines of the column) |
+| Reward card title / body / tag | 20 / 90 / 14 |
+| Unit legend name / description / attacks | 14 / 110 / 32 |
+| Hint text | 140 |
+| Confirm and refusal lines | 80 |
 
 ### Strings
 
-- Title: Castle Architect · Resume · Continue run · wave {n} · New Siege run · "Endless waves. Build with credits, pick rewards." · Sandbox · "Build freely. Stage any attack." · Board · Random · Load castle · No saved castles · Settings · Controls · Quit
+- Title: Castle Architect · Resume · Continue run · wave {n} · "Your saved run could not be read." · Building the board… · New Siege run · "Endless waves. Build with credits, pick rewards." · Sandbox · "Build freely. Stage any attack." · Board · Random · Load castle · No saved castles · Settings · Controls · Quit
 - New-board confirm: "Start a new run? Your run at wave {n} will be lost." · "Start an empty board? This castle is not saved. Ctrl+S saves it first." · Start · Cancel
 - Pause: Paused · Siege · wave {n} · board {seed} · Sandbox · board {seed} · Resume · Settings · Controls · Title screen · Quit
 - Quit confirm: "Quit Castle Architect?" · "Your run is saved. Continue picks up right here." · "Your run is saved at the start of each wave. Continue will restart this wave." · "This castle is not saved automatically. Ctrl+S saves it first." · Quit · Cancel
@@ -517,6 +536,9 @@ Hint wording is a draft for the writer; triggers and order are the design. A hin
 14. Controls lists every binding the game reads, with the current mode's group first.
 15. Reduce motion snaps every animation and count-up and stops the turntable.
 16. Retained screenshots in `production/qa/evidence/` for every surface and variant above, captured through `tools/run-hidden.ps1` with launch arguments that open the state directly — never by driving the real desktop.
+17. Title shows "Your saved run could not be read." in place of Continue when the autosave cannot be read, with New Siege run primary and no confirm; a castle file that cannot be loaded shows the Save/Load message and changes nothing; a broken settings file starts with the defaults.
+18. When a board takes longer than 0.3 s to build, Title shows "Building the board…" and its buttons are locked until play starts.
+19. Pause, Settings, Controls, Unit legend and every confirm appear on the frame after their key or click, and no frame while a screen opens or closes exceeds the 16.6 ms frame budget on the reference PC (a profiler capture of opening each).
 
 ---
 
@@ -545,8 +567,8 @@ UI stories 058–069 (mode rules are 070–087). **058 is first**: every other U
 |---|---|---|---|---|
 | 058 | Clay UI widgets | UI | Every widget and icon in the Component Inventory, `UserScale`, a widget gallery stage for screenshots | — |
 | 059 | Settings store and apply | Logic | Defaults data file (AO Full), settings file, apply to UI scale, reduce motion, camera, AO; seen-hint flags; unit tests. No UI | 058 (`UserScale`) |
-| 060 | Front-end state and Pause | UI + Logic | Front-end controller over the phases; Esc order; Pause in every mode and state; freeze during attacks; Quit confirm | 058 |
-| 061 | Title screen | UI + Visual | Title overlay; Menu lighting (needs a way to release a forced lighting state); turntable; Resume / Continue / New Siege run / Sandbox / seed field / Load castle; new-board confirms; sends `RunRequested` to run settings | 058, 060, 070; Continue reads 086 (hidden until 086 lands) |
+| 060 | Front-end state and Pause | UI + Logic | Front-end controller over the phases; Esc order; Pause in every mode and state; freeze during attacks; Quit confirm | 058, 065 |
+| 061 | Title screen | UI + Visual | Title overlay; Menu lighting (needs a way to release a forced lighting state); turntable; Resume / Continue / New Siege run / Sandbox / seed field / Load castle; new-board confirms; sends `RunRequested` to run settings | 058, 060, 065, 070; Continue reads 086 (hidden until 086 lands) |
 | 062 | Settings screen | UI | The Settings modal from Title and Pause | 058, 059, 060 |
 | 063 | Controls overlay | UI | Key-row table; mode groups; H/F1; help panel line | 058, 060 |
 | 064 | First-run hints | UI + Logic | The ten mode hints and seven unit hints, triggers and order; `Callout` targets | 058, 059 (mode and unit hints fire once 071, 078, 080, 082–085 exist) |
@@ -567,6 +589,6 @@ UI stories 058–069 (mode rules are 070–087). **058 is first**: every other U
 | Challenge row | 085 |
 | Continue run on Title (the save query) | 086 |
 
-**Order:** 058 → 059, 060, 065 in parallel → 061, 062, 063, 064, 066 in parallel (066 also after 071); 078, 080 and 082–085 need 058 and 065 before their UI work.
+**Order:** 058 → 059 and 065 in parallel → 060 (after 065) → 061, 062, 063, 064, 066 in parallel (066 also after 071); 078, 080 and 082–085 need 058 and 065 before their UI work.
 
 **Shared files:** 060, 061 and 065 touch `PhaseHud` / the HUD hit test (065 first, then 060 and 061 use its frame); 063 edits the help panel in `BlockPlacementController`; 059 adds an AO-strength method to `StateLightingController` and sensitivity setters to `OrbitCamera`. No UI story edits `PhaseMachine`, `WaveSet` or `SiegeDirector` beyond reading them and the front-end freeze.

@@ -13,6 +13,15 @@ and an endless roguelike **Siege** with credits, repairs, rewards and seven enem
 
 | # | Story | Type | Status | Depends on |
 |---|-------|------|--------|------------|
+| 058 | Clay UI widgets | UI | Ready | — |
+| 059 | Settings store and apply | Logic | Ready | 058 |
+| 060 | Front-end state, Pause and Quit confirm | UI | Ready | 058, 065 |
+| 061 | Title screen | UI | Ready | 058, 060, 065, 070 (Continue reads 086) |
+| 062 | Settings screen | UI | Ready | 058, 059, 060 |
+| 063 | Controls overlay | UI | Ready | 058, 060 |
+| 064 | First-run hints | UI | Ready | 058, 059 (hints fire once 066, 071, 078, 080, 082–085 exist) |
+| 065 | HUD frame per mode | UI | Ready | 058, 070 |
+| 066 | Unit legend | UI | Ready | 058, 060, 071 |
 | 070 | Mode setting and run seed | Logic | Complete | — |
 | 071 | Unit roster as data | Logic | Ready | — |
 | 072 | Units I: runner, brute, ram, sapper | Integration | Ready | 071 |
@@ -44,7 +53,8 @@ the main folder, and pause them while any story measures performance.
 |---|---|---|
 | Art (castle-architect) | 050 → 049 → 077 | Main folder |
 | Enemies | 071 → 072 → 073 → 074 | Worktree 1 (all edit `Walker.cs` and the pathfinder) |
-| Economy | 070 → 080 → 082 → 083 → 086 | Worktree 2 |
+| Economy | 070 (done) → 058 → 065 → 080 → 082 → 083 → 086 | Worktree 2. 058 and 065 run in their own session first; 080 started early and builds its logic before its HUD part |
+| UI | 059 → 060 → 061, 062, 063, 064; 066 once 071 is merged | A worktree after 065 is merged (all build on `ClayUi.cs` widgets and the HUD slots) |
 | Unit models | 076 | Blender only, can start now |
 | Small | 081, then 075 once 071 is merged | Worktree 2, between economy stories |
 | Joins | 084, 085, 078, 079, then 087 | After the lanes meet |

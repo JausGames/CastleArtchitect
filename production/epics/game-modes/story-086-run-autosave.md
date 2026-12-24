@@ -22,6 +22,7 @@
 - It holds: the board seed, castle, damage and rubble, credits, refund state per block (faced a wave or not), active rewards and their
   remaining waves, the wave number, the generator's and the rewards' random state, and the best score.
 - The title screen (UX spec) offers Continue when a save exists. A run that ends deletes its save.
+- An autosave that cannot be read is set aside (renamed with a date, never deleted) and reported to the title screen, which then shows "Your saved run could not be read." with New Siege run as the main button (UX spec rev 4, story 061).
 - No manual save or load of a Siege run; the castle save panel still exports the castle alone.
 
 ## Acceptance Criteria
@@ -31,6 +32,7 @@
 - [ ] AC-3 A run lost deletes its save; the best score remains.
 - [ ] AC-4 A save from an older run format is refused with a reason, never half-loaded.
 - [ ] AC-5 Round-trip unit tests for every field.
+- [ ] AC-6 A corrupted or truncated autosave is set aside, never deleted; the title screen is told and shows its error state; a new run then starts cleanly.
 
 ## Dependencies
 
