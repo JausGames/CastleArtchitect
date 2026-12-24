@@ -405,7 +405,7 @@ namespace CastleArchitect.Siege
                 }
                 float damage = _settings.DamageAgainst(IsFlanked(shot.TowerVertex, shot.Target));
                 if (FlanksGatehouseUnderAttack(shot.TowerVertex, shot.Target)) damage *= _director.GatehouseFireBonus;
-                shot.Target.TakeDamage(damage);
+                shot.Target.TakeDamage(damage, shot.TowerVertex); // story 074: the hit draws the unit toward this tower
                 if (!shot.Target.IsAlive) AddKillMark(shot.TowerVertex); // this shot brought its health to zero: the kill is this tower's
                 RetireShot(shot.Body.gameObject);
                 _shots.RemoveAt(i);

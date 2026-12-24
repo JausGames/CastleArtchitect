@@ -1,0 +1,204 @@
+distraction check, frame time 0.02, near radius 0.8, cooldown 6 s, give-up cost 40, call radius 0.8, chain factor 0.5
+group sizes: walker 4, runner 3, brute 2, ram 1, climber 3, sapper 1, archer 2
+staged: replay band without its towers, 0 ground points classify as towers
+staged: 2 house site(s): 946 (House, 0.80 off the route), 1192 (House, 0.61 off the route)
+  walker route: 21 points, cost 118, blocks 41
+scenario: houses: 8 runners, 6 brutes, 4 walkers
+  blocks 41, keep health 375.00
+  frame 365: runner#0 diverted to 1022 (Wall) depth 0
+  frame 365: runner#1 diverted to 1022 (Wall) depth 1
+  frame 365: runner#2 diverted to 1022 (Wall) depth 1
+  frame 517: runner#6 diverted to 904 (Wall) depth 0
+  frame 517: runner#3 diverted to 904 (Wall) depth 1
+  frame 517: runner#4 diverted to 904 (Wall) depth 1
+  frame 540: runner#5 diverted to 944 (Wall) depth 0
+  frame 540: runner#7 diverted to 944 (Wall) depth 1
+  frame 566: runner#0 returned from 1022
+  frame 566: runner#1 returned from 1022
+  frame 566: runner#2 returned from 1022
+  frame 566: runner#3 returned from 904
+  frame 566: runner#4 returned from 904
+  frame 566: runner#6 returned from 904
+  frame 583: walker#15 diverted to 1192 (House) depth 0
+  frame 951: runner#5 returned from 944
+  frame 951: runner#7 returned from 944
+  frame 1043: runner#6 diverted to 484 (Wall) depth 0
+  frame 1043: runner#0 diverted to 484 (Wall) depth 1
+  frame 1043: runner#1 diverted to 484 (Wall) depth 1
+  frame 1043: walker#14 diverted to 484 (Wall) depth 1
+  frame 1043: walker#16 diverted to 484 (Wall) depth 1
+  frame 1043: walker#17 diverted to 484 (Wall) depth 1
+  frame 1043: brute#8 diverted to 484 (Wall) depth 2
+  frame 1043: brute#9 diverted to 484 (Wall) depth 2
+  end after 1074 frames: kills 0, units stuck 0, keep health 300.00
+  raids per type: brute 2, runner 11, walker 4
+  units per raid: 1 unit x1, 2 units x1, 3 units x2, 8 units x1 (5 raids)
+  returns 8, of which gave up 0
+  blocks lost 7: Gate x2, Wall x3
+  return to next divert: shortest 477 frames, cooldown 300 frames, gaps shorter than the cooldown 0
+staged: 1 lone tower site(s): 946 (Tower, 0.80 off the route)
+  walker route: 21 points, cost 118, blocks 41
+scenario: tower-group: 6 walkers, 4 runners
+  blocks 41, keep health 375.00
+  frame 111: walker#0 diverted to 946 (Tower) depth 0
+  frame 216: runner#6 diverted to 946 (Tower) depth 0
+  frame 269: runner#8 diverted to 946 (Tower) depth 0
+  frame 555: walker#5 diverted to 165 (Tower) depth 0
+  frame 555: walker#1 diverted to 165 (Tower) depth 1
+  frame 555: walker#2 diverted to 165 (Tower) depth 1
+  frame 555: walker#3 diverted to 165 (Tower) depth 1
+  frame 555: runner#7 diverted to 165 (Tower) depth 1
+  frame 841: walker#4 diverted to 165 (Tower) depth 0
+  end after 866 frames: kills 10, units stuck 0, keep health 375.00
+  raids per type: runner 3, walker 6
+  units per raid: 1 unit x4, 5 units x1 (5 raids)
+  returns 0, of which gave up 0
+  blocks lost 2: Wall x2
+  return to next divert: shortest none, cooldown 300 frames, gaps shorter than the cooldown 0
+staged: replay band without its towers, 0 ground points classify as towers
+staged: 2 house site(s): 946 (House, 0.80 off the route), 1192 (House, 0.61 off the route)
+  walker route: 21 points, cost 118, blocks 41
+scenario: cooldown: 16 runners
+  blocks 41, keep health 375.00
+  frame 365: runner#0 diverted to 1022 (Wall) depth 0
+  frame 365: runner#1 diverted to 1022 (Wall) depth 1
+  frame 365: runner#2 diverted to 1022 (Wall) depth 1
+  frame 370: runner#0 returned from 1022
+  frame 370: runner#1 returned from 1022
+  frame 370: runner#2 returned from 1022
+  frame 561: runner#6 diverted to 622 (Wall) depth 0
+  frame 561: runner#3 diverted to 622 (Wall) depth 1
+  frame 561: runner#4 diverted to 622 (Wall) depth 1
+  frame 570: runner#8 diverted to 945 (Wall) depth 0
+  frame 570: runner#5 diverted to 945 (Wall) depth 1
+  frame 570: runner#7 diverted to 945 (Wall) depth 1
+  frame 593: runner#11 diverted to 620 (Wall) depth 0
+  frame 593: runner#9 diverted to 620 (Wall) depth 1
+  frame 593: runner#10 diverted to 620 (Wall) depth 1
+  frame 604: runner#15 diverted to 484 (Wall) depth 0
+  frame 604: runner#12 diverted to 484 (Wall) depth 1
+  frame 604: runner#13 diverted to 484 (Wall) depth 1
+  frame 761: runner#9 returned from 620
+  frame 761: runner#10 returned from 620
+  frame 761: runner#11 returned from 620
+  frame 814: runner#5 returned from 945
+  frame 814: runner#7 returned from 945
+  frame 814: runner#8 returned from 945
+  frame 824: runner#3 returned from 622
+  frame 824: runner#4 returned from 622
+  frame 824: runner#6 returned from 622
+  frame 846: runner#12 returned from 484
+  frame 846: runner#13 returned from 484
+  frame 846: runner#15 returned from 484
+  end after 882 frames: kills 1, units stuck 0, keep health 300.00
+  raids per type: runner 15
+  units per raid: 3 units x5 (5 raids)
+  returns 15, of which gave up 0
+  blocks lost 8: Gate x1, Stair x1, Wall x5
+  return to next divert: shortest none, cooldown 300 frames, gaps shorter than the cooldown 0
+staged: ring of 45 points at 5-6 steps, 0 classify as towers, closed (the route breaks it): yes
+staged: 1 inner house site(s): 944 (House, 1.56 off the route)
+  walker route: 21 points, cost 118, blocks 57
+staged: 1 inner tower site(s): 484 (Tower, 0.84 off the route)
+  walker route: 21 points, cost 118, blocks 57
+scenario: unreachable: 6 walkers, 6 runners
+  blocks 57, keep health 375.00
+  frame 341: walker#0 gave up on 484 (Tower)
+  frame 473: runner#6 diverted to 367 (Wall) depth 0
+  frame 473: walker#1 diverted to 367 (Wall) depth 1
+  frame 473: walker#2 diverted to 367 (Wall) depth 1
+  frame 473: walker#3 diverted to 367 (Wall) depth 1
+  frame 473: runner#7 diverted to 367 (Wall) depth 1
+  frame 473: runner#8 diverted to 367 (Wall) depth 1
+  frame 473: walker#4 diverted to 367 (Wall) depth 2
+  frame 494: walker#5 diverted to 484 (Tower) depth 0
+  frame 494: runner#10 diverted to 484 (Tower) depth 1
+  frame 494: runner#11 diverted to 484 (Tower) depth 1
+  frame 494: runner#9 diverted to 484 (Tower) depth 2
+  frame 535: walker#1 returned from 367
+  frame 535: walker#2 returned from 367
+  frame 535: walker#3 returned from 367
+  frame 535: walker#4 returned from 367
+  frame 535: runner#6 returned from 367
+  frame 535: runner#7 returned from 367
+  frame 535: runner#8 returned from 367
+  frame 964: runner#6 diverted to 369 (Tower) depth 0
+  end after 984 frames: kills 12, units stuck 0, keep health 244.00
+  raids per type: runner 7, walker 5
+  units per raid: 1 unit x1, 4 units x1, 7 units x1 (3 raids)
+  returns 8, of which gave up 1
+  blocks lost 4: Gate x1, Wall x2
+  return to next divert: shortest 429 frames, cooldown 300 frames, gaps shorter than the cooldown 0
+staged: tower spam, 87 lone points in rings 2/4/6/8, 87 classify as towers
+scenario: tower-spam: 3 of each type
+  blocks 175, keep health 375.00
+  frame 177: runner#3 diverted to 169 (Tower) depth 0
+  frame 203: walker#0 diverted to 169 (Tower) depth 0
+  frame 249: runner#5 gave up on 167 (Tower)
+  frame 454: brute#6 diverted to 169 (Tower) depth 0
+  frame 631: sapper#16 diverted to 991 (Tower) depth 0
+  frame 704: brute#8 diverted to 1190 (Tower) depth 0
+  frame 704: climber#14 diverted to 1190 (Tower) depth 1
+  end after 901 frames: kills 19, units stuck 0, keep health 375.00
+  raids per type: brute 2, climber 1, runner 1, sapper 1, walker 1
+  units per raid: 1 unit x4, 2 units x1 (5 raids)
+  returns 1, of which gave up 1
+  blocks lost 4: Tower x2
+  return to next divert: shortest none, cooldown 300 frames, gaps shorter than the cooldown 0
+staged: replay band with its towers, 4 ground points classify as towers
+staged: 2 house site(s): 946 (House, 0.80 off the route), 1192 (House, 0.61 off the route)
+  walker route: 21 points, cost 118, blocks 49
+  frame 207: archer#55 diverted to 1192 (House) depth 0
+  frame 207: climber#44 diverted to 1192 (House) depth 1
+  frame 207: climber#45 diverted to 1192 (House) depth 1
+  frame 207: climber#46 diverted to 1192 (House) depth 1
+  frame 207: archer#54 diverted to 1192 (House) depth 1
+  frame 207: walker#5 diverted to 1192 (House) depth 2
+  frame 207: walker#6 diverted to 1192 (House) depth 2
+  frame 207: walker#8 diverted to 1192 (House) depth 2
+  frame 207: walker#11 diverted to 1192 (House) depth 2
+  frame 351: sapper#53 diverted to 165 (Tower) depth 0
+  frame 354: runner#25 diverted to 125 (Tower) depth 0
+  frame 354: runner#15 diverted to 125 (Tower) depth 1
+  frame 354: runner#21 diverted to 125 (Tower) depth 1
+  frame 354: sapper#49 diverted to 125 (Tower) depth 2
+  frame 433: runner#22 diverted to 125 (Tower) depth 0
+  frame 433: runner#16 diverted to 125 (Tower) depth 1
+  frame 456: runner#20 diverted to 622 (Tower) depth 0
+  frame 456: walker#0 diverted to 622 (Tower) depth 1
+  frame 456: walker#1 diverted to 622 (Tower) depth 1
+  frame 456: walker#2 diverted to 622 (Tower) depth 1
+  frame 456: walker#3 diverted to 622 (Tower) depth 1
+  frame 456: runner#17 diverted to 622 (Tower) depth 1
+  frame 456: runner#18 diverted to 622 (Tower) depth 1
+  frame 462: climber#48 diverted to 622 (Tower) depth 0
+  frame 462: climber#47 diverted to 622 (Tower) depth 1
+  frame 464: walker#5 returned from 1192
+  frame 464: walker#6 returned from 1192
+  frame 464: walker#8 returned from 1192
+  frame 464: walker#11 returned from 1192
+  frame 464: climber#44 returned from 1192
+  frame 464: climber#45 returned from 1192
+  frame 464: climber#46 returned from 1192
+  frame 464: archer#54 returned from 1192
+  frame 464: archer#55 returned from 1192
+  frame 467: walker#14 diverted to 680 (Tower) depth 0
+  frame 484: walker#4 diverted to 125 (Tower) depth 0
+  frame 484: walker#7 diverted to 125 (Tower) depth 1
+  frame 484: walker#9 diverted to 125 (Tower) depth 1
+  frame 484: walker#10 diverted to 125 (Tower) depth 1
+  frame 484: runner#19 diverted to 125 (Tower) depth 1
+  frame 493: walker#13 diverted to 680 (Tower) depth 0
+  frame 493: walker#12 diverted to 680 (Tower) depth 1
+  frame 577: walker#0 returned from 622
+  frame 577: walker#1 returned from 622
+  frame 577: walker#2 returned from 622
+  frame 577: runner#17 returned from 622
+  frame 577: runner#18 returned from 622
+  frame 577: runner#20 returned from 622
+  frame 577: climber#47 returned from 622
+  frame 577: climber#48 returned from 622
+staged: replay band with its towers, 4 ground points classify as towers
+staged: 2 house site(s): 946 (House, 0.80 off the route), 1192 (House, 0.61 off the route)
+  walker route: 21 points, cost 118, blocks 49
+perf: written to the .perf.txt file beside this log (timings are kept out of this file)

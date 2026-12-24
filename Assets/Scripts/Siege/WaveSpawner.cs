@@ -95,21 +95,27 @@ namespace CastleArchitect.Siege
             }
         }
 
-        /// <summary>Point every walker on the field at a new path: <paramref name="pathFor"/> gives the one for a unit of that type (stories 072, 073).</summary>
+        /// <summary>
+        /// Point every walker on the field at a new path: <paramref name="pathFor"/> gives the one for a unit of that type (stories 072,
+        /// 073). A raiding walker (story 074) is skipped: the distraction field owns its route.
+        /// </summary>
         public void Repath(Func<UnitStats, EnemyPath> pathFor)
         {
-            foreach (Walker walker in _alive) walker.SetPath(pathFor(walker.Stats));
+            foreach (Walker walker in _alive)
+                if (!walker.IsRaiding) walker.SetPath(pathFor(walker.Stats));
         }
 
         /// <summary>
         /// Re-route every walker on the field from where it stands (story 029, castles with water): <paramref name="pathFrom"/> gives
-        /// the route from a grid point for a unit of that type and is asked once per kind of route (strike rule, climbing) and point.
+        /// the route from a grid point for a unit of that type and is asked once per kind of route (strike rule, climbing) and point. A
+        /// raiding walker (story 074) is skipped: the distraction field owns its route.
         /// </summary>
         public void RepathFrom(Func<UnitStats, int, EnemyPath> pathFrom)
         {
             var routes = new Dictionary<(UnitStrikes, bool, int), EnemyPath>();
             foreach (Walker walker in _alive)
             {
+                if (walker.IsRaiding) continue;
                 UnitStats stats = walker.Stats;
                 walker.Reroute(point => routes.TryGetValue((stats.Strikes, stats.Climbs, point), out EnemyPath route)
                     ? route : routes[(stats.Strikes, stats.Climbs, point)] = pathFrom(stats, point));

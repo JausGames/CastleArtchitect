@@ -15,8 +15,14 @@ namespace CastleArchitect.Siege
         private const int HelmetSides = 8;
         private const float MovingDistanceSquared = 1e-8f;
         private const float WaddleBlendRate = 6f;
+        // Story 074: the cue cube's side, so that turned 45 degrees its point-to-point height is the cue size (1 / sqrt 2), and its depth.
+        private const float CueSide = 0.7071f, CueDepth = 0.3f;
 
         private static Mesh _helmetMesh;
+        private static Material _cueMaterial; // story 074: one unlit material for every unit's cue
+
+        private Transform _cue;
+        private float _cueAge = -1f; // seconds the cue has shown; below 0 while hidden
 
         private SiegeLookSettings.WalkerLook _look;
         private Transform _walker;
@@ -79,6 +85,36 @@ namespace CastleArchitect.Siege
             if (!HasFallen) _hitAge = 0f;
         }
 
+        /// <summary>Story 074: whether the raid cue shows above the head now.</summary>
+        public bool CueShowing => _cueAge >= 0f;
+
+        /// <summary>
+        /// Story 074: show the raid cue, a small ember-gold diamond above the head (<c>walker.raid_cue</c> in <c>SiegeLookData.json</c>),
+        /// for its seconds, then hide it. Shown again from the start if it already shows; never on a fallen unit. Built on first use, on
+        /// the walker (not the leaning body), so it stands upright.
+        /// </summary>
+        public void Cue()
+        {
+            SiegeLookSettings.RaidCueLook look = _look.raid_cue;
+            if (HasFallen || look == null) return;
+            if (_cue == null)
+            {
+                GameObject mark = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                mark.name = "Raid Cue";
+                mark.layer = _walker.gameObject.layer; // the walker's grade-exempt layer, like the rest of its look
+                Destroy(mark.GetComponent<Collider>());
+                _cue = mark.transform;
+                _cue.SetParent(_walker, false);
+                // A cube turned 45 degrees about its depth is a diamond, point up; thin, so it reads as a flat mark.
+                _cue.localPosition = new Vector3(0f, _height * 0.5f + look.height_above_head + look.size * 0.5f, 0f);
+                _cue.localScale = new Vector3(look.size * CueSide, look.size * CueSide, look.size * CueDepth);
+                mark.GetComponent<MeshRenderer>().sharedMaterial = CueMaterial(look.Colour);
+            }
+            _cue.gameObject.SetActive(true);
+            _cueAge = 0f;
+            ApplyCue();
+        }
+
         /// <summary>Tip over onto one side and stay down.</summary>
         public void Fall()
         {
@@ -93,6 +129,7 @@ namespace CastleArchitect.Siege
             Vector3 position = _walker.position;
             bool moving = (position - _lastPosition).sqrMagnitude > MovingDistanceSquared;
             _lastPosition = position;
+            if (_cueAge >= 0f) { _cueAge += deltaTime; ApplyCue(); }
             if (HasFallen) _fallAge += deltaTime;
             else
             {
@@ -123,6 +160,29 @@ namespace CastleArchitect.Siege
             float squash = _look.hit_squash * hit;
             transform.localScale = new Vector3(1f + squash * 0.5f, 1f - squash, 1f + squash * 0.5f);
             transform.localPosition = new Vector3(0f, -_height * 0.5f, -_look.hit_recoil * hit);
+        }
+
+        // Story 074: spins the cue about the vertical, and hides it once its seconds are over or the unit has fallen.
+        private void ApplyCue()
+        {
+            if (_cue == null) return;
+            SiegeLookSettings.RaidCueLook look = _look.raid_cue;
+            if (HasFallen || _cueAge > look.seconds)
+            {
+                _cueAge = -1f;
+                _cue.gameObject.SetActive(false);
+                return;
+            }
+            _cue.localRotation = Quaternion.Euler(0f, _cueAge * look.spin_degrees_per_second, 45f);
+        }
+
+        private static Material CueMaterial(Color colour)
+        {
+            if (_cueMaterial != null) return _cueMaterial;
+            Shader shader = Shader.Find("Universal Render Pipeline/Unlit");
+            if (shader == null) throw new System.InvalidOperationException("URP Unlit shader is missing from this build.");
+            _cueMaterial = new Material(shader) { name = "Raid cue", color = colour };
+            return _cueMaterial;
         }
 
         // A cone with its base ring at y = 0 and its apex at y = 1, one unit across.
