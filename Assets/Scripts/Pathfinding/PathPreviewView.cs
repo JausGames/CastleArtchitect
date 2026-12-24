@@ -15,7 +15,8 @@ namespace CastleArchitect.Pathfinding
     /// reduced opacity. The game has one route (every walker follows <see cref="EnemyPathTracker.Current"/>), so this draws
     /// that route and runs no pathfinding of its own. Where the route has to break something, a breach stamp (a ring with a
     /// wedge pointing the way the route arrives) marks the first such point: a gate, which the line goes through, or any other
-    /// block (wall, tower, house, column), where the line ends because the wave has to break it.
+    /// block (wall, tower, house, column), where the line ends because the wave has to break it. While a closed wall with no
+    /// gate shuts the keep in (story 081), a plain ring of the same look sits on top of each of its blocks.
     /// Shown only in Build with no end screen up, and only while <see cref="Enabled"/> (on by default; the HUD button and
     /// <see cref="ToggleKey"/> flip it). The mesh is rebuilt only when the route changed, at most once per frame, so a paint
     /// stroke (one route change per painted point) draws the current route and never one through a block.
@@ -59,6 +60,9 @@ namespace CastleArchitect.Pathfinding
 
         /// <summary>Where the last redraw put the breach stamp: the grid point of the block the route breaks, or -1 for none.</summary>
         public int StampVertex { get; private set; } = -1;
+
+        /// <summary>How many blocks of a closed wall with no gate the last redraw marked with a ring (story 081).</summary>
+        public int RingMarks { get; private set; }
 
         /// <summary>How many route points the last redraw drew (the route up to the stamp when it ends at a wall).</summary>
         public int DrawnSteps { get; private set; }
@@ -151,6 +155,9 @@ namespace CastleArchitect.Pathfinding
                 StampVertex = steps[stampIndex].VertexIndex;
                 AddStamp(steps, stampIndex);
             }
+            IReadOnlyList<int> ring = _director.ClosedWallRing;
+            foreach (int vertex in ring) AddRingMark(vertex);
+            RingMarks = ring.Count;
             AddClimberLine(castle);
             Upload(_lineMesh, _lineVertices, _lineTriangles);
             Upload(_stampMesh, _stampVertices, _stampTriangles);
@@ -238,6 +245,18 @@ namespace CastleArchitect.Pathfinding
             toward = toward.sqrMagnitude > 1e-8f ? toward.normalized : Vector3.forward;
             Vector3 across = new Vector3(-toward.z, 0f, toward.x);
 
+            float inner = AddRing(centre);
+            float length = inner * _look.stamp_wedge_size;
+            int wedge = _stampVertices.Count;
+            _stampVertices.Add(centre + toward * length);
+            _stampVertices.Add(centre - toward * length * WedgeBack + across * length * WedgeHalfWidth);
+            _stampVertices.Add(centre - toward * length * WedgeBack - across * length * WedgeHalfWidth);
+            _stampTriangles.Add(wedge); _stampTriangles.Add(wedge + 1); _stampTriangles.Add(wedge + 2);
+        }
+
+        // The stamp's ring round `centre`, flat; returns its inner radius.
+        private float AddRing(Vector3 centre)
+        {
             float outer = _look.stamp_radius;
             float inner = Mathf.Max(0f, outer - _look.stamp_ring_width);
             int segments = _look.stamp_segments;
@@ -252,12 +271,17 @@ namespace CastleArchitect.Pathfinding
                 _stampTriangles.Add(start); _stampTriangles.Add(start + 1); _stampTriangles.Add(start + 2);
                 _stampTriangles.Add(start + 2); _stampTriangles.Add(start + 1); _stampTriangles.Add(start + 3);
             }
-            float length = inner * _look.stamp_wedge_size;
-            int wedge = _stampVertices.Count;
-            _stampVertices.Add(centre + toward * length);
-            _stampVertices.Add(centre - toward * length * WedgeBack + across * length * WedgeHalfWidth);
-            _stampVertices.Add(centre - toward * length * WedgeBack - across * length * WedgeHalfWidth);
-            _stampTriangles.Add(wedge); _stampTriangles.Add(wedge + 1); _stampTriangles.Add(wedge + 2);
+            return inner;
+        }
+
+        // Story 081: a plain ring (no wedge: nothing is broken here) on top of a block of the closed wall that needs a gate.
+        private void AddRingMark(int vertex)
+        {
+            Vector2 point = _grid.Vertices[vertex];
+            int ground = _director.Placement.VertexState.GroundLevel(vertex);
+            var centre = new Vector3(point.x, ground * _grid.TerrainLevelHeight + _look.ground_lift, point.y);
+            centre.y += StackHeight(vertex) + _look.ground_lift;
+            AddRing(centre);
         }
 
         // Height of the blocks standing on a point above its ground. A gate is an empty point between walls, so it takes the

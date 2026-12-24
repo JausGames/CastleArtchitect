@@ -31,3 +31,10 @@ block directly under it.
 `NotEnoughCredits` ("Not enough credits") is returned in Siege when an edit, undo or redo costs more credits than the player
 has (`CreditLedger`). The hover adds the numbers after the line: "Not enough credits: 24 needed, 18 left". The line stays
 short because the numbers do not count against `max_length`.
+
+## Story 081 notes
+
+`ClosedWallNeedsGate` ("A closed wall needs a gate") is Test's refusal, not a placement's: placing never returns it. A ring of
+blocks with no gate leaves no way from the board edge to the keep (`GateRule`), so `SiegeDirector.StartWave` refuses, in Siege and
+in Sandbox, and the phase panel shows this line under its chips (read through `PlacementHoverPreview.Line`). When water alone cuts
+the keep off, the water line shows instead.

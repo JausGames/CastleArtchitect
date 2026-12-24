@@ -16,6 +16,12 @@ namespace CastleArchitect.Pathfinding
         public EnemyPath Current { get; private set; }
 
         /// <summary>
+        /// Story 081: whether a closed wall with no gate shuts the keep in (<see cref="GateRule"/>). Worked out with the path, so
+        /// Test, the HUD and the path preview read it without a flood of their own.
+        /// </summary>
+        public ClosedWall ClosedWall { get; private set; }
+
+        /// <summary>
         /// The latest path for a unit that may break only gates and walls (<see cref="EnemyPathfinder.IsGateOrWall"/>, the ram of story 072):
         /// it goes round houses and towers while any other route exists. Recomputed after a castle change, when first asked for.
         /// </summary>
@@ -36,7 +42,7 @@ namespace CastleArchitect.Pathfinding
             return _climbing;
         }
 
-        /// <summary>Raised after the path was recomputed because the castle changed.</summary>
+        /// <summary>Raised after the path and <see cref="ClosedWall"/> were recomputed because the castle changed.</summary>
         public event Action<EnemyPath> PathChanged;
 
         /// <summary>Compute the initial path and follow <see cref="VertexCastleState.StateChanged"/>.</summary>
@@ -45,6 +51,7 @@ namespace CastleArchitect.Pathfinding
             _castle = castle ?? throw new ArgumentNullException(nameof(castle));
             _settings = settings ?? throw new ArgumentNullException(nameof(settings));
             Current = EnemyPathfinder.FindPath(_castle, _settings);
+            ClosedWall = GateRule.Compute(_castle);
             _castle.StateChanged += Recompute;
         }
 
@@ -54,6 +61,7 @@ namespace CastleArchitect.Pathfinding
         private void Recompute()
         {
             Current = EnemyPathfinder.FindPath(_castle, _settings);
+            ClosedWall = GateRule.Compute(_castle);
             _gatesAndWalls = null;
             _climbing = null;
             PathChanged?.Invoke(Current);

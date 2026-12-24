@@ -183,16 +183,31 @@ namespace CastleArchitect.Pathfinding
         public static bool IsCutOffByWater(VertexCastleState castle, EnemyPath path)
         {
             if (castle.Water.Count == 0) return false;
-            int keep = castle.KeepVertex.VertexIndex;
             for (int i = 1; i < path.Steps.Count; i++)
-            {
-                PathStep from = path.Steps[i - 1], to = path.Steps[i];
-                if (!castle.WaterAllowsStep(from.VertexIndex, to.VertexIndex) ||
-                    (castle.IsRock(to.VertexIndex) && to.VertexIndex != keep) ||
-                    Math.Abs(to.GroundLevel - from.GroundLevel) > MaximumClimb) return true;
-            }
+                if (IsImpassableStep(castle, path.Steps[i - 1].VertexIndex, path.Steps[i].VertexIndex)) return true;
             return false;
         }
+
+        /// <summary>
+        /// Whether a walker can never take the step from grid point <paramref name="from"/> to its neighbour <paramref name="to"/>,
+        /// whatever is built or broken: onto open water or onto a drawbridge other than at its ends (story 029), onto rock other
+        /// than the keep's point, or a climb of more than <see cref="MaximumClimb"/> levels (story 028). The water check
+        /// (<see cref="IsCutOffByWater"/>) and the gate rule (story 081, <see cref="GateRule"/>) share this one definition.
+        /// </summary>
+        public static bool IsImpassableStep(VertexCastleState castle, int from, int to) =>
+            Impassable(castle, from, to, castle.GroundLevel(from), castle.GroundLevel(to), castle.IsRock(to));
+
+        /// <summary>
+        /// As the other overload, for a caller that steps across the whole board: <paramref name="ground"/> holds every point's
+        /// <see cref="VertexCastleState.GroundLevel"/> and <paramref name="rock"/> its <see cref="VertexCastleState.IsRock"/>,
+        /// looked up once.
+        /// </summary>
+        public static bool IsImpassableStep(VertexCastleState castle, int from, int to, int[] ground, bool[] rock) =>
+            Impassable(castle, from, to, ground[from], ground[to], rock[to]);
+
+        private static bool Impassable(VertexCastleState castle, int from, int to, int fromGround, int toGround, bool toRock) =>
+            !castle.WaterAllowsStep(from, to) || (toRock && to != castle.KeepVertex.VertexIndex) ||
+            Math.Abs(toGround - fromGround) > MaximumClimb;
 
         private static PathCellKind KindOf(VertexCastleState castle, int vertex, int keep)
         {
