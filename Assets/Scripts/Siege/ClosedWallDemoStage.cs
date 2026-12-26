@@ -72,7 +72,7 @@ namespace CastleArchitect.Siege
 
         // Places a wall on every point of the ring; with `gated`, the first point (by index) that is left a gate when empty
         // stays open. Returns that gate's point, or -1.
-        private static int BuildRing(VertexCastleState castle, string typeId, List<int> ring, bool gated)
+        internal static int BuildRing(VertexCastleState castle, string typeId, List<int> ring, bool gated)
         {
             foreach (int point in ring) castle.TryPlace(new VertexAddress(point, 0), typeId);
             if (!gated) return -1;
@@ -89,7 +89,7 @@ namespace CastleArchitect.Siege
 
         // The outline of the cells whose corners are all within `steps` grid edges of `from`: the corners of the cell edges that
         // only one such cell has. Neighbouring outline points share a grid edge, so the blocks join into a wall, not towers.
-        private static List<int> Outline(GridData grid, QuadTopology topology, int from, int steps)
+        internal static List<int> Outline(GridData grid, QuadTopology topology, int from, int steps)
         {
             var distance = new Dictionary<int, int> { [from] = 0 };
             var queue = new Queue<int>();

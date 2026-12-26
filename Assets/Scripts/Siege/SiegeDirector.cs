@@ -20,6 +20,19 @@ namespace CastleArchitect.Siege
         KeepDestroyed
     }
 
+    /// <summary>How a Sandbox attack ended (story 078): the report says which.</summary>
+    public enum SandboxAttackEnd
+    {
+        /// <summary>No attack has ended yet (none started, or one is running).</summary>
+        None,
+        /// <summary>The keep fell.</summary>
+        KeepFell,
+        /// <summary>The player pressed Stop: the units still on the field or still to come were removed.</summary>
+        Stopped,
+        /// <summary>Every unit was killed or left the field.</summary>
+        AllDown
+    }
+
     /// <summary>Which end screen, if any, the player has to deal with before playing on (Brief MVP feature 6).</summary>
     public enum SiegeEndState
     {
@@ -114,6 +127,17 @@ namespace CastleArchitect.Siege
         private int[] _attackSides;              // story 075: the sides set from outside, or null
         private WaveFormation _attackFormation;  // story 075: one group per side of _attackSides, or null
         private DistractionField _distraction;   // story 074: raids; null for an old-format wave file
+        private SandboxAttack _sandbox;          // story 078: the Sandbox attack setup; null in Siege
+        private WaveDefinition _sandboxWave;     // story 078: _sandbox as a wave, rebuilt when its version moves; null at 0 units
+        private WaveDefinition _sandboxPreview;  // story 078: one unit, so the path preview still shows a route at 0 units
+        private int _sandboxSynced = -1;         // story 078: the setup version _sandboxWave and the attack sides follow; -1 resyncs
+        private readonly List<int> _sandboxSides = new List<int>();
+        private bool _sandboxAttack;             // story 078: the running or last wave is a Sandbox attack
+        private SandboxAttackEnd _attackEnd;
+        private float _attackSeconds;            // story 078: time the attack has run (frozen under Pause, time scale 0)
+        private int _refusalFrame = -1;          // story 078: AttackRefusal is worked out once per frame
+        private string _refusal;
+        private const string SandboxDemoArgument = "--sandbox-demo"; // story 078 evidence and checks
         // Story 074: the threshold stream of a wave started by StartWaveForDemo (a preset wave uses its index), so a staged check repeats.
         private const int CustomWaveSeed = 74;
 
@@ -207,9 +231,144 @@ namespace CastleArchitect.Siege
                 if (!sides.Contains(groups[g].Side)) sides.Add(groups[g].Side);
         }
 
-        // The wave the next StartWave() starts, or the demo's; null before the castle exists.
+        // The wave the next StartWave() starts, or the demo's; in Sandbox the attack setup's (story 078); null before the castle exists.
         private WaveDefinition NextWave() =>
-            !_ready ? null : _nextWaveForDemo ?? _waves.Waves[SiegeRun.PresetIndex(_waveIndex, WaveCount)];
+            !_ready ? null : _nextWaveForDemo ?? (_sandbox != null ? SandboxWave()
+                : _waves.Waves[SiegeRun.PresetIndex(_waveIndex, WaveCount)]);
+
+        /// <summary>
+        /// Story 078: whether this run follows the Sandbox rules: building without limit or cost, one attack staged from
+        /// <see cref="AttackSetup"/> at a time, free repairs, and Reset to the castle before the attack.
+        /// </summary>
+        public bool IsSandbox => _run != null && _run.Mode == GameMode.Sandbox;
+
+        /// <summary>
+        /// Story 078: the Sandbox attack setup (counts per unit type and sides), kept for the next attack while the run lasts. Null in
+        /// Siege and until the castle exists. Change it from the HUD; the path preview follows it.
+        /// </summary>
+        public SandboxAttack AttackSetup => _sandbox;
+
+        /// <summary>Story 078: whether a Sandbox attack is running (Test, started by <see cref="StartAttack"/>).</summary>
+        public bool AttackRunning => _sandboxAttack && Phases.Current == GamePhase.Test;
+
+        /// <summary>Story 078: how the last Sandbox attack ended; <see cref="SandboxAttackEnd.None"/> while one runs or before the first.</summary>
+        public SandboxAttackEnd LastAttackEnd => _attackEnd;
+
+        /// <summary>
+        /// Story 078: seconds the running or last Sandbox attack has lasted. Once it ended, how long the keep held: the whole attack,
+        /// or until the keep fell. Under Pause it does not move.
+        /// </summary>
+        public float AttackSeconds => _attackSeconds;
+
+        /// <summary>Story 078: units of the running attack still on the field or still to come.</summary>
+        public int UnitsLeft => _spawner == null ? 0 : _spawner.Alive.Count + _spawner.Unspawned;
+
+        /// <summary>
+        /// Story 078 AC-5: why <see cref="StartAttack"/> would be refused now, in plain words, or null when it would start: no unit,
+        /// no side, not in Build, water or a closed wall cutting the keep off, or a chosen side that cannot be reached (named by its
+        /// compass name, as the side chips). Worked out once per frame.
+        /// </summary>
+        public string AttackRefusal
+        {
+            get
+            {
+                if (_refusalFrame == Time.frameCount) return _refusal;
+                _refusalFrame = Time.frameCount;
+                return _refusal = WorkOutAttackRefusal();
+            }
+        }
+
+        private string WorkOutAttackRefusal()
+        {
+            if (!_ready || _sandbox == null) return "The board is not ready yet.";
+            string setup = _sandbox.Refusal;
+            if (setup != null) return setup;
+            if (Phases.Current != GamePhase.Build) return "An attack starts only from Build.";
+            if (CutOffByWater) return "Water leaves the enemy no way to the keep.";
+            if (ClosedWithoutGate) return ClosedWallLine();
+            _sandbox.GetSides(_sandboxSides);
+            foreach (int side in _sandboxSides)
+                if (!IsSideReachable(side, out string reason)) return SandboxAttack.NameSides(reason);
+            return null;
+        }
+
+        private string ClosedWallLine() => _placement.HoverPreview != null
+            ? _placement.HoverPreview.Line(PlacementRefusal.ClosedWallNeedsGate) : PlacementRefusal.ClosedWallNeedsGate.ToString();
+
+        // Story 078: the setup as a wave, and its sides as the attack sides, rebuilt only when the setup (or the castle's routes) changed.
+        // A side that cannot be reached leaves the attack sides clear until it can; AttackRefusal names it.
+        private WaveDefinition SandboxWave()
+        {
+            if (_sandbox.Version != _sandboxSynced)
+            {
+                _sandboxSynced = _sandbox.Version;
+                _sandboxWave = _sandbox.ToWave();
+                _sandbox.GetSides(_sandboxSides);
+                if (!TrySetAttackSides(_sandbox.AnySide ? null : _sandboxSides, out _)) TrySetAttackSides(null, out _);
+            }
+            return _sandboxWave ?? _sandboxPreview;
+        }
+
+        /// <summary>
+        /// Story 078, the Sandbox Attack button: start one attack of exactly the setup's units from its sides (Sandbox Build only). It
+        /// moves no wave number. Refused, starting nothing, for the reasons of <see cref="AttackRefusal"/>; <see cref="LastStartRefusal"/>
+        /// then says why. The attack ends when the keep falls, on <see cref="StopAttack"/>, or when every unit is down, into Review with
+        /// the report.
+        /// </summary>
+        public bool StartAttack()
+        {
+            _refusalFrame = -1;
+            string refusal = AttackRefusal;
+            if (refusal != null)
+            {
+                LastStartRefusal = refusal;
+                return false;
+            }
+            WaveDefinition wave = SandboxWave();
+            _sandbox.GetSides(_sandboxSides);
+            if (!TrySetAttackSides(_sandbox.AnySide ? null : _sandboxSides, out string reason))
+            {
+                LastStartRefusal = SandboxAttack.NameSides(reason);
+                return false;
+            }
+            if (!StartWave(wave, true))
+            {
+                LastStartRefusal = SandboxAttack.NameSides(LastStartRefusal);
+                return false;
+            }
+            _sandboxAttack = true;
+            _attackEnd = SandboxAttackEnd.None;
+            _attackSeconds = 0f;
+            var mix = new System.Text.StringBuilder();
+            foreach (WaveGroup group in wave.Mix) mix.Append(mix.Length > 0 ? ", " : "").Append(group.Count).Append(' ').Append(group.Type);
+            Debug.Log("Sandbox attack: " + mix + " from " + (_sandbox.AnySide ? "any side" : "sides " + string.Join(",", _sandboxSides)));
+            return true;
+        }
+
+        /// <summary>
+        /// Story 078, Stop (S): end the running Sandbox attack now. The units still on the field or still to come are removed (not
+        /// kills) and the report shows. False when no Sandbox attack runs.
+        /// </summary>
+        public bool StopAttack()
+        {
+            if (!AttackRunning) return false;
+            _attackEnd = SandboxAttackEnd.Stopped;
+            EndWave(WaveOutcome.Cleared);
+            return true;
+        }
+
+        /// <summary>Story 078: whether Reset to before the attack is offered: Sandbox, in the report after an attack.</summary>
+        public bool CanResetAttack => IsSandbox && Phases.Current == GamePhase.Review && CanRestoreCastle;
+
+        /// <summary>
+        /// Story 078, Reset to before the attack (Ctrl+R): put every block back as it stood when the attack started, with full health
+        /// (as a reload of that castle), and go back to Build. False when it is not offered (<see cref="CanResetAttack"/>).
+        /// </summary>
+        public bool ResetAttack()
+        {
+            if (!CanResetAttack || !RestoreCastle()) return false;
+            return Continue();
+        }
 
         /// <summary>
         /// Story 073: the tallest wall, in block levels, a climber goes over; a taller one it breaks or goes round, as a walker. No limit
@@ -414,12 +573,13 @@ namespace CastleArchitect.Siege
         public SiegeRun Score => _score;
 
         /// <summary>
-        /// Story 082: repairs and rubble between waves, paid from <see cref="Ledger"/>. Null in Sandbox or without credits.
+        /// Story 082: repairs and rubble between waves, paid from <see cref="Ledger"/>; in Sandbox (story 078) free, with no ledger.
+        /// Null in a Siege scene without credits.
         /// Only act on it while <see cref="CanMend"/>.
         /// </summary>
         public BetweenWaves Mending => _betweenWaves;
 
-        /// <summary>Whether the player may repair and clear rubble now: Siege with credits, no wave running, no end screen.</summary>
+        /// <summary>Whether the player may repair and clear rubble now: Siege with credits or Sandbox, no wave running, no end screen.</summary>
         public bool CanMend => _ready && _betweenWaves != null && Phases.Current != GamePhase.Test && EndState == SiegeEndState.None;
 
         /// <summary>Raised when a wave ends, just before the Review phase begins.</summary>
@@ -494,8 +654,7 @@ namespace CastleArchitect.Siege
             }
             if (ClosedWithoutGate) // story 081: the same line the HUD shows
             {
-                LastStartRefusal = _placement.HoverPreview != null ? _placement.HoverPreview.Line(PlacementRefusal.ClosedWallNeedsGate)
-                    : PlacementRefusal.ClosedWallNeedsGate.ToString();
+                LastStartRefusal = ClosedWallLine();
                 return false;
             }
             // Story 075: the attack sides replace the data formation; every side the wave comes from must still be reachable.
@@ -514,6 +673,7 @@ namespace CastleArchitect.Siege
             }
             LastStartRefusal = null;
             _customWave = custom;
+            _sandboxAttack = false; // story 078: StartAttack marks its own wave once it started
             _offer = null; // story 083: an offer nobody took is gone once the next wave starts
             PickerHidden = false;
             _preWaveSnapshot = _placement.VertexState.Capture();
@@ -642,6 +802,7 @@ namespace CastleArchitect.Siege
                 Initialise();
             }
             if (Phases.Current != GamePhase.Test) return;
+            if (_sandboxAttack) _attackSeconds += Time.deltaTime; // story 078: how long the keep holds
             _spawner.Tick(Time.deltaTime);
             if (_distraction != null) _distraction.Tick(Time.deltaTime); // story 074: after the spawner, so a new unit is scored at once
             if (_spawner.IsWaveOver) EndWave(WaveOutcome.Cleared);
@@ -698,6 +859,7 @@ namespace CastleArchitect.Siege
                 _rewards.Changed += OnRewardsChanged;
             }
             StartCredits();
+            if (IsSandbox) StartSandbox();
             if (_rewards != null)
             {
                 OnRewardsChanged();
@@ -766,6 +928,11 @@ namespace CastleArchitect.Siege
             // "--between-waves-demo repair|rubble|endless|end|retry" stages story 082 evidence.
             for (int i = 0; i < args.Length - 1; i++)
                 if (args[i] == BetweenWavesDemoArgument) gameObject.AddComponent<BetweenWavesDemoStage>().Begin(this, _grid, args[i + 1]);
+            // "--sandbox-demo setup|refused|attack|stop|keep|cleared|continue|reset [<log path>]" stages story 078 evidence and checks.
+            for (int i = 0; i < args.Length - 1; i++)
+                if (args[i] == SandboxDemoArgument)
+                    gameObject.AddComponent<SandboxAttackDemoStage>().Begin(this, _grid, args[i + 1],
+                        i + 2 < args.Length && !args[i + 2].StartsWith("--", StringComparison.Ordinal) ? args[i + 2] : null);
             // "--rewards-demo picker|reroll|list|offers" stages story 083 evidence; "--rewards id:n,id" holds rewards from the start.
             for (int i = 0; i < args.Length - 1; i++)
                 if (args[i] == RewardsDemoArgument) gameObject.AddComponent<RewardsDemoStage>().Begin(this, args[i + 1]);
@@ -829,6 +996,18 @@ namespace CastleArchitect.Siege
             _placement.SetLedger(_ledger);
             _betweenWaves = new BetweenWaves(_health, _ledger);
             Debug.Log("Siege credits: " + _ledger.Credits + ", best score " + _score.Best);
+        }
+
+        // Story 078: Sandbox stages its attacks from a setup of every roster type, counts 0, any side; repairs cost nothing.
+        private void StartSandbox()
+        {
+            var types = new List<string>();
+            foreach (string type in UnitRoster.TypeNames)
+                if (_waves.Units.Has(type)) types.Add(type);
+            _sandbox = new SandboxAttack(types, SandboxAttackSettings.Load());
+            _sandboxPreview = new WaveDefinition(new[] { new WaveGroup(types.Contains("walker") ? "walker" : types[0], 1) },
+                _sandbox.Settings.SpawnRate);
+            _betweenWaves = new BetweenWaves(_health, null);
         }
 
         // Story 082: the best score lives under persistentDataPath, or at "--best-score-file <path>" for a check that must not
@@ -1158,6 +1337,8 @@ namespace CastleArchitect.Siege
         private void EndWave(WaveOutcome outcome)
         {
             _spawner.Abort();
+            if (_sandboxAttack && _attackEnd == SandboxAttackEnd.None) // story 078: Stop sets its own end first
+                _attackEnd = outcome == WaveOutcome.KeepDestroyed ? SandboxAttackEnd.KeepFell : SandboxAttackEnd.AllDown;
             bool siege = IsSiege;
             // A demo wave (story 072, StartWaveForDemo) moves neither the wave number, the win, nor the run's end or score.
             bool lastWaveCleared = !_customWave && !siege && outcome == WaveOutcome.Cleared && _waveIndex == WaveCount - 1;
@@ -1169,6 +1350,8 @@ namespace CastleArchitect.Siege
                 Debug.Log("Siege run over: " + _score.WavesSurvived + " waves survived, best " + _score.Best +
                     (_score.NewBest ? " (new best)" : ""));
             }
+            else if (outcome == WaveOutcome.KeepDestroyed && _sandboxAttack)
+                _health.RestoreKeep(); // story 078: the report shows, no lose screen; the castle stays as the attack left it
             else if (outcome == WaveOutcome.KeepDestroyed)
             {
                 _health.RestoreKeep(); // the castle stays as the wave left it; only the keep heals
@@ -1244,6 +1427,7 @@ namespace CastleArchitect.Siege
 
         private void OnPathChanged(EnemyPath path)
         {
+            _sandboxSynced = -1; // story 078: a side the castle cut off may be reachable again, or the other way round
             VertexCastleState castle = _placement.VertexState;
             if (castle.Water.Count == 0) _spawner.Repath((stats, side) => PathFor(stats, side)); // story 075: each from its own side
             // Story 029: heading straight for the nearest point of the new route could cut across water.

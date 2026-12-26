@@ -186,7 +186,8 @@ namespace CastleArchitect.UI
         {
             if (!Ready) return;
             HudArrangement arrangement = Arrange();
-            StatsPanel.FoldRequested = arrangement.FoldStats;
+            // Story 078: the Repairs panel under the tall Sandbox setup (drawn outside the frame until it fills its slot) folds it too.
+            StatsPanel.FoldRequested = arrangement.FoldStats || BetweenWavesPanel.ReachesStats;
             HudContext context = Context;
             float bottom = 0f;
             for (int i = 0; i < _slots.Count; i++)

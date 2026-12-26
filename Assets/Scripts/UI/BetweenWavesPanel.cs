@@ -13,7 +13,8 @@ namespace CastleArchitect.UI
     /// repair it for its price, click rubble to clear it for free), Repair all (Shift+K, all or nothing, its price on the
     /// button) and the damaged and rubble counts. Painting on rubble rebuilds at full price through the placement controller.
     /// Display and requests only: the rules are <see cref="BetweenWaves"/>'s. Temporary layout: story 065 moves this into its
-    /// Siege HUD slot, and 058's CostLabel replaces the plain prices.
+    /// Siege HUD slot, and 058's CostLabel replaces the plain prices. Story 078: in Sandbox the same panel, titled "Repairs",
+    /// mends for free (no ledger).
     /// </summary>
     public sealed class BetweenWavesPanel : MonoBehaviour
     {
@@ -29,6 +30,21 @@ namespace CastleArchitect.UI
         private bool _hoverRefused;
         private string _feedback;
         private float _feedbackUntil;
+
+        /// <summary>
+        /// Story 078: whether the panel as last drawn reaches the stats panel's open rect (one gap apart), so the HUD frame folds the
+        /// stats panel as it does for its own column. False while the panel is hidden.
+        /// </summary>
+        public static bool ReachesStats
+        {
+            get
+            {
+                if (s_rect.height <= 0f) return false;
+                Rect stats = StatsPanel.ExpandedRect;
+                float gap = ClayUi.S(ClayUi.Tuning.Gap);
+                return stats.height > 0f && s_rect.xMax > stats.x && s_rect.x < stats.xMax && s_rect.yMax + gap > stats.y;
+            }
+        }
 
         /// <summary>Whether a screen position (IMGUI coordinates, y from the top) is over the panel as last drawn.</summary>
         public static bool Covers(Vector2 guiPosition) => s_rect.Contains(guiPosition);
@@ -112,7 +128,7 @@ namespace CastleArchitect.UI
 
             bool rubble = _director.Health.IsRubble(target);
             int price = rubble ? 0 : mending.RepairPrice(target);
-            _hoverRefused = !rubble && price > mending.Ledger.Credits;
+            _hoverRefused = !rubble && CannotAfford(price);
             _hoverNote = rubble ? "Clear rubble  •  free" : _hoverRefused ? RefusalLine(price)
                 : "Repair " + ShapeName(_director.Health.ShapeAt(target)) + "  •  " + PriceWord(price);
             Mouse mouse = Mouse.current;
@@ -129,14 +145,17 @@ namespace CastleArchitect.UI
                 return;
             }
             if (mending.TryRepair(target, out int price)) Say("Repaired  •  " + PriceWord(price));
-            else if (price > mending.Ledger.Credits) Say(RefusalLine(price));
+            else if (CannotAfford(price)) Say(RefusalLine(price));
         }
+
+        // Story 078: Sandbox has no ledger, and nothing is ever too dear.
+        private bool CannotAfford(int price) => _director.Mending.Ledger != null && price > _director.Mending.Ledger.Credits;
 
         private void RepairAll()
         {
             BetweenWaves mending = _director.Mending;
             if (mending.TryRepairAll(out int price)) Say("Repaired all  •  " + PriceWord(price));
-            else if (price > mending.Ledger.Credits) Say(RefusalLine(price));
+            else if (CannotAfford(price)) Say(RefusalLine(price));
         }
 
         private void Say(string text)
@@ -175,7 +194,8 @@ namespace CastleArchitect.UI
             float x = panel.x + pad;
             float inner = panel.width - pad * 2f;
             float y = panel.y + pad;
-            _ui.Label(new Rect(x, y, inner, bodyLine), "BETWEEN WAVES", ClayText.Strong, ClayUi.Tuning.KilnInk);
+            _ui.Label(new Rect(x, y, inner, bodyLine), _director.IsSandbox ? "REPAIRS" : "BETWEEN WAVES", ClayText.Strong,
+                ClayUi.Tuning.KilnInk);
             y += bodyLine + gap;
 
             if (_ui.Button(new Rect(x, y, inner, buttonHeight), "mend", _mending ? "Mend tool (on)" : "Mend tool", "K", _mending))
@@ -185,7 +205,7 @@ namespace CastleArchitect.UI
             int damaged = mending.DamagedCount;
             int price = mending.RepairAllPrice();
             string repairAll = damaged == 0 ? "Nothing to repair"
-                : price > mending.Ledger.Credits ? "Repair all  •  " + price + " (not enough)"
+                : CannotAfford(price) ? "Repair all  •  " + price + " (not enough)"
                 : "Repair all  •  " + PriceWord(price);
             if (_ui.Button(new Rect(x, y, inner, buttonHeight), "repair-all", repairAll, "Shift+K", false)) RepairAll();
             y += buttonHeight + gap;
