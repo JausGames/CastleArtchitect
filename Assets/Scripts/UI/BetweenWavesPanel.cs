@@ -33,6 +33,9 @@ namespace CastleArchitect.UI
         /// <summary>Whether a screen position (IMGUI coordinates, y from the top) is over the panel as last drawn.</summary>
         public static bool Covers(Vector2 guiPosition) => s_rect.Contains(guiPosition);
 
+        /// <summary>The panel as last drawn, <see cref="Rect.zero"/> while hidden (story 064: the mend hint points at it).</summary>
+        public static Rect DrawnRect => s_rect;
+
         /// <summary>Whether the mend tool is on: the pointer repairs and clears instead of painting.</summary>
         public bool Mending => _mending;
 

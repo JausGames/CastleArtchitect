@@ -1,7 +1,7 @@
 # Story 064: First-run hints
 
 > **Epic**: game-modes
-> **Status**: Ready
+> **Status**: In Progress
 > **Layer**: Presentation
 > **Type**: UI
 > **Estimate**: M
@@ -54,12 +54,20 @@ appears.
 
 ## Files
 
-- Assets/Scripts/UI/Hints/ (new: `HintQueue.cs`, `HintTile.cs`, trigger conditions)
-- Assets/Data/UI/Hints.json and Hints.md (new)
-- Assets/Tests/EditMode/UI/Editor/ (queue tests)
-
-Launch the game and Unity only through `tools/run-hidden.ps1` (`CLAUDE.md`, "Never interrupt the user's screen"). Reach every state with
-launch arguments; never drive the real desktop.
+- Assets/Scripts/UI/Hints/HintQueue.cs (new: the queue, plain C#)
+- Assets/Scripts/UI/Hints/HintTable.cs (new: Hints.json parser)
+- Assets/Scripts/UI/Hints/HintTriggers.cs (new: trigger conditions)
+- Assets/Scripts/UI/Hints/HintLaunch.cs (new: --hint, --hints, staged launches)
+- Assets/Scripts/UI/Hints/HintDirector.cs (new: reads the game, Enter, draws)
+- Assets/Scripts/UI/Hints/HintTile.cs (new: tile layout and drawing)
+- Assets/Scripts/UI/Hints/HintStage.cs (new: EVIDENCE line for --hint)
+- Assets/Scripts/UI/Hints/HintStrings.cs (new: button words)
+- Assets/Data/UI/Resources/Hints.json and Assets/Data/UI/Hints.md (new)
+- Assets/Scripts/UI/Hud/HudFrame.cs (tile in the HUD hit test)
+- Assets/Scripts/UI/Hud/PhaseSlot.cs (skips an Enter a hint took; button rects)
+- Assets/Scripts/UI/BetweenWavesPanel.cs (DrawnRect)
+- Assets/Data/UI/Resources/Controls.json (Enter row: Dismiss a hint)
+- Assets/Tests/EditMode/UI/Editor/HintQueueTests.cs (new, 36 tests)
 
 ## Test Evidence
 

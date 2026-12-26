@@ -41,6 +41,12 @@ namespace CastleArchitect.UI
         /// <summary>Make the slot for a frame.</summary>
         public PhaseSlot(HudFrame frame) => _frame = frame;
 
+        /// <summary>The Test or Continue button as last drawn (the hints point at it), <see cref="Rect.zero"/> in Test.</summary>
+        public Rect PrimaryButtonRect { get; private set; }
+
+        /// <summary>The restore button as last drawn, <see cref="Rect.zero"/> while it is not offered.</summary>
+        public Rect RestoreButtonRect { get; private set; }
+
         private SiegeDirector Director => _frame.Director;
         private ClayUi Ui => _frame.Ui;
 
@@ -138,7 +144,7 @@ namespace CastleArchitect.UI
             if (SaveLoadPanel.IsOpen) return;
             Keyboard keyboard = Keyboard.current;
             if (keyboard == null) return;
-            if (keyboard.enterKey.wasPressedThisFrame) PressPrimary();
+            if (keyboard.enterKey.wasPressedThisFrame && !HintDirector.TookEnter) PressPrimary(); // story 064: "Got it"
             else if (keyboard[PathPreviewView.ToggleKey].wasPressedThisFrame && Director.PathPreview != null)
                 Director.PathPreview.Toggle();
             // Ctrl+R, because a plain R is held to show every tower's range (story 015).
@@ -188,6 +194,7 @@ namespace CastleArchitect.UI
 
             float chipHeight = ClayUi.S(ClayUi.Tuning.ChipHeight);
             DrawChipRow(new Rect(x, y, width, chipHeight), context);
+            PrimaryButtonRect = RestoreButtonRect = Rect.zero;
             if (phase == GamePhase.Test) return;
             y += chipHeight + gap;
 
@@ -210,6 +217,7 @@ namespace CastleArchitect.UI
             }
 
             var button = new Rect(x, y, width, ClayUi.S(ClayUi.Tuning.ButtonHeight));
+            PrimaryButtonRect = button;
             bool review = phase == GamePhase.Review;
             bool pick = review && Director.RewardPending; // story 083: Continue stays locked until a reward is picked
             if (pick && !Director.PickerHidden)
@@ -228,6 +236,7 @@ namespace CastleArchitect.UI
             {
                 Rect restore = RestoreButton(home, phase);
                 restore.position += slid;
+                RestoreButtonRect = restore;
                 if (ui.Button(restore, "restore", "Restore pre-wave castle", "Ctrl+R", false))
                     Director.RestoreCastle();
             }
