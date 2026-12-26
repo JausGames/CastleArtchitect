@@ -1,12 +1,12 @@
 # Story 083: Rewards: pick 1 of 3
 
 > **Epic**: game-modes
-> **Status**: In Progress
+> **Status**: Complete
 > **Layer**: Feature
 > **Type**: Logic
 > **Estimate**: L
 > **Manifest Version**: N/A (minimal — no control manifest)
-> **Last Updated**: 2026-12-24
+> **Last Updated**: 2026-12-27
 
 ## Context
 
@@ -94,3 +94,24 @@ while the picker shows (owner's call) and for the frame it closes, so 3 no longe
 `RunRewards.Set`/`Clear`; 084's generator replaces the preset `SiegeDirector.UnitTypeAppeared` reads for `needs_units`; icons are
 letter stamps until reward art exists; the 60 ms card stagger is not done; below 1920 px wide at UI scale 150 % the cards are too
 narrow (evidence 08).
+
+## Completion Notes
+**Completed**: 2026-12-27
+**Criteria**: 6/6 passing
+**Deviations**: Advisory, logged as TD-010 and TD-011: the cards are too narrow below 1920 px wide at 150 % UI scale; the UX spec's 60 ms card stagger is not built.
+**Test Evidence**: waived at qa.level minimal; `Assets/Tests/EditMode/Siege/Editor/RewardTests.cs` and `production/qa/evidence/story-083-rewards/` are there anyway
+**Reviewed by**: self, no independent review
+
+## Calls beyond the design
+- Every eligible reward is equally likely (`RewardOffer.cs`) · kept 2026-12-24
+- Fire arrows' burn ignores armour (`RewardCombat.cs`) · kept 2026-12-24
+- The 22 reward card names (`Assets/Data/Siege/RewardData.json`) · kept 2026-12-24
+- A reroll replaces all three cards (`RewardOffer.cs`) · kept 2026-12-26
+- Only rewards for unit types that cannot appear are left out of an offer (`RewardOffer.cs`) · kept 2026-12-26
+- Free rerolls stack; the reroll discount does not (`RewardData.json`) · kept 2026-12-26
+- Fire arrows and splash stack to 3 at most (`RewardData.json`) · kept 2026-12-26
+- Double shot's second arrow goes to the next nearest unit, else the same one (`RewardCombat.cs`) · kept 2026-12-26
+- Timed rewards count survived waves only (`RunRewards.cs`) · kept 2026-12-26
+- Free repair skips rubble (`RunRewards.cs`, `WaveRewardPay`) · kept 2026-12-26
+- Interest is counted before the wave income (`RunRewards.cs`, `WaveRewardPay`) · kept 2026-12-26
+- Building stays paused for one frame after the picker closes (`SiegeDirector.cs`) · kept 2026-12-26
