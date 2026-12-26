@@ -37,7 +37,6 @@ namespace CastleArchitect.UI
 
         // Stub sizes in 1080p pixels, from the spec's wireframes: padding 16 each side, title line 26, chip rows 40,
         // buttons 48, small lines 22, gaps 8.
-        private const float NextWaveHeight = 158f;         // title, unit icon row, challenge line and bonus line
         private const float BetweenWavesHeight = 200f;     // title, two buttons, counts line
         private const float AttackSetupHeight = 736f;      // title row, heading, 7 counters, sides, extras, Attack
         private const float AttackSetupFolded = 180f;      // title row, summary row, Attack
@@ -108,13 +107,13 @@ namespace CastleArchitect.UI
         {
             switch (place)
             {
-                case NextWaveSlot _: return new StubSlot(_frame, place, StubKind.Panel, "NEXT WAVE", NextWaveHeight, 0f);
                 case BetweenWavesSlot _:
                     return new StubSlot(_frame, place, StubKind.Panel, "BETWEEN WAVES", BetweenWavesHeight, 0f);
                 case AttackSetupSlot _:
                     return new StubSlot(_frame, place, StubKind.Panel, "SANDBOX · ATTACK SETUP", AttackSetupHeight,
                         AttackSetupFolded);
-                // The rewards list and the reward picker (story 083) are real slots now: they fill themselves.
+                // The rewards list, the reward picker (story 083) and the next-wave panel (story 084) are real slots now: they fill
+                // themselves.
                 case EndOfRunSlot _:
                     return new StubSlot(_frame, place, StubKind.Modal, "THE KEEP HAS FALLEN", EndOfRunHeight, 0f);
                 default: return new StubSlot(_frame, place, StubKind.Panel, place.GetType().Name, BetweenWavesHeight, 0f);

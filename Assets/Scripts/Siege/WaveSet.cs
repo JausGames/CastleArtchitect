@@ -134,10 +134,22 @@ namespace CastleArchitect.Siege
         /// Story 083 (a slowing reward): these stats with the unit walking <paramref name="factor"/> times as fast, and climbing
         /// <c>1 / factor</c> times as long a level. Everything else is copied. 1 returns this object.
         /// </summary>
-        public UnitStats WithSpeedFactor(float factor) => Mathf.Approximately(factor, 1f) || factor <= 0f ? this :
-            new UnitStats(Type, Speed * factor, BodyScale, Health, Armour, Damage, AttackInterval, AttackRange, Strikes,
-                DistractionThreshold, DistractionVariation, MinDamageAfterArmour, GateMultiplier, BlastKeepDamage, IdleGiveUpSeconds,
-                ClimbTimePerLevel / factor, Ranged);
+        public UnitStats WithSpeedFactor(float factor) => WithFactors(factor, 1f, 1f);
+
+        /// <summary>
+        /// These stats as a wave spawns them: the unit walking <paramref name="speed"/> times as fast and climbing <c>1 / speed</c> times
+        /// as long a level (story 083; 0 or less counts as 1), with <paramref name="health"/> times the health and
+        /// <paramref name="damage"/> times the damage, a sapper's blast included (story 084). Everything else is copied. All three 1
+        /// returns this object.
+        /// </summary>
+        public UnitStats WithFactors(float speed, float health, float damage)
+        {
+            if (speed <= 0f) speed = 1f;
+            if (Mathf.Approximately(speed, 1f) && Mathf.Approximately(health, 1f) && Mathf.Approximately(damage, 1f)) return this;
+            return new UnitStats(Type, Speed * speed, BodyScale, Health * health, Armour, Damage * damage, AttackInterval, AttackRange,
+                Strikes, DistractionThreshold, DistractionVariation, MinDamageAfterArmour, GateMultiplier, BlastKeepDamage * damage,
+                IdleGiveUpSeconds, ClimbTimePerLevel / speed, Ranged, GroupSize);
+        }
 
         /// <summary>
         /// Whether this unit may strike a cell of kind <paramref name="kind"/> on its route (a block, or the keep).
@@ -215,6 +227,15 @@ namespace CastleArchitect.Siege
         /// </summary>
         public WaveFormation Formation { get; }
 
+        /// <summary>Story 084: multiplier on the health of every unit of the wave; 1 for a preset wave.</summary>
+        public float HealthFactor { get; }
+
+        /// <summary>Story 084: multiplier on the damage of every unit of the wave; 1 for a preset wave.</summary>
+        public float DamageFactor { get; }
+
+        /// <summary>Story 084: whether this is a boss wave (the next-wave panel marks it).</summary>
+        public bool IsBoss { get; }
+
         /// <summary>Create a wave definition that comes as one column from any side (<see cref="WaveFormation.Column"/>).</summary>
         public WaveDefinition(IReadOnlyList<WaveGroup> mix, float spawnRate) : this(mix, spawnRate, null) { }
 
@@ -222,15 +243,23 @@ namespace CastleArchitect.Siege
         /// Create a wave definition that arrives in <paramref name="formation"/> (story 075; null is <see cref="WaveFormation.Column"/>).
         /// Each type of <paramref name="mix"/> is split evenly over the formation's groups (<see cref="WaveFormation.ShareOf"/>); the
         /// whole wave spawns at <paramref name="spawnRate"/> units a second (0 or less: each group all at its start). Story 084's wave
-        /// generator builds its waves with this.
+        /// generator builds its waves with this, with the health and damage multipliers and the boss mark.
         /// </summary>
-        public WaveDefinition(IReadOnlyList<WaveGroup> mix, float spawnRate, WaveFormation formation)
+        public WaveDefinition(IReadOnlyList<WaveGroup> mix, float spawnRate, WaveFormation formation, float healthFactor = 1f,
+            float damageFactor = 1f, bool boss = false)
         {
+            HealthFactor = healthFactor;
+            DamageFactor = damageFactor;
+            IsBoss = boss;
             Mix = mix;
             SpawnRate = spawnRate;
             Formation = formation ?? WaveFormation.Column;
             foreach (WaveGroup group in mix) EnemyCount += group.Count;
         }
+
+        /// <summary>This wave arriving in <paramref name="formation"/> instead (story 075: the attack sides), otherwise unchanged.</summary>
+        public WaveDefinition WithFormation(WaveFormation formation) =>
+            new WaveDefinition(Mix, SpawnRate, formation, HealthFactor, DamageFactor, IsBoss);
 
         /// <summary>Units of formation group <paramref name="group"/>: its share of each type of the mix.</summary>
         public int CountOf(int group)
@@ -362,9 +391,16 @@ namespace CastleArchitect.Siege
         /// </summary>
         public float FormationWindow { get; }
 
+        /// <summary>
+        /// Story 084: the settings of the endless waves (the <c>endless</c> block); null when the file has none, and Siege then repeats the
+        /// last preset wave (story 082).
+        /// </summary>
+        public EndlessSettings Endless { get; }
+
         private WaveSet(UnitRoster units, HealthSettings health, WaveDefinition[] waves, float gatehouseFireBonus, bool oldFormat,
-            DistractionSettings distraction, float formationWindow)
+            DistractionSettings distraction, float formationWindow, EndlessSettings endless)
         {
+            Endless = endless;
             FormationWindow = formationWindow;
             GatehouseFireBonus = Mathf.Max(1f, gatehouseFireBonus);
             Units = units;
@@ -427,6 +463,11 @@ namespace CastleArchitect.Siege
                 Debug.Log("[WaveData] old format (" + (oldUnits ? "a walker block" : "") + (oldUnits && oldWaves ? ", " : "") +
                     (oldWaves ? "waves of enemy_count" : "") + "): loaded as walkers. Story 071 replaced it with the units table and wave mixes.");
 
+            EndlessSettings endless = EndlessSettings.Read(json);
+            if (endless != null && oldUnits) throw new FormatException("WaveData: endless needs the units table");
+            if (endless != null && endless.MostGroups > 1 && float.IsNaN(file.formation_window))
+                throw new FormatException("WaveData: formation_window is missing, and endless has waves of several groups");
+
             HealthDto health = file.health;
             return new WaveSet(units,
                 new HealthSettings(health.gate, health.wall, health.tower, health.house, health.keep, health.column,
@@ -434,7 +475,7 @@ namespace CastleArchitect.Siege
                     new KeepSettings(file.keep_storey_blocks, file.keep_max_storeys, file.keep_health_per_storey),
                     new BatterSettings(file.batter_height, file.batter_width, file.batter_health_bonus),
                     file.stair_health, file.drawbridge_health), waves,
-                file.gatehouse_fire_bonus, oldUnits || oldWaves, distraction, window);
+                file.gatehouse_fire_bonus, oldUnits || oldWaves, distraction, window, endless);
         }
 
         // Story 075: a wave's formation, or the one column when it has none. More than one group needs formation_window.

@@ -28,6 +28,9 @@ namespace CastleArchitect.Siege
         private readonly List<Walker> _alive = new List<Walker>();
         private readonly List<Walker> _fallen = new List<Walker>();
         private readonly Dictionary<Walker, int> _sides = new Dictionary<Walker, int>(); // story 075: the side each unit came from
+        // Stories 083, 084: one scaled copy per type and factors, shared by its units: routes and raid groups are keyed by the object.
+        private readonly Dictionary<(string Type, float Speed, float Health, float Damage), UnitStats> _scaled =
+            new Dictionary<(string, float, float, float), UnitStats>();
         private WaveDefinition _wave;
         private int[] _groupCount = Array.Empty<int>();   // story 075: units of each formation group
         private int[] _groupSpawned = Array.Empty<int>(); // units each group has spawned (or skipped)
@@ -188,7 +191,7 @@ namespace CastleArchitect.Siege
 
         private void Spawn(int group)
         {
-            UnitStats stats = _units[_wave.GroupTypeAt(group, _groupSpawned[group])].WithSpeedFactor(SpeedFactor); // story 083: a slowing reward
+            UnitStats stats = ScaledStats(_wave.GroupTypeAt(group, _groupSpawned[group]));
             int side = _wave.Formation.Groups[group].Side;
             EnemyPath path = _currentPath(stats, side);
             _groupSpawned[group]++;
@@ -198,6 +201,15 @@ namespace CastleArchitect.Siege
             walker.Removed += OnRemoved;
             _alive.Add(walker);
             _sides[walker] = side;
+        }
+
+        // The type's stats with the slowing reward's factor (story 083) and the wave's health and damage (story 084).
+        private UnitStats ScaledStats(string type)
+        {
+            var key = (type, SpeedFactor, _wave.HealthFactor, _wave.DamageFactor);
+            if (!_scaled.TryGetValue(key, out UnitStats stats))
+                _scaled[key] = stats = _units[type].WithFactors(SpeedFactor, _wave.HealthFactor, _wave.DamageFactor);
+            return stats;
         }
 
         // The walker material, or a copy of it in the type's tint (story 072); one copy per type, shared by its units.
