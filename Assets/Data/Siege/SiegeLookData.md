@@ -26,6 +26,12 @@ in `WaveData.json` (0.081 gives 0.162 units, 0.45 of a one-block wall of 0.36 un
 | `raid_cue.height_above_head` | world units | Gap between the top of the head and the diamond's lower point. Below 0 reads as 0. |
 | `raid_cue.spin_degrees_per_second` | degrees / second | The diamond turns about the vertical so it reads from any camera angle. |
 | `raid_cue.colour` | `#RRGGBB` | Ember gold `#FFB43C`, unlit so it reads in every phase light; the one colour here outside `CastleVisualStyle.Palette` (the art bible's Ember accent as asked by story 074). |
+| `model_height` | world units | Story 076: game height of one walker height in the unit models (`Assets/Art/Units/`, the walker is 1 tall), the same for every type: the sizes between types are in the meshes. 0.18, two walker body scales, is the scale of the approved Blender look gate. Pulled into 0.05 to 1. |
+| `model_lean_degrees` | degrees | Story 076: forward lean of every model, in place of `lean_degrees` (the models are upright; the runner's extra lean is modelled). 12, the walker's lean. |
+
+Story 076: a type with a model in `Assets/Data/Siege/UnitModels.asset` draws it, tinted, in place of the pebble and helmet;
+`spike_height_fraction`, `body_width_ratio`, `body_length_ratio` and `spike_base_ratio` then go unused. The lean, waddle, hit and fall
+apply to the model, with `model_lean_degrees` in place of `lean_degrees`.
 
 ## unit_looks
 
@@ -42,6 +48,9 @@ types apart in greyscale by shape and size as well as tint. A type's height is `
 
 Story 073 traits: the climber hunches deepest (40 degrees), a long narrow body tipped forward under a short spike, the archer stands upright,
 thin, under a tall narrow hood (spike 0.6), so both read apart from the walker and runner at the far camera in grey.
+
+Story 076: with the models every type leans `walker.model_lean_degrees`, since each trait (and the runner's extra lean) is in its mesh. The
+keys above stay the placeholders' and draw a type whose model is missing, or every type with the launch argument `--unit-placeholders`.
 
 ## shot
 

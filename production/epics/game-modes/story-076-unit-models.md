@@ -1,7 +1,7 @@
 # Story 076: Models for the new units
 
 > **Epic**: game-modes
-> **Status**: In Progress (slice 1 done 2026-12-24; slice 2 waits for 071)
+> **Status**: Implemented (slice 1 done 2026-12-24; slice 2 done 2026-12-24, owner in-game look gate approved 2026-12-24)
 > **Layer**: Presentation
 > **Type**: Visual/Feel
 > **Estimate**: M
@@ -43,8 +43,15 @@ Slice 2 (Unity): import and placement, after 071.
 
 ## Files
 
-- tools/asset-pipeline/blender/ (new unit script, beside `tower_pieces.py`)
-- Assets/Art/Units/ (new), Assets/Scripts/Siege/WalkerVisual.cs, SiegeLookSettings.cs, Assets/Data/Siege/SiegeLookData.json
+Slice 1:
+- tools/asset-pipeline/blender/unit_models.py, unit_renders.py
+- Assets/Art/Units/*.fbx (7)
+
+Slice 2:
+- Assets/Art/Units/*.fbx.meta (7, import settings set by the importer), Assets/Art/Units.meta
+- Assets/Scripts/Siege/UnitModelSet.cs (new), Assets/Scripts/Siege/Editor/UnitModelImporter.cs (new), Assets/Data/Siege/UnitModels.asset (new)
+- Assets/Scripts/Siege/WalkerVisual.cs, SiegeLookSettings.cs, SiegeDirector.cs, UnitDemoStage.cs, Editor/SiegePreviewBuild.cs
+- Assets/Data/Siege/SiegeLookData.json, SiegeLookData.md
 
 Launch Unity and Blender only through `tools/run-hidden.ps1` (`CLAUDE.md`, "Never interrupt the user's screen").
 
@@ -54,4 +61,6 @@ Launch Unity and Blender only through `tools/run-hidden.ps1` (`CLAUDE.md`, "Neve
 **Required evidence**: Blender renders, in-game screenshots in colour and grey, importer log, in
 `production/qa/evidence/story-076-unit-models/`; owner sign-off
 
-**Status**: [ ] Partial: slice 1 renders, export log and sign-off in `production/qa/evidence/story-076-unit-models-evidence.md`
+**Status**: [x] Complete: slice 1 renders, export log and sign-off; slice 2 in-game shots (colour, grey, colour-blind), `unity-import.txt`,
+`draw-calls.txt` and `stamp.txt`, all in `production/qa/evidence/story-076-unit-models-evidence.md` and its folder. The
+owner approved the in-game look (AC-5) on 2026-12-24.

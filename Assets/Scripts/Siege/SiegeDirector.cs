@@ -61,6 +61,7 @@ namespace CastleArchitect.Siege
         private const string BetweenWavesDemoArgument = "--between-waves-demo"; // story 082 evidence
         private const string BestScoreFileArgument = "--best-score-file"; // story 082: keep the best score elsewhere (checks)
         private const float FarCameraDistance = 6f; // the far camera of art bible 3.3
+        private const string UnitPlaceholdersArgument = "--unit-placeholders"; // story 076: the placeholder looks, for the draw-call baseline
 
         [SerializeField] private BlockPlacementController _placement;
         [SerializeField] private GridRenderer _grid;
@@ -76,6 +77,7 @@ namespace CastleArchitect.Siege
         private EconomySettings _baseEconomy; // the economy file's prices, before a reward changes them
         [SerializeField] private Material _decorMaterial;
         [SerializeField] private Material _decorGlowMaterial;
+        [SerializeField] private UnitModelSet _unitModels; // story 076: Assets/Data/Siege/UnitModels.asset; null keeps the placeholder looks
         [SerializeField] private PathfindingSettings _pathSettings = new PathfindingSettings();
 
         private PhaseMachine _phases;
@@ -452,10 +454,11 @@ namespace CastleArchitect.Siege
         /// <summary>Bind scene references when authoring a preview through Unity Editor APIs.</summary>
         public void Configure(BlockPlacementController placement, GridRenderer grid, TextAsset waveData,
             Material walkerMaterial, TextAsset lookData, Material decorMaterial, Material decorGlowMaterial,
-            TextAsset economyData = null, TextAsset rewardData = null)
+            TextAsset economyData = null, TextAsset rewardData = null, UnitModelSet unitModels = null)
         {
             if (economyData != null) _economyData = economyData; // a re-configure keeps the economy file
             if (rewardData != null) _rewardData = rewardData; // and the reward file
+            if (unitModels != null) _unitModels = unitModels; // story 076: a re-configure keeps the models
             _decorMaterial = decorMaterial;
             _decorGlowMaterial = decorGlowMaterial;
             _lookData = lookData;
@@ -664,6 +667,7 @@ namespace CastleArchitect.Siege
                     _grid.Data.ComputeChecksum().ToString("x16"));
             _waves = WaveSet.Parse(_waveData.text);
             _look = SiegeLookSettings.Parse(_lookData.text);
+            if (Array.IndexOf(Environment.GetCommandLineArgs(), UnitPlaceholdersArgument) < 0) _look.AttachModels(_unitModels);
             _boardSides = new BoardSides(_grid.Data, _placement.VertexState.Topology);
             _tracker = new EnemyPathTracker(_placement.VertexState, _pathSettings, _boardSides);
             _tracker.PathChanged += OnPathChanged;
@@ -772,7 +776,7 @@ namespace CastleArchitect.Siege
             for (int i = 0; i < args.Length - 1; i++)
                 if (args[i] == HouseRoofCheckArgument && roofCheckOut != null)
                     gameObject.AddComponent<HouseRoofCheckStage>().Begin(this, _grid, args[i + 1], roofCheckOut);
-            // "--unit-demo lineup|lineup-near|mixed|climb-low|climb-tall|archer|preview-climber" and "--unit-check <log path>"
+            // "--unit-demo lineup|lineup-near|lineup-default|crowd|mixed|climb-low|climb-tall|archer|preview-climber" and "--unit-check <log path>"
             // (stories 072, 073): a fixed castle with the new unit types.
             string unitDemo = null, unitCheck = null;
             for (int i = 0; i < args.Length - 1; i++)
