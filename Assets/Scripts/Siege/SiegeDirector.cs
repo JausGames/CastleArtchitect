@@ -114,6 +114,12 @@ namespace CastleArchitect.Siege
         private BetweenWaves _betweenWaves;
         // Story 082: the run a New run or Retry this board asked for, read by the reloaded scene's director in Awake.
         private static RunSettings s_nextRun;
+        // Story 086: the saved run Continue asked for, read by the reloaded scene's director in Awake, and this director's copy.
+        private static string s_resumeJson;
+        private string _resumeJson;
+        private bool _runSaved; // story 086: this run has a save (it autosaved, or was continued); a leave may then replace it
+        private const string ContinueArgument = "--continue";          // story 086: launch straight into the saved run
+        private const string RunSaveFileArgument = "--run-save-file";   // story 086: keep the run save elsewhere (checks)
         private int _climbLimit = int.MaxValue; // story 073: walls taller than this, in block levels, are not climbed
         private float _meanEdge;                // story 073: average grid edge length, to price a climb from its time
         private readonly List<int> _towerPoints = new List<int>(); // story 073: what archers aim at; re-derived after a castle change
@@ -696,6 +702,8 @@ namespace CastleArchitect.Siege
             _sandboxAttack = false; // story 078: StartAttack marks its own wave once it started
             _offer = null; // story 083: an offer nobody took is gone once the next wave starts
             _pickerHidden = false;
+            // Story 086: the run as this wave begins, before the siege marks anything; quitting mid-wave restarts from here.
+            if (!custom) Autosave(SavedRunPhase.Build, "wave start");
             _preWaveSnapshot = _placement.VertexState.Capture();
             _placement.VertexState.BeginSiege(); // story 040: columns freeze for the wave, no new ones, destroyed ones stay broken; the drawbridges go up (story 029)
             _ledger?.MarkWaveFaced(_placement.VertexState); // story 080: what stands now faces this wave and refunds nothing
@@ -805,8 +813,214 @@ namespace CastleArchitect.Siege
             if (!Application.isPlaying) return;
             RunSettings next = s_nextRun;
             s_nextRun = null;
+            // Story 086: Continue (from the title, or "--continue") builds the saved run's board; Initialise puts the run back.
+            _resumeJson = s_resumeJson;
+            s_resumeJson = null;
+            if (_resumeJson == null && next == null && Array.IndexOf(Environment.GetCommandLineArgs(), ContinueArgument) >= 0)
+                next = TakeSavedRun(out _resumeJson);
             ApplyRun(next ?? RunSettings.Parse(Environment.GetCommandLineArgs(), _grid != null ? _grid.Seed : 0,
                 RunSettings.NewRandomSeed, Debug.LogWarning));
+        }
+
+        // ---- Story 086: the run autosave ----
+
+        /// <summary>
+        /// Story 086: the store of the one Siege run save: <c>persistentDataPath/siege-run.json</c>, or
+        /// <c>--run-save-file &lt;absolute path&gt;</c> for a check that must not touch the player's own run.
+        /// </summary>
+        public static IRunSaveStore RunSaveStore()
+        {
+            string[] args = Environment.GetCommandLineArgs();
+            for (int i = 0; i < args.Length - 1; i++)
+                if (args[i] == RunSaveFileArgument) return new FileRunSaveStore(args[i + 1]);
+            return FileRunSaveStore.Default();
+        }
+
+        /// <summary>Story 086, for the title screen: whether a saved run can be continued, and which (see <see cref="RunAutosave.Peek"/>).</summary>
+        public static RunSavePeek PeekSavedRun() => RunAutosave.Peek(RunSaveStore());
+
+        /// <summary>
+        /// Story 086, the title screen's Continue: reload the scene on the saved run's board and put the run back as it was saved.
+        /// Returns false, changing nothing, when there is no save this version can read (<see cref="PeekSavedRun"/> says why).
+        /// </summary>
+        public static bool ContinueSavedRun()
+        {
+            if (QueueSavedRun() == null) return false;
+            Scene scene = SceneManager.GetActiveScene();
+            if (scene.buildIndex >= 0) SceneManager.LoadScene(scene.buildIndex);
+            else SceneManager.LoadScene(scene.path);
+            return true;
+        }
+
+        /// <summary>
+        /// Story 086, for a caller that reloads the scene itself (the title screen): queue the saved run, so the next scene load
+        /// builds its board and puts it back. Returns the run (Siege on the saved seed), or null, changing nothing, when there is
+        /// no save this version can read.
+        /// </summary>
+        public static RunSettings QueueSavedRun()
+        {
+            RunSettings run = TakeSavedRun(out string json);
+            if (run == null) return null;
+            s_nextRun = run;
+            s_resumeJson = json;
+            return run;
+        }
+
+        /// <summary>Story 086: delete the saved run (a new Siege run the player chose over it on the title screen).</summary>
+        public static void DiscardSavedRun()
+        {
+            IRunSaveStore store = RunSaveStore();
+            if (!store.Exists) return;
+            try
+            {
+                store.Delete();
+                Debug.Log("Run save deleted (new run)");
+            }
+            catch (Exception exception) when (exception is System.IO.IOException || exception is UnauthorizedAccessException)
+            {
+                Debug.LogWarning("The saved run could not be deleted: " + exception.Message);
+            }
+        }
+
+        // The saved run's settings (Siege on its seed) and text, or null with a logged reason when it cannot be continued.
+        private static RunSettings TakeSavedRun(out string json)
+        {
+            json = null;
+            IRunSaveStore store = RunSaveStore();
+            RunSavePeek peek = RunAutosave.Peek(store);
+            if (!peek.Loadable)
+            {
+                Debug.LogWarning("Continue: " + (peek.Exists ? peek.Refusal : "there is no saved run."));
+                return null;
+            }
+            try { json = store.Read(); }
+            catch (Exception exception) when (exception is System.IO.IOException || exception is UnauthorizedAccessException)
+            {
+                Debug.LogWarning("Continue: the saved run could not be read: " + exception.Message);
+                return null;
+            }
+            return new RunSettings(GameMode.Siege, peek.Seed, SeedSource.Typed);
+        }
+
+        /// <summary>
+        /// Story 086: whether this Siege run has a save to continue from: it saved at least once (a wave started) or was itself
+        /// continued, and has not ended. The Quit confirm shows the "saved" lines only then.
+        /// </summary>
+        public bool RunAutosaved => _ready && IsSiege && _runSaved && _score != null && !_score.Ended;
+
+        /// <summary>Story 086: whether this run was put back from its save (Continue).</summary>
+        public bool Resumed { get; private set; }
+
+        /// <summary>Story 086: why Continue could not put the saved run back (this run then starts fresh on that board), or null.</summary>
+        public string ResumeRefusal { get; private set; }
+
+        /// <summary>
+        /// Story 086: save the run now, as the player leaves it (Quit, the title screen). Only outside a wave, with no end screen,
+        /// and only once the run has a save (<see cref="RunAutosaved"/>): a fresh run left before its first wave never replaces
+        /// the saved one. A wave in progress keeps its wave-start save, so it restarts. Returns whether it saved.
+        /// </summary>
+        public bool AutosaveNow()
+        {
+            if (!RunAutosaved || Phases.Current == GamePhase.Test || EndState != SiegeEndState.None) return false;
+            return Autosave(Phases.Current == GamePhase.Review ? SavedRunPhase.Review : SavedRunPhase.Build, "leave");
+        }
+
+        private void OnApplicationQuit() => AutosaveNow();
+
+        // Story 086: write the one save slot. Siege only. A failed write is logged; the run goes on.
+        private bool Autosave(SavedRunPhase phase, string why)
+        {
+            if (!_ready || !IsSiege || _score == null || _score.Ended) return false;
+            try
+            {
+                RunSaveStore().Write(RunAutosave.Write(Parts(phase), DateTime.UtcNow));
+            }
+            catch (Exception exception) when (exception is System.IO.IOException || exception is UnauthorizedAccessException)
+            {
+                Debug.LogWarning("Run autosave failed (" + why + "): " + exception.Message);
+                return false;
+            }
+            _runSaved = true;
+            Debug.Log("Run autosaved (" + why + "): " + phase + ", wave " + (_waveIndex + 1) + ", survived " + _score.WavesSurvived +
+                ", credits " + (_ledger != null ? _ledger.Credits.ToString() : "none") + ", rewards " + (_rewards?.Active.Count ?? 0) +
+                ", offer " + (_offer == null ? "none" : _offer.Picked ? "picked" : "open (" + _offer.RerollsDone + " rerolls)"));
+            return true;
+        }
+
+        private RunParts Parts(SavedRunPhase phase) => new RunParts
+        {
+            Seed = _run.Seed,
+            Castle = _placement.VertexState,
+            Board = GridIdentity.From(_grid.Data, null, Vector2Int.zero),
+            Phase = phase,
+            WaveIndex = _waveIndex,
+            Score = _score,
+            Ledger = _ledger,
+            Health = _health,
+            Rewards = _rewards,
+            Offer = _offer
+        };
+
+        // Story 086: the run ended; its save goes (the best score has its own file and stays).
+        private void DeleteRunSave()
+        {
+            try { RunSaveStore().Delete(); }
+            catch (Exception exception) when (exception is System.IO.IOException || exception is UnauthorizedAccessException)
+            {
+                Debug.LogWarning("The ended run's save could not be deleted: " + exception.Message);
+            }
+            _runSaved = false;
+            Debug.Log("Run save deleted: the run is over.");
+        }
+
+        // Story 086: put the saved run back once every system exists. A refused save leaves this fresh run on the saved board.
+        private void Resume(string json)
+        {
+            if (!IsSiege)
+            {
+                ResumeRefusal = "A Siege run can only be continued in Siege.";
+                Debug.LogWarning("Continue refused: " + ResumeRefusal);
+                return;
+            }
+            var rules = SaveLoadRules.For(_placement.VertexState, _grid.Data.Vertices.Count, GridIdentity.From(_grid.Data, null, Vector2Int.zero),
+                id => _placement.Palette != null && _placement.Palette.Find(id) != null);
+            RunLoadResult save = RunAutosave.Read(json, rules, _rewards?.Settings);
+            if (!save.Success)
+            {
+                ResumeRefusal = save.Message;
+                Debug.LogWarning("Continue refused: " + save.Message);
+                return;
+            }
+            _waveIndex = save.WaveIndex; // first: which unit types have appeared decides the offer's cards
+            _offer = RunAutosave.Apply(save, Parts(save.Phase), UnitTypeAppeared);
+            if (_offer != null) _offer.Changed += OnOfferChanged;
+            PickerHidden = false;
+            if (save.Phase == SavedRunPhase.Review) Phases.ResumeInReview();
+            RefreshEditingLock(); // story 083: an open offer pauses building
+            Resumed = true;
+            _runSaved = true;
+            Debug.Log("Run continued: " + save.Phase + ", wave " + (_waveIndex + 1) + ", survived " + save.WavesSurvived +
+                ", credits " + (_ledger != null ? _ledger.Credits.ToString() : "none") + ", rewards " + save.Rewards.Count +
+                ", damaged " + save.Damage.Count + ", rubble " + save.Rubble.Count + ", keep " + save.KeepFraction.ToString("0.###") +
+                ", offer " + (_offer == null ? (save.HasOffer && save.OfferPicked ? "picked" : "none")
+                    : "open (" + _offer.RerollsDone + " rerolls): " + OfferCards(_offer)));
+        }
+
+        private static string OfferCards(RewardOffer offer)
+        {
+            var ids = new List<string>();
+            foreach (RewardDef card in offer.Cards) ids.Add(card.Id);
+            return string.Join(", ", ids);
+        }
+
+        // Story 083: a pick lets building go on. Story 086: a reroll or a pick changes the run (credits, the cards, a reward): save it
+        // at once, so quitting never undoes it.
+        private void OnOfferChanged()
+        {
+            RefreshEditingLock();
+            if (_offer == null) return;
+            Autosave(Phases.Current == GamePhase.Review ? SavedRunPhase.Review : SavedRunPhase.Build,
+                _offer.Picked ? "reward picked" : "reroll");
         }
 
         private void RefreshEditingLock()
@@ -896,6 +1110,8 @@ namespace CastleArchitect.Siege
                 HoldRewardsFromArguments();
             }
             _ready = true;
+            if (_resumeJson != null) Resume(_resumeJson); // story 086: before any demo stage reads the run
+            _resumeJson = null;
 
             // Launch arguments for run-and-observe: "--siege-phase test" starts wave 1 immediately;
             // "--siege-demo damage|lose|win|fire|far|late-damage[-test|-review]|damage-review|breach-review|tower-marks[-next]" stages a look for a screenshot.
@@ -966,6 +1182,9 @@ namespace CastleArchitect.Siege
             // "--rewards-demo picker|reroll|list|offers|fight|keys" stages story 083 evidence; "--rewards id:n,id" holds rewards from the start.
             for (int i = 0; i < args.Length - 1; i++)
                 if (args[i] == RewardsDemoArgument) gameObject.AddComponent<RewardsDemoStage>().Begin(this, args[i + 1]);
+            // "--autosave-demo state|pick|build|wave|lose" stages story 086 evidence, usually after "--continue".
+            for (int i = 0; i < args.Length - 1; i++)
+                if (args[i] == RunAutosaveDemoStage.Argument) gameObject.AddComponent<RunAutosaveDemoStage>().Begin(this, args[i + 1]);
             // "--house-roof-check play|load|wave --house-roof-check-out <absolute folder>" runs story 022's checks in the player.
             string roofCheckOut = null;
             for (int i = 0; i < args.Length - 1; i++)
@@ -1354,7 +1573,7 @@ namespace CastleArchitect.Siege
             _rewards.WaveCleared();
             _offer = new RewardOffer(_rewards, _run.Seed, _score.WavesSurvived, UnitTypeAppeared);
             if (_offer.Cards.Count == 0) _offer = null; // nothing left to offer: no picker, and Continue is not locked
-            else _offer.Changed += RefreshEditingLock; // a pick lets building go on
+            else _offer.Changed += OnOfferChanged; // a pick lets building go on; story 086: a reroll or a pick is saved at once
             _pickerHidden = false;
             RefreshEditingLock();
         }
@@ -1394,6 +1613,13 @@ namespace CastleArchitect.Siege
             WaveEnded?.Invoke(outcome);
             if (lastWaveCleared) AllWavesCleared?.Invoke();
             Phases.TryTransition(GamePhase.Review);
+            // Story 086: after the transition, which ends the siege and marks what faced the wave. The wave just played is
+            // counted before the player can act, so quitting now can never bring it back; a lost run deletes its save.
+            if (siege && !_customWave)
+            {
+                if (EndState == SiegeEndState.RunOver) DeleteRunSave();
+                else if (outcome == WaveOutcome.Cleared) Autosave(SavedRunPhase.Review, "wave end");
+            }
         }
 
         /// <summary>
