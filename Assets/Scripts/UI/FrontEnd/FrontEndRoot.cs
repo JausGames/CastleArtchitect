@@ -80,10 +80,10 @@ namespace CastleArchitect.UI
         public bool Frozen => _frozen;
 
         /// <summary>
-        /// Whether the Siege run is autosaved (story 086). False until 086 lands: the Quit confirm then shows the
-        /// "not saved" line in Siege too, which is true.
+        /// Whether the Siege run is autosaved (story 086): it has a save to continue from. Until its first wave starts a fresh
+        /// run has none, and the Quit confirm shows the "not saved" line, which is true then.
         /// </summary>
-        public static bool RunAutosaved => false;
+        public bool RunAutosaved => _director != null && _director.RunAutosaved;
 
         private GameMode Mode => _director != null && _director.Run != null ? _director.Run.Mode : GameMode.Siege;
 
@@ -212,6 +212,7 @@ namespace CastleArchitect.UI
         private void OnFrontEndChanged(FrontEndState old, FrontEndState now)
         {
             var watch = System.Diagnostics.Stopwatch.StartNew();
+            if (now == FrontEndState.Title && _director != null) _director.AutosaveNow(); // story 086: leaving for the title saves the run, before Title reads the save
             ApplyLock(now != FrontEndState.Playing);
             TitleStateChanged(old, now);
             if (now == FrontEndState.Paused)

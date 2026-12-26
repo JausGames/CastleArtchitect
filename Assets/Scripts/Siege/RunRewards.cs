@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using CastleArchitect.Building;
 
 namespace CastleArchitect.Siege
 {
@@ -152,6 +153,17 @@ namespace CastleArchitect.Siege
             else Hold(def, Math.Min(stacks, def.MaxStacks));
         }
 
+        /// <summary>
+        /// Story 086: hold exactly <paramref name="rewards"/>, in that order, with their stacks and the waves they have left (a
+        /// saved run). Unlike <see cref="Set"/>, a timed reward keeps the waves it had. Raises <see cref="Changed"/> once.
+        /// </summary>
+        public void Restore(IEnumerable<ActiveReward> rewards)
+        {
+            _active.Clear();
+            if (rewards != null) _active.AddRange(rewards);
+            Recompute();
+        }
+
         /// <summary>Drop every reward.</summary>
         public void Clear()
         {
@@ -263,6 +275,27 @@ namespace CastleArchitect.Siege
             m.DamageFactor = (1f + damage) * (1f + volley);
             _modifiers = m;
             Changed?.Invoke();
+        }
+    }
+
+    /// <summary>
+    /// Story 083: what a survived Siege wave pays, in the order <see cref="SiegeDirector"/> runs it before the timed rewards count
+    /// down. The free-repair reward first mends everything damaged (rubble stays rubble); then the wave income lands, with the income
+    /// rewards and the interest on the credits held before it.
+    /// </summary>
+    public static class WaveRewardPay
+    {
+        /// <summary>Repair and pay for a survived wave; returns the credits added (0 without a ledger).</summary>
+        public static int Pay(HealthModel health, CreditLedger ledger, RunRewards rewards)
+        {
+            RewardModifiers mods = rewards?.Modifiers;
+            if (mods != null && mods.FreeRepair && health != null)
+                foreach (CastleArchitect.DualGrid.VertexAddress vertex in new List<CastleArchitect.DualGrid.VertexAddress>(health.DamagedVertices))
+                    health.Repair(vertex);
+            if (ledger == null) return 0;
+            int income = rewards == null ? ledger.Economy.WaveIncome : rewards.WaveIncome(ledger.Economy.WaveIncome, ledger.Credits);
+            ledger.AddCredits(income);
+            return income;
         }
     }
 }

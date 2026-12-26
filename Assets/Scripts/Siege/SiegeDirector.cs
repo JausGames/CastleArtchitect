@@ -20,6 +20,19 @@ namespace CastleArchitect.Siege
         KeepDestroyed
     }
 
+    /// <summary>How a Sandbox attack ended (story 078): the report says which.</summary>
+    public enum SandboxAttackEnd
+    {
+        /// <summary>No attack has ended yet (none started, or one is running).</summary>
+        None,
+        /// <summary>The keep fell.</summary>
+        KeepFell,
+        /// <summary>The player pressed Stop: the units still on the field or still to come were removed.</summary>
+        Stopped,
+        /// <summary>Every unit was killed or left the field.</summary>
+        AllDown
+    }
+
     /// <summary>Which end screen, if any, the player has to deal with before playing on (Brief MVP feature 6).</summary>
     public enum SiegeEndState
     {
@@ -104,6 +117,12 @@ namespace CastleArchitect.Siege
         private BetweenWaves _betweenWaves;
         // Story 082: the run a New run or Retry this board asked for, read by the reloaded scene's director in Awake.
         private static RunSettings s_nextRun;
+        // Story 086: the saved run Continue asked for, read by the reloaded scene's director in Awake, and this director's copy.
+        private static string s_resumeJson;
+        private string _resumeJson;
+        private bool _runSaved; // story 086: this run has a save (it autosaved, or was continued); a leave may then replace it
+        private const string ContinueArgument = "--continue";          // story 086: launch straight into the saved run
+        private const string RunSaveFileArgument = "--run-save-file";   // story 086: keep the run save elsewhere (checks)
         private int _climbLimit = int.MaxValue; // story 073: walls taller than this, in block levels, are not climbed
         private float _meanEdge;                // story 073: average grid edge length, to price a climb from its time
         private readonly List<int> _towerPoints = new List<int>(); // story 073: what archers aim at; re-derived after a castle change
@@ -117,6 +136,17 @@ namespace CastleArchitect.Siege
         private int[] _attackSides;              // story 075: the sides set from outside, or null
         private WaveFormation _attackFormation;  // story 075: one group per side of _attackSides, or null
         private DistractionField _distraction;   // story 074: raids; null for an old-format wave file
+        private SandboxAttack _sandbox;          // story 078: the Sandbox attack setup; null in Siege
+        private WaveDefinition _sandboxWave;     // story 078: _sandbox as a wave, rebuilt when its version moves; null at 0 units
+        private WaveDefinition _sandboxPreview;  // story 078: one unit, so the path preview still shows a route at 0 units
+        private int _sandboxSynced = -1;         // story 078: the setup version _sandboxWave and the attack sides follow; -1 resyncs
+        private readonly List<int> _sandboxSides = new List<int>();
+        private bool _sandboxAttack;             // story 078: the running or last wave is a Sandbox attack
+        private SandboxAttackEnd _attackEnd;
+        private float _attackSeconds;            // story 078: time the attack has run (frozen under Pause, time scale 0)
+        private int _refusalFrame = -1;          // story 078: AttackRefusal is worked out once per frame
+        private string _refusal;
+        private const string SandboxDemoArgument = "--sandbox-demo"; // story 078 evidence and checks
         // Story 074: the threshold stream of a wave started by StartWaveForDemo (a preset wave uses its index), so a staged check repeats.
         private const int CustomWaveSeed = 74;
 
@@ -231,8 +261,9 @@ namespace CastleArchitect.Siege
                 if (!sides.Contains(groups[g].Side)) sides.Add(groups[g].Side);
         }
 
-        // The wave the next StartWave() starts, or the demo's; null before the castle exists.
-        private WaveDefinition NextWave() => !_ready ? null : _nextWaveForDemo ?? UpcomingWave();
+        // The wave the next StartWave() starts, or the demo's; in Sandbox the attack setup's (story 078); null before the castle exists.
+        private WaveDefinition NextWave() =>
+            !_ready ? null : _nextWaveForDemo ?? (_sandbox != null ? SandboxWave() : UpcomingWave());
 
         // Story 084 AC-4: the one source of the wave StartWave() starts, for the previews too. The generated wave's sides depend on
         // which sides are reachable, so it is put together again after a castle change.
@@ -246,6 +277,140 @@ namespace CastleArchitect.Siege
             }
             return _generated ?? (_generated = _plan.Arriving(
                 side => _boardSides.IsReachable(_placement.VertexState, side, RouteFrom, out _), _waves.FormationWindow));
+        }
+
+        /// <summary>
+        /// Story 078: whether this run follows the Sandbox rules: building without limit or cost, one attack staged from
+        /// <see cref="AttackSetup"/> at a time, free repairs, and Reset to the castle before the attack.
+        /// </summary>
+        public bool IsSandbox => _run != null && _run.Mode == GameMode.Sandbox;
+
+        /// <summary>
+        /// Story 078: the Sandbox attack setup (counts per unit type and sides), kept for the next attack while the run lasts. Null in
+        /// Siege and until the castle exists. Change it from the HUD; the path preview follows it.
+        /// </summary>
+        public SandboxAttack AttackSetup => _sandbox;
+
+        /// <summary>Story 078: whether a Sandbox attack is running (Test, started by <see cref="StartAttack"/>).</summary>
+        public bool AttackRunning => _sandboxAttack && Phases.Current == GamePhase.Test;
+
+        /// <summary>Story 078: how the last Sandbox attack ended; <see cref="SandboxAttackEnd.None"/> while one runs or before the first.</summary>
+        public SandboxAttackEnd LastAttackEnd => _attackEnd;
+
+        /// <summary>
+        /// Story 078: seconds the running or last Sandbox attack has lasted. Once it ended, how long the keep held: the whole attack,
+        /// or until the keep fell. Under Pause it does not move.
+        /// </summary>
+        public float AttackSeconds => _attackSeconds;
+
+        /// <summary>Story 078: units of the running attack still on the field or still to come.</summary>
+        public int UnitsLeft => _spawner == null ? 0 : _spawner.Alive.Count + _spawner.Unspawned;
+
+        /// <summary>
+        /// Story 078 AC-5: why <see cref="StartAttack"/> would be refused now, in plain words, or null when it would start: no unit,
+        /// no side, not in Build, water or a closed wall cutting the keep off, or a chosen side that cannot be reached (named by its
+        /// compass name, as the side chips). Worked out once per frame.
+        /// </summary>
+        public string AttackRefusal
+        {
+            get
+            {
+                if (_refusalFrame == Time.frameCount) return _refusal;
+                _refusalFrame = Time.frameCount;
+                return _refusal = WorkOutAttackRefusal();
+            }
+        }
+
+        private string WorkOutAttackRefusal()
+        {
+            if (!_ready || _sandbox == null) return "The board is not ready yet.";
+            string setup = _sandbox.Refusal;
+            if (setup != null) return setup;
+            if (Phases.Current != GamePhase.Build) return "An attack starts only from Build.";
+            if (CutOffByWater) return "Water leaves the enemy no way to the keep.";
+            if (ClosedWithoutGate) return ClosedWallLine();
+            _sandbox.GetSides(_sandboxSides);
+            foreach (int side in _sandboxSides)
+                if (!IsSideReachable(side, out string reason)) return SandboxAttack.NameSides(reason);
+            return null;
+        }
+
+        private string ClosedWallLine() => _placement.HoverPreview != null
+            ? _placement.HoverPreview.Line(PlacementRefusal.ClosedWallNeedsGate) : PlacementRefusal.ClosedWallNeedsGate.ToString();
+
+        // Story 078: the setup as a wave, and its sides as the attack sides, rebuilt only when the setup (or the castle's routes) changed.
+        // A side that cannot be reached leaves the attack sides clear until it can; AttackRefusal names it.
+        private WaveDefinition SandboxWave()
+        {
+            if (_sandbox.Version != _sandboxSynced)
+            {
+                _sandboxSynced = _sandbox.Version;
+                _sandboxWave = _sandbox.ToWave();
+                _sandbox.GetSides(_sandboxSides);
+                if (!TrySetAttackSides(_sandbox.AnySide ? null : _sandboxSides, out _)) TrySetAttackSides(null, out _);
+            }
+            return _sandboxWave ?? _sandboxPreview;
+        }
+
+        /// <summary>
+        /// Story 078, the Sandbox Attack button: start one attack of exactly the setup's units from its sides (Sandbox Build only). It
+        /// moves no wave number. Refused, starting nothing, for the reasons of <see cref="AttackRefusal"/>; <see cref="LastStartRefusal"/>
+        /// then says why. The attack ends when the keep falls, on <see cref="StopAttack"/>, or when every unit is down, into Review with
+        /// the report.
+        /// </summary>
+        public bool StartAttack()
+        {
+            _refusalFrame = -1;
+            string refusal = AttackRefusal;
+            if (refusal != null)
+            {
+                LastStartRefusal = refusal;
+                return false;
+            }
+            WaveDefinition wave = SandboxWave();
+            _sandbox.GetSides(_sandboxSides);
+            if (!TrySetAttackSides(_sandbox.AnySide ? null : _sandboxSides, out string reason))
+            {
+                LastStartRefusal = SandboxAttack.NameSides(reason);
+                return false;
+            }
+            if (!StartWave(wave, true))
+            {
+                LastStartRefusal = SandboxAttack.NameSides(LastStartRefusal);
+                return false;
+            }
+            _sandboxAttack = true;
+            _attackEnd = SandboxAttackEnd.None;
+            _attackSeconds = 0f;
+            var mix = new System.Text.StringBuilder();
+            foreach (WaveGroup group in wave.Mix) mix.Append(mix.Length > 0 ? ", " : "").Append(group.Count).Append(' ').Append(group.Type);
+            Debug.Log("Sandbox attack: " + mix + " from " + (_sandbox.AnySide ? "any side" : "sides " + string.Join(",", _sandboxSides)));
+            return true;
+        }
+
+        /// <summary>
+        /// Story 078, Stop (S): end the running Sandbox attack now. The units still on the field or still to come are removed (not
+        /// kills) and the report shows. False when no Sandbox attack runs.
+        /// </summary>
+        public bool StopAttack()
+        {
+            if (!AttackRunning) return false;
+            _attackEnd = SandboxAttackEnd.Stopped;
+            EndWave(WaveOutcome.Cleared);
+            return true;
+        }
+
+        /// <summary>Story 078: whether Reset to before the attack is offered: Sandbox, in the report after an attack.</summary>
+        public bool CanResetAttack => IsSandbox && Phases.Current == GamePhase.Review && CanRestoreCastle;
+
+        /// <summary>
+        /// Story 078, Reset to before the attack (Ctrl+R): put every block back as it stood when the attack started, with full health
+        /// (as a reload of that castle), and go back to Build. False when it is not offered (<see cref="CanResetAttack"/>).
+        /// </summary>
+        public bool ResetAttack()
+        {
+            if (!CanResetAttack || !RestoreCastle()) return false;
+            return Continue();
         }
 
         /// <summary>
@@ -301,7 +466,7 @@ namespace CastleArchitect.Siege
         public BlockPlacementController Placement => _placement;
 
         /// <summary>Damage multiplier of the two towers flanking a gatehouse against walkers attacking it (<c>gatehouse_fire_bonus</c>).</summary>
-        public float GatehouseFireBonus => _waves.GatehouseFireBonus + (_rewards?.Modifiers.GatehouseFireBonusAdd ?? 0f);
+        public float GatehouseFireBonus => RewardCombat.GatehouseFireBonus(_waves.GatehouseFireBonus, _rewards?.Modifiers);
 
         /// <summary>
         /// Story 083: the rewards the run holds (null in a scene without <c>RewardData.json</c>). Both modes have them: Siege takes them
@@ -316,7 +481,27 @@ namespace CastleArchitect.Siege
         public bool RewardPending => _offer != null && !_offer.Picked;
 
         /// <summary>Story 083: whether the player hid the picker to look at the castle (Esc); a new offer shows it again.</summary>
-        public bool PickerHidden { get; set; }
+        public bool PickerHidden
+        {
+            get => _pickerHidden;
+            set
+            {
+                if (_pickerHidden == value) return;
+                _pickerHidden = value;
+                RefreshEditingLock();
+            }
+        }
+
+        private bool _pickerHidden;
+        private bool _pickerWasShowing; // story 083: the picker showed at the last editing-lock refresh
+        private int _pickerClosedFrame = -1; // the frame the picker closed in: building waits one frame, so its 1/2/3 or Esc stays the picker's
+
+        /// <summary>
+        /// Story 083 (owner, 2026-12-24): whether the reward picker is up, waiting for a pick. Building pauses meanwhile, so its keys
+        /// 1, 2 and 3 pick a card and never switch the build tool too; "Look at the castle" or a pick lets building go on. Mending has
+        /// its own input and is not paused.
+        /// </summary>
+        public bool PickerShowing => RewardPending && !_pickerHidden;
 
         /// <summary>
         /// Story 083: whether a unit type has appeared in the waves played so far, the next one included. A reward that needs a type
@@ -454,12 +639,13 @@ namespace CastleArchitect.Siege
         public SiegeRun Score => _score;
 
         /// <summary>
-        /// Story 082: repairs and rubble between waves, paid from <see cref="Ledger"/>. Null in Sandbox or without credits.
+        /// Story 082: repairs and rubble between waves, paid from <see cref="Ledger"/>; in Sandbox (story 078) free, with no ledger.
+        /// Null in a Siege scene without credits.
         /// Only act on it while <see cref="CanMend"/>.
         /// </summary>
         public BetweenWaves Mending => _betweenWaves;
 
-        /// <summary>Whether the player may repair and clear rubble now: Siege with credits, no wave running, no end screen.</summary>
+        /// <summary>Whether the player may repair and clear rubble now: Siege with credits or Sandbox, no wave running, no end screen.</summary>
         public bool CanMend => _ready && _betweenWaves != null && Phases.Current != GamePhase.Test && EndState == SiegeEndState.None;
 
         /// <summary>Raised when a wave ends, just before the Review phase begins.</summary>
@@ -533,8 +719,7 @@ namespace CastleArchitect.Siege
             }
             if (ClosedWithoutGate) // story 081: the same line the HUD shows
             {
-                LastStartRefusal = _placement.HoverPreview != null ? _placement.HoverPreview.Line(PlacementRefusal.ClosedWallNeedsGate)
-                    : PlacementRefusal.ClosedWallNeedsGate.ToString();
+                LastStartRefusal = ClosedWallLine();
                 return false;
             }
             // Story 075: the attack sides replace the data formation; every side the wave comes from must still be reachable.
@@ -553,8 +738,11 @@ namespace CastleArchitect.Siege
             }
             LastStartRefusal = null;
             _customWave = custom;
+            _sandboxAttack = false; // story 078: StartAttack marks its own wave once it started
             _offer = null; // story 083: an offer nobody took is gone once the next wave starts
-            PickerHidden = false;
+            _pickerHidden = false;
+            // Story 086: the run as this wave begins, before the siege marks anything; quitting mid-wave restarts from here.
+            if (!custom) Autosave(SavedRunPhase.Build, "wave start");
             _preWaveSnapshot = _placement.VertexState.Capture();
             _placement.VertexState.BeginSiege(); // story 040: columns freeze for the wave, no new ones, destroyed ones stay broken; the drawbridges go up (story 029)
             _ledger?.MarkWaveFaced(_placement.VertexState); // story 080: what stands now faces this wave and refunds nothing
@@ -666,13 +854,224 @@ namespace CastleArchitect.Siege
             if (!Application.isPlaying) return;
             RunSettings next = s_nextRun;
             s_nextRun = null;
+            // Story 086: Continue (from the title, or "--continue") builds the saved run's board; Initialise puts the run back.
+            _resumeJson = s_resumeJson;
+            s_resumeJson = null;
+            if (_resumeJson == null && next == null && Array.IndexOf(Environment.GetCommandLineArgs(), ContinueArgument) >= 0)
+                next = TakeSavedRun(out _resumeJson);
             ApplyRun(next ?? RunSettings.Parse(Environment.GetCommandLineArgs(), _grid != null ? _grid.Seed : 0,
                 RunSettings.NewRandomSeed, Debug.LogWarning));
         }
 
+        // ---- Story 086: the run autosave ----
+
+        /// <summary>
+        /// Story 086: the store of the one Siege run save: <c>persistentDataPath/siege-run.json</c>, or
+        /// <c>--run-save-file &lt;absolute path&gt;</c> for a check that must not touch the player's own run.
+        /// </summary>
+        public static IRunSaveStore RunSaveStore()
+        {
+            string[] args = Environment.GetCommandLineArgs();
+            for (int i = 0; i < args.Length - 1; i++)
+                if (args[i] == RunSaveFileArgument) return new FileRunSaveStore(args[i + 1]);
+            return FileRunSaveStore.Default();
+        }
+
+        /// <summary>Story 086, for the title screen: whether a saved run can be continued, and which (see <see cref="RunAutosave.Peek"/>).</summary>
+        public static RunSavePeek PeekSavedRun() => RunAutosave.Peek(RunSaveStore());
+
+        /// <summary>
+        /// Story 086, the title screen's Continue: reload the scene on the saved run's board and put the run back as it was saved.
+        /// Returns false, changing nothing, when there is no save this version can read (<see cref="PeekSavedRun"/> says why).
+        /// </summary>
+        public static bool ContinueSavedRun()
+        {
+            if (QueueSavedRun() == null) return false;
+            Scene scene = SceneManager.GetActiveScene();
+            if (scene.buildIndex >= 0) SceneManager.LoadScene(scene.buildIndex);
+            else SceneManager.LoadScene(scene.path);
+            return true;
+        }
+
+        /// <summary>
+        /// Story 086, for a caller that reloads the scene itself (the title screen): queue the saved run, so the next scene load
+        /// builds its board and puts it back. Returns the run (Siege on the saved seed), or null, changing nothing, when there is
+        /// no save this version can read.
+        /// </summary>
+        public static RunSettings QueueSavedRun()
+        {
+            RunSettings run = TakeSavedRun(out string json);
+            if (run == null) return null;
+            s_nextRun = run;
+            s_resumeJson = json;
+            return run;
+        }
+
+        /// <summary>Story 086: delete the saved run (a new Siege run the player chose over it on the title screen).</summary>
+        public static void DiscardSavedRun()
+        {
+            IRunSaveStore store = RunSaveStore();
+            if (!store.Exists) return;
+            try
+            {
+                store.Delete();
+                Debug.Log("Run save deleted (new run)");
+            }
+            catch (Exception exception) when (exception is System.IO.IOException || exception is UnauthorizedAccessException)
+            {
+                Debug.LogWarning("The saved run could not be deleted: " + exception.Message);
+            }
+        }
+
+        // The saved run's settings (Siege on its seed) and text, or null with a logged reason when it cannot be continued.
+        private static RunSettings TakeSavedRun(out string json)
+        {
+            json = null;
+            IRunSaveStore store = RunSaveStore();
+            RunSavePeek peek = RunAutosave.Peek(store);
+            if (!peek.Loadable)
+            {
+                Debug.LogWarning("Continue: " + (peek.Exists ? peek.Refusal : "there is no saved run."));
+                return null;
+            }
+            try { json = store.Read(); }
+            catch (Exception exception) when (exception is System.IO.IOException || exception is UnauthorizedAccessException)
+            {
+                Debug.LogWarning("Continue: the saved run could not be read: " + exception.Message);
+                return null;
+            }
+            return new RunSettings(GameMode.Siege, peek.Seed, SeedSource.Typed);
+        }
+
+        /// <summary>
+        /// Story 086: whether this Siege run has a save to continue from: it saved at least once (a wave started) or was itself
+        /// continued, and has not ended. The Quit confirm shows the "saved" lines only then.
+        /// </summary>
+        public bool RunAutosaved => _ready && IsSiege && _runSaved && _score != null && !_score.Ended;
+
+        /// <summary>Story 086: whether this run was put back from its save (Continue).</summary>
+        public bool Resumed { get; private set; }
+
+        /// <summary>Story 086: why Continue could not put the saved run back (this run then starts fresh on that board), or null.</summary>
+        public string ResumeRefusal { get; private set; }
+
+        /// <summary>
+        /// Story 086: save the run now, as the player leaves it (Quit, the title screen). Only outside a wave, with no end screen,
+        /// and only once the run has a save (<see cref="RunAutosaved"/>): a fresh run left before its first wave never replaces
+        /// the saved one. A wave in progress keeps its wave-start save, so it restarts. Returns whether it saved.
+        /// </summary>
+        public bool AutosaveNow()
+        {
+            if (!RunAutosaved || Phases.Current == GamePhase.Test || EndState != SiegeEndState.None) return false;
+            return Autosave(Phases.Current == GamePhase.Review ? SavedRunPhase.Review : SavedRunPhase.Build, "leave");
+        }
+
+        private void OnApplicationQuit() => AutosaveNow();
+
+        // Story 086: write the one save slot. Siege only. A failed write is logged; the run goes on.
+        private bool Autosave(SavedRunPhase phase, string why)
+        {
+            if (!_ready || !IsSiege || _score == null || _score.Ended) return false;
+            try
+            {
+                RunSaveStore().Write(RunAutosave.Write(Parts(phase), DateTime.UtcNow));
+            }
+            catch (Exception exception) when (exception is System.IO.IOException || exception is UnauthorizedAccessException)
+            {
+                Debug.LogWarning("Run autosave failed (" + why + "): " + exception.Message);
+                return false;
+            }
+            _runSaved = true;
+            Debug.Log("Run autosaved (" + why + "): " + phase + ", wave " + (_waveIndex + 1) + ", survived " + _score.WavesSurvived +
+                ", credits " + (_ledger != null ? _ledger.Credits.ToString() : "none") + ", rewards " + (_rewards?.Active.Count ?? 0) +
+                ", offer " + (_offer == null ? "none" : _offer.Picked ? "picked" : "open (" + _offer.RerollsDone + " rerolls)"));
+            return true;
+        }
+
+        private RunParts Parts(SavedRunPhase phase) => new RunParts
+        {
+            Seed = _run.Seed,
+            Castle = _placement.VertexState,
+            Board = GridIdentity.From(_grid.Data, null, Vector2Int.zero),
+            Phase = phase,
+            WaveIndex = _waveIndex,
+            Score = _score,
+            Ledger = _ledger,
+            Health = _health,
+            Rewards = _rewards,
+            Offer = _offer
+        };
+
+        // Story 086: the run ended; its save goes (the best score has its own file and stays).
+        private void DeleteRunSave()
+        {
+            try { RunSaveStore().Delete(); }
+            catch (Exception exception) when (exception is System.IO.IOException || exception is UnauthorizedAccessException)
+            {
+                Debug.LogWarning("The ended run's save could not be deleted: " + exception.Message);
+            }
+            _runSaved = false;
+            Debug.Log("Run save deleted: the run is over.");
+        }
+
+        // Story 086: put the saved run back once every system exists. A refused save leaves this fresh run on the saved board.
+        private void Resume(string json)
+        {
+            if (!IsSiege)
+            {
+                ResumeRefusal = "A Siege run can only be continued in Siege.";
+                Debug.LogWarning("Continue refused: " + ResumeRefusal);
+                return;
+            }
+            var rules = SaveLoadRules.For(_placement.VertexState, _grid.Data.Vertices.Count, GridIdentity.From(_grid.Data, null, Vector2Int.zero),
+                id => _placement.Palette != null && _placement.Palette.Find(id) != null);
+            RunLoadResult save = RunAutosave.Read(json, rules, _rewards?.Settings);
+            if (!save.Success)
+            {
+                ResumeRefusal = save.Message;
+                Debug.LogWarning("Continue refused: " + save.Message);
+                return;
+            }
+            _waveIndex = save.WaveIndex; // first: which unit types have appeared decides the offer's cards
+            _offer = RunAutosave.Apply(save, Parts(save.Phase), UnitTypeAppeared);
+            if (_offer != null) _offer.Changed += OnOfferChanged;
+            PickerHidden = false;
+            if (save.Phase == SavedRunPhase.Review) Phases.ResumeInReview();
+            RefreshEditingLock(); // story 083: an open offer pauses building
+            Resumed = true;
+            _runSaved = true;
+            Debug.Log("Run continued: " + save.Phase + ", wave " + (_waveIndex + 1) + ", survived " + save.WavesSurvived +
+                ", credits " + (_ledger != null ? _ledger.Credits.ToString() : "none") + ", rewards " + save.Rewards.Count +
+                ", damaged " + save.Damage.Count + ", rubble " + save.Rubble.Count + ", keep " + save.KeepFraction.ToString("0.###") +
+                ", offer " + (_offer == null ? (save.HasOffer && save.OfferPicked ? "picked" : "none")
+                    : "open (" + _offer.RerollsDone + " rerolls): " + OfferCards(_offer)));
+        }
+
+        private static string OfferCards(RewardOffer offer)
+        {
+            var ids = new List<string>();
+            foreach (RewardDef card in offer.Cards) ids.Add(card.Id);
+            return string.Join(", ", ids);
+        }
+
+        // Story 083: a pick lets building go on. Story 086: a reroll or a pick changes the run (credits, the cards, a reward): save it
+        // at once, so quitting never undoes it.
+        private void OnOfferChanged()
+        {
+            RefreshEditingLock();
+            if (_offer == null) return;
+            Autosave(Phases.Current == GamePhase.Review ? SavedRunPhase.Review : SavedRunPhase.Build,
+                _offer.Picked ? "reward picked" : "reroll");
+        }
+
         private void RefreshEditingLock()
         {
-            if (_placement != null) _placement.SetEditingAllowed(Phases.BuildingAllowed && EndState == SiegeEndState.None);
+            bool showing = PickerShowing;
+            if (_pickerWasShowing && !showing) _pickerClosedFrame = Time.frameCount;
+            _pickerWasShowing = showing;
+            bool justClosed = _pickerClosedFrame == Time.frameCount; // Update lets building on again next frame
+            if (_placement != null)
+                _placement.SetEditingAllowed(Phases.BuildingAllowed && EndState == SiegeEndState.None && !showing && !justClosed);
         }
 
         private void Update()
@@ -682,7 +1081,13 @@ namespace CastleArchitect.Siege
                 if (_placement.VertexState == null) return;
                 Initialise();
             }
+            if (_pickerClosedFrame >= 0 && Time.frameCount > _pickerClosedFrame)
+            {
+                _pickerClosedFrame = -1;
+                RefreshEditingLock(); // the key that closed the picker is gone: building may go on
+            }
             if (Phases.Current != GamePhase.Test) return;
+            if (_sandboxAttack) _attackSeconds += Time.deltaTime; // story 078: how long the keep holds
             _spawner.Tick(Time.deltaTime);
             if (_distraction != null) _distraction.Tick(Time.deltaTime); // story 074: after the spawner, so a new unit is scored at once
             if (_spawner.IsWaveOver) EndWave(WaveOutcome.Cleared);
@@ -740,12 +1145,15 @@ namespace CastleArchitect.Siege
                 _rewards.Changed += OnRewardsChanged;
             }
             StartCredits();
+            if (IsSandbox) StartSandbox();
             if (_rewards != null)
             {
                 OnRewardsChanged();
                 HoldRewardsFromArguments();
             }
             _ready = true;
+            if (_resumeJson != null) Resume(_resumeJson); // story 086: before any demo stage reads the run
+            _resumeJson = null;
 
             // Launch arguments for run-and-observe: "--siege-phase test" starts wave 1 immediately;
             // "--siege-demo damage|lose|win|fire|far|late-damage[-test|-review]|damage-review|breach-review|tower-marks[-next]" stages a look for a screenshot.
@@ -808,9 +1216,17 @@ namespace CastleArchitect.Siege
             // "--between-waves-demo repair|rubble|endless|end|retry" stages story 082 evidence.
             for (int i = 0; i < args.Length - 1; i++)
                 if (args[i] == BetweenWavesDemoArgument) gameObject.AddComponent<BetweenWavesDemoStage>().Begin(this, _grid, args[i + 1]);
-            // "--rewards-demo picker|reroll|list|offers" stages story 083 evidence; "--rewards id:n,id" holds rewards from the start.
+            // "--sandbox-demo setup|refused|attack|stop|keep|cleared|continue|reset [<log path>]" stages story 078 evidence and checks.
+            for (int i = 0; i < args.Length - 1; i++)
+                if (args[i] == SandboxDemoArgument)
+                    gameObject.AddComponent<SandboxAttackDemoStage>().Begin(this, _grid, args[i + 1],
+                        i + 2 < args.Length && !args[i + 2].StartsWith("--", StringComparison.Ordinal) ? args[i + 2] : null);
+            // "--rewards-demo picker|reroll|list|offers|fight|keys" stages story 083 evidence; "--rewards id:n,id" holds rewards from the start.
             for (int i = 0; i < args.Length - 1; i++)
                 if (args[i] == RewardsDemoArgument) gameObject.AddComponent<RewardsDemoStage>().Begin(this, args[i + 1]);
+            // "--autosave-demo state|pick|build|wave|lose" stages story 086 evidence, usually after "--continue".
+            for (int i = 0; i < args.Length - 1; i++)
+                if (args[i] == RunAutosaveDemoStage.Argument) gameObject.AddComponent<RunAutosaveDemoStage>().Begin(this, args[i + 1]);
             // "--house-roof-check play|load|wave --house-roof-check-out <absolute folder>" runs story 022's checks in the player.
             string roofCheckOut = null;
             for (int i = 0; i < args.Length - 1; i++)
@@ -875,6 +1291,18 @@ namespace CastleArchitect.Siege
             _placement.SetLedger(_ledger);
             _betweenWaves = new BetweenWaves(_health, _ledger);
             Debug.Log("Siege credits: " + _ledger.Credits + ", best score " + _score.Best);
+        }
+
+        // Story 078: Sandbox stages its attacks from a setup of every roster type, counts 0, any side; repairs cost nothing.
+        private void StartSandbox()
+        {
+            var types = new List<string>();
+            foreach (string type in UnitRoster.TypeNames)
+                if (_waves.Units.Has(type)) types.Add(type);
+            _sandbox = new SandboxAttack(types, SandboxAttackSettings.Load());
+            _sandboxPreview = new WaveDefinition(new[] { new WaveGroup(types.Contains("walker") ? "walker" : types[0], 1) },
+                _sandbox.Settings.SpawnRate);
+            _betweenWaves = new BetweenWaves(_health, null);
         }
 
         // Story 082: the best score lives under persistentDataPath, or at "--best-score-file <path>" for a check that must not
@@ -1186,24 +1614,21 @@ namespace CastleArchitect.Siege
         // timed rewards lose a wave, and the offer for the next pick opens. Interest counts the credits left before the income lands.
         private void PayWaveRewards()
         {
-            RewardModifiers mods = _rewards?.Modifiers;
-            if (mods != null && mods.FreeRepair)
-                foreach (VertexAddress vertex in new List<VertexAddress>(_health.DamagedVertices)) _health.Repair(vertex);
-            if (_ledger != null)
-            {
-                _ledger.AddCredits(_rewards == null ? _ledger.Economy.WaveIncome
-                    : _rewards.WaveIncome(_ledger.Economy.WaveIncome, _ledger.Credits));
-            }
+            WaveRewardPay.Pay(_health, _ledger, _rewards);
             if (_rewards == null) return;
             _rewards.WaveCleared();
             _offer = new RewardOffer(_rewards, _run.Seed, _score.WavesSurvived, UnitTypeAppeared);
             if (_offer.Cards.Count == 0) _offer = null; // nothing left to offer: no picker, and Continue is not locked
-            PickerHidden = false;
+            else _offer.Changed += OnOfferChanged; // a pick lets building go on; story 086: a reroll or a pick is saved at once
+            _pickerHidden = false;
+            RefreshEditingLock();
         }
 
         private void EndWave(WaveOutcome outcome)
         {
             _spawner.Abort();
+            if (_sandboxAttack && _attackEnd == SandboxAttackEnd.None) // story 078: Stop sets its own end first
+                _attackEnd = outcome == WaveOutcome.KeepDestroyed ? SandboxAttackEnd.KeepFell : SandboxAttackEnd.AllDown;
             bool siege = IsSiege;
             // A demo wave (story 072, StartWaveForDemo) moves neither the wave number, the win, nor the run's end or score.
             bool lastWaveCleared = !_customWave && !siege && outcome == WaveOutcome.Cleared && _waveIndex == WaveCount - 1;
@@ -1215,6 +1640,8 @@ namespace CastleArchitect.Siege
                 Debug.Log("Siege run over: " + _score.WavesSurvived + " waves survived, best " + _score.Best +
                     (_score.NewBest ? " (new best)" : ""));
             }
+            else if (outcome == WaveOutcome.KeepDestroyed && _sandboxAttack)
+                _health.RestoreKeep(); // story 078: the report shows, no lose screen; the castle stays as the attack left it
             else if (outcome == WaveOutcome.KeepDestroyed)
             {
                 _health.RestoreKeep(); // the castle stays as the wave left it; only the keep heals
@@ -1232,6 +1659,13 @@ namespace CastleArchitect.Siege
             WaveEnded?.Invoke(outcome);
             if (lastWaveCleared) AllWavesCleared?.Invoke();
             Phases.TryTransition(GamePhase.Review);
+            // Story 086: after the transition, which ends the siege and marks what faced the wave. The wave just played is
+            // counted before the player can act, so quitting now can never bring it back; a lost run deletes its save.
+            if (siege && !_customWave)
+            {
+                if (EndState == SiegeEndState.RunOver) DeleteRunSave();
+                else if (outcome == WaveOutcome.Cleared) Autosave(SavedRunPhase.Review, "wave end");
+            }
         }
 
         /// <summary>
@@ -1253,9 +1687,14 @@ namespace CastleArchitect.Siege
         /// the path cost of the ground it would walk in the same time (<see cref="UnitStats.ClimbTimePerLevel"/> times its speed, in
         /// average grid edges, at the open-ground cost), so the route weighs a climb against walking round by time.
         /// </summary>
-        public ClimbRule ClimbRuleOf(UnitStats stats) =>
-            new ClimbRule(stats.Climbs ? _climbLimit : 0,
-                _meanEdge > 0f ? stats.ClimbTimePerLevel * stats.Speed / _meanEdge * _pathSettings.OpenCost : 0f);
+        public ClimbRule ClimbRuleOf(UnitStats stats) => ClimbRuleFor(stats, _climbLimit, _meanEdge, _pathSettings.OpenCost);
+
+        /// <summary>
+        /// <see cref="ClimbRuleOf"/> without a scene, for the tests: a climber crosses walls up to <paramref name="climbLimit"/> levels
+        /// (the climb-limit reward lowers it), each level priced as the ground it would walk in the same time.
+        /// </summary>
+        public static ClimbRule ClimbRuleFor(UnitStats stats, int climbLimit, float meanEdge, float openCost) =>
+            new ClimbRule(stats.Climbs ? climbLimit : 0, meanEdge > 0f ? stats.ClimbTimePerLevel * stats.Speed / meanEdge * openCost : 0f);
 
         private static Predicate<PathCellKind> BreakRuleOf(UnitStrikes strikes) => strikes == UnitStrikes.GatesWalls ? EnemyPathfinder.IsGateOrWall : (Predicate<PathCellKind>)null;
 
@@ -1290,6 +1729,7 @@ namespace CastleArchitect.Siege
 
         private void OnPathChanged(EnemyPath path)
         {
+            _sandboxSynced = -1; // story 078: a side the castle cut off may be reachable again, or the other way round
             VertexCastleState castle = _placement.VertexState;
             if (castle.Water.Count == 0) _spawner.Repath((stats, side) => PathFor(stats, side)); // story 075: each from its own side
             // Story 029: heading straight for the nearest point of the new route could cut across water.

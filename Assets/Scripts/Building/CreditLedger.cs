@@ -155,6 +155,40 @@ namespace CastleArchitect.Building
             _facedWater.UnionWith(castle.Water);
         }
 
+        /// <summary>Story 086: the blocks marked as faced, for the run save.</summary>
+        public IReadOnlyCollection<VertexAddress> FacedBlocks => _facedBlocks;
+
+        /// <summary>Story 086: the support columns marked as faced, for the run save.</summary>
+        public IReadOnlyCollection<VertexAddress> FacedColumns => _facedColumns;
+
+        /// <summary>Story 086: the gatehouse points marked as faced, for the run save.</summary>
+        public IReadOnlyCollection<int> FacedGatehouses => _facedGatehouses;
+
+        /// <summary>Story 086: the water points marked as faced, for the run save.</summary>
+        public IReadOnlyCollection<int> FacedWater => _facedWater;
+
+        /// <summary>
+        /// Story 086: put a saved run's ledger back: its credits and exactly the marks it had, so a loaded block that faced a
+        /// wave still refunds nothing and one bought since the last wave still refunds in full. Raises
+        /// <see cref="CreditsChanged"/> when the credits move.
+        /// </summary>
+        public void Restore(int credits, IEnumerable<VertexAddress> blocks, IEnumerable<VertexAddress> columns,
+            IEnumerable<int> gatehouses, IEnumerable<int> water)
+        {
+            if (credits < 0) throw new ArgumentOutOfRangeException(nameof(credits), "Credits are never below 0.");
+            _facedBlocks.Clear();
+            _facedBlocks.UnionWith(blocks ?? Array.Empty<VertexAddress>());
+            _facedColumns.Clear();
+            _facedColumns.UnionWith(columns ?? Array.Empty<VertexAddress>());
+            _facedGatehouses.Clear();
+            _facedGatehouses.UnionWith(gatehouses ?? Array.Empty<int>());
+            _facedWater.Clear();
+            _facedWater.UnionWith(water ?? Array.Empty<int>());
+            if (credits == Credits) return;
+            Credits = credits;
+            CreditsChanged?.Invoke(Credits);
+        }
+
         /// <inheritdoc/>
         public bool IsBlockFaced(VertexAddress block) => _facedBlocks.Contains(block);
 

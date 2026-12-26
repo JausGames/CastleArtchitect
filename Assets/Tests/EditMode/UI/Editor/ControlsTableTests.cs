@@ -113,10 +113,20 @@ namespace CastleArchitect.Tests.UI
         {
             ControlsTable table = ControlsTable.Load();
 
+            // A fixture with one pending row: story 078 built the last feature the game's own table marked pending.
+            ControlsTable fixture = ControlsTable.Parse("{\"groups\":[" +
+                "{\"id\":\"build\",\"title\":\"Build\",\"mode\":\"\"}]," +
+                "\"rows\":[{\"group\":\"build\",\"keys\":[\"L\"],\"text\":\"Line\",\"reads\":[\"A:l\"],\"pending\":\"\"}," +
+                "{\"group\":\"build\",\"keys\":[\"S\"],\"text\":\"Stop\",\"reads\":[],\"pending\":\"078\"}]}");
+
+            Assert.That(fixture.Rows.Count(row => row.IsPending), Is.EqualTo(1), "the fixture marks one unbuilt feature");
             foreach (GameMode mode in new[] { GameMode.Siege, GameMode.Sandbox })
+            {
                 foreach (ControlsTable.ShownGroup group in table.Shown(mode))
                     Assert.That(group.Rows.Any(row => row.IsPending), Is.False, mode + " shows a pending row in " + group.Group.id);
-            Assert.That(table.Rows.Count(row => row.IsPending), Is.GreaterThan(0), "the table marks no unbuilt feature");
+                foreach (ControlsTable.ShownGroup group in fixture.Shown(mode))
+                    Assert.That(group.Rows.Any(row => row.IsPending), Is.False, mode + " shows the fixture's pending row");
+            }
         }
 
         [Test]

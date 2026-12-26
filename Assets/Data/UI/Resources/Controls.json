@@ -14,9 +14,9 @@
     { "group": "siege", "keys": ["1", "2", "3"], "text": "Pick a reward", "reads": ["RewardPickerSlot:1", "RewardPickerSlot:2", "RewardPickerSlot:3"], "pending": "" },
     { "group": "siege", "keys": ["R"], "text": "Reroll the rewards", "reads": ["RewardPickerSlot:r", "RewardPickerSlot:ctrl"], "pending": "" },
 
-    { "group": "sandbox", "keys": ["Enter"], "text": "Attack · Continue", "reads": ["PhaseSlot:enter"], "pending": "" },
-    { "group": "sandbox", "keys": ["S"], "text": "Stop the attack", "reads": [], "pending": "078" },
-    { "group": "sandbox", "keys": ["Ctrl+R"], "text": "Reset to before the attack", "reads": ["PhaseSlot:ctrl", "PhaseSlot:r"], "pending": "" },
+    { "group": "sandbox", "keys": ["Enter"], "text": "Attack · Continue", "reads": ["AttackSetupSlot:enter", "SandboxAttackSlot:enter"], "pending": "" },
+    { "group": "sandbox", "keys": ["S"], "text": "Stop the attack", "reads": ["SandboxAttackSlot:s"], "pending": "" },
+    { "group": "sandbox", "keys": ["Ctrl+R"], "text": "Reset to before the attack", "reads": ["PhaseSlot:ctrl", "PhaseSlot:r", "SandboxAttackSlot:ctrl", "SandboxAttackSlot:r"], "pending": "" },
 
     { "group": "build", "keys": ["Left drag"], "text": "Build: the shape decides", "reads": ["BlockPlacementController:mouseleft"], "pending": "" },
     { "group": "build", "keys": ["Right drag"], "text": "Erase", "reads": ["BlockPlacementController:mouseright"], "pending": "" },
@@ -35,7 +35,7 @@
     { "group": "view", "keys": ["G"], "text": "Grid on · off", "reads": ["BlockPlacementController:g"], "pending": "" },
     { "group": "view", "keys": ["X"], "text": "Cutaway on · off", "reads": ["BlockPlacementController:x"], "pending": "" },
     { "group": "view", "keys": ["Q", "E"], "text": "Cut level down · up", "reads": ["BlockPlacementController:q", "BlockPlacementController:e"], "pending": "" },
-    { "group": "view", "keys": ["P"], "text": "Attack route on · off", "reads": ["PhaseSlot:p"], "pending": "" },
+    { "group": "view", "keys": ["P"], "text": "Attack route on · off", "reads": ["PhaseSlot:p", "AttackSetupSlot:p"], "pending": "" },
     { "group": "view", "keys": ["T"], "text": "Fold castle stats", "reads": ["StatsPanel:t"], "pending": "" },
 
     { "group": "files", "keys": ["Ctrl+S"], "text": "Save the castle", "reads": ["SaveLoadPanel:ctrl", "SaveLoadPanel:s"], "pending": "" },
@@ -47,6 +47,7 @@
     { "group": "game", "keys": ["Esc"], "text": "Back out, else Pause", "reads": ["FrontEndRoot:escape", "BlockPlacementController:escape", "SaveLoadPanel:escape", "BetweenWavesPanel:escape", "RewardPickerSlot:escape", "UnitLegend:escape"], "pending": "" },
     { "group": "game", "keys": ["H", "F1"], "text": "All controls", "reads": ["ControlsOverlay:h", "ControlsOverlay:f1"], "pending": "" },
     { "group": "game", "keys": ["U"], "text": "Unit legend", "reads": ["UnitLegend:u"], "pending": "" },
+    { "group": "game", "keys": ["Enter"], "text": "Dismiss a hint", "reads": ["HintDirector:enter"], "pending": "" },
     { "group": "game", "keys": ["S", "H", "U", "T", "Q"], "text": "Pause buttons", "reads": ["PausePanel:s", "PausePanel:h", "PausePanel:u", "PausePanel:t", "PausePanel:q", "QuitConfirm:q"], "pending": "" },
     { "group": "game", "keys": ["Enter"], "text": "Title: start · confirm", "reads": ["FrontEndRoot.Title:enter", "NewBoardConfirm:enter"], "pending": "" },
     { "group": "game", "keys": ["Ctrl+Backspace"], "text": "Title: board back to Random", "reads": ["FrontEndRoot.Title:ctrl", "FrontEndRoot.Title:backspace"], "pending": "" },

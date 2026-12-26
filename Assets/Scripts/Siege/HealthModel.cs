@@ -297,6 +297,55 @@ namespace CastleArchitect.Siege
             foreach (VertexAddress vertex in changed) HealthChanged?.Invoke(vertex);
         }
 
+        /// <summary>The keep's remaining health as a fraction of its full health (story 086 saves it).</summary>
+        public float KeepFraction => _keepFraction;
+
+        /// <summary>
+        /// Story 086: every damaged block, gate or column still standing, with its remaining fraction and, for a stair or
+        /// drawbridge, the shape it was hurt as (<see cref="CellShape.Empty"/> for everything else).
+        /// </summary>
+        public IEnumerable<(VertexAddress Vertex, float Fraction, CellShape Derived)> DamageEntries
+        {
+            get
+            {
+                foreach (KeyValuePair<VertexAddress, (float Fraction, BlockRecord Record, CellShape Derived)> entry in _remaining)
+                    yield return (entry.Key, entry.Value.Fraction, entry.Value.Derived);
+            }
+        }
+
+        /// <summary>Story 086: every rubble point (<see cref="Breaches"/>) with what stood there.</summary>
+        public IEnumerable<KeyValuePair<VertexAddress, CellShape>> RubbleEntries => _breaches;
+
+        /// <summary>
+        /// Story 086: put a saved run's damage back on the castle as it stands now (restore the castle first): the damaged
+        /// pieces, the rubble and the keep's health. Everything held before is forgotten. Raises <see cref="HealthChanged"/>
+        /// for every point whose look may differ, so the damage marks follow.
+        /// </summary>
+        public void RestoreState(IEnumerable<(VertexAddress Vertex, float Fraction, CellShape Derived)> damage,
+            IEnumerable<KeyValuePair<VertexAddress, CellShape>> rubble, float keepFraction)
+        {
+            var changed = new HashSet<VertexAddress>(_remaining.Keys);
+            changed.UnionWith(_breaches.Keys);
+            _remaining.Clear();
+            _breaches.Clear();
+            foreach ((VertexAddress vertex, float fraction, CellShape derived) in damage ?? Array.Empty<(VertexAddress, float, CellShape)>())
+            {
+                // The record is the block standing now, as Damage takes it: a column or gate has none.
+                _castle.TryGetBlock(vertex, out BlockRecord record);
+                _remaining[vertex] = (fraction, record, derived);
+                changed.Add(vertex);
+            }
+            foreach (KeyValuePair<VertexAddress, CellShape> breach in rubble ?? Array.Empty<KeyValuePair<VertexAddress, CellShape>>())
+            {
+                _breaches[breach.Key] = breach.Value;
+                changed.Add(breach.Key);
+            }
+            _keepVertex = _castle.KeepVertex;
+            _keepFraction = Math.Min(1f, Math.Max(0f, keepFraction));
+            changed.Add(_keepVertex);
+            foreach (VertexAddress vertex in changed) HealthChanged?.Invoke(vertex);
+        }
+
         private CellShape DerivedAt(VertexAddress vertex) => _castle.IsStair(vertex) ? CellShape.Stair
             : _castle.IsDrawbridge(vertex) ? CellShape.Drawbridge : CellShape.Empty;
 

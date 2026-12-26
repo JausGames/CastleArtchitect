@@ -40,6 +40,18 @@ namespace CastleArchitect.Siege
             }
         }
 
+        /// <summary>
+        /// Story 086: a run saved in Review resumes there without playing the wave again. Only from Build (a fresh machine);
+        /// raises <see cref="PhaseChanged"/> with (Build, Review).
+        /// </summary>
+        public bool ResumeInReview()
+        {
+            if (Current != GamePhase.Build) return false;
+            Current = GamePhase.Review;
+            PhaseChanged?.Invoke(GamePhase.Build, GamePhase.Review);
+            return true;
+        }
+
         /// <summary>Move to <paramref name="next"/> if the transition table allows it; otherwise stay and return false.</summary>
         public bool TryTransition(GamePhase next)
         {

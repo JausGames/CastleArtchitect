@@ -38,8 +38,6 @@ namespace CastleArchitect.UI
         // Stub sizes in 1080p pixels, from the spec's wireframes: padding 16 each side, title line 26, chip rows 40,
         // buttons 48, small lines 22, gaps 8.
         private const float BetweenWavesHeight = 200f;     // title, two buttons, counts line
-        private const float AttackSetupHeight = 736f;      // title row, heading, 7 counters, sides, extras, Attack
-        private const float AttackSetupFolded = 180f;      // title row, summary row, Attack
         private const float RewardsListHeight = 132f;      // header, three rewards
         private const float RewardsListFolded = 58f;       // header
         private const float CardWidth = 300f;
@@ -84,7 +82,6 @@ namespace CastleArchitect.UI
 
             bool sandbox = _state.StartsWith("sandbox", StringComparison.Ordinal);
             _frame.OverrideMode(sandbox ? GameMode.Sandbox : GameMode.Siege);
-            AttackSetupSlot.ReplacesPhasePanel = sandbox;
             var places = new List<HudPlaceholderSlot>();
             foreach (IHudSlot slot in _frame.Slots)
                 if (slot is HudPlaceholderSlot place) places.Add(place);
@@ -101,19 +98,14 @@ namespace CastleArchitect.UI
             Application.Quit();
         }
 
-        private void OnDestroy() => AttackSetupSlot.ReplacesPhasePanel = false;
-
         private StubSlot Stub(HudPlaceholderSlot place)
         {
             switch (place)
             {
                 case BetweenWavesSlot _:
                     return new StubSlot(_frame, place, StubKind.Panel, "BETWEEN WAVES", BetweenWavesHeight, 0f);
-                case AttackSetupSlot _:
-                    return new StubSlot(_frame, place, StubKind.Panel, "SANDBOX · ATTACK SETUP", AttackSetupHeight,
-                        AttackSetupFolded);
-                // The rewards list, the reward picker (story 083) and the next-wave panel (story 084) are real slots now: they fill
-                // themselves.
+                // The attack setup (story 078), the rewards list, the reward picker (story 083) and the next-wave panel (story 084) are real
+                // slots now: they fill themselves.
                 case EndOfRunSlot _:
                     return new StubSlot(_frame, place, StubKind.Modal, "THE KEEP HAS FALLEN", EndOfRunHeight, 0f);
                 default: return new StubSlot(_frame, place, StubKind.Panel, place.GetType().Name, BetweenWavesHeight, 0f);

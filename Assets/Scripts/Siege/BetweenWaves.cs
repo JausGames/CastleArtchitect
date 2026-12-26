@@ -11,20 +11,24 @@ namespace CastleArchitect.Siege
     /// rubble is cleared for free. Rebuilding on rubble is an ordinary placement through the ledger at full price, because
     /// what the siege destroyed was forgotten when the wave ended (<see cref="CreditLedger.MarkWaveFaced"/>). Repairs change
     /// no block and are not on the castle's undo history. The caller decides when mending is allowed (never during a wave).
+    /// Story 078: in Sandbox there is no ledger, and every repair is free.
     /// </summary>
     public sealed class BetweenWaves
     {
         private readonly HealthModel _health;
         private readonly CreditLedger _ledger;
 
-        /// <summary>Mend the damage <paramref name="health"/> tracks, paying from <paramref name="ledger"/>.</summary>
+        /// <summary>
+        /// Mend the damage <paramref name="health"/> tracks, paying from <paramref name="ledger"/>; null makes every repair free
+        /// (Sandbox, story 078).
+        /// </summary>
         public BetweenWaves(HealthModel health, CreditLedger ledger)
         {
             _health = health ?? throw new ArgumentNullException(nameof(health));
-            _ledger = ledger ?? throw new ArgumentNullException(nameof(ledger));
+            _ledger = ledger;
         }
 
-        /// <summary>The ledger repairs are paid from.</summary>
+        /// <summary>The ledger repairs are paid from; null when repairs are free (Sandbox).</summary>
         public CreditLedger Ledger => _ledger;
 
         /// <summary>Points that stand damaged now, keep included.</summary>
@@ -45,7 +49,7 @@ namespace CastleArchitect.Siege
         public bool HasWork => DamagedCount > 0 || RubbleCount > 0;
 
         /// <summary>The repair price of <paramref name="vertex"/>: 0 when it is not damaged (or repairs free, like a gate).</summary>
-        public int RepairPrice(VertexAddress vertex) => !_health.IsDamaged(vertex) ? 0
+        public int RepairPrice(VertexAddress vertex) => !_health.IsDamaged(vertex) || _ledger == null ? 0
             : RepairRule.Cost(_ledger.Economy, _health.ShapeAt(vertex), vertex.Level, _health.FractionAt(vertex));
 
         /// <summary>The price of repairing every damaged point at once.</summary>
@@ -63,7 +67,7 @@ namespace CastleArchitect.Siege
         public bool TryRepair(VertexAddress vertex, out int price)
         {
             price = RepairPrice(vertex);
-            if (!_health.IsDamaged(vertex) || !_ledger.TrySpend(price)) return false;
+            if (!_health.IsDamaged(vertex) || (_ledger != null && !_ledger.TrySpend(price))) return false;
             _health.Repair(vertex);
             return true;
         }
@@ -76,7 +80,7 @@ namespace CastleArchitect.Siege
         {
             price = RepairAllPrice();
             var damaged = new List<VertexAddress>(_health.DamagedVertices);
-            if (damaged.Count == 0 || !_ledger.TrySpend(price)) return false;
+            if (damaged.Count == 0 || (_ledger != null && !_ledger.TrySpend(price))) return false;
             foreach (VertexAddress vertex in damaged) _health.Repair(vertex);
             return true;
         }

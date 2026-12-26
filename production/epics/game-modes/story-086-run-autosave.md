@@ -1,12 +1,12 @@
 # Story 086: Run autosave
 
 > **Epic**: game-modes
-> **Status**: Ready
+> **Status**: In Progress
 > **Layer**: Feature
 > **Type**: Integration
 > **Estimate**: M
 > **Manifest Version**: N/A (minimal — no control manifest)
-> **Last Updated**: 2026-12-23
+> **Last Updated**: 2026-12-24
 
 ## Context
 
@@ -40,8 +40,18 @@
 
 ## Files
 
-- Assets/Scripts/Building/CastleSaveFile.cs (or a new run save beside it), Assets/Scripts/Siege/SiegeDirector.cs
-- Assets/Tests/EditMode/Building/Editor/
+- Assets/Scripts/Siege/RunAutosave.cs (new: run save format, stores, read/check/apply)
+- Assets/Scripts/Siege/RunAutosaveDemoStage.cs (new: --autosave-demo evidence stage)
+- Assets/Scripts/Siege/SiegeDirector.cs (save points, Continue, --continue, --run-save-file, delete on run over)
+- Assets/Scripts/Siege/HealthModel.cs (DamageEntries, RubbleEntries, KeepFraction, RestoreState)
+- Assets/Scripts/Siege/RunRewards.cs (Restore keeps waves left)
+- Assets/Scripts/Siege/SiegeRun.cs (RestoreWavesSurvived)
+- Assets/Scripts/Siege/PhaseMachine.cs (ResumeInReview)
+- Assets/Scripts/Building/CreditLedger.cs (faced marks exposed, Restore)
+- Assets/Scripts/Building/VertexCastleState.cs (ClearHistory)
+- Assets/Scripts/UI/FrontEnd/FrontEndRoot.cs (RunAutosaved from the director; save on leaving for the title)
+- Assets/Scripts/UI/FrontEnd/FrontEndRoot.Title.cs (Title reads the run save for Continue; Continue queues the saved run; a confirmed New Siege run deletes it)
+- Assets/Tests/EditMode/Siege/Editor/RunAutosaveTests.cs (42 cases)
 
 Launch the game and Unity only through `tools/run-hidden.ps1` (`CLAUDE.md`, "Never interrupt the user's screen").
 

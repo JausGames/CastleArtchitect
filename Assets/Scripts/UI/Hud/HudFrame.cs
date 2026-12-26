@@ -151,6 +151,7 @@ namespace CastleArchitect.UI
         private bool Covers(Vector2 gui)
         {
             if (!Ready) return false;
+            if (HintDirector.Covers(gui)) return true; // story 064: the hint tile is drawn outside the slots
             _hits.Clear();
             CollectHitRects(Arrange(), _hits);
             foreach (Rect rect in _hits)
@@ -185,7 +186,8 @@ namespace CastleArchitect.UI
         {
             if (!Ready) return;
             HudArrangement arrangement = Arrange();
-            StatsPanel.FoldRequested = arrangement.FoldStats;
+            // Story 078: the Repairs panel under the tall Sandbox setup (drawn outside the frame until it fills its slot) folds it too.
+            StatsPanel.FoldRequested = arrangement.FoldStats || BetweenWavesPanel.ReachesStats;
             HudContext context = Context;
             float bottom = 0f;
             for (int i = 0; i < _slots.Count; i++)

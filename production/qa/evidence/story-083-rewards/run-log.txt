@@ -33,3 +33,28 @@ Run: Siege, seed 173 (typed)
 Run: Siege, seed 173 (typed)
 [rewards-demo] survived wave 1: credits 178 -> 255
 [rewards-demo] active tower_damage x3 (run), interest x1 (run), half_repairs x1 (run), free_repair x1 (1 waves left); picker hidden, Continue locked: True
+
+# fix round, 2026-12-24, main b86c881 + fixes
+== 09-keys
+Run: Siege, seed 173 (typed)
+[rewards-demo] survived wave 1: credits 178 -> 238
+[rewards-demo] offer up: picker showing, building paused, save panel closed, front end Playing, moat tool False
+[rewards-demo] Esc: picker hidden, building on, save panel closed, front end Playing, moat tool False
+[rewards-demo] Ctrl+S: picker hidden, building paused, save panel open, front end Playing, moat tool False
+[rewards-demo] 1 and R with the panel open: picker showing, building paused, save panel open, front end Playing, moat tool False, credits 238, picked False
+[rewards-demo] Esc: picker hidden, building paused, save panel open, front end Playing, moat tool False
+[rewards-demo] Esc: picker hidden, building on, save panel closed, front end Playing, moat tool False
+[rewards-demo] picker back: picker showing, building paused, save panel closed, front end Playing, moat tool False
+[rewards-demo] 3: picker done, building on, save panel closed, front end Playing, moat tool False, picked True (wave_income), building in the frame of the pick paused, active wave_income x1 (run)
+== 10-fight-plain
+Run: Siege, seed 173 (typed)
+[rewards-demo] fight: 4 towers, rewards none
+[rewards-demo] fight ended: Cleared after 29.1 s; units 16, killed 16, reached or left 0; damage to units 780 in 124 tower hits; keep 150 -> 90
+== 11-fight-rewards
+Run: Siege, seed 173 (typed)
+[rewards-demo] fight: 4 towers, rewards tower_damage x3 (run), fire_rate x3 (run), fire_arrows x1 (run), splash x1 (run), piercing x1 (run), double_damage x1 (1 waves left)
+[rewards-demo] fight ended: Cleared after 20.8 s; units 16, killed 16, reached or left 0; damage to units 780 in 42 tower hits; keep 150 -> 150
+== 09-keys, one-frame hold switched off (watched failing)
+[rewards-demo] 3: picker done, building on, save panel closed, front end Playing, moat tool False, picked True (wave_income), building in the frame of the pick on, active wave_income x1 (run)
+== 09-keys, an earlier fixed build before the one-frame hold (the bug seen)
+[rewards-demo] 3: picker done, building on, save panel closed, front end Playing, moat tool True, picked True (wave_income), active wave_income x1 (run)

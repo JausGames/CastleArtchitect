@@ -52,9 +52,17 @@ namespace CastleArchitect.UI
         public NewBoardConfirm BoardConfirm { get; private set; }
 
         /// <summary>
-        /// Story 086 sets this: what the Siege autosave is. Until then nothing does, and Title shows no Continue.
+        /// What the Siege autosave is: story 086's run save (<see cref="SiegeDirector.PeekSavedRun"/>) unless replaced.
         /// </summary>
-        public static Func<RunSave> RunSaveQuery { get; set; }
+        public static Func<RunSave> RunSaveQuery { get; set; } = SiegeRunSave;
+
+        /// <summary>Story 086: the Siege run save as Title shows it: Continue at its next wave, a refused line, or nothing.</summary>
+        public static RunSave SiegeRunSave()
+        {
+            RunSavePeek peek = SiegeDirector.PeekSavedRun();
+            if (!peek.Exists) return RunSave.None;
+            return peek.Loadable ? RunSave.Readable(peek.NextWave) : RunSave.Unreadable;
+        }
 
         /// <summary>A capture stub for the autosave (<c>--title-autosave</c>), in place of <see cref="RunSaveQuery"/>.</summary>
         public static RunSave? RunSaveOverride { get; set; }
@@ -352,10 +360,20 @@ namespace CastleArchitect.UI
         {
             if (Title.Busy) return;
             bool resume = entry == TitleEntry.Continue;
+            // Story 086: Continue queues the saved run (its board, then the run put back); a capture stub with no real save
+            // (--title-autosave) still gets a fresh Siege board.
+            RunSettings saved = resume && !RunSaveOverride.HasValue ? SiegeDirector.QueueSavedRun() : null;
+            if (resume && saved == null && !RunSaveOverride.HasValue)
+            {
+                Log("[title] Continue refused: the saved run cannot be continued now");
+                _save = ReadSave();
+                return;
+            }
             RunSettings run = castleSeed.HasValue ? new RunSettings(GameMode.Sandbox, castleSeed.Value, SeedSource.Typed)
-                // Continue: story 086 replaces this with the saved run; until then nothing shows Continue but a capture stub.
-                : resume ? new RunSettings(GameMode.Siege, RunSettings.NewRandomSeed(), SeedSource.Random)
+                : resume ? saved ?? new RunSettings(GameMode.Siege, RunSettings.NewRandomSeed(), SeedSource.Random)
                 : TitleRules.RunFor(mode, Title.SeedText, RunSettings.NewRandomSeed);
+            // Story 086: a new Siege run over the autosave was confirmed ("run lost"): that run is gone now.
+            if (entry == TitleEntry.NewSiege && !RunSaveOverride.HasValue) SiegeDirector.DiscardSavedRun();
             Log("[title] RunRequested(" + run.Mode + ", seed " + run.Seed + " " + run.Source + ", continue " + resume + ")" +
                 (castleFile != null ? " to load \"" + castleFile + "\"" : ""));
             RunRequested?.Invoke(run, resume);
