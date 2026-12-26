@@ -35,7 +35,7 @@ and an endless roguelike **Siege** with credits, repairs, rewards and seven enem
 | 080 | Credits and block cost | Logic | Ready | 070, UX 058, UX 065 |
 | 081 | A closed wall needs a gate | Logic | Ready | UX 065 (where the refusal shows) |
 | 082 | Between waves: repair, rubble, endless run | Integration | Ready | 080, UX 065 |
-| 083 | Rewards: pick 1 of 3 | Logic | Ready | 080, 072, 073, UX 058, UX 065 |
+| 083 | Rewards: pick 1 of 3 | Logic | Complete | 080, 072, 073, UX 058, UX 065 |
 | 084 | Wave generator, bosses and next-wave preview | Logic | Ready | 071, 075, UX 065 |
 | 085 | Challenges every 5 waves | Integration | Ready | 082, 084, UX 065 |
 | 086 | Run autosave | Integration | Ready | 080, 082, 083 |
