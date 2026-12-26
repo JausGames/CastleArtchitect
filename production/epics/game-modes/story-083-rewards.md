@@ -57,17 +57,21 @@ Every value is a setting in a rewards data file.
 - Assets/Scripts/Siege/RewardSettings.cs (new): parse the data file, `RewardDef`, `RewardEffect`
 - Assets/Scripts/Siege/RunRewards.cs (new): active rewards, stacking, durations, `RewardModifiers`, `WaveIncome`, Sandbox `Set`/`Clear`
 - Assets/Scripts/Siege/RewardOffer.cs (new): seeded 1-of-3 offer, eligibility, rerolls and their price
-- Assets/Scripts/Siege/RewardsDemoStage.cs (new): `--rewards-demo picker|reroll|list|offers` evidence stage
-- Assets/Scripts/Siege/SiegeDirector.cs: reward data, offer after each survived wave, wave pay (income, interest, free repair), `--rewards`
+- Assets/Scripts/Siege/RewardsDemoStage.cs (new): `--rewards-demo picker|reroll|list|offers|fight|keys` evidence stage
+- Assets/Scripts/Siege/RewardCombat.cs (new, fix round): the tower reward rules (`RewardCombat`, `BurnTicker`) the tower fire and the tests share
+- Assets/Scripts/Siege/SiegeDirector.cs: reward data, offer after each survived wave, wave pay, `--rewards`; building paused while the
+  picker shows (and the frame it closes in); `ClimbRuleFor`
+- Assets/Scripts/Siege/RunRewards.cs also holds `WaveRewardPay` (free repair, then income and interest) since the fix round
 - Assets/Scripts/Siege/TowerFireController.cs, TowerFireSettings.cs: damage, range, rate, double shot, splash, fire arrows, piercing, flank
 - Assets/Scripts/Siege/HealthModel.cs: wall, gate, gatehouse, battered-base and keep-storey health
 - Assets/Scripts/Siege/WaveSet.cs, WaveSpawner.cs: slower units
 - Assets/Scripts/Building/EconomySettings.cs, CostRule.cs, CreditLedger.cs: house and repair price factors
 - Assets/Scripts/Siege/Editor/SiegePreviewBuild.cs, SiegePreview.unity (one line, `_rewardData`)
-- Assets/Scripts/UI/Hud/RewardPickerSlot.cs, RewardsListSlot.cs: the picker and the active list (placeholders replaced)
+- Assets/Scripts/UI/Hud/RewardPickerSlot.cs, RewardsListSlot.cs: the picker and the active list (placeholders replaced); the picker's Esc
+  goes through the front end's Esc order and its keys wait while Save/Load is open
 - Assets/Scripts/UI/Hud/PhaseSlot.cs ("Pick a reward first" / "Choose reward"), HudFrame.cs (`ColumnBottom` counts the right column only),
   HudDemoStage.cs (stub cases for the two slots removed)
-- Assets/Tests/EditMode/Siege/Editor/RewardTests.cs (+ .meta): 76 test cases
+- Assets/Tests/EditMode/Siege/Editor/RewardTests.cs (+ .meta): 90 test cases (15 run the rewards where the game uses them)
 
 Launch the game and Unity only through `tools/run-hidden.ps1` (`CLAUDE.md`, "Never interrupt the user's screen").
 
@@ -79,6 +83,12 @@ Launch the game and Unity only through `tools/run-hidden.ps1` (`CLAUDE.md`, "Nev
 
 **Status**: [x] Created 2026-12-24: `RewardTests` (76 cases, all 433 EditMode tests pass) and screenshots with a README in
 `production/qa/evidence/story-083-rewards/`.
+
+**Fix round** 2026-12-24, after `/story-done` BLOCKED (AC-1 numbers only; typing in Save/Load picked a reward): 15 new
+cases run the 13 rewards where the game uses them (real walkers, built castles, the pathfinder, the wave pay), each watched failing
+with its rule broken; the weak one-storey keep test replaced; all 741 EditMode tests pass. In the player: a fought wave with and
+without combat rewards (evidence 10, 11) and the picker's keys (09): Esc in the Esc order, keys wait for Save/Load, building paused
+while the picker shows (owner's call) and for the frame it closes, so 3 no longer also picks the Moat. README "Fix round".
 
 **Gaps** (also in the hand-over): autosave (086) must save `RunRewards.Active` and the open offer; Sandbox (079) switches rewards with
 `RunRewards.Set`/`Clear`; 084's generator replaces the preset `SiegeDirector.UnitTypeAppeared` reads for `needs_units`; icons are

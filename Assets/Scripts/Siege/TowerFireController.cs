@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using CastleArchitect.Building;
 using CastleArchitect.DualGrid;
@@ -47,13 +48,6 @@ namespace CastleArchitect.Siege
             public float Distance;
         }
 
-        // Story 083: fire arrows set a unit alight; it takes the burn's damage each tick until it runs out, whatever its armour.
-        private sealed class Burn
-        {
-            public float PerSecond;
-            public float SecondsLeft;
-        }
-
         // Story 073: an archer's shot at a block or the keep, which do not move; it strikes through Land when it arrives.
         private sealed class UnitShot
         {
@@ -85,9 +79,9 @@ namespace CastleArchitect.Siege
         private readonly HashSet<int> _groundWalls = new HashSet<int>();
         private readonly HashSet<int> _flanked = new HashSet<int>();
         private int[] _borderDistance;
-        private readonly Dictionary<Walker, Burn> _burning = new Dictionary<Walker, Burn>(); // story 083: fire arrows
-        private readonly List<Walker> _burnDone = new List<Walker>();
-        private float _burnTick; // seconds since the last damage tick of the burning units
+        private readonly BurnTicker<Walker> _burning = new BurnTicker<Walker>(); // story 083: fire arrows
+        private static readonly Func<Walker, Vector3> PositionOf = walker => walker.transform.position;
+        private static readonly Func<Walker, bool> AliveNow = walker => walker != null && walker.IsAlive;
         private TowerRangeView _ranges;
 
         /// <summary>The tower range rings (story 015); null until the castle exists.</summary>
@@ -384,7 +378,7 @@ namespace CastleArchitect.Siege
         {
             IReadOnlyList<Walker> walkers = _director.Spawner.Alive;
             RewardModifiers mods = _director.Rewards?.Modifiers; // story 083
-            float interval = 1f / (_settings.FireRate * (mods?.FireRateFactor ?? 1f));
+            float interval = RewardCombat.FireInterval(_settings.FireRate, mods);
             foreach (KeyValuePair<int, Tower> entry in _towers)
             {
                 Tower tower = entry.Value;
@@ -393,31 +387,13 @@ namespace CastleArchitect.Siege
 
                 Vector3 muzzle = MuzzleOf(entry.Key, tower.HeightInBlocks);
                 float range = _settings.RangeFor(tower.HeightInBlocks);
-                Walker nearest = null, second = null;
-                float best = range * range, secondBest = best;
-                foreach (Walker walker in walkers)
-                {
-                    float distance = (walker.transform.position - muzzle).sqrMagnitude;
-                    if (distance > secondBest) continue;
-                    if (distance <= best)
-                    {
-                        second = nearest;
-                        secondBest = best;
-                        nearest = walker;
-                        best = distance;
-                    }
-                    else
-                    {
-                        second = walker;
-                        secondBest = distance;
-                    }
-                }
+                Walker nearest = RewardCombat.NearestTwo(walkers, PositionOf, muzzle, range, out Walker second);
                 if (nearest == null) continue;
 
                 tower.Cooldown = interval;
                 Launch(entry.Key, tower, muzzle, nearest, true);
                 // Story 083, double shot: a tall enough tower shoots a second arrow, at the next nearest unit when there is one.
-                if (mods != null && mods.DoubleShotFromLevel > 0 && tower.HeightInBlocks >= mods.DoubleShotFromLevel)
+                if (RewardCombat.ShootsTwice(tower.HeightInBlocks, mods))
                     Launch(entry.Key, tower, muzzle, second ?? nearest, false);
             }
         }
@@ -453,7 +429,7 @@ namespace CastleArchitect.Siege
                 RewardModifiers mods = _director.Rewards?.Modifiers; // story 083
                 float damage = _settings.DamageAgainst(IsFlanked(shot.TowerVertex, shot.Target));
                 if (FlanksGatehouseUnderAttack(shot.TowerVertex, shot.Target)) damage *= _director.GatehouseFireBonus;
-                if (mods != null) damage *= mods.DamageFactorAgainst(shot.Target.Stats.Type);
+                damage = RewardCombat.ShotDamage(damage, mods, shot.Target.Stats.Type);
                 Vector3 hitAt = shot.Target.transform.position;
                 shot.Target.TakeDamage(damage, shot.TowerVertex); // story 074: the hit draws the unit toward this tower
                 if (mods != null) ApplyHitRewards(shot.Target, hitAt, damage, mods);
@@ -467,40 +443,18 @@ namespace CastleArchitect.Siege
         // the target alight, if it survived.
         private void ApplyHitRewards(Walker target, Vector3 hitAt, float damage, RewardModifiers mods)
         {
-            if (mods.SplashFraction > 0f && mods.SplashRadius > 0f)
-            {
-                float radius2 = mods.SplashRadius * mods.SplashRadius;
-                var near = new List<Walker>();
-                foreach (Walker walker in _director.Spawner.Alive)
-                    if (walker != target && (walker.transform.position - hitAt).sqrMagnitude <= radius2) near.Add(walker);
-                foreach (Walker walker in near) walker.TakeDamage(damage * mods.SplashFraction);
-            }
-            if (mods.BurnPerSecond > 0f && target.IsAlive)
-                _burning[target] = new Burn { PerSecond = mods.BurnPerSecond, SecondsLeft = mods.BurnSeconds };
+            float splash = RewardCombat.SplashDamage(damage, mods);
+            foreach (Walker walker in RewardCombat.SplashTargets(_director.Spawner.Alive, PositionOf, target, hitAt, mods))
+                walker.TakeDamage(splash);
+            if (target.IsAlive) _burning.Ignite(target, mods);
         }
 
-        // Story 083: the burning units take their burn once each burn_tick_seconds. The unit's armour is added back to each tick, so
-        // the burn lands whole.
+        // Story 083: the burning units take their burn once each burn_tick_seconds, whatever their armour.
         private void BurnUnits(float deltaTime)
         {
-            if (_burning.Count == 0) return;
             float tickLength = _director.Rewards != null ? _director.Rewards.Settings.BurnTickSeconds : 0.5f;
-            _burnTick += deltaTime;
-            if (_burnTick < tickLength) return;
-            float elapsed = _burnTick;
-            _burnTick = 0f;
-            _burnDone.Clear();
-            foreach (KeyValuePair<Walker, Burn> entry in _burning)
-            {
-                Walker walker = entry.Key;
-                Burn burn = entry.Value;
-                if (walker == null || !walker.IsAlive) { _burnDone.Add(walker); continue; }
-                float seconds = Mathf.Min(elapsed, burn.SecondsLeft);
-                walker.TakeDamage(burn.PerSecond * seconds + walker.Stats.Armour);
-                burn.SecondsLeft -= elapsed;
-                if (burn.SecondsLeft <= 0f || !walker.IsAlive) _burnDone.Add(walker);
-            }
-            foreach (Walker walker in _burnDone) _burning.Remove(walker);
+            _burning.Tick(deltaTime, tickLength, AliveNow,
+                (walker, burn) => walker.TakeDamage(RewardCombat.ArmourIgnoringHit(walker.Stats, burn)));
         }
 
         // The shot disappears at once, but its trail stops emitting and fades out over its own lifetime.
