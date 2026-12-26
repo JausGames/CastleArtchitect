@@ -47,3 +47,10 @@ hints, hints off, Hide all, blocked, picker rule, forced `--hint`, launch rule, 
 - AC-5 Reduce motion snap: the tile uses `ClayUi.SlideIn`, which snaps under Reduce motion (story 058); not captured.
 - AC-1 "once": seen flags are covered by tests; no natural-flow run (`--hints`) was recorded.
 - Builds: 16 of the 18 images come from the build before the stale-evidence fix; that fix changes no drawing.
+
+## Reward hint shortened (owner, 2026-12-26)
+
+The owner chose to shorten the reward hint so it fits under tall reward cards at 150 %: "Pick one reward. Rerolling costs
+credits." (was "Pick one reward. Most last the whole run. Rerolling costs credits."). `reward-100.png` and `reward-150.png` were
+taken again on the new build: at 150 % the tile is 138 px tall (was 168), bottom at 1026, under the picker, no overlap. The
+spec's draft line in `design/ux/front-end-screens.md` is unchanged (wording is the writer's). EditMode 763/763 re-run.

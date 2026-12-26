@@ -12,7 +12,7 @@
     { "id": "watch", "mode": "both", "trigger": "attack", "target": "",
       "text": "During an attack you only watch. Towers fire on their own; a taller tower reaches farther." },
     { "id": "reward", "mode": "siege", "trigger": "reward_picker", "target": "reward_picker",
-      "text": "Pick one reward. Most last the whole run. Rerolling costs credits." },
+      "text": "Pick one reward. Rerolling costs credits." },
     { "id": "mend", "mode": "siege", "trigger": "build_damaged", "target": "between_waves",
       "text": "Damaged blocks stay damaged. K mends: repair for credits, clear rubble for free." },
     { "id": "boss", "mode": "siege", "trigger": "boss_preview", "target": "next_wave",
