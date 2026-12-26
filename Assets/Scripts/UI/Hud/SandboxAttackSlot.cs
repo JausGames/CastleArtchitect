@@ -77,7 +77,7 @@ namespace CastleArchitect.UI
                 if (keyboard.sKey.wasPressedThisFrame && !ctrl) Director.StopAttack();
                 return;
             }
-            if (keyboard.enterKey.wasPressedThisFrame) Director.Continue();
+            if (keyboard.enterKey.wasPressedThisFrame && !HintDirector.TookEnter) Director.Continue(); // story 064: Enter on a hint is "Got it"
             else if (keyboard.rKey.wasPressedThisFrame && ctrl) Director.ResetAttack();
         }
 

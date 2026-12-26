@@ -112,7 +112,7 @@ namespace CastleArchitect.UI
             if (SaveLoadPanel.IsOpen) return; // the save / load panel owns the keyboard while open (story 027)
             Keyboard keyboard = Keyboard.current;
             if (keyboard == null) return;
-            if (keyboard.enterKey.wasPressedThisFrame && !ChipFocused()) Director.StartAttack();
+            if (keyboard.enterKey.wasPressedThisFrame && !ChipFocused() && !HintDirector.TookEnter) Director.StartAttack(); // story 064: Enter on a hint is "Got it"
             else if (keyboard[PathPreviewView.ToggleKey].wasPressedThisFrame && Director.PathPreview != null)
                 Director.PathPreview.Toggle();
         }
