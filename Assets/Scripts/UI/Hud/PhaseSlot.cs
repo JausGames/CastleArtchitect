@@ -57,12 +57,11 @@ namespace CastleArchitect.UI
         public HudFold Fold => HudFold.Auto;
 
         /// <summary>
-        /// Shown in every phase while no end screen is up; in Sandbox Build the attack setup takes its place once story 078
-        /// fills it (spec "Sandbox attack panel").
+        /// Shown in every phase while no end screen is up, in Siege. In Sandbox (story 078, spec "Sandbox attack panel") the attack
+        /// setup takes its place in Build and <see cref="SandboxAttackSlot"/> in Test and Review: Sandbox shows no wave chips.
         /// </summary>
         public bool Visible(HudContext context) =>
-            !context.EndScreenUp &&
-            !(context.Mode == GameMode.Sandbox && context.Phase == GamePhase.Build && AttackSetupSlot.ReplacesPhasePanel);
+            !context.EndScreenUp && !(context.Mode == GameMode.Sandbox && AttackSetupSlot.ReplacesPhasePanel);
 
         private bool ShowsCutOff(GamePhase phase) => RefusalLine(phase) != null;
 
