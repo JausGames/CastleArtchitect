@@ -20,7 +20,7 @@ namespace CastleArchitect.UI
     /// <see cref="Pause"/>, and find this component in the scene; it is not a singleton.
     /// </summary>
     [DefaultExecutionOrder(-500)]
-    public sealed class FrontEndRoot : MonoBehaviour
+    public sealed partial class FrontEndRoot : MonoBehaviour
     {
         [SerializeField] private SiegeDirector _director;
 
@@ -34,6 +34,8 @@ namespace CastleArchitect.UI
         private bool _seenFocus;
         private bool _warmed;
         private readonly System.Diagnostics.Stopwatch _watch = new System.Diagnostics.Stopwatch();
+        private int _guiFrame = -1;
+        private double _guiFrameMs;
 
         /// <summary>The front-end state machine.</summary>
         public FrontEndController Controller { get; private set; }
@@ -62,7 +64,7 @@ namespace CastleArchitect.UI
         /// <summary>CPU milliseconds of the last state change: locks, HUD, freeze (evidence, AC-8).</summary>
         public double LastTransitionMs { get; private set; }
 
-        /// <summary>CPU milliseconds of every IMGUI pass of the frame Pause or the Quit confirm was first drawn (AC-8).</summary>
+        /// <summary>CPU milliseconds of every IMGUI pass (Layout included) of the frame Pause, the Quit confirm or Title was first drawn.</summary>
         public double FirstDrawMs { get; private set; }
 
         /// <summary>The siege the front end sits over.</summary>
@@ -124,11 +126,12 @@ namespace CastleArchitect.UI
 
         private void Awake()
         {
-            Controller = new FrontEndController();
+            Controller = new FrontEndController(TitleAwake());
             Esc = new EscOrder();
             Pause = new PausePanel();
             Quit = new QuitConfirm(Application.Quit);
             _quitStep = Esc.Register("Quit confirm", EscTier.Modal, () => Quit.IsOpen, Quit.Close);
+            RegisterTitleSteps();
             Controller.FrontEndChanged += OnFrontEndChanged;
         }
 
@@ -142,6 +145,7 @@ namespace CastleArchitect.UI
                 _buildStep = Esc.Register("Build tool", EscTier.BuildTool, () => _placement.CanBackOut, _placement.BackOut);
             }
             _ui = new ClayUi();
+            TitleStart();
         }
 
         private void OnDestroy()
@@ -150,6 +154,7 @@ namespace CastleArchitect.UI
             Unfreeze();
             _quitStep?.Dispose();
             _buildStep?.Dispose();
+            TitleOnDestroy();
             if (_placement != null)
             {
                 _placement.SetEscapeRouted(false);
@@ -160,9 +165,12 @@ namespace CastleArchitect.UI
 
         private void Update()
         {
+            TitleFrame();
             Keyboard keyboard = Keyboard.current;
             if (keyboard == null) return;
-            if (keyboard.escapeKey.wasPressedThisFrame)
+            // While Title builds a board or leaves, Esc does nothing (spec, "Board loading").
+            bool titleBusy = Controller.State == FrontEndState.Title && Title != null && Title.Busy;
+            if (keyboard.escapeKey.wasPressedThisFrame && !titleBusy)
             {
                 LastEscFrame = Time.frameCount;
                 LastEsc = Esc.Press(Controller, EndOfRun);
@@ -173,6 +181,11 @@ namespace CastleArchitect.UI
             if (Quit.IsOpen)
             {
                 Quit.HandleKeys(keyboard);
+                return;
+            }
+            if (Controller.State == FrontEndState.Title)
+            {
+                UpdateTitleKeys(keyboard);
                 return;
             }
             // S, H, U, T and Q act only while Pause is open and no screen is open over it.
@@ -199,20 +212,9 @@ namespace CastleArchitect.UI
         private void OnFrontEndChanged(FrontEndState old, FrontEndState now)
         {
             var watch = System.Diagnostics.Stopwatch.StartNew();
-            bool locked = now != FrontEndState.Playing;
-            if (now == FrontEndState.Title && _director != null) _director.AutosaveNow(); // story 086: leaving for the title saves the run
-            if (_placement != null) _placement.SetInputLocked(locked);
-            if (locked)
-            {
-                HideWorldLayers();
-                if (DuringAttack) Freeze();
-            }
-            else
-            {
-                Quit.Close();
-                ShowWorldLayers();
-                Unfreeze();
-            }
+            if (now == FrontEndState.Title && _director != null) _director.AutosaveNow(); // story 086: leaving for the title saves the run, before Title reads the save
+            ApplyLock(now != FrontEndState.Playing);
+            TitleStateChanged(old, now);
             if (now == FrontEndState.Paused)
             {
                 PauseDrawnFrame = -1;
@@ -225,13 +227,32 @@ namespace CastleArchitect.UI
                       Time.timeScale + ")");
         }
 
-        // The HUD frame, the stats panel and the orbit camera stop while the front end is up. Only what this disabled is
-        // enabled again, so a capture's --hide-hud stays hidden.
+        // World input locks, the HUD hides and an attack freezes while the front end is up; all of it comes back on play.
+        private void ApplyLock(bool locked)
+        {
+            if (_placement != null) _placement.SetInputLocked(locked);
+            OrbitCamera orbit = _orbit != null ? _orbit : FindFirstObjectByType<OrbitCamera>();
+            if (orbit != null) orbit.SetInputLocked(locked);
+            if (locked)
+            {
+                HideWorldLayers();
+                if (DuringAttack) Freeze();
+            }
+            else
+            {
+                Quit.Close();
+                ShowWorldLayers();
+                Unfreeze();
+            }
+        }
+
+        // The HUD frame and the stats panel hide while the front end is up. Only what this disabled is enabled again, so a
+        // capture's --hide-hud stays hidden. The orbit camera stays enabled with its input locked (story 061: the Title
+        // turntable turns it).
         private void HideWorldLayers()
         {
             Hide(FindFirstObjectByType<HudFrame>());
             Hide(FindFirstObjectByType<StatsPanel>());
-            Hide(FindFirstObjectByType<OrbitCamera>());
         }
 
         private void Hide(Behaviour behaviour)
@@ -277,6 +298,7 @@ namespace CastleArchitect.UI
                         PauseStrings.TitleScreen + PauseStrings.Quit + QuitConfirmStrings.Cancel, ClayText.Strong);
             _ui.Measure(PauseStrings.ResumeKey + PauseStrings.SettingsKey + PauseStrings.ControlsKey + PauseStrings.UnitsKey +
                         PauseStrings.TitleScreenKey + PauseStrings.QuitKey, ClayText.Small);
+            WarmUpTitleText();
         }
 
         private static void Log(string line) => Debug.LogFormat(LogType.Log, LogOption.NoStacktrace, null, "{0}", line);
@@ -295,6 +317,7 @@ namespace CastleArchitect.UI
                 PauseEntry? chosen = Pause.Draw(_ui, StatusLine(), DuringAttack);
                 if (chosen.HasValue) Choose(chosen.Value);
             }
+            if (Controller.State == FrontEndState.Title && Title != null) DrawTitle(frame);
             if (Quit.IsOpen)
             {
                 if (QuitDrawnFrame < 0 && Event.current.type == EventType.Repaint)
@@ -305,7 +328,16 @@ namespace CastleArchitect.UI
                 Quit.Draw(_ui, QuitLine());
             }
             _watch.Stop();
-            if (frame == PauseDrawnFrame || frame == QuitDrawnFrame) FirstDrawMs += _watch.Elapsed.TotalMilliseconds;
+            // Every pass of the frame counts, the Layout before the Repaint that marks it drawn included (story 061: the
+            // Layout pass held most of a first draw's cost, which counting from the Repaint left out).
+            if (frame != _guiFrame)
+            {
+                _guiFrame = frame;
+                _guiFrameMs = 0d;
+            }
+            _guiFrameMs += _watch.Elapsed.TotalMilliseconds;
+            if (frame == PauseDrawnFrame || frame == QuitDrawnFrame || Title != null && frame == Title.DrawnFrame)
+                FirstDrawMs = _guiFrameMs;
         }
     }
 }

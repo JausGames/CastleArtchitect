@@ -41,6 +41,12 @@ namespace CastleArchitect.UI
         /// <summary>Make the slot for a frame.</summary>
         public PhaseSlot(HudFrame frame) => _frame = frame;
 
+        /// <summary>The Test or Continue button as last drawn (the hints point at it), <see cref="Rect.zero"/> in Test.</summary>
+        public Rect PrimaryButtonRect { get; private set; }
+
+        /// <summary>The restore button as last drawn, <see cref="Rect.zero"/> while it is not offered.</summary>
+        public Rect RestoreButtonRect { get; private set; }
+
         private SiegeDirector Director => _frame.Director;
         private ClayUi Ui => _frame.Ui;
 
@@ -57,12 +63,11 @@ namespace CastleArchitect.UI
         public HudFold Fold => HudFold.Auto;
 
         /// <summary>
-        /// Shown in every phase while no end screen is up; in Sandbox Build the attack setup takes its place once story 078
-        /// fills it (spec "Sandbox attack panel").
+        /// Shown in every phase while no end screen is up, in Siege. In Sandbox (story 078, spec "Sandbox attack panel") the attack
+        /// setup takes its place in Build and <see cref="SandboxAttackSlot"/> in Test and Review: Sandbox shows no wave chips.
         /// </summary>
         public bool Visible(HudContext context) =>
-            !context.EndScreenUp &&
-            !(context.Mode == GameMode.Sandbox && context.Phase == GamePhase.Build && AttackSetupSlot.ReplacesPhasePanel);
+            !context.EndScreenUp && !(context.Mode == GameMode.Sandbox && AttackSetupSlot.ReplacesPhasePanel);
 
         private bool ShowsCutOff(GamePhase phase) => RefusalLine(phase) != null;
 
@@ -138,7 +143,7 @@ namespace CastleArchitect.UI
             if (SaveLoadPanel.IsOpen) return;
             Keyboard keyboard = Keyboard.current;
             if (keyboard == null) return;
-            if (keyboard.enterKey.wasPressedThisFrame) PressPrimary();
+            if (keyboard.enterKey.wasPressedThisFrame && !HintDirector.TookEnter) PressPrimary(); // story 064: "Got it"
             else if (keyboard[PathPreviewView.ToggleKey].wasPressedThisFrame && Director.PathPreview != null)
                 Director.PathPreview.Toggle();
             // Ctrl+R, because a plain R is held to show every tower's range (story 015).
@@ -188,6 +193,7 @@ namespace CastleArchitect.UI
 
             float chipHeight = ClayUi.S(ClayUi.Tuning.ChipHeight);
             DrawChipRow(new Rect(x, y, width, chipHeight), context);
+            PrimaryButtonRect = RestoreButtonRect = Rect.zero;
             if (phase == GamePhase.Test) return;
             y += chipHeight + gap;
 
@@ -210,6 +216,7 @@ namespace CastleArchitect.UI
             }
 
             var button = new Rect(x, y, width, ClayUi.S(ClayUi.Tuning.ButtonHeight));
+            PrimaryButtonRect = button;
             bool review = phase == GamePhase.Review;
             bool pick = review && Director.RewardPending; // story 083: Continue stays locked until a reward is picked
             if (pick && !Director.PickerHidden)
@@ -228,6 +235,7 @@ namespace CastleArchitect.UI
             {
                 Rect restore = RestoreButton(home, phase);
                 restore.position += slid;
+                RestoreButtonRect = restore;
                 if (ui.Button(restore, "restore", "Restore pre-wave castle", "Ctrl+R", false))
                     Director.RestoreCastle();
             }

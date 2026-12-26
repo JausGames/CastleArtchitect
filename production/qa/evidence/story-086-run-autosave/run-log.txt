@@ -61,3 +61,49 @@ Continue: This run was saved by an older version of the game and cannot be conti
 EVIDENCE autosave launch: seed 173, phase Build, next wave 1, survived 0, best 1, credits 250, blocks 2 (0 unfaced), damaged 0, rubble 0, keep 1, rewards [], offer none, resumed False
 save after 09-continue-older-format: "phase":"review","wave_index":1,"credits":208,"offer_rerolls":2,"offer_picked":false,
 best file: {"best_waves":1}
+== 10-title-shows-continue (exit 0) ==
+[title] Launch opens on Title (autosave at wave 2)
+EVIDENCE title title: Title, phase Build, mode Siege, seed 173, buttons Continue, NewSiege, Sandbox, LoadCastle, Settings, Controls, Units, Quit, primary Continue, autosave at wave 2, castle unsaved False, seed field "", column Idle, confirm closed, castle list False, lighting menu (held menu), turntable True, camera input locked True, HUD hidden, board build 1.49 s, scale 1, reduce motion False
+save after 10-title-shows-continue: "phase":"review","wave_index":1,"credits":208,
+== 11-title-continue-resumes (exit 0) ==
+[title] Launch opens on Title (autosave at wave 2)
+[title] Continue
+[title] RunRequested(Siege, seed 173 Typed, continue True)
+[title] Board ready to build after 0.10 s (loading line shown)
+[title] Arrived: Continue started Siege
+Run continued: Review, wave 2, survived 1, credits 208, rewards 0, damaged 1, rubble 0, keep 1, offer open (2 rerolls): tower_damage, gatehouse, wave_income
+Run autosaved (leave): Review, wave 2, survived 1, credits 208, rewards 0, offer open (2 rerolls)
+save after 11-title-continue-resumes: "phase":"review","wave_index":1,"credits":208,
+== 12-title-new-run-asks (exit 0) ==
+[title] Launch opens on Title (autosave at wave 2)
+[title] NewSiege
+[title] NewSiege asks: RunLost (wave 2)
+EVIDENCE title title: Title, phase Build, mode Siege, seed 173, buttons Continue, NewSiege, Sandbox, LoadCastle, Settings, Controls, Units, Quit, primary Continue, autosave at wave 2, castle unsaved False, seed field "", column Idle, confirm "Start a new run? Your run at wave 2 will be lost.", castle list False, lighting menu (held menu), turntable True, camera input locked True, HUD hidden, board
+save after 12-title-new-run-asks: "phase":"review","wave_index":1,"credits":208,
+== 13-title-check-no-save (exit 0) ==
+EVIDENCE front-end-check title staged launch: expected Playing (a check skips Title), got Playing: PASS
+EVIDENCE front-end-check title T on Pause: expected Title (from play), got Title (from play): PASS
+EVIDENCE front-end-check timing Title opens: key pressed in frame 65, drawn in frame 65, longest frame 27.8 ms (frame 66) of 11 from the key; baseline 30 frames before the key: median 7.0 ms, longest 20.8 ms; front end's own CPU: transition 3.43 ms, first draw 6.57 ms
+EVIDENCE front-end-check title Title over the run: expected menu held, turntable, camera locked, HUD hidden, got Title (from play), phase Build, mode Siege, seed 173, buttons Resume, NewSiege, Sandbox, LoadCastle, Settings, Controls, Units, Quit, primary Resume, no autosave, castle unsaved False, seed field "", column Idle, confirm closed, castle list False, lighting menu (held menu), turntable Tr
+EVIDENCE front-end-check title buttons from play: expected Resume first, New Siege run, Sandbox, Load castle, Quit last, got Resume, NewSiege, Sandbox, LoadCastle, Settings, Controls, Units, Quit: PASS
+[title] Quit
+EVIDENCE front-end-check title Q on Title: expected Quit confirm, got Quit confirm: PASS
+EVIDENCE front-end-check title Esc on the Quit confirm: expected closed, Title, got closed, Title: PASS
+[title] NewSiege
+[title] NewSiege asks: RunLost (wave 1)
+EVIDENCE front-end-check title N from a Siege run with no autosave: expected confirm "Start a new run? Your run at wave 1 will be lost.", got "Start a new run? Your run at wave 1 will be lost.": PASS
+EVIDENCE front-end-check title Esc on the confirm (Cancel): expected closed, Title, nothing started, got closed, Title, column Idle: PASS
+[title] Resume
+EVIDENCE front-end-check title Enter on Title from play: expected Resume (the primary), got Playing: PASS
+EVIDENCE front-end-check timing Title closes: key pressed in frame 90, drawn in frame 90, longest frame 13.9 ms (frame 91) of 11 from the key; baseline 30 frames before the key: median 7.0 ms, longest 41.7 ms; front end's own CPU: transition 1.62 ms, first draw 6.74 ms
+EVIDENCE front-end-check title Resume loses nothing: expected same blocks, phase and camera; menu released; input back, got blocks 2 -> 2, phase Build -> Build, camera yaw off by 0.00, held none, camera locked False: PASS
+[title] NewSiege
+[title] NewSiege asks: RunLost (wave 1)
+[title] RunRequested(Siege, seed 1917122284 Random, continue False)
+[title] Board ready to build after 0.02 s (loading line shown)
+[title] Arrived: NewSiege started Siege
+EVIDENCE front-end-check title Start on the confirm: expected the column locks, got column Loading: PASS
+EVIDENCE front-end-check title the new scene: expected Title leaving, menu released, camera easing, got Title, phase Build, mode Siege, seed 1917122284, buttons NewSiege, Sandbox, LoadCastle, Settings, Controls, Quit, primary NewSiege, no autosave, castle unsaved False, seed field "", column Leaving, confirm closed, castle list False, lighting build (held none), turntable False, camera input locke
+EVIDENCE front-end-check title after the transition: expected Playing a Siege run on a new random seed, got Playing, Run: Siege, seed 1917122284 (random) (old seed 173): PASS
+EVIDENCE front-end-check title: result PASS
+save after 13-title-check-no-save: none

@@ -50,6 +50,7 @@
 - Assets/Scripts/Building/CreditLedger.cs (faced marks exposed, Restore)
 - Assets/Scripts/Building/VertexCastleState.cs (ClearHistory)
 - Assets/Scripts/UI/FrontEnd/FrontEndRoot.cs (RunAutosaved from the director; save on leaving for the title)
+- Assets/Scripts/UI/FrontEnd/FrontEndRoot.Title.cs (Title reads the run save for Continue; Continue queues the saved run; a confirmed New Siege run deletes it)
 - Assets/Tests/EditMode/Siege/Editor/RunAutosaveTests.cs (42 cases)
 
 Launch the game and Unity only through `tools/run-hidden.ps1` (`CLAUDE.md`, "Never interrupt the user's screen").

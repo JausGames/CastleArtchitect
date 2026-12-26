@@ -1,7 +1,7 @@
 {
     "format_version": 1,
     "kind": "siege-run",
-    "saved_utc": "2026-12-24T17:56:39.7820166Z",
+    "saved_utc": "2026-12-26T18:04:47.5049938Z",
     "seed": 173,
     "phase": "review",
     "wave_index": 1,
@@ -53,5 +53,5 @@
     "offer_index": 1,
     "offer_rerolls": 2,
     "offer_picked": false,
-    "castle": "{\n    \"format_major\": 2,\n    \"format_minor\": 1,\n    \"kind\": \"castle\",\n    \"name\": \"Siege run\",\n    \"saved_utc\": \"2026-12-24T17:56:39.7820166Z\",\n    \"block_count\": 5,\n    \"grid\": {\n        \"has_settings\": false,\n        \"seed\": 0,\n        \"radius\": 0,\n        \"hex_spacing\": 0.0,\n        \"irregularity\": 0.0,\n        \"relaxation_strength\": 0.0,\n        \"relaxation_iterations\": 0,\n        \"region_x\": 0,\n        \"region_y\": 0,\n        \"quad_count\": 1156,\n        \"checksum\": \"49D2AF79178A59D6\"\n    },\n    \"keep_vertex\": 163,\n    \"keep_level\": 0,\n    \"blocks\": [\n        {\n            \"vertex\": 484,\n            \"level\": 0,\n            \"type\": \"building\",\n            \"colour\": 0\n        },\n        {\n            \"vertex\": 623,\n            \"level\": 0,\n            \"type\": \"building\",\n            \"colour\": 0\n        },\n        {\n            \"vertex\": 721,\n            \"level\": 0,\n            \"type\": \"building\",\n            \"colour\": 0\n        },\n        {\n            \"vertex\": 905,\n            \"level\": 0,\n            \"type\": \"building\",\n            \"colour\": 0\n        },\n        {\n            \"vertex\": 1066,\n            \"level\": 0,\n            \"type\": \"building\",\n            \"colour\": 0\n        }\n    ],\n    \"water\": []\n}"
+    "castle": "{\n    \"format_major\": 2,\n    \"format_minor\": 1,\n    \"kind\": \"castle\",\n    \"name\": \"Siege run\",\n    \"saved_utc\": \"2026-12-26T18:04:47.5049938Z\",\n    \"block_count\": 5,\n    \"grid\": {\n        \"has_settings\": false,\n        \"seed\": 0,\n        \"radius\": 0,\n        \"hex_spacing\": 0.0,\n        \"irregularity\": 0.0,\n        \"relaxation_strength\": 0.0,\n        \"relaxation_iterations\": 0,\n        \"region_x\": 0,\n        \"region_y\": 0,\n        \"quad_count\": 1156,\n        \"checksum\": \"49D2AF79178A59D6\"\n    },\n    \"keep_vertex\": 163,\n    \"keep_level\": 0,\n    \"blocks\": [\n        {\n            \"vertex\": 484,\n            \"level\": 0,\n            \"type\": \"building\",\n            \"colour\": 0\n        },\n        {\n            \"vertex\": 623,\n            \"level\": 0,\n            \"type\": \"building\",\n            \"colour\": 0\n        },\n        {\n            \"vertex\": 721,\n            \"level\": 0,\n            \"type\": \"building\",\n            \"colour\": 0\n        },\n        {\n            \"vertex\": 905,\n            \"level\": 0,\n            \"type\": \"building\",\n            \"colour\": 0\n        },\n        {\n            \"vertex\": 1066,\n            \"level\": 0,\n            \"type\": \"building\",\n            \"colour\": 0\n        }\n    ],\n    \"water\": []\n}"
 }

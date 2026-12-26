@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using CastleArchitect.Building;
 
 namespace CastleArchitect.Siege
 {
@@ -274,6 +275,27 @@ namespace CastleArchitect.Siege
             m.DamageFactor = (1f + damage) * (1f + volley);
             _modifiers = m;
             Changed?.Invoke();
+        }
+    }
+
+    /// <summary>
+    /// Story 083: what a survived Siege wave pays, in the order <see cref="SiegeDirector"/> runs it before the timed rewards count
+    /// down. The free-repair reward first mends everything damaged (rubble stays rubble); then the wave income lands, with the income
+    /// rewards and the interest on the credits held before it.
+    /// </summary>
+    public static class WaveRewardPay
+    {
+        /// <summary>Repair and pay for a survived wave; returns the credits added (0 without a ledger).</summary>
+        public static int Pay(HealthModel health, CreditLedger ledger, RunRewards rewards)
+        {
+            RewardModifiers mods = rewards?.Modifiers;
+            if (mods != null && mods.FreeRepair && health != null)
+                foreach (CastleArchitect.DualGrid.VertexAddress vertex in new List<CastleArchitect.DualGrid.VertexAddress>(health.DamagedVertices))
+                    health.Repair(vertex);
+            if (ledger == null) return 0;
+            int income = rewards == null ? ledger.Economy.WaveIncome : rewards.WaveIncome(ledger.Economy.WaveIncome, ledger.Credits);
+            ledger.AddCredits(income);
+            return income;
         }
     }
 }

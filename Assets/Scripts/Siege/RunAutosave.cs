@@ -193,6 +193,8 @@ namespace CastleArchitect.Siege
         public int Seed { get; internal set; }
         /// <summary>Waves survived.</summary>
         public int WavesSurvived { get; internal set; }
+        /// <summary>The wave the run goes on with, counted from 1 (the title's "Continue — wave N").</summary>
+        public int NextWave { get; internal set; }
         /// <summary>The phase it resumes in.</summary>
         public SavedRunPhase Phase { get; internal set; }
         /// <summary>When it was saved (UTC).</summary>
@@ -387,6 +389,7 @@ namespace CastleArchitect.Siege
                 Loadable = true,
                 Seed = file.seed,
                 WavesSurvived = file.waves_survived,
+                NextWave = Math.Max(1, file.wave_index + 1),
                 Phase = file.phase == ReviewPhase ? SavedRunPhase.Review : SavedRunPhase.Build,
                 SavedUtc = ParseUtc(file.saved_utc)
             };

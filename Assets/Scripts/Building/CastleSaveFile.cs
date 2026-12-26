@@ -48,9 +48,18 @@ namespace CastleArchitect.Building
         private readonly string _root;
 
         /// <summary>A store rooted at <c>Application.persistentDataPath</c>.</summary>
-        public DiskSaveFileStore()
+        public DiskSaveFileStore() : this(Application.persistentDataPath)
         {
-            _root = Path.GetFullPath(Application.persistentDataPath);
+        }
+
+        /// <summary>
+        /// A store rooted at <paramref name="root"/> (story 061: a capture's temp save folder, <c>--save-root</c>, so a
+        /// broken castle file never goes into the player's own folder).
+        /// </summary>
+        public DiskSaveFileStore(string root)
+        {
+            if (string.IsNullOrEmpty(root)) throw new ArgumentException("A save folder is needed.", nameof(root));
+            _root = Path.GetFullPath(root);
             if (!_root.EndsWith(Path.DirectorySeparatorChar.ToString(), StringComparison.Ordinal))
                 _root += Path.DirectorySeparatorChar;
         }
@@ -592,6 +601,47 @@ namespace CastleArchitect.Building
             catch (Exception exception) when (exception is IOException || exception is UnauthorizedAccessException)
             {
                 return CastleLoadResult.Refuse("The castle file could not be read.");
+            }
+        }
+
+        /// <summary>
+        /// Story 061: which board seed a castle file was built on, without loading it, so Title's Load castle can start
+        /// Sandbox on that board first. Returns null and the seed when the file is a readable castle of a format this
+        /// version loads, with a record of its board; otherwise the refusal (the same words <see cref="ReadCastleJson"/>
+        /// uses), and the current castle is not touched.
+        /// </summary>
+        public static string ReadCastleSeedJson(string json, out int seed)
+        {
+            seed = 0;
+            if (string.IsNullOrWhiteSpace(json)) return "The castle file is empty.";
+            if (json.Length > MaxFileBytes) return "The castle file is too large to load.";
+            CastleDto file;
+            try { file = JsonUtility.FromJson<CastleDto>(json); }
+            catch (Exception) { return "The castle file is damaged and cannot be read."; }
+            if (file == null) return "The castle file is damaged and cannot be read.";
+            if (file.kind == BlueprintKind) return "This is a blueprint, not a castle.";
+            if (file.kind != CastleKind) return "This is not a castle file.";
+            string versionRefusal = CheckVersion(file.format_major, file.format_minor, OlderCastleMessage, out bool _);
+            if (versionRefusal != null) return versionRefusal;
+            if (file.grid == null || !file.grid.has_settings || string.IsNullOrEmpty(file.grid.checksum))
+                return "The castle file has no record of its board.";
+            seed = file.grid.seed;
+            return null;
+        }
+
+        /// <summary>Read the board seed of <c>castles/FILE</c>; see <see cref="ReadCastleSeedJson"/>.</summary>
+        public static string ReadCastleSeed(ISaveFileStore store, string fileName, out int seed)
+        {
+            if (store == null) throw new ArgumentNullException(nameof(store));
+            seed = 0;
+            if (!IsPlainFileName(fileName, JsonExtension)) return "That is not a saved castle.";
+            string path = Combine(CastleFolder, fileName);
+            string refusal = CheckReadable(store, path, "castle");
+            if (refusal != null) return refusal;
+            try { return ReadCastleSeedJson(store.ReadText(path), out seed); }
+            catch (Exception exception) when (exception is IOException || exception is UnauthorizedAccessException)
+            {
+                return "The castle file could not be read.";
             }
         }
 

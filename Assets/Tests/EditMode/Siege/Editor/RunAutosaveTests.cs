@@ -477,6 +477,7 @@ namespace CastleArchitect.Tests.Siege
             Assert.IsTrue(peek.Loadable, peek.Refusal);
             Assert.AreEqual(RunSeed, peek.Seed);
             Assert.AreEqual(SavedWaves, peek.WavesSurvived);
+            Assert.AreEqual(SavedWaves + 1, peek.NextWave, "the title's Continue names the wave the run goes on with, from 1");
             Assert.AreEqual(SavedRunPhase.Review, peek.Phase);
             Assert.AreEqual(SavedAt, peek.SavedUtc);
         }

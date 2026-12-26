@@ -1,0 +1,2 @@
+# -executeMethod CastleArchitect.Siege.Editor.UnitModelImporter.Import, Unity 6000.3.10f1, 2026-12-24
+Unit models imported: 7 of 7 filled in Assets/Data/Siege/UnitModels.asset; 0 problems; largest 626 triangles (ram), budget 700; walker 268, runner 254, brute 424, ram 626, climber 518, sapper 580, archer 534

@@ -8,6 +8,7 @@ using CastleArchitect.DualGrid;
 using CastleArchitect.Grid;
 using CastleArchitect.Pathfinding;
 using CastleArchitect.View;
+using Unity.Profiling;
 using UnityEngine;
 
 namespace CastleArchitect.Siege
@@ -20,6 +21,7 @@ namespace CastleArchitect.Siege
     /// grey-screenshot read; <c>mixed</c> plays a mixed wave and leaves the screenshot to <c>--screenshot</c> and <c>--after</c>.
     /// <c>climb-low</c> and <c>climb-tall</c> stop time with a climber half-way up a wall of one and of three levels; <c>archer</c> with an
     /// archer's shot in flight at a lone tower; <c>preview-climber</c> shows the Build path preview with the climbers' second line.
+    /// Story 076: <c>lineup-default</c> is the row at the game's default view, <c>crowd</c> sixty units there with their draw calls logged.
     /// <c>--unit-check</c> plays scenarios at a fixed frame time and writes what each unit type struck, climbed and how it left the field:
     /// the evidence of AC-1 to AC-3 of story 072 and AC-1 to AC-4 of story 073. Does nothing without its arguments.
     /// </summary>
@@ -39,6 +41,11 @@ namespace CastleArchitect.Siege
         private const int LineupAlongPath = 4;          // the row stands at this step of the route, which is on the board
         private const float FarDistance = 6f, NearDistance = 2.2f, LineupPitch = 38f; // art bible 3.3: the far camera is about 6 units
         private const float MixedDistance = 6f, MixedYaw = 30f, MixedPitch = 50f;
+        // Story 076: the game's default view (BlockPlacementPreviewBuild sets 28, 62, 25; the orbit camera clamps the distance to 20).
+        private const float DefaultDistance = 20f, DefaultYaw = 28f, DefaultPitch = 62f;
+        private const int CrowdCount = 60, CrowdColumns = 10; // story 076 AC-4: sixty units on screen
+        private const float CrowdGap = 0.3f;
+        private const int CrowdPairs = 10, CrowdHoldFrames = 4; // the draw-call counter reports an earlier frame, so each state is held
         private const int TallWall = 3;                 // story 073: the tall wall's levels; towers are raised two above it
         private const float ClimbShotFraction = 0.6f;   // the climb screenshot is taken this far up the wall
         private const float ClimbSideways = 0.6f;       // the climb shot looks at the wall from outside, this much to the climber's side
@@ -75,7 +82,8 @@ namespace CastleArchitect.Siege
             }
             WaveReplayStage.StageCastle(_director);
             for (int i = 0; i < SettleFrames; i++) yield return null;
-            bool lineup = _demo == "lineup" || _demo == "lineup-near";
+            if (_demo == "crowd") { yield return Crowd(); yield break; }
+            bool lineup = _demo == "lineup" || _demo == "lineup-near" || _demo == "lineup-default";
             WaveDefinition wave = lineup
                 ? new WaveDefinition(UnitRoster.TypeNames.Select(t => new WaveGroup(t, 1)).ToArray(), 0f)
                 : new WaveDefinition(new[] { new WaveGroup("walker", 3), new WaveGroup("runner", 3), new WaveGroup("brute", 2),
@@ -107,8 +115,61 @@ namespace CastleArchitect.Siege
             Time.timeScale = 0f;
             // The camera looks along the row's side, so each unit shows its profile.
             Vector2 side = new Vector2(-along.y, along.x);
-            Frame(steps[at].VertexIndex, _demo == "lineup-near" ? NearDistance : FarDistance,
-                Mathf.Atan2(side.x, side.y) * Mathf.Rad2Deg, LineupPitch);
+            // Story 076: lineup-default looks at the row from the game's default distance and pitch, still side on.
+            float distance = _demo == "lineup-near" ? NearDistance : _demo == "lineup-default" ? DefaultDistance : FarDistance;
+            Frame(steps[at].VertexIndex, distance, Mathf.Atan2(side.x, side.y) * Mathf.Rad2Deg,
+                _demo == "lineup-default" ? DefaultPitch : LineupPitch);
+        }
+
+        // Story 076 AC-4: sixty units of the seven types stand in a block, time stopped, at the game's default view; the draw calls of
+        // the whole frame are logged with the units shown and hidden in turn. With --unit-placeholders the same is counted for the
+        // placeholder looks. The units are shown again at the end, for the screenshot.
+        private IEnumerator Crowd()
+        {
+            string[] types = UnitRoster.TypeNames;
+            WaveGroup[] groups = types.Select((type, i) =>
+                new WaveGroup(type, CrowdCount / types.Length + (i < CrowdCount % types.Length ? 1 : 0))).ToArray();
+            if (!_director.StartWaveForDemo(new WaveDefinition(groups, 0f))) { Debug.Log("[unit-demo] the wave did not start"); yield break; }
+            yield return null;
+            IReadOnlyList<PathStep> steps = _director.CurrentPath.Steps;
+            GridData data = FindFirstObjectByType<GridRenderer>().Data;
+            int at = Mathf.Min(LineupAlongPath, steps.Count - 2);
+            Vector2 from = data.Vertices[steps[at].VertexIndex], to = data.Vertices[steps[at + 1].VertexIndex];
+            Vector2 along = (to - from).normalized, side = new Vector2(-along.y, along.x);
+            IReadOnlyList<Walker> units = _director.Spawner.Alive;
+            int rows = (units.Count + CrowdColumns - 1) / CrowdColumns;
+            var renderers = new List<Renderer>();
+            for (int i = 0; i < units.Count; i++)
+            {
+                Vector2 spot = from + side * ((i % CrowdColumns - (CrowdColumns - 1) * 0.5f) * CrowdGap) +
+                    along * ((i / CrowdColumns - (rows - 1) * 0.5f) * CrowdGap);
+                float y = steps[at].GroundLevel * data.TerrainLevelHeight + units[i].Stats.BodyScale;
+                units[i].transform.localPosition = new Vector3(spot.x, y, spot.y);
+                units[i].transform.localRotation = Quaternion.LookRotation(new Vector3(along.x, 0f, along.y));
+                renderers.AddRange(units[i].GetComponentsInChildren<Renderer>());
+            }
+            Time.timeScale = 0f;
+            Frame(steps[at].VertexIndex, DefaultDistance, DefaultYaw, DefaultPitch);
+
+            using ProfilerRecorder recorder = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Draw Calls Count");
+            var added = new List<long>();
+            long shown = 0, hidden = 0;
+            for (int pair = 0; pair < CrowdPairs; pair++)
+            {
+                foreach (Renderer r in renderers) r.enabled = true;
+                for (int i = 0; i < CrowdHoldFrames; i++) yield return null;
+                shown = recorder.LastValue;
+                foreach (Renderer r in renderers) r.enabled = false;
+                for (int i = 0; i < CrowdHoldFrames; i++) yield return null;
+                hidden = recorder.LastValue;
+                added.Add(shown - hidden);
+            }
+            foreach (Renderer r in renderers) r.enabled = true;
+            added.Sort();
+            bool models = renderers.Any(r => r.name == "Model");
+            Debug.Log($"[unit-demo] crowd: {units.Count} units, {renderers.Count} renderers, looks: {(models ? "models" : "placeholders")}; " +
+                $"draw calls last pair {shown} with units, {hidden} without; units add {added[added.Count / 2]} (median of {CrowdPairs}, " +
+                $"range {added[0]} to {added[added.Count - 1]})");
         }
 
         // Story 073: a climber alone, stopped part-way up the first wall it climbs (one level, or the raised tall wall), seen side on.

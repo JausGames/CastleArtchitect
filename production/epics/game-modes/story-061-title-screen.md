@@ -1,7 +1,7 @@
 # Story 061: Title screen
 
 > **Epic**: game-modes
-> **Status**: Ready
+> **Status**: In Progress
 > **Layer**: Presentation
 > **Type**: UI
 > **Estimate**: L
@@ -76,13 +76,26 @@ undecided); Retry this board on End of run (082; Open Question 5).
 
 ## Files
 
-- Assets/Scripts/UI/FrontEnd/ (new: `TitleScreen.cs`, `NewBoardConfirm.cs`, turntable, strings)
-- Assets/Scripts/View/StateLightingController.cs (release a forced state; launch lock still wins)
-- Assets/Scripts/Camera/OrbitCamera.cs (turntable and ease to the play view)
-- Assets/Scripts/Grid/GridRenderer.cs (grid lines hidden on Title)
-- Assets/Scripts/UI/SaveLoadPanel.cs (open the castle list from Title)
-- Assets/Scripts/Siege/Editor/SiegePreviewBuild.cs, then rebuild Assets/Scripts/Siege/SiegePreview.unity
-- Assets/Tests/EditMode/UI/Editor/ (variant and confirm rules)
+- Assets/Scripts/UI/FrontEnd/TitleScreen.cs (new: the column, two-pass layout, seed field and die)
+- Assets/Scripts/UI/FrontEnd/TitleRules.cs (new: entries, primary, confirm rules, seed, loading threshold)
+- Assets/Scripts/UI/FrontEnd/TitleStrings.cs (new: every Title string)
+- Assets/Scripts/UI/FrontEnd/TitleTuning.cs, Assets/Data/UI/Resources/TitleTuning.json, Assets/Data/UI/TitleTuning.md (new: turntable, transition, loading threshold, column width)
+- Assets/Scripts/UI/FrontEnd/TitleLaunch.cs (new: launch-on-Title rule, `--skip-title`, `--front-end title`, `--board-delay`, arrival hand-off)
+- Assets/Scripts/UI/FrontEnd/NewBoardConfirm.cs (new: "Start a new run?" / "Start an empty board?" confirm)
+- Assets/Scripts/UI/FrontEnd/FrontEndRoot.Title.cs (new partial: Title lifecycle, keys, board build through an async reload, warm-up)
+- Assets/Scripts/UI/FrontEnd/FrontEndRoot.cs (partial; camera input locked instead of disabled; first-draw time counts the Layout pass)
+- Assets/Scripts/UI/FrontEnd/FrontEndCheckStage.cs (Title captures, `--front-end-check title` and `title-load`)
+- Assets/Scripts/View/StateLightingController.cs (Hold/Release a state under the phase; launch lock still wins)
+- Assets/Scripts/Camera/OrbitCamera.cs (turntable, ease to the play view, input lock)
+- Assets/Scripts/UI/SaveLoadPanel.cs (castle picker for Title, unsaved-castle tracking, cached castle count, `--save-root`)
+- Assets/Scripts/Building/CastleSaveFile.cs (read a castle file's board seed; store with a chosen root) — outside the planned list, approved
+- Assets/Scripts/Siege/SiegeDirector.cs (`QueueRun`) — outside the planned list, approved
+- Assets/Scripts/Pathfinding/PathPreviewView.cs (hides its line when disabled, so Title shows no route)
+- Assets/Data/UI/Resources/Controls.json (story 063's table: rows for Title's Enter and Ctrl+Backspace, added at the merge with main)
+- Assets/Tests/EditMode/UI/Editor/TitleScreenTests.cs (variant, confirm, seed, lighting hold, camera ease, castle seed, tuning)
+
+Not changed after all: GridRenderer.cs (the menu lighting profile already turns grid lines off) and SiegePreviewBuild.cs / the scene
+(the Title adds itself through FrontEndRoot; no scene rebuild).
 
 Launch the game and Unity only through `tools/run-hidden.ps1` (`CLAUDE.md`, "Never interrupt the user's screen"). Reach every state with
 launch arguments; never drive the real desktop.

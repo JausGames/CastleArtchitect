@@ -27,7 +27,7 @@ and an endless roguelike **Siege** with credits, repairs, rewards and seven enem
 | 072 | Units I: runner, brute, ram, sapper | Integration | Complete | 071 |
 | 073 | Units II: climber and archer | Integration | Ready | 072 |
 | 074 | Distraction score: an organic siege | Integration | Ready | 072 |
-| 075 | Wave formations and attack sides | Integration | Ready | 071 |
+| 075 | Wave formations and attack sides | Integration | Complete | 071 |
 | 076 | Models for the new units | Visual/Feel | Ready | 071 (names) |
 | 077 | House fire look | Visual/Feel | Ready | castle-architect 050 |
 | 078 | Sandbox attack | Integration | Ready | 070, 071, 075, UX 058, UX 065 |

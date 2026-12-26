@@ -41,6 +41,19 @@ namespace CastleArchitect.Siege
             public float fallen_clear_delay;
             /// <summary>Story 074: the mark shown above the unit's head the moment it changes course (a raid begins or ends). Required.</summary>
             public RaidCueLook raid_cue;
+            /// <summary>
+            /// Story 076: game height of one walker height in the unit models, the same for every type (the sizes between types are in
+            /// the meshes). Two walker body scales, the scale of the approved Blender look gate.
+            /// </summary>
+            public float model_height;
+            /// <summary>
+            /// Story 076: forward lean of a model in degrees, used in place of <see cref="lean_degrees"/> when the type has a model. The
+            /// same for every type: the models are upright and each trait (the runner's extra lean too) is in its mesh; the per-type
+            /// <see cref="lean_degrees"/> stays the placeholder's.
+            /// </summary>
+            public float model_lean_degrees;
+            /// <summary>Story 076: this type's model, or null to draw the placeholder pebble and helmet. Set by <see cref="AttachModels"/>.</summary>
+            [NonSerialized] public Mesh Model;
         }
 
         /// <summary>
@@ -373,6 +386,17 @@ namespace CastleArchitect.Siege
         /// <summary>The shot colour of enemy type <paramref name="type"/> (<c>unit_looks</c> <c>shot_tint</c>, story 073); false when it has none.</summary>
         public bool TryGetShotTint(string type, out Color tint) => _shotTints.TryGetValue(type, out tint);
 
+        /// <summary>
+        /// Story 076: give the walker and every type of <c>unit_looks</c> its model from <paramref name="models"/>; a type without one,
+        /// or a null set, keeps the placeholder look.
+        /// </summary>
+        public void AttachModels(UnitModelSet models)
+        {
+            if (models == null) return;
+            Walker.Model = models.MeshOf("walker");
+            foreach (var entry in _unitLooks) entry.Value.Look.Model = models.MeshOf(entry.Key);
+        }
+
         private SiegeLookSettings(FileDto file)
         {
             PathPreview = file.path_preview;
@@ -429,6 +453,7 @@ namespace CastleArchitect.Siege
             file.walker.fall_duration = Mathf.Max(MinimumDuration, file.walker.fall_duration);
             file.walker.hit_duration = Mathf.Max(MinimumDuration, file.walker.hit_duration);
             file.walker.body_length_ratio = file.walker.body_length_ratio > 0f ? file.walker.body_length_ratio : 1f;
+            file.walker.model_height = Mathf.Clamp(file.walker.model_height, MinimumFeature, 1f); // story 076: a missing key must not hide the units
             // Story 074: the raid cue is required; a missing group reads as zeros, which would show nothing.
             RaidCueLook cue = file.walker.raid_cue;
             if (cue == null || !(cue.size > 0f) || !(cue.seconds > 0f))

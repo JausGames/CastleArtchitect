@@ -1,12 +1,12 @@
 # Story 078: Sandbox attack
 
 > **Epic**: game-modes
-> **Status**: Ready
+> **Status**: In Progress
 > **Layer**: Feature
 > **Type**: Integration
 > **Estimate**: M
 > **Manifest Version**: N/A (minimal — no control manifest)
-> **Last Updated**: 2026-12-23
+> **Last Updated**: 2026-12-26
 
 ## Context
 
@@ -46,10 +46,21 @@
 
 ## Files
 
-- Assets/Scripts/Siege/SiegeDirector.cs, WaveSpawner.cs
-- Assets/Scripts/UI/Hud/AttackSetupSlot.cs: its HUD slot from UX story 065 (replace the placeholder body, set `ReplacesPhasePanel`
-  when filled); the attack's Stop, Continue and Reset belong to the phase slot's Sandbox state or a new slot file of their own
-- Assets/Scripts/UI/EndScreens.cs
+- `Assets/Scripts/Siege/SandboxAttack.cs`
+- `Assets/Scripts/Siege/SandboxAttackDemoStage.cs`
+- `Assets/Scripts/Siege/SiegeDirector.cs`
+- `Assets/Scripts/Siege/BetweenWaves.cs`
+- `Assets/Scripts/Siege/ClosedWallDemoStage.cs`
+- `Assets/Scripts/UI/BetweenWavesPanel.cs`
+- `Assets/Scripts/UI/Hud/AttackSetupSlot.cs`
+- `Assets/Scripts/UI/Hud/SandboxAttackSlot.cs`
+- `Assets/Scripts/UI/Hud/PhaseSlot.cs`
+- `Assets/Scripts/UI/Hud/HudFrame.cs`
+- `Assets/Scripts/UI/Hud/HudDemoStage.cs`
+- `Assets/Data/Modes/Resources/SandboxAttack.json`
+- `Assets/Data/Modes/SandboxAttack.md`
+- `Assets/Data/UI/Resources/Controls.json`
+- `Assets/Tests/EditMode/UI/Editor/ControlsTableTests.cs`
 
 Launch the game and Unity only through `tools/run-hidden.ps1` (`CLAUDE.md`, "Never interrupt the user's screen").
 
