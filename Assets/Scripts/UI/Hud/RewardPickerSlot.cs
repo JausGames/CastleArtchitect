@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using CastleArchitect.Building;
 using CastleArchitect.Mode;
@@ -13,6 +14,8 @@ namespace CastleArchitect.UI
     /// room the help panel and the column leave; at UI scale 150 % on 1080p that is about 700 px, narrower than three 300 px cards
     /// scaled to 450, so the cards shrink to fit (<see cref="CardWidthFor"/>) and only the cards and buttons are hit rects.
     /// Keys: 1, 2 and 3 pick, R rerolls, Esc hides the picker to look at the castle (the phase panel's "Choose reward" brings it back).
+    /// The keys wait while the Save/Load panel holds the keyboard (its name field), and Esc goes through the front end's Esc order
+    /// (step 2, <see cref="EscTier.Picker"/>) when the scene has one, so one Esc never both hides the picker and opens Pause.
     /// Never decides anything itself: it asks <see cref="RewardOffer"/> to pick and reroll and draws what is left.
     /// </summary>
     public sealed class RewardPickerSlot : IHudSlot
@@ -30,6 +33,8 @@ namespace CastleArchitect.UI
 
         private readonly HudFrame _frame;
         private float _lastHeight;
+        private IDisposable _escStep; // the front end's Esc order hides the picker (story 060, step 2)
+        private bool _escLooked;      // looked for the front end once
 
         /// <summary>Make the picker for <paramref name="frame"/>.</summary>
         public RewardPickerSlot(HudFrame frame) => _frame = frame;
@@ -98,11 +103,26 @@ namespace CastleArchitect.UI
             RewardOffer offer = Director.Offer;
             Keyboard keyboard = Keyboard.current;
             if (offer == null || keyboard == null) return;
+            RegisterEsc();
+            // The Save/Load panel (story 027) holds the keyboard while open: 1, 2, 3 and R are letters in its name field there.
+            if (SaveLoadPanel.IsOpen) return;
             if (keyboard.digit1Key.wasPressedThisFrame) Pick(0);
             else if (keyboard.digit2Key.wasPressedThisFrame) Pick(1);
             else if (keyboard.digit3Key.wasPressedThisFrame) Pick(2);
             else if (keyboard.rKey.wasPressedThisFrame && !keyboard.leftCtrlKey.isPressed && !keyboard.rightCtrlKey.isPressed) Reroll();
-            else if (keyboard.escapeKey.wasPressedThisFrame) Director.PickerHidden = true;
+            else if (_escStep == null && keyboard.escapeKey.wasPressedThisFrame) Director.PickerHidden = true; // no front end: ours
+        }
+
+        // With a front end in the scene, Esc reaches the picker through its Esc order, which reads the key once a frame; the step is
+        // open while the picker shows. The step lives as long as the scene: the frame, the slot and the root go with it.
+        private void RegisterEsc()
+        {
+            if (_escLooked) return;
+            _escLooked = true;
+            FrontEndRoot root = UnityEngine.Object.FindFirstObjectByType<FrontEndRoot>();
+            if (root == null || root.Esc == null) return;
+            _escStep = root.Esc.Register("Reward picker", EscTier.Picker, () => _frame != null && Visible(_frame.Context),
+                () => Director.PickerHidden = true);
         }
 
         /// <inheritdoc/>

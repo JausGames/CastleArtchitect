@@ -167,7 +167,7 @@ namespace CastleArchitect.Siege
         public BlockPlacementController Placement => _placement;
 
         /// <summary>Damage multiplier of the two towers flanking a gatehouse against walkers attacking it (<c>gatehouse_fire_bonus</c>).</summary>
-        public float GatehouseFireBonus => _waves.GatehouseFireBonus + (_rewards?.Modifiers.GatehouseFireBonusAdd ?? 0f);
+        public float GatehouseFireBonus => RewardCombat.GatehouseFireBonus(_waves.GatehouseFireBonus, _rewards?.Modifiers);
 
         /// <summary>
         /// Story 083: the rewards the run holds (null in a scene without <c>RewardData.json</c>). Both modes have them: Siege takes them
@@ -182,7 +182,27 @@ namespace CastleArchitect.Siege
         public bool RewardPending => _offer != null && !_offer.Picked;
 
         /// <summary>Story 083: whether the player hid the picker to look at the castle (Esc); a new offer shows it again.</summary>
-        public bool PickerHidden { get; set; }
+        public bool PickerHidden
+        {
+            get => _pickerHidden;
+            set
+            {
+                if (_pickerHidden == value) return;
+                _pickerHidden = value;
+                RefreshEditingLock();
+            }
+        }
+
+        private bool _pickerHidden;
+        private bool _pickerWasShowing; // story 083: the picker showed at the last editing-lock refresh
+        private int _pickerClosedFrame = -1; // the frame the picker closed in: building waits one frame, so its 1/2/3 or Esc stays the picker's
+
+        /// <summary>
+        /// Story 083 (owner, 2026-12-24): whether the reward picker is up, waiting for a pick. Building pauses meanwhile, so its keys
+        /// 1, 2 and 3 pick a card and never switch the build tool too; "Look at the castle" or a pick lets building go on. Mending has
+        /// its own input and is not paused.
+        /// </summary>
+        public bool PickerShowing => RewardPending && !_pickerHidden;
 
         /// <summary>
         /// Story 083: whether a unit type has appeared in the waves played so far, the next one included. A reward that needs a type
@@ -391,7 +411,7 @@ namespace CastleArchitect.Siege
             if (CutOffByWater || ClosedWithoutGate || !Phases.TryTransition(GamePhase.Test)) return false;
             _customWave = custom;
             _offer = null; // story 083: an offer nobody took is gone once the next wave starts
-            PickerHidden = false;
+            _pickerHidden = false;
             _preWaveSnapshot = _placement.VertexState.Capture();
             _placement.VertexState.BeginSiege(); // story 040: columns freeze for the wave, no new ones, destroyed ones stay broken; the drawbridges go up (story 029)
             _ledger?.MarkWaveFaced(_placement.VertexState); // story 080: what stands now faces this wave and refunds nothing
@@ -501,7 +521,12 @@ namespace CastleArchitect.Siege
 
         private void RefreshEditingLock()
         {
-            if (_placement != null) _placement.SetEditingAllowed(Phases.BuildingAllowed && EndState == SiegeEndState.None);
+            bool showing = PickerShowing;
+            if (_pickerWasShowing && !showing) _pickerClosedFrame = Time.frameCount;
+            _pickerWasShowing = showing;
+            bool justClosed = _pickerClosedFrame == Time.frameCount; // Update lets building on again next frame
+            if (_placement != null)
+                _placement.SetEditingAllowed(Phases.BuildingAllowed && EndState == SiegeEndState.None && !showing && !justClosed);
         }
 
         private void Update()
@@ -510,6 +535,11 @@ namespace CastleArchitect.Siege
             {
                 if (_placement.VertexState == null) return;
                 Initialise();
+            }
+            if (_pickerClosedFrame >= 0 && Time.frameCount > _pickerClosedFrame)
+            {
+                _pickerClosedFrame = -1;
+                RefreshEditingLock(); // the key that closed the picker is gone: building may go on
             }
             if (Phases.Current != GamePhase.Test) return;
             _spawner.Tick(Time.deltaTime);
@@ -634,7 +664,7 @@ namespace CastleArchitect.Siege
             // "--between-waves-demo repair|rubble|endless|end|retry" stages story 082 evidence.
             for (int i = 0; i < args.Length - 1; i++)
                 if (args[i] == BetweenWavesDemoArgument) gameObject.AddComponent<BetweenWavesDemoStage>().Begin(this, _grid, args[i + 1]);
-            // "--rewards-demo picker|reroll|list|offers" stages story 083 evidence; "--rewards id:n,id" holds rewards from the start.
+            // "--rewards-demo picker|reroll|list|offers|fight|keys" stages story 083 evidence; "--rewards id:n,id" holds rewards from the start.
             for (int i = 0; i < args.Length - 1; i++)
                 if (args[i] == RewardsDemoArgument) gameObject.AddComponent<RewardsDemoStage>().Begin(this, args[i + 1]);
             // "--house-roof-check play|load|wave --house-roof-check-out <absolute folder>" runs story 022's checks in the player.
@@ -1004,19 +1034,14 @@ namespace CastleArchitect.Siege
         // timed rewards lose a wave, and the offer for the next pick opens. Interest counts the credits left before the income lands.
         private void PayWaveRewards()
         {
-            RewardModifiers mods = _rewards?.Modifiers;
-            if (mods != null && mods.FreeRepair)
-                foreach (VertexAddress vertex in new List<VertexAddress>(_health.DamagedVertices)) _health.Repair(vertex);
-            if (_ledger != null)
-            {
-                _ledger.AddCredits(_rewards == null ? _ledger.Economy.WaveIncome
-                    : _rewards.WaveIncome(_ledger.Economy.WaveIncome, _ledger.Credits));
-            }
+            WaveRewardPay.Pay(_health, _ledger, _rewards);
             if (_rewards == null) return;
             _rewards.WaveCleared();
             _offer = new RewardOffer(_rewards, _run.Seed, _score.WavesSurvived, UnitTypeAppeared);
             if (_offer.Cards.Count == 0) _offer = null; // nothing left to offer: no picker, and Continue is not locked
-            PickerHidden = false;
+            else _offer.Changed += RefreshEditingLock; // a pick lets building go on
+            _pickerHidden = false;
+            RefreshEditingLock();
         }
 
         private void EndWave(WaveOutcome outcome)
@@ -1065,9 +1090,14 @@ namespace CastleArchitect.Siege
         /// the path cost of the ground it would walk in the same time (<see cref="UnitStats.ClimbTimePerLevel"/> times its speed, in
         /// average grid edges, at the open-ground cost), so the route weighs a climb against walking round by time.
         /// </summary>
-        public ClimbRule ClimbRuleOf(UnitStats stats) =>
-            new ClimbRule(stats.Climbs ? _climbLimit : 0,
-                _meanEdge > 0f ? stats.ClimbTimePerLevel * stats.Speed / _meanEdge * _pathSettings.OpenCost : 0f);
+        public ClimbRule ClimbRuleOf(UnitStats stats) => ClimbRuleFor(stats, _climbLimit, _meanEdge, _pathSettings.OpenCost);
+
+        /// <summary>
+        /// <see cref="ClimbRuleOf"/> without a scene, for the tests: a climber crosses walls up to <paramref name="climbLimit"/> levels
+        /// (the climb-limit reward lowers it), each level priced as the ground it would walk in the same time.
+        /// </summary>
+        public static ClimbRule ClimbRuleFor(UnitStats stats, int climbLimit, float meanEdge, float openCost) =>
+            new ClimbRule(stats.Climbs ? climbLimit : 0, meanEdge > 0f ? stats.ClimbTimePerLevel * stats.Speed / meanEdge * openCost : 0f);
 
         private static Predicate<PathCellKind> BreakRuleOf(UnitStrikes strikes) => strikes == UnitStrikes.GatesWalls ? EnemyPathfinder.IsGateOrWall : (Predicate<PathCellKind>)null;
 

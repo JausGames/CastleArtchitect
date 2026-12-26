@@ -1,9 +1,11 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Reflection;
 using CastleArchitect.Building;
 using CastleArchitect.DualGrid;
 using CastleArchitect.Grid;
+using CastleArchitect.Pathfinding;
 using CastleArchitect.Siege;
 using CastleArchitect.UI;
 using NUnit.Framework;
@@ -497,7 +499,7 @@ namespace CastleArchitect.Tests.Siege
                 keepGrowth: new KeepSettings(storeyBlocks: 1000, maxStoreys: 1, healthPerStorey: 0f),
                 batter: new BatterSettings(height: 0, width: 0f, healthBonus: 0f), stair: 20f, drawbridge: 30f);
 
-        private static VertexCastleState Castle()
+        private static GridData Board()
         {
             var vertices = new Vector2[Side * Side];
             for (int y = 0; y <= Size; y++)
@@ -511,7 +513,12 @@ namespace CastleArchitect.Tests.Siege
                 }
             ConstructorInfo ctor = typeof(GridData).GetConstructor(BindingFlags.Instance | BindingFlags.NonPublic, null,
                 new[] { typeof(Vector2[]), typeof(int[][]) }, null);
-            var grid = (GridData)ctor.Invoke(new object[] { vertices, quads });
+            return (GridData)ctor.Invoke(new object[] { vertices, quads });
+        }
+
+        private static VertexCastleState Castle()
+        {
+            GridData grid = Board();
             return new VertexCastleState(grid, new QuadTopology(grid), new BuildSettings(), "keep", V(Size / 2 + 1, Size / 2 + 1));
         }
 
@@ -535,17 +542,6 @@ namespace CastleArchitect.Tests.Siege
             Assert.AreEqual(90f, health.MaxHealthOf(wall), Tolerance, "+25 % twice");
             Assert.AreEqual(0.5f, health.FractionAt(wall), Tolerance, "half the wall is still gone");
             Assert.AreEqual(45f, health.HealthOf(wall), Tolerance);
-        }
-
-        [Test]
-        public void HealthModel_KeepPerStoreyReward_AddsForEachStoreyAboveTheFirst()
-        {
-            VertexCastleState castle = Castle();
-            var health = new HealthModel(castle, Health());
-            var rewards = new RunRewards(Settings());
-            rewards.Set("keep_health", 2);
-            health.Rewards = rewards.Modifiers;
-            Assert.AreEqual(150f, health.KeepMaxHealth, "one storey: nothing above the first");
         }
 
         [Test]
@@ -616,6 +612,329 @@ namespace CastleArchitect.Tests.Siege
             Assert.AreEqual(range * 1.2f, tower.RangeFor(2), Tolerance, "+10 % twice");
             Assert.AreEqual(plain, tower.DamageAgainst(false), Tolerance, "no flank, no change");
             Assert.AreEqual(flanked + plain * 0.5f, tower.DamageAgainst(true), Tolerance, "the flanking bonus grows by 50 points");
+        }
+
+        // ---- AC-1 in play: each reward where the game uses it (owner, 2026-12-24) ----
+        // The tower rules run through RewardCombat and BurnTicker, which TowerFireController calls on every shot; health through
+        // HealthModel on built castles; the climb limit through the pathfinder with SiegeDirector.ClimbRuleFor; the free repair
+        // through WaveRewardPay, which SiegeDirector runs after each survived wave. Units are real walkers from a WaveSpawner.
+
+        private static RewardModifiers With(params string[] ids)
+        {
+            var rewards = new RunRewards(Settings());
+            foreach (string id in ids)
+            {
+                string[] parts = id.Split(':');
+                rewards.Set(parts[0], parts.Length > 1 ? int.Parse(parts[1]) : 1);
+            }
+            return rewards.Modifiers;
+        }
+
+        private static float TowerDamage() =>
+            TowerFireSettings.Parse(AssetDatabase.LoadAssetAtPath<TextAsset>(TowerDataPath).text).DamageAgainst(false);
+
+        // Unit stats as the wave data has them (WaveData.json: brute armour 2, armour_min_damage 1), with health to spare.
+        private static UnitStats Unit(string type, float armour = 0f, float minDamage = 1f) =>
+            new UnitStats(type, 1f, 0.1f, 1000f, armour, 5f, 1f, 0.35f, UnitStrikes.Any, 1f, 0.2f, minDamage);
+
+        private static float HealthOf(Walker walker) =>
+            (float)typeof(Walker).GetField("_health", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(walker);
+
+        // Real walkers, one per stats entry, spawned by a WaveSpawner on a small board; the parent is destroyed after `body`.
+        private static void WithUnits(UnitStats[] stats, Action<IReadOnlyList<Walker>> body)
+        {
+            // WalkerVisual removes the primitive's collider with Destroy, which edit mode reports as an error: not this story's subject.
+            UnityEngine.TestTools.LogAssert.ignoreFailingMessages = true;
+            var roster = new UnitRoster(stats);
+            var groups = new List<WaveGroup>();
+            foreach (UnitStats unit in stats) groups.Add(new WaveGroup(unit.Type, 1));
+            var path = new EnemyPath(new[] { new PathStep(0, PathCellKind.Open, 0), new PathStep(1, PathCellKind.Open, 0) }, 1f);
+            var parent = new GameObject("RewardTests");
+            try
+            {
+                var look = SiegeLookSettings.Parse(System.IO.File.ReadAllText("Assets/Data/Siege/SiegeLookData.json")).Walker;
+                var spawner = new WaveSpawner(roster, look, null, parent.transform, Board(), strikes => path, (v, d, f) => { });
+                spawner.StartWave(new WaveDefinition(groups.ToArray(), 0f));
+                spawner.Tick(0f);
+                Assert.AreEqual(stats.Length, spawner.Alive.Count, "fixture: every unit spawned");
+                body(spawner.Alive);
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(parent);
+            }
+        }
+
+        [Test]
+        public void ShotDamage_SharperArrowsAndVolley_AWalkerLosesTheRaisedDamage()
+        {
+            float plain = TowerDamage();
+            WithUnits(new[] { Unit("walker") }, units =>
+            {
+                Walker walker = units[0];
+                float before = HealthOf(walker);
+                walker.TakeDamage(RewardCombat.ShotDamage(plain, With("tower_damage:2", "double_damage"), walker.Stats.Type));
+                Assert.AreEqual(plain * 1.2f * 2f, before - HealthOf(walker), Tolerance, "(1 + 2 × 10 %) × 2");
+
+                before = HealthOf(walker);
+                walker.TakeDamage(RewardCombat.ShotDamage(plain, null, walker.Stats.Type));
+                Assert.AreEqual(plain, before - HealthOf(walker), Tolerance, "no reward, no change");
+            });
+        }
+
+        [Test]
+        public void ShotDamage_PiercingHeads_HitBrutesHarderAndWalkersTheSame()
+        {
+            float plain = TowerDamage();
+            RewardModifiers mods = With("piercing");
+            WithUnits(new[] { Unit("brute", armour: 2f), Unit("walker") }, units =>
+            {
+                Walker brute = units[0], walker = units[1];
+                float bruteBefore = HealthOf(brute), walkerBefore = HealthOf(walker);
+                brute.TakeDamage(RewardCombat.ShotDamage(plain, mods, brute.Stats.Type));
+                walker.TakeDamage(RewardCombat.ShotDamage(plain, mods, walker.Stats.Type));
+                Assert.AreEqual(plain * 1.5f - 2f, bruteBefore - HealthOf(brute), Tolerance, "+50 %, then armour 2");
+                Assert.AreEqual(plain, walkerBefore - HealthOf(walker), Tolerance);
+            });
+        }
+
+        [Test]
+        public void FireInterval_QuickHands_ShootsMoreOften()
+        {
+            Assert.AreEqual(1f / 1.25f, RewardCombat.FireInterval(1.25f, null), Tolerance);
+            Assert.AreEqual(1f / (1.25f * 1.2f), RewardCombat.FireInterval(1.25f, With("fire_rate:2")), Tolerance, "+10 % twice");
+        }
+
+        [Test]
+        public void DoubleShot_TallTowersShootTheTwoNearestUnits()
+        {
+            RewardModifiers mods = With("double_shot");
+            Assert.IsFalse(RewardCombat.ShootsTwice(2, mods), "two levels: one arrow");
+            Assert.IsTrue(RewardCombat.ShootsTwice(3, mods), "three levels: two");
+            Assert.IsFalse(RewardCombat.ShootsTwice(5, null), "no reward: one");
+
+            object near = new Vector3(1f, 0f, 0f), nearer = new Vector3(0.5f, 0f, 0f), far = new Vector3(3f, 0f, 0f),
+                outOfRange = new Vector3(9f, 0f, 0f);
+            Func<object, Vector3> at = unit => (Vector3)unit;
+            object first = RewardCombat.NearestTwo(new List<object> { near, far, outOfRange, nearer }, at, Vector3.zero, 4f, out object second);
+            Assert.AreSame(nearer, first);
+            Assert.AreSame(near, second, "the second arrow goes to the next nearest");
+
+            object only = RewardCombat.NearestTwo(new List<object> { far }, at, Vector3.zero, 4f, out object none);
+            Assert.AreSame(far, only);
+            Assert.IsNull(none, "one unit in range: the tower shoots it twice");
+        }
+
+        [Test]
+        public void Splash_HurtsTheUnitsNearTheTargetOnly()
+        {
+            RewardModifiers mods = With("splash");
+            float damage = TowerDamage();
+            WithUnits(new[] { Unit("walker"), Unit("runner"), Unit("brute", armour: 2f) }, units =>
+            {
+                Walker target = units[0], close = units[1], away = units[2];
+                var at = new Dictionary<Walker, Vector3>
+                {
+                    { target, Vector3.zero }, { close, new Vector3(0.2f, 0f, 0f) }, { away, new Vector3(0.5f, 0f, 0f) }
+                };
+                List<Walker> hit = RewardCombat.SplashTargets(units, w => at[w], target, Vector3.zero, mods);
+                CollectionAssert.AreEqual(new[] { close }, hit, "within 0.3, the target itself excluded");
+
+                float before = HealthOf(close);
+                foreach (Walker unit in hit) unit.TakeDamage(RewardCombat.SplashDamage(damage, mods));
+                Assert.AreEqual(damage * 0.2f, before - HealthOf(close), Tolerance, "20 % of the hit");
+                Assert.AreEqual(0, RewardCombat.SplashTargets(units, w => at[w], target, Vector3.zero, null).Count, "no reward");
+            });
+        }
+
+        [Test]
+        public void FireArrows_BurnTheirDamageWhateverTheArmour_ThenGoOut()
+        {
+            RewardModifiers mods = With("fire_arrows"); // 4 a second for 3 seconds
+            var ticker = new BurnTicker<Walker>();
+            WithUnits(new[] { Unit("brute", armour: 2f) }, units =>
+            {
+                Walker brute = units[0];
+                float before = HealthOf(brute);
+                ticker.Ignite(brute, mods);
+                for (int tick = 0; tick < 10; tick++)
+                    ticker.Tick(0.5f, 0.5f, w => w.IsAlive, (w, burn) => w.TakeDamage(RewardCombat.ArmourIgnoringHit(w.Stats, burn)));
+                Assert.AreEqual(4f * 3f, before - HealthOf(brute), Tolerance, "the whole burn, armour 2 ignored, nothing after 3 s");
+                Assert.IsFalse(ticker.IsBurning(brute), "out");
+            });
+        }
+
+        [Test]
+        public void FireArrows_ANewHitStartsTheBurnAgain_ItDoesNotPileUp()
+        {
+            RewardModifiers mods = With("fire_arrows:3"); // 12 a second
+            var ticker = new BurnTicker<object>();
+            var unit = new object();
+            float burned = 0f;
+            ticker.Ignite(unit, mods);
+            ticker.Tick(1f, 0.5f, u => true, (u, burn) => burned += burn);
+            ticker.Ignite(unit, mods);
+            ticker.Ignite(unit, mods);
+            ticker.Tick(1f, 0.5f, u => true, (u, burn) => burned += burn);
+            Assert.AreEqual(24f, burned, Tolerance, "one burn at a time: 12 a second for the 2 seconds");
+            Assert.IsTrue(ticker.IsBurning(unit), "restarted: 2 of its 3 seconds left");
+            ticker.Clear();
+            Assert.AreEqual(0, ticker.Count, "the wave ended");
+        }
+
+        [Test]
+        public void ArmourIgnoringHit_ASmallBurnBelowTheMinimum_LandsWholeNotMore()
+        {
+            UnitStats armoured = Unit("brute", armour: 2f, minDamage: 3f);
+            Assert.AreEqual(2f, armoured.DamageAfterArmour(RewardCombat.ArmourIgnoringHit(armoured, 2f)), Tolerance,
+                "2 is under the minimum of 3: dealt as it is");
+            Assert.AreEqual(5f, armoured.DamageAfterArmour(RewardCombat.ArmourIgnoringHit(armoured, 5f)), Tolerance);
+        }
+
+        [Test]
+        public void GatehouseFireBonus_StrongGatehouses_AddToTheWaveDataBonus() =>
+            Assert.AreEqual(1.5f + 0.5f, RewardCombat.GatehouseFireBonus(1.5f, With("gatehouse")), Tolerance);
+
+        private static HealthSettings Health(KeepSettings keep, BatterSettings batter) =>
+            new HealthSettings(gate: 25f, wall: 60f, tower: 80f, house: 40f, keep: 150f, column: 30f,
+                chipBelowFraction: 0.8f, crackBelowFraction: 0.4f, gatehouse: 60f, keepGrowth: keep, batter: batter, stair: 20f,
+                drawbridge: 30f);
+
+        private static void Place(VertexCastleState castle, int x, int y, int level = 0) =>
+            Assert.IsTrue(castle.TryPlace(new VertexAddress(V(x, y), level), "wall"), "could not place " + x + "," + y + "," + level);
+
+        [Test]
+        public void HealthModel_IronGates_RaiseAGatesFullHealth()
+        {
+            VertexCastleState castle = Castle();
+            Place(castle, 2, 1);
+            Place(castle, 3, 1);
+            Place(castle, 5, 1);
+            Place(castle, 6, 1);
+            var gate = new VertexAddress(V(4, 1), 0);
+            Assert.AreEqual(CellShape.Gate, castle.Classify(gate), "fixture: the gap between two walls is a gate");
+            var health = new HealthModel(castle, Health());
+            Assert.AreEqual(25f, health.MaxHealthOf(gate));
+
+            health.Rewards = With("gate_health");
+            Assert.AreEqual(50f, health.MaxHealthOf(gate), Tolerance, "+100 %");
+        }
+
+        [Test]
+        public void HealthModel_StrongGatehouses_AddGatehouseHealth()
+        {
+            VertexCastleState castle = Castle();
+            Place(castle, 2, 1);
+            Place(castle, 2, 1, 1);
+            Place(castle, 6, 1);
+            Place(castle, 6, 1, 1);
+            Place(castle, 3, 1);
+            Place(castle, 5, 1);
+            var gap = new VertexAddress(V(4, 1), 0);
+            Assert.AreEqual(CellShape.Gatehouse, castle.Classify(gap), "fixture: a gate between two towers is a gatehouse");
+            var health = new HealthModel(castle, Health());
+            Assert.AreEqual(60f, health.MaxHealthOf(gap));
+
+            health.Rewards = With("gatehouse:2");
+            Assert.AreEqual(60f + 2f * 60f, health.MaxHealthOf(gap), Tolerance);
+        }
+
+        [Test]
+        public void HealthModel_SlopedFootings_RaiseTheBatteredBaseBonus()
+        {
+            VertexCastleState castle = Castle();
+            var batter = new BatterSettings(height: 1, width: 0.2f, healthBonus: 0.5f);
+            castle.SetBatter(batter);
+            foreach (int x in new[] { 1, 2 })
+            {
+                Place(castle, x, 8);
+                Place(castle, x, 8, 1);
+            }
+            var foot = new VertexAddress(V(1, 8), 0);
+            Assert.AreEqual(CellShape.Wall, castle.Classify(foot), "fixture: a wall");
+            Assert.IsTrue(castle.IsBattered(V(1, 8)), "fixture: two blocks tall over a batter height of 1");
+            var health = new HealthModel(castle, Health(new KeepSettings(1000, 1, 0f), batter));
+            Assert.AreEqual(60f * 1.5f, health.MaxHealthOf(foot), Tolerance);
+
+            health.Rewards = With("batter_bonus");
+            Assert.AreEqual(60f * (1.5f + 0.25f), health.MaxHealthOf(foot), Tolerance, "the bonus grows by 25 points");
+            Assert.AreEqual(60f, health.MaxHealthOf(new VertexAddress(V(1, 8), 1)), Tolerance, "only the foot is battered");
+        }
+
+        [Test]
+        public void HealthModel_DeepKeep_AddsForEachStoreyAboveTheFirst()
+        {
+            VertexCastleState castle = Castle();
+            Place(castle, 1, 1);
+            Place(castle, 8, 8);
+            var keep = new KeepSettings(storeyBlocks: 1, maxStoreys: 3, healthPerStorey: 10f);
+            var health = new HealthModel(castle, Health(keep, new BatterSettings(0, 0f, 0f)));
+            Assert.AreEqual(150f + 2f * 10f, health.KeepMaxHealth, "fixture: three storeys");
+
+            health.Rewards = With("keep_health:2");
+            Assert.AreEqual(150f + 2f * 10f + 2f * (2f * 75f), health.KeepMaxHealth, Tolerance, "+75 per storey above the first, twice");
+        }
+
+        [Test]
+        public void ClimbLimit_SmoothStone_ClimbersNoLongerCrossATwoLevelWall()
+        {
+            VertexCastleState castle = Castle();
+            const int min = 3, max = 7, towerX = 5;
+            for (int y = min; y <= max; y++)
+                for (int x = min; x <= max; x++)
+                    if (x == min || x == max || y == min || y == max)
+                    {
+                        Place(castle, x, y);
+                        if (x != towerX || y != min) Place(castle, x, y, 1);
+                    }
+            for (int level = 1; level <= 3; level++) Place(castle, towerX, min, level); // a tower above the wall
+            Assert.AreEqual(CellShape.Tower, castle.Classify(new VertexAddress(V(towerX, min), 0)), "fixture: one tower");
+            var climber = new UnitStats("climber", 1f, 0.085f, 24f, 0f, 4f, 1f, 0.35f, UnitStrikes.Any, 1.5f, 0.2f, 1f,
+                climbTimePerLevel: 1.5f);
+            var settings = new PathfindingSettings();
+
+            ClimbRule free = SiegeDirector.ClimbRuleFor(climber, new RunRewards(Settings()).Modifiers.ClimbLimit, 1f, 2f);
+            EnemyPath over = EnemyPathfinder.FindPath(castle, settings, -1, null, free);
+            Assert.IsTrue(over.Steps.Any(s => s.IsClimb && s.ClimbLevels == 2), "no reward: the climber goes over two levels");
+
+            ClimbRule limited = SiegeDirector.ClimbRuleFor(climber, With("climb_limit").ClimbLimit, 1f, 2f);
+            EnemyPath blocked = EnemyPathfinder.FindPath(castle, settings, -1, null, limited);
+            Assert.IsFalse(blocked.Steps.Any(s => s.IsClimb), "Smooth stone: no climbing a wall of 2 levels");
+            Assert.IsTrue(blocked.Steps.Any(s => s.MustBreak), "it breaks through instead");
+        }
+
+        [Test]
+        public void WaveRewardPay_RoyalMasons_RepairEverythingDamagedButNotRubble()
+        {
+            var chipped = new VertexAddress(V(1, 1), 0);
+            var cracked = new VertexAddress(V(1, 8), 0);
+            var fallen = new VertexAddress(V(8, 1), 0);
+            var economy = new EconomySettings(10f, 1.25f, 8f, -6f, -2f, 5, 25, 2, 250, 60, 1f, 100);
+
+            HealthModel Damaged() // each on its own castle: a breach takes the block out of the castle
+            {
+                VertexCastleState castle = Castle();
+                Place(castle, 1, 1);
+                Place(castle, 1, 8);
+                Place(castle, 8, 1);
+                var model = new HealthModel(castle, Health());
+                model.Damage(chipped, 10f);
+                model.Damage(cracked, 50f);
+                model.Damage(fallen, 1000f);
+                return model;
+            }
+
+            HealthModel plain = Damaged();
+            Assert.AreEqual(60, WaveRewardPay.Pay(plain, new CreditLedger(economy), new RunRewards(Settings())), "the wave income");
+            Assert.IsTrue(plain.IsDamaged(chipped) && plain.IsDamaged(cracked), "no reward: still damaged");
+
+            HealthModel mended = Damaged();
+            var rewards = new RunRewards(Settings());
+            rewards.Set("free_repair", 1);
+            Assert.AreEqual(60, WaveRewardPay.Pay(mended, new CreditLedger(economy), rewards), "and the income as usual");
+            Assert.AreEqual(1f, mended.FractionAt(chipped), Tolerance);
+            Assert.AreEqual(1f, mended.FractionAt(cracked), Tolerance);
+            Assert.IsTrue(mended.IsRubble(fallen), "rubble stays rubble");
         }
 
         // ---- AC-6: the picker's layout and the list's words ----
