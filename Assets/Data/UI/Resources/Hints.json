@@ -1,0 +1,33 @@
+{
+  "tile": { "max_width": 520, "bottom_offset": 96 },
+  "hints": [
+    { "id": "paint", "mode": "both", "trigger": "first_build", "target": "",
+      "text": "Left-drag on the ground to paint. The shape decides what it becomes: a line is a wall, a lone point a tower, a filled patch a house." },
+    { "id": "erase-view", "mode": "both", "trigger": "blocks_built", "blocks": 5, "target": "",
+      "text": "Right-drag erases. Middle-drag turns the view, scroll zooms. H shows every control." },
+    { "id": "credits", "mode": "siege", "trigger": "price_shown", "target": "help_panel",
+      "text": "Every block costs credits; the price shows by the cursor. Undo refunds in full until a block has faced a wave." },
+    { "id": "test", "mode": "siege", "trigger": "build_ready", "blocks": 12, "seconds": 60, "target": "test_button", "enter_also_tests": true,
+      "text": "Ready? Press Test (Enter). The next wave is shown below." },
+    { "id": "watch", "mode": "both", "trigger": "attack", "target": "",
+      "text": "During an attack you only watch. Towers fire on their own; a taller tower reaches farther." },
+    { "id": "reward", "mode": "siege", "trigger": "reward_picker", "target": "reward_picker",
+      "text": "Pick one reward. Most last the whole run. Rerolling costs credits." },
+    { "id": "mend", "mode": "siege", "trigger": "build_damaged", "target": "between_waves",
+      "text": "Damaged blocks stay damaged. K mends: repair for credits, clear rubble for free." },
+    { "id": "boss", "mode": "siege", "trigger": "boss_preview", "target": "next_wave",
+      "text": "Every fifth wave is a boss wave, with a challenge for bonus credits." },
+    { "id": "setup", "mode": "sandbox", "trigger": "sandbox_setup", "after_seen": "erase-view", "target": "attack_setup",
+      "text": "Choose how many of each unit attack and from which sides, then press Attack." },
+    { "id": "after", "mode": "sandbox", "trigger": "sandbox_report", "target": "continue_restore",
+      "text": "Continue keeps the damage (repairs are free here). Reset puts the castle back as it was." },
+
+    { "id": "unit-walker", "mode": "both", "trigger": "unit_showing", "target": "" },
+    { "id": "unit-runner", "mode": "both", "trigger": "unit_showing", "target": "" },
+    { "id": "unit-brute", "mode": "both", "trigger": "unit_showing", "target": "" },
+    { "id": "unit-ram", "mode": "both", "trigger": "unit_showing", "target": "" },
+    { "id": "unit-climber", "mode": "both", "trigger": "unit_showing", "target": "" },
+    { "id": "unit-sapper", "mode": "both", "trigger": "unit_showing", "target": "" },
+    { "id": "unit-archer", "mode": "both", "trigger": "unit_showing", "target": "" }
+  ]
+}

@@ -151,6 +151,7 @@ namespace CastleArchitect.UI
         private bool Covers(Vector2 gui)
         {
             if (!Ready) return false;
+            if (HintDirector.Covers(gui)) return true; // story 064: the hint tile is drawn outside the slots
             _hits.Clear();
             CollectHitRects(Arrange(), _hits);
             foreach (Rect rect in _hits)
