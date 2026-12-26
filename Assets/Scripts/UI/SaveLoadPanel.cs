@@ -72,6 +72,16 @@ namespace CastleArchitect.UI
         private Action _pendingAction;
         private GUIStyle _fieldStyle;
         private IDisposable _escStep; // story 060: the front end's Esc order closes the panel (step 3)
+        private Action<string, int> _picker; // story 061: Title's Load castle; null outside pick mode
+        private VertexCastleState _watched;   // story 061: the castle whose changes mark it unsaved
+        private bool _changedSinceSave;
+        private int _castleCount;
+
+        /// <summary>
+        /// Story 061: <c>--save-root &lt;folder&gt;</c> roots the save files in another folder (a capture's temp folder, so a
+        /// broken castle file never goes into the player's own).
+        /// </summary>
+        public const string SaveRootArgument = "--save-root";
 
         private static SaveLoadPanel s_active;
 
@@ -82,6 +92,69 @@ namespace CastleArchitect.UI
         public static bool IsOpen => s_active != null && s_active.HoldsKeyboard;
 
         private bool HoldsKeyboard => _mode != Mode.Closed || Time.frameCount <= _closedFrame;
+
+        /// <summary>
+        /// Story 061: whether leaving this castle would lose work: it has a block besides the keep, and it changed since it
+        /// was last saved or loaded (or since the board started).
+        /// </summary>
+        public bool CastleUnsaved => _changedSinceSave && HasBuiltBlocks();
+
+        /// <summary>Story 061: whether the castle list is open for Title's Load castle.</summary>
+        public bool PickingCastle => _picker != null && _mode == Mode.List;
+
+        /// <summary>
+        /// Story 061, Title's Load castle: open the castle list (castles only). Choosing a castle reads which board it was
+        /// built on (<see cref="CastleSaveFile.ReadCastleSeed"/>): a file that cannot be loaded shows the refusal in the
+        /// list, as any load refusal does, and changes nothing; otherwise the list closes and <paramref name="pick"/> gets
+        /// the file name and its board seed.
+        /// </summary>
+        public void OpenCastlePicker(Action<string, int> pick)
+        {
+            if (pick == null) throw new ArgumentNullException(nameof(pick));
+            OpenList(Tab.Castles);
+            _picker = pick;
+        }
+
+        /// <summary>Story 061: close the castle list opened by <see cref="OpenCastlePicker"/> (Cancel, Esc).</summary>
+        public void CloseCastlePicker()
+        {
+            if (PickingCastle) Close();
+        }
+
+        /// <summary>
+        /// Story 061: load <c>castles/FILE</c> onto this board, as choosing it in the list does (the castle Title's Load
+        /// castle started Sandbox for). Returns null when loaded, otherwise the refusal, shown as a note.
+        /// </summary>
+        public string LoadCastleFile(string fileName)
+        {
+            if (_placement == null || _placement.VertexState == null) return "There is no board to load onto.";
+            LoadCastle(fileName);
+            return _message;
+        }
+
+        /// <summary>Whether the board and castle are up, so <see cref="LoadCastleFile"/> can run.</summary>
+        public bool Ready => _ui != null && _placement != null && _placement.VertexState != null && CurrentBoard() != null;
+
+        private bool HasBuiltBlocks()
+        {
+            VertexCastleState state = _placement != null ? _placement.VertexState : null;
+            if (state == null) return false;
+            foreach (var block in state.Blocks)
+                if (block.Value.TypeId != state.KeepTypeId) return true;
+            return false;
+        }
+
+        private void WatchCastle()
+        {
+            VertexCastleState state = _placement != null ? _placement.VertexState : null;
+            if (state == _watched) return;
+            if (_watched != null) _watched.StateChanged -= MarkChanged;
+            _watched = state;
+            _changedSinceSave = false;
+            if (_watched != null) _watched.StateChanged += MarkChanged;
+        }
+
+        private void MarkChanged() => _changedSinceSave = true;
 
         /// <summary>
         /// Bind scene references when authoring a scene through Unity Editor APIs. Any null reference is found in the scene
@@ -121,7 +194,9 @@ namespace CastleArchitect.UI
             if (_gridRenderer == null) _gridRenderer = FindFirstObjectByType<GridRenderer>();
             if (_director == null) _director = FindFirstObjectByType<SiegeDirector>();
             _ui = new ClayUi();
-            _store = new DiskSaveFileStore();
+            string root = SaveRoot(Environment.GetCommandLineArgs());
+            _store = root != null ? new DiskSaveFileStore(root) : new DiskSaveFileStore();
+            RecountCastles();
             // Story 060: with a front end in the scene, Esc reaches this panel through its Esc order (step 3).
             var frontEnd = FindFirstObjectByType<FrontEndRoot>();
             if (frontEnd != null && frontEnd.Esc != null)
@@ -133,9 +208,17 @@ namespace CastleArchitect.UI
             if (_mode != Mode.Closed || _resumePending) Close(true);
         }
 
+        private static string SaveRoot(string[] args)
+        {
+            for (int i = 0; i < args.Length - 1; i++)
+                if (args[i] == SaveRootArgument && !string.IsNullOrEmpty(args[i + 1])) return args[i + 1];
+            return null;
+        }
+
         private void OnDestroy()
         {
             if (_mode != Mode.Closed || _resumePending) Close(true);
+            if (_watched != null) _watched.StateChanged -= MarkChanged;
             if (s_active == this) s_active = null;
             _escStep?.Dispose();
             ClearThumbnails();
@@ -157,6 +240,7 @@ namespace CastleArchitect.UI
                 action();
             }
             if (_placement == null || _placement.VertexState == null || _ui == null) return;
+            WatchCastle();
             Keyboard keyboard = Keyboard.current;
             bool control = keyboard != null && (keyboard.leftCtrlKey.isPressed || keyboard.rightCtrlKey.isPressed);
 
@@ -202,7 +286,7 @@ namespace CastleArchitect.UI
                     break;
                 case Mode.List:
                     if (control && keyboard.oKey.wasPressedThisFrame) Close();
-                    else if (keyboard.tabKey.wasPressedThisFrame)
+                    else if (keyboard.tabKey.wasPressedThisFrame && _picker == null)
                         SwitchTab(_tab == Tab.Castles ? Tab.Blueprints : Tab.Castles);
                     break;
             }
@@ -232,6 +316,7 @@ namespace CastleArchitect.UI
             _mode = Mode.Closed;
             _closedFrame = Time.frameCount;
             _message = null;
+            _picker = null;
             _pendingBlueprint = null;
             ClearThumbnails();
             if (_pausedEditing || _resumePending)
@@ -282,6 +367,7 @@ namespace CastleArchitect.UI
         {
             Open(Mode.List);
             _castles = CastleSaveFile.ListCastles(_store);
+            _castleCount = _castles.Count;
             _blueprints = CastleSaveFile.ListBlueprints(_store);
             SwitchTab(tab);
         }
@@ -337,7 +423,9 @@ namespace CastleArchitect.UI
                 _message = "The castle could not be saved: " + exception.Message;
                 return;
             }
+            RecountCastles(); // the save frame is already a long one (thumbnail); Title reads the count, never the disk
             _lastCastleName = name;
+            _changedSinceSave = false;
             Close();
             ShowNote("Saved \"" + name + "\"", ClayIcon.Info);
         }
@@ -364,26 +452,59 @@ namespace CastleArchitect.UI
             ShowNote("Blueprint \"" + name + "\" saved (" + count + " blocks)", ClayIcon.Info);
         }
 
-        private void LoadCastle(SavedFileInfo info)
+        private void LoadCastle(string fileName)
         {
+            _message = null;
             GridIdentity board = CurrentBoard();
             if (board == null)
             {
                 _message = "There is no board to load onto.";
                 return;
             }
-            CastleLoadResult result = CastleSaveFile.LoadCastle(_store, info.FileName, Rules(board));
+            CastleLoadResult result = CastleSaveFile.LoadCastle(_store, fileName, Rules(board));
             if (!result.Success)
             {
                 _message = result.Message; // refused (older format, other board...): the panel says why, the castle is untouched
+                if (_mode == Mode.Closed) ShowNote(_message, ClayIcon.Refused);
                 return;
             }
             bool changed = _placement.VertexState.Restore(result.Snapshot); // one undo step; the view redraws the changed cells
             _lastCastleName = result.Name;
+            _changedSinceSave = false;
             Close();
             string text = changed ? "Loaded \"" + result.Name + "\"  •  Ctrl+Z undoes" : "\"" + result.Name + "\" is already built";
             if (!string.IsNullOrEmpty(result.Message)) text += "  •  " + result.Message;
             ShowNote(text, string.IsNullOrEmpty(result.Message) ? ClayIcon.Info : ClayIcon.Refused);
+        }
+
+        // Story 061: a castle that cannot be loaded is refused here (the list says why); a readable one goes to Title.
+        private void PickCastle(SavedFileInfo info)
+        {
+            Action<string, int> pick = _picker;
+            if (pick == null) return;
+            string refusal = CastleSaveFile.ReadCastleSeed(_store, info.FileName, out int seed);
+            if (refusal != null)
+            {
+                _message = refusal;
+                Debug.Log("[title] Load castle refused \"" + info.FileName + "\": " + refusal);
+                return;
+            }
+            Close();
+            pick(info.FileName, seed);
+        }
+
+        /// <summary>
+        /// Story 061: how many castles are saved (Title disables Load castle when there are none), or -1 before the panel
+        /// has started and opened its save folder.
+        /// </summary>
+        public int SavedCastleCount() => _store == null ? -1 : _castleCount;
+
+        // Story 061: counted when the panel starts and after each castle save, so opening Title reads no folder (the listing
+        // cost ~5 ms on the frame it opened, against its 16.6 ms budget).
+        private void RecountCastles()
+        {
+            try { _castleCount = CastleSaveFile.ListCastles(_store).Count; }
+            catch (Exception exception) when (IsFileError(exception)) { _castleCount = 0; }
         }
 
         private void PasteBlueprint(SavedFileInfo info)
@@ -572,15 +693,16 @@ namespace CastleArchitect.UI
             float gap = ClayUi.S(ClayUi.Tuning.Gap);
             float x = box.x + pad;
             float inner = box.width - pad * 2f;
-            float y = Title(box, "Load");
+            bool picking = _picker != null;
+            float y = Title(box, picking ? TitleStrings.LoadCastle : "Load");
 
-            // Tabs: the chosen one is the terracotta primary context.
+            // Tabs: the chosen one is the terracotta primary context. Title's Load castle lists castles only.
             float buttonHeight = ClayUi.S(ClayUi.Tuning.ButtonHeight);
             float half = (inner - gap) * 0.5f;
-            if (_ui.Button(new Rect(x, y, half, buttonHeight), "tab-castles", "Castles (" + _castles.Count + ")",
-                    _tab == Tab.Castles ? null : "Tab", _tab == Tab.Castles))
+            if (_ui.Button(new Rect(x, y, picking ? inner : half, buttonHeight), "tab-castles",
+                    "Castles (" + _castles.Count + ")", _tab == Tab.Castles || picking ? null : "Tab", _tab == Tab.Castles))
                 SwitchTab(Tab.Castles);
-            if (_ui.Button(new Rect(x + half + gap, y, half, buttonHeight), "tab-blueprints",
+            if (!picking && _ui.Button(new Rect(x + half + gap, y, half, buttonHeight), "tab-blueprints",
                     "Blueprints (" + _blueprints.Count + ")", _tab == Tab.Blueprints ? null : "Tab",
                     _tab == Tab.Blueprints))
                 SwitchTab(Tab.Blueprints);
@@ -591,7 +713,8 @@ namespace CastleArchitect.UI
             float gridHeight = ListRows * (tileH + gap);
             if (files.Count == 0)
             {
-                string empty = _tab == Tab.Castles
+                string empty = picking ? TitleStrings.NoSavedCastles
+                    : _tab == Tab.Castles
                     ? "No saved castles yet. Ctrl+S saves the castle."
                     : "No blueprints yet. Ctrl+drag a box, then Ctrl+B saves it.";
                 _ui.Label(new Rect(x, y, inner, gridHeight), empty, ClayText.Body, ClayUi.Tuning.KilnInk,
@@ -606,13 +729,15 @@ namespace CastleArchitect.UI
                 if (DrawFileTile(tile, files[index], "file-" + index))
                 {
                     SavedFileInfo chosen = files[index];
-                    _pendingAction = _tab == Tab.Castles ? (Action)(() => LoadCastle(chosen)) : () => PasteBlueprint(chosen);
+                    _pendingAction = _picker != null ? () => PickCastle(chosen)
+                        : _tab == Tab.Castles ? (Action)(() => LoadCastle(chosen.FileName)) : () => PasteBlueprint(chosen);
                 }
             }
             y += gridHeight;
 
             float statusHeight = ClayUi.S(ClayUi.Tuning.BodyLine * 2f);
-            string hint = _tab == Tab.Castles
+            string hint = picking ? TitleStrings.LoadCastleHint
+                : _tab == Tab.Castles
                 ? "Loading replaces the castle (Ctrl+Z undoes it)"
                 : "Choose a blueprint, then click the board to place it";
             DrawStatus(new Rect(x, y, inner, statusHeight), _message ?? hint, _message != null);

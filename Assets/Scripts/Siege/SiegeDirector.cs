@@ -480,6 +480,12 @@ namespace CastleArchitect.Siege
             else SceneManager.LoadScene(scene.path);
         }
 
+        /// <summary>
+        /// Story 061: the run the next loaded play scene starts with, in place of the launch arguments (a mode button on
+        /// Title queues it, then reloads the scene). Read once, by the next director's Awake.
+        /// </summary>
+        public static void QueueRun(RunSettings run) => s_nextRun = run ?? throw new ArgumentNullException(nameof(run));
+
         /// <summary>The Continue button: leave Review for Build, ready for the next wave.</summary>
         public bool Continue() => _ready && Phases.TryTransition(GamePhase.Build);
 

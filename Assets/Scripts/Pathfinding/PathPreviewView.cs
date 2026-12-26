@@ -95,6 +95,14 @@ namespace CastleArchitect.Pathfinding
 
         private void OnPathChanged(EnemyPath path) => _dirty = true;
 
+        // Story 061: the front end disables this view while Title is up (the diorama shows no play layer); the line goes
+        // with it, and Update shows it again when re-enabled.
+        private void OnDisable()
+        {
+            if (_root != null) _root.gameObject.SetActive(false);
+            _shown = false;
+        }
+
         private void OnDestroy()
         {
             if (_tracker != null) _tracker.PathChanged -= OnPathChanged;

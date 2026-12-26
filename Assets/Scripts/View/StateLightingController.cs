@@ -32,6 +32,8 @@ namespace CastleArchitect.View
         private LightingLook _shown;
         private LightingQuality _quality;
         private bool _locked;
+        private string _held;      // story 061: the state a Hold shows (the Title's menu), or null
+        private string _underHold; // the state the Hold covers, shown again on Release
         private bool _started;
         private Light _fill;
         private Light _rim;
@@ -105,9 +107,18 @@ namespace CastleArchitect.View
         public bool HasState(string id) => Profiles.TryGet(id, out _);
 
         /// <summary>
-        /// Blend towards a state. Ignored (returns false) while a launch argument has locked the state, or when the id is unknown.
+        /// Blend towards a state. Ignored (returns false) while a launch argument has locked the state, or when the id is
+        /// unknown. While a <see cref="Hold"/> is on, the state is remembered (returns true) and shown on
+        /// <see cref="Release"/>.
         /// </summary>
-        public bool SetState(string id, bool snap = false) => !_locked && Apply(id, snap);
+        public bool SetState(string id, bool snap = false)
+        {
+            if (_locked) return false;
+            if (_held == null) return Apply(id, snap);
+            if (!HasState(id)) return false;
+            _underHold = id;
+            return true;
+        }
 
         /// <summary>Move to a state ignoring any lock, and lock it so later <see cref="SetState"/> calls are ignored.</summary>
         public bool ForceState(string id, bool snap = false)
@@ -115,6 +126,34 @@ namespace CastleArchitect.View
             if (!Apply(id, snap)) return false;
             _locked = true;
             return true;
+        }
+
+        /// <summary>The state a <see cref="Hold"/> keeps on screen, or null.</summary>
+        public string HeldStateId => _held;
+
+        /// <summary>
+        /// Story 061: show <paramref name="id"/> (the Title's <c>menu</c>) until <see cref="Release"/>, keeping in mind the
+        /// state underneath; <see cref="SetState"/> calls meanwhile change only what Release goes back to. Ignored (false)
+        /// while a launch argument has locked the state, which still wins, or when the id is unknown.
+        /// </summary>
+        public bool Hold(string id, bool snap = false)
+        {
+            if (_locked || !HasState(id)) return false;
+            if (_held == null) _underHold = _profile?.Id;
+            _held = id;
+            return Apply(id, snap);
+        }
+
+        /// <summary>
+        /// End a <see cref="Hold"/>: blend (or, with <paramref name="snap"/>, cut) to the state underneath. Nothing when
+        /// no hold is on; under a launch lock the locked state stays.
+        /// </summary>
+        public void Release(bool snap = false)
+        {
+            if (_held == null) return;
+            _held = null;
+            if (!_locked && _underHold != null) Apply(_underHold, snap);
+            _underHold = null;
         }
 
         /// <summary>Override the quality setting from the data file (for example from a launch argument) and re-aim the blend.</summary>
