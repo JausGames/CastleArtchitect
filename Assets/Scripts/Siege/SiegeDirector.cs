@@ -108,6 +108,9 @@ namespace CastleArchitect.Siege
             new Dictionary<(int, UnitStats), PathField>(); // story 074: routes to each raid goal (or the keep), for _pathGraph's castle
         private TowerFireController _fire;      // story 073: flies the archers' shots with the tower shot's look
         private WaveDefinition _nextWaveForDemo; // story 073: the wave the path preview plans for, in place of the preset's next
+        private BoardSides _boardSides;          // story 075: the six sides of the board
+        private int[] _attackSides;              // story 075: the sides set from outside, or null
+        private WaveFormation _attackFormation;  // story 075: one group per side of _attackSides, or null
         private DistractionField _distraction;   // story 074: raids; null for an old-format wave file
         // Story 074: the threshold stream of a wave started by StartWaveForDemo (a preset wave uses its index), so a staged check repeats.
         private const int CustomWaveSeed = 74;
@@ -124,6 +127,88 @@ namespace CastleArchitect.Siege
         /// </summary>
         public void ShowNextWaveForDemo(WaveDefinition wave) => _nextWaveForDemo = wave;
 
+        /// <summary>Story 075: the six sides of the board, which the attack sides and formations name. Null until the castle exists.</summary>
+        public BoardSides BoardSides => _boardSides;
+
+        /// <summary>
+        /// Story 075 AC-3: the attack sides set from outside (<see cref="TrySetAttackSides"/>), or null when none are set and each wave
+        /// comes in the formation of its data.
+        /// </summary>
+        public IReadOnlyList<int> AttackSides => _attackSides;
+
+        /// <summary>
+        /// Why the last <see cref="StartWave()"/> or <see cref="StartWaveForDemo"/> was refused, in plain words; null after a start that
+        /// went ahead (story 075).
+        /// </summary>
+        public string LastStartRefusal { get; private set; }
+
+        /// <summary>
+        /// Story 075 AC-3 (story 078, Sandbox): make every wave started from now on come as one group per side of
+        /// <paramref name="sides"/> (each 0 to 5, see <see cref="Pathfinding.BoardSides"/>), in place of its data formation; the mix is
+        /// split evenly over the groups and they all start within <c>formation_window</c>. Null or empty clears it. Refused, changing
+        /// nothing, when a side is not 0 to 5, comes twice, or has no reachable spawn point (<see cref="IsSideReachable"/>);
+        /// <paramref name="reason"/> then names the side in plain words.
+        /// </summary>
+        public bool TrySetAttackSides(IReadOnlyList<int> sides, out string reason)
+        {
+            reason = null;
+            if (sides == null || sides.Count == 0)
+            {
+                _attackSides = null;
+                _attackFormation = null;
+                return true;
+            }
+            if (!_ready)
+            {
+                reason = "The board is not ready yet.";
+                return false;
+            }
+            if (!_boardSides.TryValidate(sides, _placement.VertexState, RouteFrom, out reason)) return false;
+            _attackSides = new int[sides.Count];
+            for (int i = 0; i < sides.Count; i++) _attackSides[i] = sides[i];
+            _attackFormation = WaveFormation.FromSides(_attackSides, _waves.FormationWindow);
+            return true;
+        }
+
+        /// <summary>
+        /// Story 075 AC-3: whether units can come from <paramref name="side"/> now: it is 0 to 5, its edge is not all rock, and water
+        /// does not cut its route off. <paramref name="reason"/> says why not, naming the side; null when reachable.
+        /// </summary>
+        public bool IsSideReachable(int side, out string reason)
+        {
+            if (!_ready)
+            {
+                reason = "The board is not ready yet.";
+                return false;
+            }
+            return _boardSides.IsReachable(_placement.VertexState, side, RouteFrom, out reason);
+        }
+
+        /// <summary>
+        /// Story 075: the walkers' route from <paramref name="side"/> (0 to 5); <see cref="Pathfinding.BoardSides.Any"/> is
+        /// <see cref="CurrentPath"/>. The same object until the castle changes.
+        /// </summary>
+        public EnemyPath RouteFrom(int side) => _tracker.CurrentFrom(side);
+
+        /// <summary>
+        /// Story 075 AC-4: fill <paramref name="sides"/> with the sides the next wave comes from (the wave <see cref="StartWave()"/>
+        /// would start, or the one of <see cref="ShowNextWaveForDemo"/>, with the attack sides applied): one entry per side that has a
+        /// group, in group order, <see cref="Pathfinding.BoardSides.Any"/> for a group from any side. Allocates nothing.
+        /// </summary>
+        public void GetNextWaveSides(List<int> sides)
+        {
+            sides.Clear();
+            WaveDefinition next = NextWave();
+            if (next == null) return;
+            IReadOnlyList<FormationGroup> groups = (_attackFormation ?? next.Formation).Groups;
+            for (int g = 0; g < groups.Count; g++) // indexed: foreach over the interface would allocate every frame
+                if (!sides.Contains(groups[g].Side)) sides.Add(groups[g].Side);
+        }
+
+        // The wave the next StartWave() starts, or the demo's; null before the castle exists.
+        private WaveDefinition NextWave() =>
+            !_ready ? null : _nextWaveForDemo ?? _waves.Waves[SiegeRun.PresetIndex(_waveIndex, WaveCount)];
+
         /// <summary>
         /// Story 073: the tallest wall, in block levels, a climber goes over; a taller one it breaks or goes round, as a walker. No limit
         /// by default; 0 makes a climber take the walkers' route. Set from outside (story 083's reward); units on the field re-route.
@@ -137,27 +222,37 @@ namespace CastleArchitect.Siege
                 if (limit == _climbLimit) return;
                 _climbLimit = limit;
                 _fields.Clear(); // story 074: raid and return routes were searched with the old limit
-                if (_spawner != null) _spawner.Repath(PathFor);
+                if (_spawner != null) _spawner.Repath((stats, side) => PathFor(stats, side));
             }
         }
 
         /// <summary>
-        /// Story 073 AC-2: the climbers' route for the path preview, when the next wave has climbers and their route differs from the
-        /// walkers'; null otherwise. The same object until the castle or the climb rule changes.
+        /// Story 073 AC-2: the climbers' route for the path preview, when the next wave has climbers coming from any side and their route
+        /// differs from the walkers'; null otherwise. The same object until the castle or the climb rule changes.
         /// </summary>
-        public EnemyPath ClimberRoute
+        public EnemyPath ClimberRoute => ClimberRouteFrom(Pathfinding.BoardSides.Any);
+
+        /// <summary>
+        /// Story 075 AC-4: the climbers' route from <paramref name="side"/> for the path preview, when a group of the next wave on that side
+        /// (attack sides applied) holds climbers and their route differs from the walkers' route from that side; null otherwise.
+        /// </summary>
+        public EnemyPath ClimberRouteFrom(int side)
         {
-            get
+            WaveDefinition next = NextWave();
+            if (next == null) return null;
+            WaveFormation formation = _attackFormation ?? next.Formation;
+            for (int m = 0; m < next.Mix.Count; m++) // indexed: called every frame for each side, foreach would allocate
             {
-                WaveDefinition next = _nextWaveForDemo ?? (_ready && _waveIndex < _waves.Waves.Length ? _waves.Waves[_waveIndex] : null);
-                if (!_ready || next == null) return null;
-                UnitStats climber = null;
-                foreach (WaveGroup group in next.Mix)
-                    if (_waves.Units.Has(group.Type) && _waves.Units[group.Type].Climbs) { climber = _waves.Units[group.Type]; break; }
-                if (climber == null) return null;
-                EnemyPath route = PathFor(climber);
-                return SameRoute(route, _tracker.Current) ? null : route;
+                WaveGroup entry = next.Mix[m];
+                if (!_waves.Units.Has(entry.Type) || !_waves.Units[entry.Type].Climbs) continue;
+                for (int g = 0; g < formation.Groups.Count; g++)
+                {
+                    if (formation.Groups[g].Side != side || formation.ShareOf(entry.Count, g) == 0) continue;
+                    EnemyPath route = PathFor(_waves.Units[entry.Type], side);
+                    return SameRoute(route, RouteFrom(side)) ? null : route;
+                }
             }
+            return null;
         }
 
         /// <summary>The one phase state machine. Other systems subscribe to <see cref="PhaseMachine.PhaseChanged"/>.</summary>
@@ -372,7 +467,8 @@ namespace CastleArchitect.Siege
 
         /// <summary>
         /// The Test button: start the next wave. Only valid in Build, and refused while <see cref="CutOffByWater"/> or
-        /// <see cref="ClosedWithoutGate"/> (story 081).
+        /// <see cref="ClosedWithoutGate"/> (story 081), or while a side the wave comes from (story 075: its formation, or the attack sides)
+        /// is not reachable; <see cref="LastStartRefusal"/> says why.
         /// </summary>
         public bool StartWave() =>
             _ready && StartWave(_waves.Waves[SiegeRun.PresetIndex(_waveIndex, WaveCount)], false); // story 082: endless in Siege
@@ -388,7 +484,32 @@ namespace CastleArchitect.Siege
 
         private bool StartWave(WaveDefinition wave, bool custom)
         {
-            if (CutOffByWater || ClosedWithoutGate || !Phases.TryTransition(GamePhase.Test)) return false;
+            if (CutOffByWater)
+            {
+                LastStartRefusal = "Water leaves the enemy no way to the keep.";
+                return false;
+            }
+            if (ClosedWithoutGate) // story 081: the same line the HUD shows
+            {
+                LastStartRefusal = _placement.HoverPreview != null ? _placement.HoverPreview.Line(PlacementRefusal.ClosedWallNeedsGate)
+                    : PlacementRefusal.ClosedWallNeedsGate.ToString();
+                return false;
+            }
+            // Story 075: the attack sides replace the data formation; every side the wave comes from must still be reachable.
+            if (_attackFormation != null) wave = new WaveDefinition(wave.Mix, wave.SpawnRate, _attackFormation);
+            foreach (FormationGroup group in wave.Formation.Groups)
+                if (group.Side != Pathfinding.BoardSides.Any &&
+                    !_boardSides.IsReachable(_placement.VertexState, group.Side, RouteFrom, out string reason))
+                {
+                    LastStartRefusal = reason;
+                    return false;
+                }
+            if (!Phases.TryTransition(GamePhase.Test))
+            {
+                LastStartRefusal = "A wave starts only from Build.";
+                return false;
+            }
+            LastStartRefusal = null;
             _customWave = custom;
             _offer = null; // story 083: an offer nobody took is gone once the next wave starts
             PickerHidden = false;
@@ -543,7 +664,8 @@ namespace CastleArchitect.Siege
                     _grid.Data.ComputeChecksum().ToString("x16"));
             _waves = WaveSet.Parse(_waveData.text);
             _look = SiegeLookSettings.Parse(_lookData.text);
-            _tracker = new EnemyPathTracker(_placement.VertexState, _pathSettings);
+            _boardSides = new BoardSides(_grid.Data, _placement.VertexState.Topology);
+            _tracker = new EnemyPathTracker(_placement.VertexState, _pathSettings, _boardSides);
             _tracker.PathChanged += OnPathChanged;
             PathPreview = gameObject.AddComponent<PathPreviewView>();
             PathPreview.Begin(this, _tracker, _grid.transform, _grid.Data, _look.PathPreview);
@@ -560,7 +682,7 @@ namespace CastleArchitect.Siege
             _meanEdge = MeanEdgeLength(_placement.VertexState.Topology, _grid.Data);
             _placement.VertexState.StateChanged += MarkTowerPointsStale;
             _spawner = new WaveSpawner(_waves.Units, _look.Walker, _walkerMaterial, _grid.transform, _grid.Data,
-                PathFor, OnStrike, _look, new UnitSurroundings(_placement.BlockHeight, NearestTower, Shoot));
+                (stats, side) => PathFor(stats, side), OnStrike, _look, new UnitSurroundings(_placement.BlockHeight, NearestTower, Shoot));
             _spawner.EnemyRemoved += (walker, reason) => { if (reason == WalkerRemoval.Killed) _walkersKilled++; };
             if (_waves.Distraction != null)
                 _distraction = new DistractionField(_waves.Distraction, new CastleBuildings(_placement.VertexState, () => Graph), _grid.Data.Vertices,
@@ -673,6 +795,10 @@ namespace CastleArchitect.Siege
             // "--wave-replay <log path>" (story 071 AC-1): a fixed castle plays the preset waves at a fixed frame time.
             for (int i = 0; i < args.Length - 1; i++)
                 if (args[i] == WaveReplayStage.Argument) gameObject.AddComponent<WaveReplayStage>().Begin(this, args[i + 1]);
+            // "--wave-formation-demo one-column|three-groups|sides-override <screenshot path>" (story 075): path previews and a wave per formation.
+            for (int i = 0; i < args.Length - 2; i++)
+                if (args[i] == WaveFormationDemoStage.Argument)
+                    gameObject.AddComponent<WaveFormationDemoStage>().Begin(this, args[i + 1], args[i + 2]);
             // "--cutaway <level>" (story 025): start with the view cut at that level, counted from 1 like the HUD.
             for (int i = 0; i < args.Length - 1; i++)
             {
@@ -1062,9 +1188,15 @@ namespace CastleArchitect.Siege
         /// The route a unit of type <paramref name="stats"/> takes: the walkers' own; the ram's round houses and towers (story 072); or a
         /// climber's over walls where climbing is cheaper (story 073, <see cref="ClimbRuleOf"/>).
         /// </summary>
-        public EnemyPath PathFor(UnitStats stats) =>
-            stats.Climbs ? _tracker.Climbing(ClimbRuleOf(stats))
-            : stats.Strikes == UnitStrikes.GatesWalls ? _tracker.GatesAndWalls : _tracker.Current;
+        public EnemyPath PathFor(UnitStats stats) => PathFor(stats, Pathfinding.BoardSides.Any);
+
+        /// <summary>
+        /// Story 075: as <see cref="PathFor(UnitStats)"/>, for a unit coming from <paramref name="side"/> (0 to 5, see
+        /// <see cref="Pathfinding.BoardSides"/>); <see cref="Pathfinding.BoardSides.Any"/> is the route from any side.
+        /// </summary>
+        public EnemyPath PathFor(UnitStats stats, int side) =>
+            stats.Climbs ? _tracker.ClimbingFrom(side, ClimbRuleOf(stats))
+            : stats.Strikes == UnitStrikes.GatesWalls ? _tracker.GatesAndWallsFrom(side) : _tracker.CurrentFrom(side);
 
         /// <summary>
         /// How a climber of type <paramref name="stats"/> prices a wall (story 073): up to <see cref="ClimbLimit"/> levels, each level at
@@ -1109,7 +1241,7 @@ namespace CastleArchitect.Siege
         private void OnPathChanged(EnemyPath path)
         {
             VertexCastleState castle = _placement.VertexState;
-            if (castle.Water.Count == 0) _spawner.Repath(PathFor);
+            if (castle.Water.Count == 0) _spawner.Repath((stats, side) => PathFor(stats, side)); // story 075: each from its own side
             // Story 029: heading straight for the nearest point of the new route could cut across water.
             else if (Phases.Current == GamePhase.Test)
                 _spawner.RepathFrom((stats, point) => EnemyPathfinder.FindPath(castle, _pathSettings, point, BreakRuleOf(stats.Strikes),
