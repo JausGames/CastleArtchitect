@@ -16,7 +16,7 @@ namespace CastleArchitect.Siege
 {
     /// <summary>
     /// Check and screenshot aid for story 074 (distraction score), started by <see cref="SiegeDirector"/> for
-    /// <c>--distraction-check &lt;log path&gt;</c> and <c>--distraction-demo raid|cue|overlay</c>. Fixed frame time, staged castles on the
+    /// <c>--distraction-check &lt;log path&gt;</c> (with <c>--mode sandbox</c>: Siege keeps damage between waves) and <c>--distraction-demo raid|cue|overlay</c>. Fixed frame time, staged castles on the
     /// cleared board. The check plays these scenarios and logs every divert, return and give-up
     /// (<c>frame N: runner#3 diverted to 812 (House) depth 0</c>), then per scenario raids per type, units per raid, kills, blocks lost by
     /// kind, give-ups, units stuck (alive at the timeout) and the shortest gap between a unit's return and its next divert:
@@ -25,7 +25,7 @@ namespace CastleArchitect.Siege
     /// the walls; 8 runners, 6 brutes, 4 walkers (AC-3).</item>
     /// <item><c>tower-group</c>: the same walls and one lone tower beside the route outside them (AC-3, the tower part).</item>
     /// <item><c>cooldown</c>: the houses castle with a denser wave of runners; the gaps against the cooldown (AC-4).</item>
-    /// <item><c>unreachable</c>: a closed ring two points thick with no gate, a house and a tall tower inside it near the route (AC-5).</item>
+    /// <item><c>unreachable</c>: a tall tower beside the route shut in by its own pen two points thick; the keep stays open (story 081) (AC-5).</item>
     /// <item><c>tower-spam</c>: lone towers in four rings round the keep, no walls; three of each of the seven types (AC-6).</item>
     /// <item><c>perf</c>: 60 units at once on the houses castle with its towers (the busier case), distraction on and off; timings go to <c>&lt;log path&gt;.perf.txt</c>, so
     /// the main log holds no timing and two runs of the player diff clean (AC-2, AC-7).</item>
@@ -49,9 +49,9 @@ namespace CastleArchitect.Siege
         private const int HouseSites = 3;               // plus-shaped house clusters staged beside the route
         private const int FirstRouteStep = 2;           // houses start this many steps along the route, off the map edge
         private const float WaveRate = 2f;              // units a second in the staged waves
-        private const int UnreachableRing = 5;          // grid steps from the keep of the closed ring
-        private const int InnerSite = 3;                // grid steps from the keep of the house and tower inside it
-        private const int InnerTowerBlocks = 6;         // the inner tower's height: tall enough to reach units outside the ring (range grows 0.5 a block)
+        private const int PenSite = 7;                  // grid steps from the keep the walled-in tower aims for, beside the route
+        private const int PenInner = 2;                 // grid steps from the tower of the pen's inner points (the outer ones are one further)
+        private const int InnerTowerBlocks = 6;         // the inner tower's height: tall enough to reach units outside the pen (range grows 0.5 a block)
         private static readonly int[] SpamRings = { 2, 4, 6, 8 }; // grid steps from the keep of the tower-spam rings
         private const int SpamTowerBlocks = 2;
         private const int PerfFrames = 3000;            // a perf run stops after a minute of game time
@@ -98,7 +98,9 @@ namespace CastleArchitect.Siege
             yield return null;
             DistractionSettings settings = _director.Distraction.Settings;
             _log.AppendLine($"distraction check, frame time {FrameTime}, near radius {settings.NearRadius}, cooldown {settings.CooldownSeconds} s, " +
-                $"give-up cost {settings.GiveUpPathCost}, call radius {settings.RaidCallRadius}, chain factor {settings.RaidCallChainFactor}");
+                $"give-up cost {settings.GiveUpPathCost}, call radius {settings.RaidCallRadius}, chain factor {settings.RaidCallChainFactor}, " +
+                $"mode {(_director.IsSiege ? "Siege" : "Sandbox")}");
+            if (_director.IsSiege) _log.AppendLine("WARNING: run in Siege mode, which keeps damage between waves: launch with --mode sandbox");
             _log.AppendLine("group sizes: " + string.Join(", ", UnitRoster.TypeNames.Select(t => $"{t} {_director.Units[t].GroupSize}")));
 
             yield return StageHousesCastle(false);
@@ -136,7 +138,7 @@ namespace CastleArchitect.Siege
             ResetScenario();
             if (!_director.StartWaveForDemo(wave))
             {
-                _log.AppendLine("  REFUSED to start");
+                _log.AppendLine("  REFUSED to start: " + _director.LastStartRefusal);
                 yield break;
             }
             while (_director.Phases.Current == GamePhase.Test && _frame < MaxScenarioFrames)
@@ -158,8 +160,17 @@ namespace CastleArchitect.Siege
                 string.Join(", ", _director.BreachShapes.GroupBy(s => s).OrderBy(g => g.Key.ToString()).Select(g => $"{g.Key} x{g.Count()}"))));
             _log.AppendLine($"  return to next divert: shortest {(_minGap == int.MaxValue ? "none" : $"{_minGap} frames")}, " +
                 $"cooldown {cooldownFrames} frames, gaps shorter than the cooldown {_shortGaps}");
-            if (_director.RestoreCastle()) _director.Continue();
+            BackToBuild();
             for (int i = 0; i < SettleFrames; i++) yield return null;
+        }
+
+        // Back to Build for the next scenario: dismiss a lose screen, put the castle back and reset its health. Story 082: Siege never
+        // restores (damage carries from wave to wave), so the check runs with --mode sandbox; each scenario stages its own castle anyway.
+        private void BackToBuild()
+        {
+            _director.AcknowledgeLoss();
+            _director.RestoreCastle();
+            _director.Continue();
         }
 
         private void ResetScenario()
@@ -272,7 +283,7 @@ namespace CastleArchitect.Siege
                 perf.AppendLine($"  blocks broken {broken}; worst frame with no break in it or the frame before {worstQuiet:F2} ms, " +
                     $"worst frame at a break {worstBreak:F2} ms ({breakFrames} such frames)");
                 if (_director.Phases.Current == GamePhase.Test) _director.EndWaveForDemo();
-                if (_director.RestoreCastle()) _director.Continue();
+                BackToBuild();
                 for (int i = 0; i < SettleFrames; i++) yield return null;
             }
             _director.Health.VertexDestroyed -= onBreak;
@@ -314,48 +325,57 @@ namespace CastleArchitect.Siege
             LogSites("lone tower", tower >= 0 ? new List<int> { tower } : new List<int>());
         }
 
-        // A closed ring two points thick, no gate (two thick, so none of its points reads as a tower and draws a raid it can reach); inside
-        // it, near where the walkers' route meets it, a house and a tall lone tower that shoots out over the ring. Its hits tip units
-        // outside toward a tower they can reach only by breaking the ring, which costs more than give_up_path_cost: they give up.
+        // A tall lone tower shut in by its own pen, two points thick (so no pen point reads as a tower and draws a raid it can reach),
+        // beside the walkers' route, about PenSite steps from the keep. Story 081: a closed wall round the keep needs a gate, so the keep stays
+        // open and only the tower is walled in. Its hits tip passing units toward a tower they can reach only by breaking the pen,
+        // which costs more than give_up_path_cost: they give up (AC-5).
         private IEnumerator StageUnreachableCastle()
         {
             ClearCastle();
+            for (int i = 0; i < SettleFrames; i++) yield return null;
             VertexCastleState castle = Castle;
-            Dictionary<int, int> distance = Distances(UnreachableRing + 1);
             string type = BuildingType();
-            var ring = distance.Where(p => (p.Value == UnreachableRing || p.Value == UnreachableRing + 1) && Buildable(p.Key))
-                .Select(p => p.Key).OrderBy(v => v).ToArray();
-            castle.ApplyEdits(ring.Select(v => VertexEdit.Place(new VertexAddress(v, 0), type, 0)).ToArray());
-            for (int i = 0; i < SettleFrames; i++) yield return null;
-            bool closed = _director.CurrentPath.TryGetFirstBreakStep(out PathStep breach);
-            int ringTowers = ring.Count(v => castle.Classify(new VertexAddress(v, 0)) == CellShape.Tower);
-            _log.AppendLine($"staged: ring of {ring.Length} points at {UnreachableRing}-{UnreachableRing + 1} steps, {ringTowers} classify as towers, " +
-                $"closed (the route breaks it): {(closed ? "yes" : "no")}");
-            Vector2 entry = closed ? Point(breach.VertexIndex) : Point(castle.KeepVertex.VertexIndex);
-            var inner = distance.Where(p => p.Value == InnerSite && Buildable(p.Key)).Select(p => p.Key)
-                .OrderBy(v => (Point(v) - entry).sqrMagnitude).ThenBy(v => v).ToList();
-            int house = inner.Where(v => Neighbours(v).All(n => Buildable(n) && distance.TryGetValue(n, out int d) && d < UnreachableRing))
-                .DefaultIfEmpty(-1).First();
-            var houseBlocks = new HashSet<int>();
-            if (house >= 0)
+            // The pen's outer edge one step off the walkers' route, never on it, so the route stays where it was and passes the tower
+            // PenInner + 2 steps away; among such sites, the one nearest PenSite steps from the keep (ties to the lowest grid point).
+            int[] route = _director.CurrentPath.Steps.Select(s => s.VertexIndex).ToArray();
+            Dictionary<int, int> fromRoute = Distances(PenInner + 2, route);
+            Dictionary<int, int> fromKeep = Distances(PenSite * 3, Castle.KeepVertex.VertexIndex);
+            int tower = -1;
+            Dictionary<int, int> fromTower = null;
+            foreach (int site in fromRoute.Where(p => p.Value == PenInner + 2 && fromKeep.ContainsKey(p.Key)).Select(p => p.Key)
+                         .OrderBy(v => System.Math.Abs(fromKeep[v] - PenSite)).ThenBy(v => v))
             {
-                houseBlocks.Add(house);
-                houseBlocks.UnionWith(Neighbours(house));
-                castle.ApplyEdits(houseBlocks.OrderBy(v => v).Select(v => VertexEdit.Place(new VertexAddress(v, 0), type, 0)).ToArray());
+                Dictionary<int, int> around = Distances(PenInner + 1, site);
+                if (!around.Keys.All(v => Buildable(v) && (!fromKeep.TryGetValue(v, out int k) || k > 1))) continue;
+                tower = site;
+                fromTower = around;
+                break;
             }
-            int tower = inner.Where(v => !houseBlocks.Contains(v) && Neighbours(v).All(n => !castle.Contains(new VertexAddress(n, 0)) && !houseBlocks.Contains(n)))
-                .DefaultIfEmpty(-1).First();
-            if (tower >= 0)
-                castle.ApplyEdits(Enumerable.Range(0, InnerTowerBlocks).Select(l => VertexEdit.Place(new VertexAddress(tower, l), type, 0)).ToArray());
+            if (tower < 0)
+            {
+                _log.AppendLine("staged: no site beside the route has room for the walled-in tower (none found)");
+                yield break;
+            }
+            int[] pen = fromTower.Where(p => p.Value == PenInner || p.Value == PenInner + 1).Select(p => p.Key).OrderBy(v => v).ToArray();
+            var edits = pen.Select(v => VertexEdit.Place(new VertexAddress(v, 0), type, 0)).ToList();
+            edits.AddRange(Enumerable.Range(0, InnerTowerBlocks).Select(l => VertexEdit.Place(new VertexAddress(tower, l), type, 0)));
+            castle.ApplyEdits(edits);
             for (int i = 0; i < SettleFrames; i++) yield return null;
-            LogSites("inner house", house >= 0 ? new List<int> { house } : new List<int>());
-            LogSites("inner tower", tower >= 0 ? new List<int> { tower } : new List<int>());
+            int penTowers = pen.Count(v => castle.Classify(new VertexAddress(v, 0)) == CellShape.Tower);
+            _log.AppendLine($"staged: pen of {pen.Length} points at {PenInner}-{PenInner + 1} steps round a {InnerTowerBlocks}-high tower at " +
+                $"{tower} ({castle.Classify(new VertexAddress(tower, 0))}), {PenSite} steps from the keep; " +
+                $"{penTowers} pen points classify as towers; keep closed in: {(_director.ClosedWithoutGate ? "yes" : "no")}");
+            LogSites("walled-in tower", new List<int> { tower });
         }
 
-        // Lone towers (a block with no block beside it) in four rings round the keep, no walls.
+        // Lone towers (a block with no block beside it) in four rings round the keep, no walls. Story 081: the stairs that form round
+        // tall towers join them into closed rings for the gate rule, so the walkers' route on the cleared board stays open, no tower on
+        // it or one step off it: the lane the gate would be.
         private IEnumerator StageSpamCastle()
         {
             ClearCastle();
+            for (int i = 0; i < SettleFrames; i++) yield return null;
+            HashSet<int> lane = new HashSet<int>(Distances(1, _director.CurrentPath.Steps.Select(st => st.VertexIndex).ToArray()).Keys);
             Dictionary<int, int> distance = Distances(SpamRings.Max());
             var planned = new HashSet<int>();
             var edits = new List<VertexEdit>();
@@ -363,14 +383,15 @@ namespace CastleArchitect.Siege
             foreach (int ring in SpamRings)
                 foreach (int v in distance.Where(p => p.Value == ring).Select(p => p.Key).OrderBy(v => v))
                 {
-                    if (!Buildable(v) || Neighbours(v).Any(n => planned.Contains(n) || !Buildable(n))) continue;
+                    if (!Buildable(v) || lane.Contains(v) || Neighbours(v).Any(n => planned.Contains(n) || !Buildable(n))) continue;
                     planned.Add(v);
                     for (int level = 0; level < SpamTowerBlocks; level++) edits.Add(VertexEdit.Place(new VertexAddress(v, level), type, 0));
                 }
             Castle.ApplyEdits(edits);
             for (int i = 0; i < SettleFrames; i++) yield return null;
             int towers = planned.Count(v => Castle.Classify(new VertexAddress(v, 0)) == CellShape.Tower);
-            _log.AppendLine($"staged: tower spam, {planned.Count} lone points in rings {string.Join("/", SpamRings)}, {towers} classify as towers");
+            _log.AppendLine($"staged: tower spam, {planned.Count} lone points in rings {string.Join("/", SpamRings)}, {towers} classify as towers, " +
+                $"route lane of {lane.Count} points kept open; keep closed in: {(_director.ClosedWithoutGate ? "yes" : "no")}");
         }
 
         // Plus-shaped clusters (a point and every neighbour: the point is a house) on free ground beside the route outside the walls,
@@ -448,13 +469,14 @@ namespace CastleArchitect.Siege
 
         private Vector2 Point(int v) => _grid.Data.Vertices[v];
 
-        // Grid steps from the keep, up to `max`.
-        private Dictionary<int, int> Distances(int max)
+        // Grid steps from the nearest of `from` (the keep when none is given), up to `max`.
+        private Dictionary<int, int> Distances(int max, params int[] from)
         {
-            int keep = Castle.KeepVertex.VertexIndex;
-            var distance = new Dictionary<int, int> { { keep, 0 } };
+            int[] sources = from.Length > 0 ? from : new[] { Castle.KeepVertex.VertexIndex };
+            var distance = new Dictionary<int, int>();
             var frontier = new Queue<int>();
-            frontier.Enqueue(keep);
+            foreach (int source in sources)
+                if (distance.TryAdd(source, 0)) frontier.Enqueue(source);
             while (frontier.Count > 0)
             {
                 int v = frontier.Dequeue();
