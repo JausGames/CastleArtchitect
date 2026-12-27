@@ -16,7 +16,8 @@ namespace CastleArchitect.UI
     /// Attack is greyed with the reason chip while it would be refused (no unit, no side, a closed wall, water, a side cut off).
     /// A unit's icon opens the unit legend on it. Display and requests only: the setup is the director's
     /// <see cref="SiegeDirector.AttackSetup"/>. Keys: Enter attacks, Up/Down/Tab move between the counters and chips,
-    /// Left/Right change the focused counter (Shift ±5), P shows the enemy route. Rewards… and Scenarios… are story 079's.
+    /// Left/Right change the focused counter (Shift ±5), P shows the enemy route. Story 079: Rewards… (with the number
+    /// switched on) opens the reward list and Scenarios… the save/load panel on its Scenarios tab.
     /// </summary>
     public sealed class AttackSetupSlot : IHudSlot
     {
@@ -30,6 +31,8 @@ namespace CastleArchitect.UI
         private const string FromText = "FROM";
         private const string AnyText = "Any";
         private const string TitleText = "Attack setup";
+        private const string RewardsText = "Rewards…";
+        private const string ScenariosText = "Scenarios…";
 
         // The compass layout of the spec's mockup: N on top, NW and NE beside the board glyph, SW and SE below, then S and Any.
         // Each entry is a side (0 to 5), AnySlot for the Any chip, GlyphSlot for the board, or EmptySlot. Read row by row.
@@ -95,7 +98,7 @@ namespace CastleArchitect.UI
         /// <summary>Title, counters, FROM and the side chips, the reason chip when refused, and Attack.</summary>
         public float Height(float width, HudContext context) => ClayUi.S(ClayUi.Tuning.Pad * 2f + ClayUi.Tuning.TitleRowHeight +
             ClayUi.Tuning.Gap + CountersHeight + ClayUi.Tuning.Gap + ClayUi.Tuning.BodyLine + RowGap + SidesHeight +
-            ClayUi.Tuning.Gap + FooterHeight);
+            ClayUi.Tuning.Gap + ClayUi.Tuning.ButtonHeight + ClayUi.Tuning.Gap + FooterHeight);
 
         /// <summary>The summary row ("ATTACK · 24 units · 2 sides"), the reason chip when refused, and Attack.</summary>
         public float CollapsedHeight(float width, HudContext context) =>
@@ -117,7 +120,7 @@ namespace CastleArchitect.UI
                 Director.PathPreview.Toggle();
         }
 
-        // The counters come first in the focus order, then the side chips in grid order.
+        // The counters come first in the focus order, then the side chips in grid order, then Rewards… and Scenarios….
         private bool ChipFocused() => !_drawnCollapsed && _focus.Focused >= Setup.Types.Count;
 
         // ---- Drawing -------------------------------------------------------------------------------------------------
@@ -150,6 +153,8 @@ namespace CastleArchitect.UI
                 ui.Label(new Rect(x, y, width, ClayUi.S(ClayUi.Tuning.BodyLine)), FromText, ClayText.Strong, ClayUi.Tuning.KilnInk);
                 y += ClayUi.S(ClayUi.Tuning.BodyLine + RowGap);
                 y = DrawSides(x, y, width) + gap;
+                DrawExtras(x, y, width);
+                y += ClayUi.S(ClayUi.Tuning.ButtonHeight) + gap;
             }
 
             string refusal = Director.AttackRefusal;
@@ -226,6 +231,35 @@ namespace CastleArchitect.UI
                 else Setup.SetSide(slot, next);
             }
             return y + ClayUi.S(SidesHeight);
+        }
+
+        // Story 079: the two extras above Attack. A mouse click drops the focus, so the next Enter attacks, not reopens.
+        private void DrawExtras(float x, float y, float width)
+        {
+            float gap = ClayUi.S(ClayUi.Tuning.Gap);
+            float half = (width - gap) * 0.5f;
+            float height = ClayUi.S(ClayUi.Tuning.ButtonHeight);
+            int on = Director.Rewards != null ? Director.Rewards.Active.Count : 0;
+            string rewards = on > 0 ? RewardsText + " (" + on + ")" : RewardsText;
+            if (ExtraButton(new Rect(x, y, half, height), "sandbox-rewards", rewards, Director.CanSwitchRewards))
+            {
+                var panel = UnityEngine.Object.FindFirstObjectByType<RewardListPanel>();
+                if (panel != null) panel.Open();
+            }
+            if (ExtraButton(new Rect(x + half + gap, y, half, height), "sandbox-scenarios", ScenariosText, true))
+            {
+                var panel = UnityEngine.Object.FindFirstObjectByType<SaveLoadPanel>();
+                if (panel != null) panel.OpenScenarios();
+            }
+        }
+
+        private bool ExtraButton(Rect rect, string id, string label, bool enabled)
+        {
+            FocusState focus = _focus.Add(FocusKind.Button, enabled, rect);
+            bool clicked = _frame.Ui.Button(rect, id, label, null, false, enabled);
+            if (focus.Focused) _frame.Ui.FocusRing(rect);
+            if (clicked) _focus.Blur();
+            return clicked || focus.Activated;
         }
 
         // The board between the chips: a recessed tile with a ring of dots, one per side, lit where units can come from.

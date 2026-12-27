@@ -19,7 +19,9 @@ namespace CastleArchitect.UI
     /// starts a paste, exactly like Ctrl+V. A centred clay-tile modal (art bible 3.5, 4.5, 7.1): while it is up, building
     /// is paused and the phase panel ignores Enter. Only opens while building is allowed (Build or Review, no end screen).
     /// Files live under <c>Application.persistentDataPath</c> (<see cref="CastleSaveFile"/>). Story 035: saves and loads
-    /// the dual-grid <see cref="BlockPlacementController.VertexState"/>; blueprints stay idle until story 038.
+    /// the dual-grid <see cref="BlockPlacementController.VertexState"/>; blueprints stay idle until story 038. Story 079: in
+    /// Sandbox a third tab lists the scenarios (castle files with an attack setup and rewards) and saves one; loading one there
+    /// takes its setup and rewards too, elsewhere only its castle, with a note.
     /// </summary>
     public sealed class SaveLoadPanel : MonoBehaviour
     {
@@ -37,14 +39,17 @@ namespace CastleArchitect.UI
         private const int ListRows = 3;
         private const float NoteSeconds = 2.5f;
         private const string NameControl = "save-load-name";
+        private const string ScenarioDefaultName = "My scenario";
+        private const string SaveScenarioText = "Save scenario";
+        private const string SiegeScenarioNote = "Rewards and attack setup are Sandbox only: castle loaded";
 
         private static readonly FieldInfo GridSettingsField =
             typeof(GridRenderer).GetField("_settings", BindingFlags.Instance | BindingFlags.NonPublic);
         private static readonly FieldInfo GridRegionField =
             typeof(GridRenderer).GetField("_regionPosition", BindingFlags.Instance | BindingFlags.NonPublic);
 
-        private enum Mode { Closed, SaveCastle, SaveBlueprint, List }
-        private enum Tab { Castles, Blueprints }
+        private enum Mode { Closed, SaveCastle, SaveBlueprint, List, SaveScenario }
+        private enum Tab { Castles, Blueprints, Scenarios }
 
         private ClayUi _ui;
         private ISaveFileStore _store;
@@ -64,6 +69,9 @@ namespace CastleArchitect.UI
         private float _noteUntil;
         private ClayIcon _noteIcon = ClayIcon.Info;
         private string _lastCastleName;
+        private string _lastScenarioName; // story 079: apart from the castle's, so Ctrl+S does not offer to overwrite a scenario
+        private bool _replacesScenario;
+        private readonly List<SavedFileInfo> _scenarios = new List<SavedFileInfo>();
         private int _blueprintCount;
         private List<BuildClipboard.Entry> _pendingBlueprint;
         private IReadOnlyList<SavedFileInfo> _castles = Array.Empty<SavedFileInfo>();
@@ -86,10 +94,18 @@ namespace CastleArchitect.UI
         private static SaveLoadPanel s_active;
 
         /// <summary>
-        /// Whether a save or load panel is up, or closed this frame (so the key that closed it is not reused); the phase
-        /// panel then leaves Enter alone.
+        /// Whether a save or load panel, or the Sandbox reward list (story 079), is up, or closed this frame (so the key that
+        /// closed it is not reused); the HUD then takes no key and no click.
         /// </summary>
-        public static bool IsOpen => s_active != null && s_active.HoldsKeyboard;
+        public static bool IsOpen => s_active != null && s_active.HoldsKeyboard || RewardListPanel.HoldsInput;
+
+        private bool InSandbox => _director != null && _director.IsSandbox;
+
+        /// <summary>Story 079, the attack setup's Scenarios… button: open the list on its Scenarios tab (Sandbox only).</summary>
+        public void OpenScenarios()
+        {
+            if (InSandbox && _mode == Mode.Closed) _pendingAction = () => OpenList(Tab.Scenarios);
+        }
 
         private bool HoldsKeyboard => _mode != Mode.Closed || Time.frameCount <= _closedFrame;
 
@@ -132,8 +148,22 @@ namespace CastleArchitect.UI
             return _message;
         }
 
+        /// <summary>
+        /// Story 079: save this board as the scenario <paramref name="name"/>, as the panel's Save scenario does (Sandbox only;
+        /// the staged checks). Returns null when saved, otherwise why not.
+        /// </summary>
+        public string SaveScenarioNamed(string name)
+        {
+            if (!Ready || !InSandbox) return "A scenario can only be saved in Sandbox.";
+            _message = null;
+            _name = name;
+            ConfirmSaveScenario();
+            return _message;
+        }
+
         /// <summary>Whether the board and castle are up, so <see cref="LoadCastleFile"/> can run.</summary>
-        public bool Ready => _ui != null && _placement != null && _placement.VertexState != null && CurrentBoard() != null;
+        public bool Ready => _ui != null && _placement != null && _placement.VertexState != null && CurrentBoard() != null &&
+            (_director == null || _director.Ready); // story 079: a scenario's setup needs the siege to take it
 
         private bool HasBuiltBlocks()
         {
@@ -284,10 +314,14 @@ namespace CastleArchitect.UI
                 case Mode.SaveBlueprint:
                     if (enter || (control && keyboard.bKey.wasPressedThisFrame)) ConfirmSaveBlueprint();
                     break;
+                case Mode.SaveScenario:
+                    if (enter || (control && keyboard.sKey.wasPressedThisFrame)) ConfirmSaveScenario();
+                    break;
                 case Mode.List:
                     if (control && keyboard.oKey.wasPressedThisFrame) Close();
+                    else if (control && keyboard.sKey.wasPressedThisFrame && _tab == Tab.Scenarios) OpenSaveScenario();
                     else if (keyboard.tabKey.wasPressedThisFrame && _picker == null)
-                        SwitchTab(_tab == Tab.Castles ? Tab.Blueprints : Tab.Castles);
+                        SwitchTab((Tab)(((int)_tab + 1) % (InSandbox ? 3 : 2)));
                     break;
             }
         }
@@ -341,6 +375,16 @@ namespace CastleArchitect.UI
             Open(Mode.SaveCastle);
         }
 
+        // Story 079: name and save the castle with the attack setup and the rewards switched on.
+        private void OpenSaveScenario()
+        {
+            if (!InSandbox || CurrentBoard() == null) return;
+            _name = string.IsNullOrEmpty(_lastScenarioName) ? ScenarioDefaultName : _lastScenarioName;
+            _checkedName = null;
+            _focusName = true;
+            Open(Mode.SaveScenario);
+        }
+
         private void OpenSaveBlueprint()
         {
             if (_placement.SelectionCount == 0)
@@ -368,6 +412,9 @@ namespace CastleArchitect.UI
             Open(Mode.List);
             _castles = CastleSaveFile.ListCastles(_store);
             _castleCount = _castles.Count;
+            _scenarios.Clear();
+            foreach (SavedFileInfo info in _castles)
+                if (info.IsScenario) _scenarios.Add(info);
             _blueprints = CastleSaveFile.ListBlueprints(_store);
             SwitchTab(tab);
         }
@@ -405,7 +452,16 @@ namespace CastleArchitect.UI
             SaveLoadRules.For(_placement.VertexState, board != null ? _gridRenderer.Data.Vertices.Count : 0, board,
                 id => _placement.Palette != null && _placement.Palette.Find(id) != null);
 
-        private void ConfirmSaveCastle()
+        private void ConfirmSaveCastle() => ConfirmSave(null);
+
+        private void ConfirmSaveScenario()
+        {
+            CastleScenario scenario = _director != null ? _director.CaptureScenario() : null;
+            if (scenario == null) _message = "The scenario could not be saved: Sandbox is not ready.";
+            else ConfirmSave(scenario);
+        }
+
+        private void ConfirmSave(CastleScenario scenario)
         {
             GridIdentity board = CurrentBoard();
             if (board == null)
@@ -416,15 +472,18 @@ namespace CastleArchitect.UI
             string name = CastleSaveFile.SanitizeName(_name);
             try
             {
-                CastleSaveFile.SaveCastle(_store, _placement.VertexState, board, name, DateTime.UtcNow, CaptureThumbnail());
+                CastleSaveFile.SaveCastle(_store, _placement.VertexState, board, name, DateTime.UtcNow, CaptureThumbnail(),
+                    scenario);
             }
             catch (Exception exception) when (IsFileError(exception))
             {
-                _message = "The castle could not be saved: " + exception.Message;
+                _message = (scenario == null ? "The castle could not be saved: " : "The scenario could not be saved: ") +
+                    exception.Message;
                 return;
             }
             RecountCastles(); // the save frame is already a long one (thumbnail); Title reads the count, never the disk
-            _lastCastleName = name;
+            if (scenario == null) _lastCastleName = name;
+            else _lastScenarioName = name;
             _changedSinceSave = false;
             Close();
             ShowNote("Saved \"" + name + "\"", ClayIcon.Info);
@@ -469,12 +528,27 @@ namespace CastleArchitect.UI
                 return;
             }
             bool changed = _placement.VertexState.Restore(result.Snapshot); // one undo step; the view redraws the changed cells
-            _lastCastleName = result.Name;
+            // Story 079: a scenario also brings its setup and rewards, in Sandbox only; a plain castle leaves both as they are.
+            int skipped = 0;
+            bool applied = result.Scenario != null && _director != null && _director.TryApplyScenario(result.Scenario, out skipped);
+            if (applied) _lastScenarioName = result.Name;
+            else if (result.Scenario == null) _lastCastleName = result.Name;
             _changedSinceSave = false;
             Close();
-            string text = changed ? "Loaded \"" + result.Name + "\"  •  Ctrl+Z undoes" : "\"" + result.Name + "\" is already built";
-            if (!string.IsNullOrEmpty(result.Message)) text += "  •  " + result.Message;
-            ShowNote(text, string.IsNullOrEmpty(result.Message) ? ClayIcon.Info : ClayIcon.Refused);
+            string text = applied ? "Loaded scenario \"" + result.Name + "\"" + (changed ? "  •  Ctrl+Z undoes the castle" : "")
+                : changed ? "Loaded \"" + result.Name + "\"  •  Ctrl+Z undoes" : "\"" + result.Name + "\" is already built";
+            string problem = result.Message;
+            if (applied)
+            {
+                skipped += result.SkippedScenarioEntries;
+                if (skipped > 0)
+                    problem = (problem + " " + skipped + (skipped == 1 ? " attack or reward entry" : " attack or reward entries") +
+                        " could not be loaded.").Trim();
+            }
+            else if (result.Scenario != null) text += "  •  " + SiegeScenarioNote;
+            if (!string.IsNullOrEmpty(problem)) text += "  •  " + problem;
+            Debug.Log("[save-load] " + text);
+            ShowNote(text, string.IsNullOrEmpty(problem) ? ClayIcon.Info : ClayIcon.Refused);
         }
 
         // Story 061: a castle that cannot be loaded is refused here (the list says why); a readable one goes to Title.
@@ -594,7 +668,8 @@ namespace CastleArchitect.UI
         private void OnGUI()
         {
             if (_ui == null) return;
-            if (_mode == Mode.SaveCastle || _mode == Mode.SaveBlueprint) DrawSaveDialog();
+            GUI.depth = -50; // over the HUD column, which a large UI scale brings under the modal
+            if (_mode == Mode.SaveCastle || _mode == Mode.SaveBlueprint || _mode == Mode.SaveScenario) DrawSaveDialog();
             else if (_mode == Mode.List) DrawList();
             if (!string.IsNullOrEmpty(_note) && Time.unscaledTime < _noteUntil) DrawNote();
         }
@@ -602,6 +677,7 @@ namespace CastleArchitect.UI
         private void DrawSaveDialog()
         {
             bool blueprint = _mode == Mode.SaveBlueprint;
+            bool scenario = _mode == Mode.SaveScenario;
             if (_checkedName != _name)
             {
                 // Checked when the name changes, not every frame: saving under an existing name replaces that file.
@@ -611,6 +687,11 @@ namespace CastleArchitect.UI
                 string folder = blueprint ? CastleSaveFile.BlueprintFolder : CastleSaveFile.CastleFolder;
                 try { _replaces = _store.Exists(folder + "/" + fileName); }
                 catch (Exception exception) when (IsFileError(exception)) { _replaces = false; }
+                _replacesScenario = false;
+                if (_replaces && !blueprint)
+                    foreach (SavedFileInfo info in CastleSaveFile.ListCastles(_store))
+                        if (info.IsScenario && string.Equals(info.FileName, fileName, StringComparison.OrdinalIgnoreCase))
+                            _replacesScenario = true;
             }
 
             // In 1080p pixels: padding, title row, a label line, the name field, a status line, the message, the buttons.
@@ -622,7 +703,7 @@ namespace CastleArchitect.UI
             float gap = ClayUi.S(ClayUi.Tuning.Gap);
             float x = box.x + pad;
             float inner = box.width - pad * 2f;
-            float y = Title(box, blueprint ? "Save blueprint" : "Save castle");
+            float y = Title(box, blueprint ? "Save blueprint" : scenario ? SaveScenarioText : "Save castle");
 
             float bodyLine = ClayUi.S(ClayUi.Tuning.BodyLine);
             _ui.Label(new Rect(x, y, inner, bodyLine), "Name", ClayText.Strong, ClayUi.Tuning.KilnInk);
@@ -662,8 +743,10 @@ namespace CastleArchitect.UI
 
             string status = blueprint
                 ? (_pendingBlueprint != null ? _pendingBlueprint.Count : 0) + " blocks from the selection"
+                : scenario ? "Saves the castle, the attack and the rewards"
                 : "Saves every block, the keep and a thumbnail";
-            if (_replaces) status += "  •  replaces the saved one";
+            if (_replacesScenario && !scenario) status += "  •  replaces a scenario: its attack and rewards are lost";
+            else if (_replaces) status += "  •  replaces the saved one";
             float statusHeight = bodyLine * 2f;
             DrawStatus(new Rect(x, y, inner, statusHeight), _message ?? status, _message != null);
             y += statusHeight + gap;
@@ -673,12 +756,13 @@ namespace CastleArchitect.UI
             if (_ui.Button(new Rect(x, y, half, buttonHeight), "save-cancel", "Cancel", "Esc", false))
                 _pendingAction = Close;
             if (_ui.Button(new Rect(x + half + gap, y, half, buttonHeight), "save-confirm", "Save", "Enter", true))
-                _pendingAction = blueprint ? (Action)ConfirmSaveBlueprint : ConfirmSaveCastle;
+                _pendingAction = blueprint ? (Action)ConfirmSaveBlueprint : scenario ? (Action)ConfirmSaveScenario : ConfirmSaveCastle;
         }
 
         private void DrawList()
         {
-            IReadOnlyList<SavedFileInfo> files = _tab == Tab.Castles ? _castles : _blueprints;
+            IReadOnlyList<SavedFileInfo> files = _tab == Tab.Castles ? _castles
+                : _tab == Tab.Scenarios ? _scenarios : _blueprints;
             int perPage = ListColumns * ListRows;
             int pages = Mathf.Max(1, (files.Count + perPage - 1) / perPage);
             _page = Mathf.Clamp(_page, 0, pages - 1);
@@ -694,18 +778,22 @@ namespace CastleArchitect.UI
             float x = box.x + pad;
             float inner = box.width - pad * 2f;
             bool picking = _picker != null;
-            float y = Title(box, picking ? TitleStrings.LoadCastle : "Load");
+            float y = Title(box, picking ? TitleStrings.LoadCastle : _tab == Tab.Scenarios ? "Scenarios" : "Load");
 
             // Tabs: the chosen one is the terracotta primary context. Title's Load castle lists castles only.
             float buttonHeight = ClayUi.S(ClayUi.Tuning.ButtonHeight);
-            float half = (inner - gap) * 0.5f;
-            if (_ui.Button(new Rect(x, y, picking ? inner : half, buttonHeight), "tab-castles",
+            int tabs = picking ? 1 : InSandbox ? 3 : 2;
+            float tabWidth = (inner - gap * (tabs - 1)) / tabs;
+            if (_ui.Button(new Rect(x, y, tabWidth, buttonHeight), "tab-castles",
                     "Castles (" + _castles.Count + ")", _tab == Tab.Castles || picking ? null : "Tab", _tab == Tab.Castles))
                 SwitchTab(Tab.Castles);
-            if (!picking && _ui.Button(new Rect(x + half + gap, y, half, buttonHeight), "tab-blueprints",
+            if (tabs > 1 && _ui.Button(new Rect(x + tabWidth + gap, y, tabWidth, buttonHeight), "tab-blueprints",
                     "Blueprints (" + _blueprints.Count + ")", _tab == Tab.Blueprints ? null : "Tab",
                     _tab == Tab.Blueprints))
                 SwitchTab(Tab.Blueprints);
+            if (tabs > 2 && _ui.Button(new Rect(x + (tabWidth + gap) * 2f, y, tabWidth, buttonHeight), "tab-scenarios",
+                    "Scenarios (" + _scenarios.Count + ")", _tab == Tab.Scenarios ? null : "Tab", _tab == Tab.Scenarios))
+                SwitchTab(Tab.Scenarios);
             y += buttonHeight + gap;
 
             float tileH = ClayUi.S(tileHeight);
@@ -714,6 +802,8 @@ namespace CastleArchitect.UI
             if (files.Count == 0)
             {
                 string empty = picking ? TitleStrings.NoSavedCastles
+                    : _tab == Tab.Scenarios
+                    ? "No scenarios yet. Save scenario keeps this castle with its attack and rewards."
                     : _tab == Tab.Castles
                     ? "No saved castles yet. Ctrl+S saves the castle."
                     : "No blueprints yet. Ctrl+drag a box, then Ctrl+B saves it.";
@@ -730,13 +820,14 @@ namespace CastleArchitect.UI
                 {
                     SavedFileInfo chosen = files[index];
                     _pendingAction = _picker != null ? () => PickCastle(chosen)
-                        : _tab == Tab.Castles ? (Action)(() => LoadCastle(chosen.FileName)) : () => PasteBlueprint(chosen);
+                        : _tab != Tab.Blueprints ? (Action)(() => LoadCastle(chosen.FileName)) : () => PasteBlueprint(chosen);
                 }
             }
             y += gridHeight;
 
             float statusHeight = ClayUi.S(ClayUi.Tuning.BodyLine * 2f);
             string hint = picking ? TitleStrings.LoadCastleHint
+                : _tab == Tab.Scenarios ? "Loading replaces the castle, the attack and the rewards"
                 : _tab == Tab.Castles
                 ? "Loading replaces the castle (Ctrl+Z undoes it)"
                 : "Choose a blueprint, then click the board to place it";
@@ -744,6 +835,14 @@ namespace CastleArchitect.UI
             y += statusHeight + gap;
 
             float third = (inner - gap * 2f) / 3f;
+            if (_tab == Tab.Scenarios && !picking)
+            {
+                // Story 079: Save scenario takes the first quarter of the footer.
+                third = (inner - gap * 3f) / 4f;
+                if (_ui.Button(new Rect(x, y, third, buttonHeight), "save-scenario", SaveScenarioText, null, false))
+                    _pendingAction = OpenSaveScenario;
+                x += third + gap;
+            }
             if (_page > 0 && _ui.Button(new Rect(x, y, third, buttonHeight), "page-prev", "Previous", null, false))
                 _page--;
             if (_page < pages - 1 &&
@@ -759,7 +858,7 @@ namespace CastleArchitect.UI
             _ui.Tile(tile, ClayUi.Tuning.PanelShade);
             float gap = ClayUi.S(ClayUi.Tuning.Gap);
             var thumb = new Rect(tile.x + gap, tile.y + gap, ClayUi.S(ListThumbWidth), ClayUi.S(ListThumbHeight));
-            Texture2D picture = _tab == Tab.Castles ? Thumbnail(info) : null;
+            Texture2D picture = _tab != Tab.Blueprints ? Thumbnail(info) : null;
             if (picture != null && Event.current.type == EventType.Repaint)
                 GUI.DrawTexture(thumb, picture, ScaleMode.ScaleAndCrop);
             else
@@ -767,7 +866,7 @@ namespace CastleArchitect.UI
                 _ui.Tile(thumb, ClayUi.Tuning.GlazeCream);
                 float icon = ClayUi.S(ClayUi.Tuning.IconSize);
                 _ui.Icon(new Rect(thumb.center.x - icon * 0.5f, thumb.center.y - icon * 0.5f, icon, icon),
-                    info.Unreadable ? ClayIcon.Refused : _tab == Tab.Castles ? ClayIcon.Info : ClayIcon.Action,
+                    info.Unreadable ? ClayIcon.Refused : _tab != Tab.Blueprints ? ClayIcon.Info : ClayIcon.Action,
                     info.Unreadable ? ClayUi.Tuning.InvalidGrey : ClayUi.Tuning.FiredTerracotta);
             }
 
@@ -784,7 +883,8 @@ namespace CastleArchitect.UI
                 ClayUi.Tuning.KilnInk);
             y += smallLine;
             if (!info.Unreadable)
-                _ui.Label(new Rect(textX, y, textW, smallLine), info.BlockCount + " blocks", ClayText.Small,
+                _ui.Label(new Rect(textX, y, textW, smallLine),
+                    info.BlockCount + " blocks" + (info.IsScenario ? "  •  scenario" : ""), ClayText.Small,
                     ClayUi.Tuning.KilnInk);
 
             if (tile.Contains(Event.current.mousePosition)) _ui.FocusRing(tile);

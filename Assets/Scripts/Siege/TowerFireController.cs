@@ -244,6 +244,9 @@ namespace CastleArchitect.Siege
         {
             _towersStale = true;
             if (next == GamePhase.Test) ClearAllMarks(); // the next wave starts: every tower is clean again
+            // Story 079: a Sandbox attack starts with every tower ready, so a replay does not depend on the attack before it.
+            if (next == GamePhase.Test && _director.IsSandbox)
+                foreach (Tower tower in _towers.Values) tower.Cooldown = 0f;
             if (previous != GamePhase.Test) return;
             foreach (Shot shot in _shots) Destroy(shot.Body.gameObject);
             _shots.Clear();

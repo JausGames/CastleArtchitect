@@ -431,6 +431,42 @@ namespace CastleArchitect.Siege
         /// <summary>Damage multiplier of the two towers flanking a gatehouse against walkers attacking it (<c>gatehouse_fire_bonus</c>).</summary>
         public float GatehouseFireBonus => RewardCombat.GatehouseFireBonus(_waves.GatehouseFireBonus, _rewards?.Modifiers);
 
+        /// <summary>Whether the siege systems exist (the first frame the castle stands), so the run can be read and changed.</summary>
+        public bool Ready => _ready;
+
+        /// <summary>Story 079: whether rewards can be switched now: Sandbox, with reward data, and no attack running.</summary>
+        public bool CanSwitchRewards => _ready && IsSandbox && _rewards != null && !AttackRunning;
+
+        /// <summary>
+        /// Story 079, the Sandbox reward list: switch the reward <paramref name="id"/> on (one stack) or off. It stays on until
+        /// switched off and applies to the next attack as it does in Siege. False, changing nothing, outside Sandbox, while an
+        /// attack runs, or for a reward Sandbox cannot switch (<see cref="SandboxScenario.CanSwitch"/>).
+        /// </summary>
+        public bool SwitchReward(string id, bool on)
+        {
+            if (!CanSwitchRewards || !SandboxScenario.CanSwitch(_rewards.Settings.Find(id))) return false;
+            _rewards.Set(id, on ? 1 : 0);
+            return true;
+        }
+
+        /// <summary>Story 079: the attack setup and switched-on rewards to save with the castle; null outside Sandbox.</summary>
+        public CastleScenario CaptureScenario() =>
+            _ready && IsSandbox ? SandboxScenario.Capture(_sandbox, _rewards) : null;
+
+        /// <summary>
+        /// Story 079: take a loaded scenario's attack setup and rewards, after its castle was restored, with every block and the
+        /// keep at full health, so the same file gives the same attack. False, changing nothing, outside Sandbox or while an
+        /// attack runs; <paramref name="skipped"/> counts the entries that could not be used.
+        /// </summary>
+        public bool TryApplyScenario(CastleScenario scenario, out int skipped)
+        {
+            skipped = 0;
+            if (scenario == null || !_ready || !IsSandbox || AttackRunning) return false;
+            skipped = SandboxScenario.Apply(scenario, _sandbox, _rewards);
+            _health.ResetAll();
+            return true;
+        }
+
         /// <summary>
         /// Story 083: the rewards the run holds (null in a scene without <c>RewardData.json</c>). Both modes have them: Siege takes them
         /// from offers, Sandbox (story 079) switches them from outside with <see cref="RunRewards.Set"/>.
@@ -1179,6 +1215,11 @@ namespace CastleArchitect.Siege
                 if (args[i] == SandboxDemoArgument)
                     gameObject.AddComponent<SandboxAttackDemoStage>().Begin(this, _grid, args[i + 1],
                         i + 2 < args.Length && !args[i + 2].StartsWith("--", StringComparison.Ordinal) ? args[i + 2] : null);
+            // "--scenario-demo rewards|save|load|replay|siege [<log path>]" stages story 079 evidence and checks.
+            for (int i = 0; i < args.Length - 1; i++)
+                if (args[i] == ScenarioDemoStage.Argument)
+                    gameObject.AddComponent<ScenarioDemoStage>().Begin(this, _grid, args[i + 1],
+                        i + 2 < args.Length && !args[i + 2].StartsWith("--", StringComparison.Ordinal) ? args[i + 2] : null);
             // "--rewards-demo picker|reroll|list|offers|fight|keys" stages story 083 evidence; "--rewards id:n,id" holds rewards from the start.
             for (int i = 0; i < args.Length - 1; i++)
                 if (args[i] == RewardsDemoArgument) gameObject.AddComponent<RewardsDemoStage>().Begin(this, args[i + 1]);
@@ -1610,6 +1651,8 @@ namespace CastleArchitect.Siege
                 PayWaveRewards();
             }
             else if (!_customWave && outcome == WaveOutcome.Cleared && _waveIndex < WaveCount - 1) _waveIndex++;
+            // Story 079: the free-repair reward mends a Sandbox attack's damage however it ended (Siege does it in PayWaveRewards).
+            if (_sandboxAttack) WaveRewardPay.Pay(_health, null, _rewards);
             WaveEnded?.Invoke(outcome);
             if (lastWaveCleared) AllWavesCleared?.Invoke();
             Phases.TryTransition(GamePhase.Review);
