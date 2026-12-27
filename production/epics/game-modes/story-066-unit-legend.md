@@ -1,12 +1,12 @@
 # Story 066: Unit legend
 
 > **Epic**: game-modes
-> **Status**: In Progress
+> **Status**: Complete
 > **Layer**: Presentation
 > **Type**: UI
 > **Estimate**: S
 > **Manifest Version**: N/A (minimal — no control manifest)
-> **Last Updated**: 2026-12-24
+> **Last Updated**: 2026-12-27
 
 ## Context
 
@@ -65,4 +65,24 @@
 **Story Type**: UI
 **Required evidence**: EditMode tests; screenshots of the legend in `production/qa/evidence/story-066-unit-legend/`
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created: `UnitLegendTests` (17), `story-066-evidence.md`, `check-log.txt`, 4 screenshots (full and on Archer, 100 %
+and 150 %)
+
+## Completion Notes
+**Completed**: 2026-12-27
+**Criteria**: 8/8 passing (AC-2 and AC-5 confirmed by the owner; AC-8 accepted by the owner as tech debt TD-014)
+**Deviations**: ADVISORY (logged as TD-014): AC-8 not met as written. The legend's own first draw takes 5.4–6.6 ms (about 4 ms
+unexplained); frames in the 11 from the key reached 34.7–62.5 ms on the shared machine; no profiler capture. ADVISORY: no
+authored unit icons exist yet (076 added 3D models, not 2D icons), so every `icon` in `UnitLegend.json` is empty and the legend
+shows tinted letter stamps. The evidence stamp shows 7 files changed after capture by later stories.
+**Test Evidence**: `production/qa/evidence/story-066-unit-legend/` (screenshots required; tests waived at qa.level minimal,
+written anyway; UI suite 303/303 at capture, EditMode 972/972 on main bbd9353, 2026-12-27)
+**Reviewed by**: self, no independent review (QL-TEST-COVERAGE and LP-CODE-REVIEW skipped, solo mode)
+
+## Calls beyond the design
+- Each unit's description and attacks line beyond the spec's two drafts (Climber: "Towers and the keep are too tall.")
+  (`UnitLegend.json`) · kept 2026-12-27
+- Letter stamps use the board's unit tints (`SiegeLookData.json` `unit_looks`); Runner and Archer letters reach 4.59:1, just over
+  4.5 (`UnitLegend.cs`) · kept 2026-12-27
+- At 150 % the list scrolls instead of shrinking (`UnitLegend.cs`) · kept 2026-12-27
+- Letter stamps stay until 2D unit icons are authored; the `icon` paths are empty (`UnitLegend.json`) · kept 2026-12-27

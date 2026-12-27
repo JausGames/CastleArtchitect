@@ -1,7 +1,7 @@
 ## Technical Debt Register
 
 Last updated: 2026-12-27
-Total items: 13 | Estimated total effort: S x9 + M x4
+Total items: 14 | Estimated total effort: S x9 + M x5
 
 | ID | Category | Description | Files | Effort | Impact | Priority | Status | Added | Sprint |
 |----|----------|-------------|-------|--------|--------|----------|--------|-------|--------|
@@ -18,3 +18,4 @@ Total items: 13 | Estimated total effort: S x9 + M x4
 | TD-011 | Code Quality | The UX spec's 60 ms reward card stagger is not built — from production/epics/game-modes/story-083-rewards.md | Assets/Scripts/UI/Hud/RewardPickerSlot.cs | S | Low | — | Open | 2026-12-27 | Backlog |
 | TD-012 | Performance | Settings opening frame takes 32.1 ms against the 16.6 ms limit (median 7 ms, the screen's own draw 3.6 ms; cause not found, needs a profiler capture in a development build) — from production/epics/game-modes/story-062-settings-screen.md | Assets/Scripts/UI/FrontEnd/SettingsScreen.cs | M | Low | — | Open | 2026-12-27 | Backlog |
 | TD-013 | Performance | First H during an attack is followed by a 20.8 ms frame six frames after the key against the 16.6 ms limit (same pattern as Pause in 060; needs a profiler capture in a development build) — from production/epics/game-modes/story-063-controls-overlay.md | Assets/Scripts/UI/FrontEnd/ControlsOverlay.cs | M | Low | — | Open | 2026-12-27 | Backlog |
+| TD-014 | Performance | Unit legend first open: its own draw takes 5.4–6.6 ms (about 4 ms unexplained) and frames near the key exceed the 16.6 ms limit; needs a profiler capture in a development build — from production/epics/game-modes/story-066-unit-legend.md | Assets/Scripts/UI/FrontEnd/UnitLegend.cs | M | Low | — | Open | 2026-12-27 | Backlog |
