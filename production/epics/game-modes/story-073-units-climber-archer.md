@@ -1,12 +1,12 @@
 # Story 073: Units II: climber and archer
 
 > **Epic**: game-modes
-> **Status**: In Progress
+> **Status**: Complete
 > **Layer**: Core
 > **Type**: Integration
 > **Estimate**: M
 > **Manifest Version**: N/A (minimal — no control manifest)
-> **Last Updated**: 2026-12-24
+> **Last Updated**: 2026-12-27
 
 ## Context
 
@@ -72,4 +72,23 @@ Launch the game and Unity only through `tools/run-hidden.ps1` (`CLAUDE.md`, "Nev
 
 **Status**: [x] Created: `01-climb-low.png`, `02-climb-tall.png`, `03-archer-at-range.png`, `04-preview-climber-route.png`,
 `05-lineup-seven.png` (+ `-near`, `-grey`), `unit-check.log` (climb 1 level 1.50 s, 3 levels 4.50 s; limit 0; archers from 1.59–1.60),
-`replay-after-073.log` (identical to story 071's), `editmode.xml` 169/169, `stamp.txt`
+`replay-after-073.log` (identical to story 071's), `editmode.xml` 169/169, `stamp.txt`. The two logs are kept as
+`unit-check.txt` and `replay-after-073.txt` (the repo ignores `*.log`; copied from the story's worktree at close).
+
+## Completion Notes
+**Completed**: 2026-12-27
+**Criteria**: 5/5 passing (AC-1 and AC-3 confirmed by the owner; AC-2, AC-4 and AC-5 in `unit-check.txt` and `replay-after-073.txt`,
+whose replay is identical to story 071's `replay-after.log`)
+**Deviations**: ADVISORY: the two evidence logs matched the `*.log` ignore rule and lived only in the story's worktree; copied in as
+`.txt` at close. The evidence stamp shows 18 files changed after capture by later stories (074, 076, 079, 084, 086 and others);
+the line-up screenshots show the placeholder shapes from before 076's models.
+**Test Evidence**: `production/qa/evidence/story-073-units-climber-archer/` (integration test waived at qa.level minimal; 14 EditMode
+tests written anyway; EditMode 169/169 at capture, 972/972 on main bbd9353, 2026-12-27)
+**Reviewed by**: self, no independent review (QL-TEST-COVERAGE and LP-CODE-REVIEW skipped, solo mode)
+
+## Calls beyond the design
+- Climbing takes 1.5 s per wall level (`WaveData.json` `climb_time_per_level`) · kept 2026-12-27
+- The archer's range is 1.6 and its damage 2 (`WaveData.json`) · kept 2026-12-27
+- The climb is shown as a move up the wall face, over the top and down the other side (`Walker.cs`) · kept 2026-12-27
+- The climbers' route line shows in the preview only when the next wave has climbers and their route differs from the walkers'
+  (`PathPreviewView.cs`) · kept 2026-12-27
