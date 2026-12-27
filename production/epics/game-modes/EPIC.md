@@ -20,7 +20,7 @@ and an endless roguelike **Siege** with credits, repairs, rewards and seven enem
 | 062 | Settings screen | UI | Ready | 058, 059, 060 |
 | 063 | Controls overlay | UI | Ready | 058, 060 |
 | 064 | First-run hints | UI | Ready | 058, 059 (hints fire once 066, 071, 078, 080, 082–085 exist) |
-| 065 | HUD frame per mode | UI | Ready | 058, 070 |
+| 065 | HUD frame per mode | UI | Complete | 058, 070 |
 | 066 | Unit legend | UI | Ready | 058, 060, 071 |
 | 070 | Mode setting and run seed | Logic | Complete | — |
 | 071 | Unit roster as data | Logic | Complete | — |
