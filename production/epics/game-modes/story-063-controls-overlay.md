@@ -1,12 +1,12 @@
 # Story 063: Controls overlay
 
 > **Epic**: game-modes
-> **Status**: In Progress
+> **Status**: Complete
 > **Layer**: Presentation
 > **Type**: UI
 > **Estimate**: S
 > **Manifest Version**: N/A (minimal — no control manifest)
-> **Last Updated**: 2026-12-24
+> **Last Updated**: 2026-12-27
 
 ## Context
 
@@ -68,4 +68,24 @@ Checklist", spec AC 14
 **Required evidence**: the EditMode completeness check; screenshots per mode at 100 % and 150 %, in
 `production/qa/evidence/story-063-controls-overlay/`
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created: `ControlsTableTests` (17), `story-063-evidence.md`, `check-log.txt`, 8 screenshots (Siege and Sandbox,
+100 % and 150 %, during an attack, scrolled, help panel line)
+
+## Completion Notes
+**Completed**: 2026-12-27
+**Criteria**: 7/7 passing (AC-3 confirmed by the owner; AC-7 accepted by the owner as tech debt TD-013)
+**Deviations**: ADVISORY (logged as TD-013): AC-7 not met as written. On the first H during an attack a 20.8 ms frame
+follows six frames after the key, in both modes (the same pattern as Pause in 060); no profiler capture. ADVISORY: the
+screenshots were taken while four rows were still pending (1/2/3 and R from 083, S from 078, U from 066); those rows now show
+(061's `title-opens-controls-100.png`), but 150 % has not been re-captured with them. The evidence stamp shows 8 files changed
+after capture by later stories.
+**Test Evidence**: `production/qa/evidence/story-063-controls-overlay/` (screenshots required; the completeness check is the
+EditMode test `CodeReads_EveryReadInTheGame_HasARowOrANotBindingEntry`; EditMode 576/576 at capture, 972/972 on main bbd9353,
+2026-12-27)
+**Reviewed by**: self, no independent review (QL-TEST-COVERAGE and LP-CODE-REVIEW skipped, solo mode)
+
+## Calls beyond the design
+- Every row's wording ("Build: the shape decides", "Back out, else Pause", "Fold castle stats"…) (`Controls.json`) · kept 2026-12-27
+- At 150 % the groups sit in two columns and the rest scrolls with a scroll bar instead of shrinking (`ControlsOverlay.cs`) · kept 2026-12-27
+- Opened during an attack, the overlay shows alone, without the Pause panel under it (`ControlsOverlay.cs`) · kept 2026-12-27
+- The overlay is drawn once into a throwaway render texture at launch so the first H is not slow (`ControlsOverlay.WarmUpText`) · kept 2026-12-27
