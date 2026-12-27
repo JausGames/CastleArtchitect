@@ -33,7 +33,7 @@ and an endless roguelike **Siege** with credits, repairs, rewards and seven enem
 | 078 | Sandbox attack | Integration | Complete | 070, 071, 075, UX 058, UX 065 |
 | 079 | Sandbox extras: rewards and scenarios | Integration | Complete | 078, 083 |
 | 080 | Credits and block cost | Logic | Complete | 070, UX 058, UX 065 |
-| 081 | A closed wall needs a gate | Logic | Ready | UX 065 (where the refusal shows) |
+| 081 | A closed wall needs a gate | Logic | Complete | UX 065 (where the refusal shows) |
 | 082 | Between waves: repair, rubble, endless run | Integration | Ready | 080, UX 065 |
 | 083 | Rewards: pick 1 of 3 | Logic | Complete | 080, 072, 073, UX 058, UX 065 |
 | 084 | Wave generator, bosses and next-wave preview | Logic | Complete | 071, 075, UX 065 |

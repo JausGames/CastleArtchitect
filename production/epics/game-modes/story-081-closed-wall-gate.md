@@ -1,12 +1,12 @@
 # Story 081: A closed wall needs a gate
 
 > **Epic**: game-modes
-> **Status**: In Progress
+> **Status**: Complete
 > **Layer**: Core
 > **Type**: Logic
 > **Estimate**: S
 > **Manifest Version**: N/A (minimal — no control manifest)
-> **Last Updated**: 2026-12-24
+> **Last Updated**: 2026-12-27
 
 ## Context
 
@@ -58,4 +58,21 @@ shown as `CutOffByWater` shows its own.
 **Story Type**: Logic
 **Required evidence**: EditMode tests; a screenshot of the refusal in `production/qa/evidence/story-081-closed-wall-gate/`
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created: `GateRuleTests` (12), 3 screenshots (Siege refused, Siege gated and allowed, Sandbox nested refused)
+
+## Completion Notes
+**Completed**: 2026-12-27
+**Criteria**: 4/4 passing (AC-1 to AC-3 confirmed by the owner and covered by `GateRuleTests` and the screenshots; AC-4 by
+`ClosedWall_GameBoardWithClosedRing_RunsUnderBudget`)
+**Deviations**: ADVISORY: a ring of tower stairs also triggers "A closed wall needs a gate"; an open design question for story 087,
+not a fault in this rule. ADVISORY: `03-sandbox-nested-refused.png` predates story 078's attack panel and shows the old Test panel.
+The evidence stamp shows 12 files changed after capture by later stories.
+**Test Evidence**: `production/qa/evidence/story-081-closed-wall-gate/` (unit tests waived at qa.level minimal, written anyway;
+EditMode 972/972 on main bbd9353, 2026-12-27)
+**Reviewed by**: self, no independent review (QL-TEST-COVERAGE and LP-CODE-REVIEW skipped, solo mode)
+
+## Calls beyond the design
+- The refusal reads "A closed wall needs a gate" (`PlacementReasons.json`) · kept 2026-12-27
+- The path preview marks every block of the ungated ring with a circle (`PathPreviewView.cs`) · kept 2026-12-27
+- With nested rings and neither gated, the inner ring is marked (`GateRule.cs`) · kept 2026-12-27
+- A keep cut off by water alone is left to the water refusal; a ring closed partly by water marks only its blocks (`GateRule.cs`) · kept 2026-12-27
