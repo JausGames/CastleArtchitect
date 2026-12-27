@@ -836,8 +836,28 @@ namespace CastleArchitect.Siege
             return FileRunSaveStore.Default();
         }
 
-        /// <summary>Story 086, for the title screen: whether a saved run can be continued, and which (see <see cref="RunAutosave.Peek"/>).</summary>
-        public static RunSavePeek PeekSavedRun() => RunAutosave.Peek(RunSaveStore());
+        /// <summary>
+        /// Story 086, for the title screen: whether a saved run can be continued, and which (see <see cref="MeetSavedRun"/>: a broken
+        /// save is set aside as it is found, so this says Damaged once and finds no save after).
+        /// </summary>
+        public static RunSavePeek PeekSavedRun() => MeetSavedRun(RunSaveStore());
+
+        /// <summary>
+        /// Story 086 AC-6: peek at the save in <paramref name="store"/> and, when it is broken (truncated, corrupted, not a run save),
+        /// set it aside under a dated name beside it, never deleting it, and log where it went (see
+        /// <see cref="RunAutosave.PeekAndSetAside"/>). Every path that can meet the save first comes through here: the title,
+        /// Continue and <c>--continue</c>, a new run chosen on the title, and a run's first autosave. An older- or newer-format save
+        /// is left as it is.
+        /// </summary>
+        public static RunSavePeek MeetSavedRun(IRunSaveStore store)
+        {
+            RunSavePeek peek = RunAutosave.PeekAndSetAside(store, DateTime.Now);
+            if (peek.SetAsideAs != null)
+                Debug.LogWarning("Run save set aside (" + peek.Refusal + "): " + peek.SetAsideAs);
+            else if (peek.SetAsideError != null)
+                Debug.LogWarning("The unreadable run save could not be set aside (" + peek.Refusal + "): " + peek.SetAsideError);
+            return peek;
+        }
 
         /// <summary>
         /// Story 086, the title screen's Continue: reload the scene on the saved run's board and put the run back as it was saved.
@@ -866,11 +886,15 @@ namespace CastleArchitect.Siege
             return run;
         }
 
-        /// <summary>Story 086: delete the saved run (a new Siege run the player chose over it on the title screen).</summary>
+        /// <summary>
+        /// Story 086: delete the saved run (a new Siege run the player chose over it on the title screen). A broken save is set
+        /// aside instead, never deleted (AC-6).
+        /// </summary>
         public static void DiscardSavedRun()
         {
             IRunSaveStore store = RunSaveStore();
-            if (!store.Exists) return;
+            RunSavePeek peek = MeetSavedRun(store);
+            if (!store.Exists || peek.Damaged) return; // set aside, or left in place when that failed: never deleted
             try
             {
                 store.Delete();
@@ -887,7 +911,7 @@ namespace CastleArchitect.Siege
         {
             json = null;
             IRunSaveStore store = RunSaveStore();
-            RunSavePeek peek = RunAutosave.Peek(store);
+            RunSavePeek peek = MeetSavedRun(store); // AC-6: a broken save is set aside here, before the new run can write over it
             if (!peek.Loadable)
             {
                 Debug.LogWarning("Continue: " + (peek.Exists ? peek.Refusal : "there is no saved run."));
@@ -933,7 +957,15 @@ namespace CastleArchitect.Siege
             if (!_ready || !IsSiege || _score == null || _score.Ended) return false;
             try
             {
-                RunSaveStore().Write(RunAutosave.Write(Parts(phase), DateTime.UtcNow));
+                IRunSaveStore store = RunSaveStore();
+                // AC-6: a run's first save meets whatever is in the slot (a run started without the title, from a seed): a broken
+                // save is set aside first, and when that fails it is not written over.
+                if (!_runSaved && MeetSavedRun(store).SetAsideError != null)
+                {
+                    Debug.LogWarning("Run autosave skipped (" + why + "): the unreadable run save is still in its place.");
+                    return false;
+                }
+                store.Write(RunAutosave.Write(Parts(phase), DateTime.UtcNow));
             }
             catch (Exception exception) when (exception is System.IO.IOException || exception is UnauthorizedAccessException)
             {
@@ -989,6 +1021,7 @@ namespace CastleArchitect.Siege
             {
                 ResumeRefusal = save.Message;
                 Debug.LogWarning("Continue refused: " + save.Message);
+                SetAsideRefusedSave(json, save.Message);
                 return;
             }
             _waveIndex = save.WaveIndex; // first: which unit types have appeared decides the offer's cards
@@ -1004,6 +1037,23 @@ namespace CastleArchitect.Siege
                 ", damaged " + save.Damage.Count + ", rubble " + save.Rubble.Count + ", keep " + save.KeepFraction.ToString("0.###") +
                 ", offer " + (_offer == null ? (save.HasOffer && save.OfferPicked ? "picked" : "none")
                     : "open (" + _offer.RerollsDone + " rerolls): " + OfferCards(_offer)));
+        }
+
+        // Story 086 AC-6: a save that looked whole but failed its checks on load (a field out of range, another board) cannot be
+        // continued either: set it aside, never deleted, before this fresh run's first autosave writes over it. Only the very save
+        // Continue read: a slot that has changed since is left alone.
+        private static void SetAsideRefusedSave(string json, string reason)
+        {
+            IRunSaveStore store = RunSaveStore();
+            try
+            {
+                if (!store.Exists || store.Read() != json) return;
+                Debug.LogWarning("Run save set aside (" + reason + "): " + store.SetAside(DateTime.Now));
+            }
+            catch (Exception exception) when (exception is System.IO.IOException || exception is UnauthorizedAccessException)
+            {
+                Debug.LogWarning("The refused run save could not be set aside (" + reason + "): " + exception.Message);
+            }
         }
 
         private static string OfferCards(RewardOffer offer)

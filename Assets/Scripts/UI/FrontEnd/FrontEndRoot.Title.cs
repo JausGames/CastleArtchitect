@@ -56,11 +56,16 @@ namespace CastleArchitect.UI
         /// </summary>
         public static Func<RunSave> RunSaveQuery { get; set; } = SiegeRunSave;
 
-        /// <summary>Story 086: the Siege run save as Title shows it: Continue at its next wave, a refused line, or nothing.</summary>
-        public static RunSave SiegeRunSave()
+        /// <summary>
+        /// Story 086: the Siege run save as Title shows it: Continue at its next wave, a refused line, or nothing. A broken save is
+        /// set aside as Title reads it (AC-6): Title shows its error this time, and finds no save after.
+        /// </summary>
+        public static RunSave SiegeRunSave() => TitleSave(SiegeDirector.PeekSavedRun());
+
+        /// <summary>Story 086: what Title shows for the run save <paramref name="peek"/> describes.</summary>
+        public static RunSave TitleSave(RunSavePeek peek)
         {
-            RunSavePeek peek = SiegeDirector.PeekSavedRun();
-            if (!peek.Exists) return RunSave.None;
+            if (peek == null || !peek.Exists) return RunSave.None;
             return peek.Loadable ? RunSave.Readable(peek.NextWave) : RunSave.Unreadable;
         }
 

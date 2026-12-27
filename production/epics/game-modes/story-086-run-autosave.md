@@ -40,9 +40,9 @@
 
 ## Files
 
-- Assets/Scripts/Siege/RunAutosave.cs (new: run save format, stores, read/check/apply)
+- Assets/Scripts/Siege/RunAutosave.cs (new: run save format, stores, read/check/apply; AC-6 set-aside of a broken save)
 - Assets/Scripts/Siege/RunAutosaveDemoStage.cs (new: --autosave-demo evidence stage)
-- Assets/Scripts/Siege/SiegeDirector.cs (save points, Continue, --continue, --run-save-file, delete on run over)
+- Assets/Scripts/Siege/SiegeDirector.cs (save points, Continue, --continue, --run-save-file, delete on run over; MeetSavedRun sets a broken save aside on every path)
 - Assets/Scripts/Siege/HealthModel.cs (DamageEntries, RubbleEntries, KeepFraction, RestoreState)
 - Assets/Scripts/Siege/RunRewards.cs (Restore keeps waves left)
 - Assets/Scripts/Siege/SiegeRun.cs (RestoreWavesSurvived)
@@ -50,8 +50,8 @@
 - Assets/Scripts/Building/CreditLedger.cs (faced marks exposed, Restore)
 - Assets/Scripts/Building/VertexCastleState.cs (ClearHistory)
 - Assets/Scripts/UI/FrontEnd/FrontEndRoot.cs (RunAutosaved from the director; save on leaving for the title)
-- Assets/Scripts/UI/FrontEnd/FrontEndRoot.Title.cs (Title reads the run save for Continue; Continue queues the saved run; a confirmed New Siege run deletes it)
-- Assets/Tests/EditMode/Siege/Editor/RunAutosaveTests.cs (42 cases)
+- Assets/Scripts/UI/FrontEnd/FrontEndRoot.Title.cs (Title reads the run save for Continue; Continue queues the saved run; a confirmed New Siege run deletes it; TitleSave maps the peek)
+- Assets/Tests/EditMode/Siege/Editor/RunAutosaveTests.cs (52 cases)
 
 Launch the game and Unity only through `tools/run-hidden.ps1` (`CLAUDE.md`, "Never interrupt the user's screen").
 

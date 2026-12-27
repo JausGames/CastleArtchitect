@@ -1,6 +1,6 @@
-Reviewed-Content-Hash: Assets/Scripts/Siege/RunAutosave.cs 97a898e3ad19cce696edbafe7329ad5ab4fe6aa9
+Reviewed-Content-Hash: Assets/Scripts/Siege/RunAutosave.cs 6eacf60f14be48bf50c51dfa0896d092b01b3a23
 Reviewed-Content-Hash: Assets/Scripts/Siege/RunAutosaveDemoStage.cs 9f66c5bcf50b6565169089c0e2dcd08fb01d7e41
-Reviewed-Content-Hash: Assets/Scripts/Siege/SiegeDirector.cs f48aa186aad8b725d54684d454a1be9d908d2ea5
+Reviewed-Content-Hash: Assets/Scripts/Siege/SiegeDirector.cs df0c202447f4a0c6498b148019d7c59fb4e2a423
 Reviewed-Content-Hash: Assets/Scripts/Siege/HealthModel.cs 65a30d63d730907003ff8a7e4e685bd4b754adde
 Reviewed-Content-Hash: Assets/Scripts/Siege/RunRewards.cs 9e0b1e0e3f2d5f67c6d97e2f182129a3ffba5ed9
 Reviewed-Content-Hash: Assets/Scripts/Siege/SiegeRun.cs c501e09e3dc6c320206166e24ead9c93903c9541
@@ -8,5 +8,5 @@ Reviewed-Content-Hash: Assets/Scripts/Siege/PhaseMachine.cs db8423cd150609324407
 Reviewed-Content-Hash: Assets/Scripts/Building/CreditLedger.cs 96cda14e6a89dab6c1e0be77730c7a6fcf42e970
 Reviewed-Content-Hash: Assets/Scripts/Building/VertexCastleState.cs f54b99160bd2302ed8bfab7ef5be07eb0c9eddaf
 Reviewed-Content-Hash: Assets/Scripts/UI/FrontEnd/FrontEndRoot.cs bbe5c8d700dca8d2e804109e7d64007e5893be09
-Reviewed-Content-Hash: Assets/Scripts/UI/FrontEnd/FrontEndRoot.Title.cs 47e9be0b29ce3f4e004f1173827e3815da5f75f6
-Reviewed-Content-Hash: Assets/Tests/EditMode/Siege/Editor/RunAutosaveTests.cs 3a9f06aaa28f566555b529846c488afdb784f7f1
+Reviewed-Content-Hash: Assets/Scripts/UI/FrontEnd/FrontEndRoot.Title.cs b3724fe766fb0350e8a64761604e6cdf4453fe48
+Reviewed-Content-Hash: Assets/Tests/EditMode/Siege/Editor/RunAutosaveTests.cs 6f90258b92355c24aab37040d407780c75b7017c

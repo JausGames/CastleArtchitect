@@ -23,6 +23,13 @@ namespace CastleArchitect.Siege
 
         /// <summary>Delete the save; nothing happens when there is none.</summary>
         void Delete();
+
+        /// <summary>
+        /// Story 086 AC-6: move the save aside, unchanged, under a new name dated <paramref name="when"/> (see
+        /// <see cref="RunAutosave.SetAsideFileName"/>), so nothing writes over it. Never deletes. Returns where it went.
+        /// Only call it when <see cref="Exists"/>.
+        /// </summary>
+        string SetAside(DateTime when);
     }
 
     /// <summary>A run save store in memory, for tests and checks.</summary>
@@ -42,6 +49,20 @@ namespace CastleArchitect.Siege
 
         /// <inheritdoc/>
         public void Delete() => Text = null;
+
+        /// <summary>The saves set aside (<see cref="SetAside"/>), by name.</summary>
+        public Dictionary<string, string> SetAsideFiles { get; } = new Dictionary<string, string>();
+
+        /// <inheritdoc/>
+        public string SetAside(DateTime when)
+        {
+            if (Text == null) throw new InvalidOperationException("There is no save to set aside.");
+            string name = RunAutosave.SetAsideFileName(FileRunSaveStore.FileName, when, 1);
+            for (int n = 2; SetAsideFiles.ContainsKey(name); n++) name = RunAutosave.SetAsideFileName(FileRunSaveStore.FileName, when, n);
+            SetAsideFiles.Add(name, Text);
+            Text = null;
+            return name;
+        }
     }
 
     /// <summary>The run save on disk: <c>persistentDataPath/siege-run.json</c>, or a file a check names.</summary>
@@ -85,6 +106,17 @@ namespace CastleArchitect.Siege
         public void Delete()
         {
             if (File.Exists(_path)) File.Delete(_path);
+        }
+
+        /// <inheritdoc/>
+        public string SetAside(DateTime when)
+        {
+            string folder = Path.GetDirectoryName(_path) ?? string.Empty;
+            string name = Path.GetFileName(_path);
+            string target = Path.Combine(folder, RunAutosave.SetAsideFileName(name, when, 1));
+            for (int n = 2; File.Exists(target); n++) target = Path.Combine(folder, RunAutosave.SetAsideFileName(name, when, n));
+            File.Move(_path, target); // a rename: the bytes stay as they were, and an existing file is never replaced
+            return target;
         }
     }
 
@@ -189,6 +221,15 @@ namespace CastleArchitect.Siege
         public bool Loadable { get; internal set; }
         /// <summary>Why it cannot be continued, or empty.</summary>
         public string Refusal { get; internal set; } = string.Empty;
+        /// <summary>
+        /// Story 086 AC-6: whether the save is broken (empty, truncated, corrupted, not a run save, or unreadable from disk), so it
+        /// is set aside. A save of an older or newer format is not broken: it is refused and left where it is.
+        /// </summary>
+        public bool Damaged { get; internal set; }
+        /// <summary>Story 086 AC-6: where a broken save was set aside (<see cref="RunAutosave.PeekAndSetAside"/>), or null.</summary>
+        public string SetAsideAs { get; internal set; }
+        /// <summary>Story 086 AC-6: why setting a broken save aside failed (it is then still in place), or null.</summary>
+        public string SetAsideError { get; internal set; }
         /// <summary>The board seed.</summary>
         public int Seed { get; internal set; }
         /// <summary>Waves survived.</summary>
@@ -379,10 +420,16 @@ namespace CastleArchitect.Siege
             try { text = store.Read(); }
             catch (Exception exception) when (exception is IOException || exception is UnauthorizedAccessException)
             {
-                return new RunSavePeek { Exists = true, Refusal = "The saved run could not be read." };
+                return new RunSavePeek { Exists = true, Damaged = true, Refusal = "The saved run could not be read." };
             }
             string refusal = ParseHeader(text, out RunDto file);
-            if (refusal != null) return new RunSavePeek { Exists = true, Refusal = refusal };
+            if (refusal != null)
+                return new RunSavePeek
+                {
+                    Exists = true,
+                    Refusal = refusal,
+                    Damaged = refusal != OlderRunMessage && refusal != NewerRunMessage
+                };
             return new RunSavePeek
             {
                 Exists = true,
@@ -393,6 +440,40 @@ namespace CastleArchitect.Siege
                 Phase = file.phase == ReviewPhase ? SavedRunPhase.Review : SavedRunPhase.Build,
                 SavedUtc = ParseUtc(file.saved_utc)
             };
+        }
+
+        /// <summary>
+        /// Story 086 AC-6: <see cref="Peek"/>, and when the save is broken (<see cref="RunSavePeek.Damaged"/>), set it aside under a
+        /// name dated <paramref name="when"/> (local time) before anything can write over it. The peek returned still describes
+        /// the save as it was found (there, not loadable), with <see cref="RunSavePeek.SetAsideAs"/> saying where it went, so the
+        /// title shows its error once and the next peek finds no save. A failed move leaves the save in place, with
+        /// <see cref="RunSavePeek.SetAsideError"/> set. An older- or newer-format save is left untouched.
+        /// </summary>
+        public static RunSavePeek PeekAndSetAside(IRunSaveStore store, DateTime when)
+        {
+            RunSavePeek peek = Peek(store);
+            if (!peek.Damaged) return peek;
+            try { peek.SetAsideAs = store.SetAside(when); }
+            catch (Exception exception) when (exception is IOException || exception is UnauthorizedAccessException)
+            {
+                peek.SetAsideError = exception.Message;
+            }
+            return peek;
+        }
+
+        /// <summary>
+        /// Story 086 AC-6: the name a broken save <paramref name="fileName"/> is set aside under, dated <paramref name="when"/>:
+        /// <c>siege-run.unreadable-yyyyMMdd-HHmmss.json</c>, with <c>-2</c>, <c>-3</c>… added when <paramref name="copy"/> is
+        /// above 1 (two in the same second).
+        /// </summary>
+        public static string SetAsideFileName(string fileName, DateTime when, int copy)
+        {
+            string extension = Path.GetExtension(fileName);
+            if (string.IsNullOrEmpty(extension)) extension = ".json";
+            string stem = Path.GetFileNameWithoutExtension(fileName);
+            string stamp = when.ToString("yyyyMMdd-HHmmss", CultureInfo.InvariantCulture);
+            return stem + ".unreadable-" + stamp + (copy > 1 ? "-" + copy.ToString(CultureInfo.InvariantCulture) : string.Empty) +
+                extension;
         }
 
         // Parse the text and check what needs no board: size, kind, format and phase. Null when it is a readable save.

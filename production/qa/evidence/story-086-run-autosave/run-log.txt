@@ -107,3 +107,46 @@ EVIDENCE front-end-check title the new scene: expected Title leaving, menu relea
 EVIDENCE front-end-check title after the transition: expected Playing a Siege run on a new random seed, got Playing, Run: Siege, seed 1917122284 (random) (old seed 173): PASS
 EVIDENCE front-end-check title: result PASS
 save after 13-title-check-no-save: none
+
+==== AC-6, captured 2026-12-27: a broken run save is set aside, never deleted (ac6-runs.sh; saves in a scratch folder of their own) ====
+Broken saves made from runs/review-save.json (2497 bytes): truncated.bin = its first half; corrupted.bin = the same length with 6 bytes in its middle overwritten (00 FF FE 23 40 21).
+folder: siege-run.json 
+== 14-title-broken-save (exit 0) ==
+Run save set aside (The saved run is damaged and cannot be read.): C:\Users\user\AppData\Local\Temp\claude\s\908027877034\scratchpad\ac6\siege-run.unreadable-20261227-231347.json
+[title] Launch opens on Title (autosave unreadable)
+folder: siege-run.unreadable-20261227-231347.json 
+save after 14-title-broken-save: none
+bytes: siege-run.unreadable-20261227-231347.json == truncated.bin (unchanged)
+== 15-title-after-set-aside (exit 0) ==
+[title] Launch opens on Title (no autosave)
+folder: siege-run.unreadable-20261227-231347.json 
+save after 15-title-after-set-aside: none
+== 16-title-new-run-over-broken (exit 0) ==
+Run save set aside (The saved run is damaged and cannot be read.): C:\Users\user\AppData\Local\Temp\claude\s\908027877034\scratchpad\ac6\siege-run.unreadable-20261227-231411.json
+[title] Launch opens on Title (autosave unreadable)
+[title] NewSiege
+[title] RunRequested(Siege, seed 638179607 Random, continue False)
+[title] Board ready to build after 0.03 s (loading line shown)
+[title] Arrived: NewSiege started Siege
+folder: siege-run.unreadable-20261227-231347.json siege-run.unreadable-20261227-231411.json 
+save after 16-title-new-run-over-broken: none
+bytes: siege-run.unreadable-20261227-231411.json == corrupted.bin (unchanged)
+== 17-continue-broken (exit 0) ==
+Run save set aside (The saved run is damaged and cannot be read.): C:\Users\user\AppData\Local\Temp\claude\s\908027877034\scratchpad\ac6\siege-run.unreadable-20261227-231426.json
+Continue: The saved run is damaged and cannot be read.
+EVIDENCE autosave launch: seed 173, phase Build, next wave 1, survived 0, best 0, credits 250, blocks 2 (0 unfaced), damaged 0, rubble 0, keep 1, rewards [], offer none, resumed False
+folder: siege-run.unreadable-20261227-231426.json 
+save after 17-continue-broken: none
+bytes: siege-run.unreadable-20261227-231426.json == corrupted.bin (unchanged)
+== 18-seed-run-over-broken (exit 0) ==
+Run save set aside (The saved run is damaged and cannot be read.): C:\Users\user\AppData\Local\Temp\claude\s\908027877034\scratchpad\ac6\siege-run.unreadable-20261227-231439.json
+Run autosaved (wave start): Build, wave 1, survived 0, credits 250, rewards 0, offer none
+folder: siege-run.json siege-run.unreadable-20261227-231439.json 
+save after 18-seed-run-over-broken: "phase":"build","wave_index":0,"credits":250,
+bytes: siege-run.unreadable-20261227-231439.json == truncated.bin (unchanged)
+== 19-continue-clean-save (exit 0) ==
+Run continued: Build, wave 1, survived 0, credits 250, rewards 0, damaged 0, rubble 0, keep 1, offer none
+EVIDENCE autosave launch: seed 173, phase Build, next wave 1, survived 0, best 0, credits 250, blocks 2 (0 unfaced), damaged 0, rubble 0, keep 1, rewards [], offer none, resumed True
+Run autosaved (leave): Build, wave 1, survived 0, credits 250, rewards 0, offer none
+folder: siege-run.json siege-run.unreadable-20261227-231439.json 
+save after 19-continue-clean-save: "phase":"build","wave_index":0,"credits":250,

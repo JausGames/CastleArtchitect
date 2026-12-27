@@ -9,6 +9,8 @@ using CastleArchitect.Siege;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
+using RunSave = CastleArchitect.UI.RunSave;
+using RunSaveState = CastleArchitect.UI.RunSaveState;
 
 // Lives in an Editor folder: the project has no assembly definitions, so this compiles into
 // Assembly-CSharp-Editor (which references NUnit) and can see the game code in Assembly-CSharp.
@@ -574,6 +576,161 @@ namespace CastleArchitect.Tests.Siege
             RunLoadResult refused = RunAutosave.Read("not json", into.Rules, into.Rewards.Settings);
 
             Assert.Throws<ArgumentException>(() => RunAutosave.Apply(refused, into.Parts(SavedRunPhase.Build), null));
+        }
+
+        // ---- AC-6: a broken save is set aside, never deleted; the title is told once; a new run saves cleanly ----
+
+        private static readonly DateTime SetAsideAt = new DateTime(2026, 12, 27, 9, 30, 5, DateTimeKind.Local);
+        private const string SetAsideName = "siege-run.unreadable-20261227-093005.json";
+
+        private static string GoodSave() => RunAutosave.Write(PlayedRun().Parts(SavedRunPhase.Review), SavedAt);
+
+        // A save cut off part-way, as a crash mid-write on another file system would leave it; the cut is a share of its length.
+        private static string Truncated(float share)
+        {
+            string json = GoodSave();
+            return json.Substring(0, Math.Max(1, (int)(json.Length * share)));
+        }
+
+        // A save with bytes in its middle overwritten, as a bad disk sector or a hand edit would leave it.
+        private static string Corrupted()
+        {
+            string json = GoodSave();
+            int middle = json.Length / 2;
+            return json.Substring(0, middle) + "\u0000\uFFFD#@!\u0001" + json.Substring(middle + 6);
+        }
+
+        [TestCase(0.25f)]
+        [TestCase(0.5f)]
+        [TestCase(0.9f)]
+        public void PeekAndSetAside_TruncatedSave_IsSetAsideUnchanged(float share)
+        {
+            string truncated = Truncated(share);
+            var store = new MemoryRunSaveStore { Text = truncated };
+
+            RunSavePeek peek = RunAutosave.PeekAndSetAside(store, SetAsideAt);
+
+            Assert.IsTrue(peek.Exists, "the peek describes the save as it was found");
+            Assert.IsFalse(peek.Loadable);
+            Assert.IsTrue(peek.Damaged, peek.Refusal);
+            Assert.AreEqual(SetAsideName, peek.SetAsideAs);
+            Assert.IsFalse(store.Exists, "the slot is empty: nothing can write over the broken save");
+            Assert.AreEqual(truncated, store.SetAsideFiles[SetAsideName], "set aside unchanged, not deleted");
+        }
+
+        [Test]
+        public void PeekAndSetAside_CorruptedSave_IsSetAsideUnchanged()
+        {
+            string corrupted = Corrupted();
+            var store = new MemoryRunSaveStore { Text = corrupted };
+
+            RunSavePeek peek = RunAutosave.PeekAndSetAside(store, SetAsideAt);
+
+            Assert.IsTrue(peek.Damaged, peek.Refusal);
+            Assert.AreEqual(SetAsideName, peek.SetAsideAs);
+            Assert.IsFalse(store.Exists);
+            Assert.AreEqual(corrupted, store.SetAsideFiles[SetAsideName]);
+        }
+
+        [Test]
+        public void PeekAndSetAside_OlderFormat_IsLeftUntouched()
+        {
+            string older = Replace(GoodSave(), "format_version", "0");
+            var store = new MemoryRunSaveStore { Text = older };
+
+            RunSavePeek peek = RunAutosave.PeekAndSetAside(store, SetAsideAt);
+
+            Assert.IsFalse(peek.Damaged, "an older format is refused, not broken (AC-4)");
+            Assert.IsNull(peek.SetAsideAs);
+            Assert.AreEqual(older, store.Text, "left where it was");
+            Assert.AreEqual(0, store.SetAsideFiles.Count);
+        }
+
+        [Test]
+        public void PeekAndSetAside_GoodSave_IsLeftInPlace()
+        {
+            string good = GoodSave();
+            var store = new MemoryRunSaveStore { Text = good };
+
+            RunSavePeek peek = RunAutosave.PeekAndSetAside(store, SetAsideAt);
+
+            Assert.IsTrue(peek.Loadable, peek.Refusal);
+            Assert.IsNull(peek.SetAsideAs);
+            Assert.AreEqual(good, store.Text);
+        }
+
+        [Test]
+        public void TitleSave_BrokenSave_UnreadableOnceThenNone()
+        {
+            string corrupted = Corrupted();
+            var store = new MemoryRunSaveStore { Text = corrupted };
+
+            RunSave first = CastleArchitect.UI.FrontEndRoot.TitleSave(SiegeDirector.MeetSavedRun(store));
+            RunSave second = CastleArchitect.UI.FrontEndRoot.TitleSave(SiegeDirector.MeetSavedRun(store));
+
+            Assert.AreEqual(RunSaveState.Unreadable, first.State, "the title is told, and shows its error");
+            Assert.AreEqual(RunSaveState.None, second.State, "the broken save was set aside: there is no save now");
+            Assert.AreEqual(1, store.SetAsideFiles.Count);
+            CollectionAssert.Contains(store.SetAsideFiles.Values, corrupted);
+        }
+
+        [Test]
+        public void NewRunFirstAutosave_AfterSetAside_WritesCleanSave()
+        {
+            string truncated = Truncated(0.5f);
+            var store = new MemoryRunSaveStore { Text = truncated };
+            Run fresh = FreshRun();
+
+            SiegeDirector.MeetSavedRun(store); // a run's first autosave meets the slot first
+            store.Write(RunAutosave.Write(fresh.Parts(SavedRunPhase.Build), SavedAt));
+
+            RunSavePeek peek = RunAutosave.Peek(store);
+            Assert.IsTrue(peek.Loadable, peek.Refusal);
+            Assert.AreEqual(1, peek.NextWave, "the new run's own save");
+            Assert.IsTrue(RunAutosave.Read(store.Read(), fresh.Rules, fresh.Rewards.Settings).Success);
+            CollectionAssert.AreEqual(new[] { truncated }, store.SetAsideFiles.Values, "the broken save is still kept, unchanged");
+        }
+
+        [Test]
+        public void SetAsideFileName_SameSecond_AddsACount()
+        {
+            Assert.AreEqual(SetAsideName, RunAutosave.SetAsideFileName(FileRunSaveStore.FileName, SetAsideAt, 1));
+            Assert.AreEqual("siege-run.unreadable-20261227-093005-2.json",
+                RunAutosave.SetAsideFileName(FileRunSaveStore.FileName, SetAsideAt, 2));
+        }
+
+        // The file store itself: the one test here that touches the disk, in a folder of its own that it removes. The set-aside
+        // file must keep the broken save's bytes exactly, including bytes that are not text.
+        [Test]
+        public void FileStore_BrokenSave_IsRenamedWithItsBytesUnchanged()
+        {
+            string folder = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "run-autosave-test-" + Guid.NewGuid().ToString("N"));
+            System.IO.Directory.CreateDirectory(folder);
+            try
+            {
+                string path = System.IO.Path.Combine(folder, FileRunSaveStore.FileName);
+                byte[] head = System.Text.Encoding.UTF8.GetBytes(Truncated(0.5f));
+                var broken = new byte[head.Length + 4];
+                head.CopyTo(broken, 0);
+                new byte[] { 0xFF, 0xFE, 0x00, 0xC3 }.CopyTo(broken, head.Length); // not UTF-8: read as text, these would change
+                System.IO.File.WriteAllBytes(path, broken);
+                var store = new FileRunSaveStore(path);
+
+                RunSavePeek peek = RunAutosave.PeekAndSetAside(store, SetAsideAt);
+                System.IO.File.WriteAllBytes(path, broken);
+                RunSavePeek again = RunAutosave.PeekAndSetAside(store, SetAsideAt); // a second one in the same second
+
+                string first = System.IO.Path.Combine(folder, SetAsideName);
+                Assert.AreEqual(first, peek.SetAsideAs);
+                Assert.AreEqual(System.IO.Path.Combine(folder, "siege-run.unreadable-20261227-093005-2.json"), again.SetAsideAs);
+                Assert.IsFalse(System.IO.File.Exists(path), "the slot is empty");
+                CollectionAssert.AreEqual(broken, System.IO.File.ReadAllBytes(first), "the first is not written over");
+                CollectionAssert.AreEqual(broken, System.IO.File.ReadAllBytes(again.SetAsideAs));
+            }
+            finally
+            {
+                System.IO.Directory.Delete(folder, true);
+            }
         }
 
         // Replace the value of a top-level field of the save's JSON.
