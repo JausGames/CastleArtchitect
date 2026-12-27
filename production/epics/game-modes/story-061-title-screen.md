@@ -1,12 +1,12 @@
 # Story 061: Title screen
 
 > **Epic**: game-modes
-> **Status**: In Progress
+> **Status**: Complete
 > **Layer**: Presentation
 > **Type**: UI
 > **Estimate**: L
 > **Manifest Version**: N/A (minimal — no control manifest)
-> **Last Updated**: 2026-12-24
+> **Last Updated**: 2026-12-27
 
 ## Context
 
@@ -106,4 +106,23 @@ launch arguments; never drive the real desktop.
 **Required evidence**: EditMode tests for the variant and confirm rules; screenshots of each Title variant, both confirms and a
 reduce-motion capture, in `production/qa/evidence/story-061-title-screen/`
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created: `TitleScreenTests`, `check-log.txt`, 21 screenshots (each variant and confirm at 100 % and 150 %, reduce
+motion, focus ring, load error, loading, unreadable save, skip-title)
+
+## Completion Notes
+**Completed**: 2026-12-27
+**Criteria**: 11/11 passing (AC-2 to AC-7 and AC-11 confirmed by the owner; screenshots and the scripted Title checks cover the rest)
+**Deviations**: ADVISORY: `check-log.txt` holds four failing checks that belong to other stories' front-end checks run at the merge
+with main: `controls` and `legend-freeze` find no attack to freeze (phase Build), and `settings-locked` and `settings-set` fail.
+ADVISORY: Title strings are fixed English in `TitleStrings.cs` (no localization system yet). The evidence stamp shows 7 files
+changed after capture by later stories (064, 078, 079, 083, 084, 086).
+**Test Evidence**: `production/qa/evidence/story-061-title-screen/` (screenshots required; tests waived at qa.level minimal, written
+anyway; EditMode 766/766 at capture, 972/972 on main bbd9353, 2026-12-27)
+**Reviewed by**: self, no independent review (QL-TEST-COVERAGE and LP-CODE-REVIEW skipped, solo mode)
+
+## Calls beyond the design
+- On the new-board confirms ("Start a new run?", "Start an empty board?"), Enter is Start and Esc is Cancel (`NewBoardConfirm.cs`,
+  `TitleStrings.cs`) · kept 2026-12-27
+- The turntable turns at 4° a second, one turn in 90 s (`TitleTuning.json` `turntable_degrees_per_second`) · kept 2026-12-27
+- The Board seed field takes at most 9 digits (`TitleRules.SeedMaxDigits`) · kept 2026-12-27
+- "No saved castles" shows under Load castle when there are none (`TitleStrings.NoSavedCastles`) · kept 2026-12-27
