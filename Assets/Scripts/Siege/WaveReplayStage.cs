@@ -12,7 +12,8 @@ namespace CastleArchitect.Siege
     /// <summary>
     /// Replay aid for story 071 AC-1, started by <see cref="SiegeDirector"/> for <c>--wave-replay &lt;log path&gt;</c>. It stages one
     /// fixed castle (a band of walls two points thick round the keep, with towers on some of its points and one gate through it), fixes the frame time so
-    /// every run steps the same, plays the preset waves in order without repairs, and writes for each wave its outcome, frames,
+    /// every run steps the same, plays the waves in order without repairs (the preset's; the generated ones of story 084 in Siege),
+    /// and writes for each wave its outcome, frames,
     /// kills, blocks lost and keep health, with the frame of every kill and every destroyed block. Two runs of the same code and
     /// data write the same file; a change that alters play changes it. Quits the player when done.
     /// </summary>

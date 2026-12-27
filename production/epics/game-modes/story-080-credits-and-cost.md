@@ -1,12 +1,12 @@
 # Story 080: Credits and block cost
 
 > **Epic**: game-modes
-> **Status**: In Progress
+> **Status**: Complete
 > **Layer**: Feature
 > **Type**: Logic
 > **Estimate**: L
 > **Manifest Version**: N/A (minimal — no control manifest)
-> **Last Updated**: 2026-12-24
+> **Last Updated**: 2026-12-27
 
 ## Context
 
@@ -79,4 +79,23 @@ Launch the game and Unity only through `tools/run-hidden.ps1` (`CLAUDE.md`, "Nev
 **Required evidence**: EditMode tests (formulas, refunds, the randomised sequence test); screenshots of the price under the cursor and the
 refusal, in `production/qa/evidence/story-080-credits-and-cost/`
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created: `CreditCostTests` (31, including 1,000 random sequences with a fixed seed), 3 screenshots (price under the
+cursor, not enough credits, Sandbox without credits)
+
+## Completion Notes
+**Completed**: 2026-12-27
+**Criteria**: 8/8 passing (AC-2 and AC-4 confirmed by the owner; AC-1 to AC-7 have EditMode tests; AC-8 accepted by the owner as tech
+debt TD-015)
+**Deviations**: ADVISORY (logged as TD-015): AC-8 does not follow the UX spec yet. Credits show as "Credits: N" in the help panel, not
+as a coin chip in the phase panel, and the price under the cursor is temporary text ("21 credits", "+24 refund") instead of the
+`CostLabel` coin widget (`BlockPlacementController.PriceText`). The coin look is still Open Question 3 of the UX spec. The evidence
+stamp shows 15 files changed after capture by later stories.
+**Test Evidence**: `production/qa/evidence/story-080-credits-and-cost/` (unit tests waived at qa.level minimal, written anyway;
+EditMode 972/972 on main bbd9353, 2026-12-27)
+**Reviewed by**: self, no independent review (QL-TEST-COVERAGE and LP-CODE-REVIEW skipped, solo mode)
+
+## Calls beyond the design
+- Half credits round up (17.5 costs 18) (`CostRule.cs`) · kept 2026-12-27
+- A block's price never goes below zero, even when its role modifier outweighs its base (`CostRule.cs`) · kept 2026-12-27
+- The keep is free and counts nothing in the castle's value (`CostRule.cs`) · kept 2026-12-27
+- Undoing a placement after a wave refunds nothing, and redoing it is then free (`CreditLedger.cs`) · kept 2026-12-27

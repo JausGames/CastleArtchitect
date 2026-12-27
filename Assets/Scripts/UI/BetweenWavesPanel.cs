@@ -111,7 +111,7 @@ namespace CastleArchitect.UI
                 else if (keyboard.kKey.wasPressedThisFrame) _mending = !_mending;
                 if (keyboard.escapeKey.wasPressedThisFrame) _mending = false;
             }
-            if (!_mending) return;
+            if (!_mending || SaveLoadPanel.IsOpen) return; // story 079: no mending through an open panel
             if (!mending.HasWork)
             {
                 _mending = false; // nothing left to mend: the pointer paints again
@@ -179,6 +179,8 @@ namespace CastleArchitect.UI
                 s_rect = Rect.zero;
                 return;
             }
+            EventType type = Event.current.type;
+            if (SaveLoadPanel.IsOpen && type != EventType.Repaint && type != EventType.Layout) return;
             BetweenWaves mending = _director.Mending;
             float pad = ClayUi.S(ClayUi.Tuning.Pad);
             float gap = ClayUi.S(ClayUi.Tuning.Gap);

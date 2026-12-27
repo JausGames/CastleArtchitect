@@ -36,3 +36,5 @@ watch-100.log:[hints] shown watch
 watch-100.log:EVIDENCE hint watch: screen 1920x1080, scale 1, tile (700,848 520x136), target none, overlaps none
 watch-150.log:[hints] shown watch
 watch-150.log:EVIDENCE hint watch: screen 1920x1080, scale 1.5, tile (570,732 780x204), target none, overlaps none
+rerun 2026-12-26: EVIDENCE hint reward: screen 1920x1080, scale 1, tile (700,868 520x116), target (502,332 916x416), overlaps none
+rerun 2026-12-26: EVIDENCE hint reward: screen 1920x1080, scale 1.5, tile (570,888 780x138), target (606,213 708x653), overlaps none

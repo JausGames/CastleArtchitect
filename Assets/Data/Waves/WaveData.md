@@ -76,3 +76,46 @@ changes almost nothing; damage sets how hard the walled castle is.
 | `waves[].spawn_rate` | units / second | Spawn pace across the whole mix; 0 or less spawns the whole wave at once. With several groups each spawns at `spawn_rate / N`, so the wave's whole pace stays `spawn_rate`; 0 or less spawns each group whole at its start. |
 | `waves[].formation` | | Story 075, optional: how the wave arrives, a list of groups `{ "side" }`. Absent, the wave is one column from any side, as before story 075 (the five preset waves have none). One group is one column from that side; several groups come at once from their sides, each starting within `formation_window`, never one after another. Each type's count of the mix is split evenly over the groups, the remainder to the first groups (7 walkers in 3 groups: 3, 2, 2); within a group the mix spawns in list order. An empty list refuses the file. |
 | `waves[].formation[].side` | `0` to `5` or `"any"` | The side of the board the group comes from: its spawn points are the border points of that edge of the hex outline. Side 0 faces 30 degrees from +X toward +Z, counting counter-clockwise seen from above: 1 is the +Z (back) edge, 4 the -Z (front) edge (`CastleArchitect.Pathfinding.BoardSides`). `"any"` takes the cheapest route from the whole border, as a column does. Any other value refuses the file. |
+
+## Endless waves (`endless`, story 084)
+
+Optional. With it, every Siege wave is generated; without it, Siege plays the `waves` in order and then repeats the last one (story
+082). Sandbox does not read it. Present, every key below is required and a value out of range refuses the file; it also needs the
+`units` table, and `formation_window` when any wave has more than one group. Values from `production/qa/balance-2026-12-23.md` §4
+and §5, tuned by story 087.
+
+In generated waves the `waves[]` list is the opening: wave `N` up to the number of preset waves `L` takes the unit count of preset
+wave `N` as its budget and its `spawn_rate` as its rate; past `L` the last preset wave is the base. The preset's `mix` types and
+`formation` are not used there: the generator splits the budget over the types and sets the groups. The formulas are in the doc
+comment of `WaveGenerator` (`Assets/Scripts/Siege/WaveGenerator.cs`). With `k = max(0, N - L)`:
+
+- `budget = count of preset wave min(N, L) x count_growth^k` (x `boss_budget_multiplier` on a boss wave)
+- `spawn_rate = min(rate of preset wave L + rate_step x k, rate_cap)` past the preset
+- `unit_health = health x (1 + health_step x k)`, `unit_damage = damage x (1 + damage_step x k)`
+- `share = min(share_cap, share_cap x (N - first_wave + 1) / share_ramp_waves)`, walkers the rest;
+  `count = share x budget / threat`, rounded down, then one more by largest remainder while the spent threat stays within
+  `budget + 0.5`
+
+A type with a small share can round to no unit: with the shipped values the brutes are introduced at wave 4 but the first one comes
+at wave 5.
+
+| Key (in `endless`) | Unit | Meaning |
+|---|---|---|
+| `count_growth` | multiple, above 0 | Each wave past the preset multiplies the budget by this once more. |
+| `rate_step` | units / second, 0 or more | Spawn rate added per wave past the preset. |
+| `rate_cap` | units / second, above 0 | The fastest spawn rate past the preset. |
+| `health_step` | fraction, 0 or more | Unit health added per wave past the preset (0.08 is +8% of the type's health each wave). |
+| `damage_step` | fraction, 0 or more | Unit damage added per wave past the preset, a sapper's blast included. |
+| `share_ramp_waves` | waves, 1 or more | Waves a new type's share takes to reach its cap. |
+| `boss_every` | waves, 1 or more | Every this many waves is a boss wave (5: waves 5, 10, 15 and on). |
+| `boss_budget_multiplier` | multiple, above 0 | Multiplier on a boss wave's budget. |
+| `boss_shares.brute`, `boss_shares.ram` | fraction 0 to 1 | The least share of a boss wave these types take once introduced. |
+| `boss_groups` | 1 to 6 | Formation groups of a boss wave. |
+| `groups_by_wave` | list | Formation groups of the other waves: `{ "from_wave", "groups" }`, the first from wave 1, each next from a higher wave; a step holds until the next one. |
+| `groups_by_wave[].from_wave` | wave number, 1 or more | First wave the step holds for. |
+| `groups_by_wave[].groups` | 1 to 6 | Groups from that wave. One group comes from any side; several come from that many sides, taken from an order of the six shuffled from the run seed and the wave number, unreachable sides skipped (with fewer reachable sides there are fewer groups). |
+| `max_units` | units, 1 or more | Most units in a wave. A larger wave is scaled down to this and every unit's health multiplied by `count / max_units`. |
+| `units.walker.threat` | walker-equivalents, above 0 | Cost of one walker in the budget. Walkers come from wave 1 and take what the other types' shares leave. |
+| `units.<type>.first_wave` | wave number, 1 or more | First wave the type has a share of; rewards that need the type are offered from this wave. Required for the six types other than `walker`. |
+| `units.<type>.share_cap` | fraction 0 to 1 | Most of a wave's budget the type takes. The caps (or a type's boss share where higher) add up to 1 at most. |
+| `units.<type>.threat` | walker-equivalents, above 0 | Cost of one unit of the type in the budget. |

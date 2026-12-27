@@ -1,12 +1,12 @@
 # Story 062: Settings screen
 
 > **Epic**: game-modes
-> **Status**: In Progress
+> **Status**: Complete
 > **Layer**: Presentation
 > **Type**: UI
 > **Estimate**: S
 > **Manifest Version**: N/A (minimal — no control manifest)
-> **Last Updated**: 2026-12-24
+> **Last Updated**: 2026-12-27
 
 ## Context
 
@@ -65,4 +65,22 @@ once.
 **Required evidence**: screenshots at each UI scale and of the locked AO row, in `production/qa/evidence/story-062-settings-screen/`;
 a restart log showing values kept
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created: `story-062-evidence.md`, `check-log.txt`, `restart-settings.json`, 5 screenshots (100 %, 125 %, 150 %,
+locked AO row, after restart)
+
+## Completion Notes
+**Completed**: 2026-12-27
+**Criteria**: 6/6 passing (AC-1 and AC-4 confirmed by the owner; AC-6 accepted by the owner as tech debt TD-012)
+**Deviations**: ADVISORY (logged as TD-012): AC-6 not met as written. The opening frame took 32.1 ms against 16.6 ms (median
+7 ms; the screen's own first draw 3.6 ms, cause not found, no profiler capture: the preview player is not a development build).
+The evidence stamp shows 7 files changed after capture by later stories.
+**Test Evidence**: `production/qa/evidence/story-062-settings-screen/` (screenshots required; tests waived at qa.level minimal,
+written anyway: 21 in `SettingsScreenTests`, EditMode 580/580 at capture, 972/972 on main bbd9353, 2026-12-27)
+**Reviewed by**: self, no independent review (QL-TEST-COVERAGE and LP-CODE-REVIEW skipped, solo mode)
+
+## Calls beyond the design
+- Orbit and zoom speed move 10 % per press, 50 % with Shift, from 50 to 200 % (`SettingsRows.SpeedStep`,
+  `SettingsDefaults.json`) · kept 2026-12-27
+- Restore defaults resets every row at once with no confirm (`SettingsScreen.cs`) · kept 2026-12-27
+- Show again clears the seen hints and also turns First-run hints back on (`SettingsRows.cs`) · kept 2026-12-27
+- Under Constrained quality, keyboard focus skips the locked AO row (`SettingsRows.cs`) · kept 2026-12-27

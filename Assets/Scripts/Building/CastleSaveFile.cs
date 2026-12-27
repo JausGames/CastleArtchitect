@@ -5,6 +5,7 @@ using System.IO;
 using System.Text;
 using CastleArchitect.DualGrid;
 using CastleArchitect.Grid;
+using CastleArchitect.Pathfinding;
 using UnityEngine;
 
 namespace CastleArchitect.Building
@@ -219,6 +220,49 @@ namespace CastleArchitect.Building
         }
     }
 
+    /// <summary>Story 079: how many units of one type a saved scenario's attack holds.</summary>
+    public readonly struct ScenarioUnit
+    {
+        /// <summary>The unit type's id, as the roster names it.</summary>
+        public readonly string Type;
+        /// <summary>Units of that type.</summary>
+        public readonly int Count;
+
+        /// <summary>A count of one unit type.</summary>
+        public ScenarioUnit(string type, int count)
+        {
+            Type = type;
+            Count = count;
+        }
+    }
+
+    /// <summary>
+    /// Story 079: what a scenario adds to a castle file: the Sandbox attack setup (units per type, from any side or a set of
+    /// board sides) and the rewards switched on. Plain data: which unit types and reward ids exist is checked where it is
+    /// applied, not here.
+    /// </summary>
+    public sealed class CastleScenario
+    {
+        /// <summary>The attack's units per type; a type that is not listed has none.</summary>
+        public IReadOnlyList<ScenarioUnit> Units { get; }
+        /// <summary>Whether the attack comes from any side.</summary>
+        public bool AnySide { get; }
+        /// <summary>The chosen board sides, 0 to 5; unused when <see cref="AnySide"/>.</summary>
+        public IReadOnlyList<int> Sides { get; }
+        /// <summary>The ids of the rewards switched on.</summary>
+        public IReadOnlyList<string> Rewards { get; }
+
+        /// <summary>A scenario's extras; null lists read as empty.</summary>
+        public CastleScenario(IReadOnlyList<ScenarioUnit> units, bool anySide, IReadOnlyList<int> sides,
+            IReadOnlyList<string> rewards)
+        {
+            Units = units ?? Array.Empty<ScenarioUnit>();
+            AnySide = anySide;
+            Sides = sides ?? Array.Empty<int>();
+            Rewards = rewards ?? Array.Empty<string>();
+        }
+    }
+
     /// <summary>The outcome of reading a castle file: a snapshot to restore, or why the file was refused.</summary>
     public sealed class CastleLoadResult
     {
@@ -240,6 +284,10 @@ namespace CastleArchitect.Building
         public int SkippedWater { get; internal set; }
         /// <summary>Whether the file came from a newer minor format version (loaded as far as this version reads it).</summary>
         public bool NewerVersion { get; internal set; }
+        /// <summary>Story 079: the attack setup and rewards of a scenario file; null for a plain castle.</summary>
+        public CastleScenario Scenario { get; internal set; }
+        /// <summary>Story 079: how many of the scenario's unit, side or reward entries were invalid and left out.</summary>
+        public int SkippedScenarioEntries { get; internal set; }
 
         internal static CastleLoadResult Refuse(string reason) => new CastleLoadResult { Message = reason };
     }
@@ -278,6 +326,8 @@ namespace CastleArchitect.Building
         public string ThumbnailPath { get; internal set; }
         /// <summary>Whether the file could not be read at all; it is still listed, and loading it gives the reason.</summary>
         public bool Unreadable { get; internal set; }
+        /// <summary>Story 079: whether the castle file also holds an attack setup and rewards (a scenario).</summary>
+        public bool IsScenario { get; internal set; }
     }
 
     /// <summary>
@@ -287,14 +337,21 @@ namespace CastleArchitect.Building
     /// every block (vertex, level, type, colour), sorted by vertex then level so the same castle writes the same bytes, and since
     /// format 2.1 (story 029) the dug points, sorted. It loads into a <see cref="VertexCastleState"/> through <see cref="VertexCastleState.Restore"/>. Derived state (shapes,
     /// gates, drawbridges) is never saved: the castle recomputes it. Format 1 (cell-based, story 027) files are refused, not converted.
+    /// Story 079 (format 2.2): a scenario is a castle file with one more field, the Sandbox attack setup and the rewards switched
+    /// on (<see cref="CastleScenario"/>); it lives beside the castles. A castle without one is still written as format 2.1.
     /// A blueprint holds the copied blocks of a box selection in clipboard form, so it pastes onto any board.
     /// </summary>
     public static class CastleSaveFile
     {
         /// <summary>Format major version: a file with another major version is refused. 2 = dual grid (story 035).</summary>
         public const int FormatMajor = 2;
-        /// <summary>Format minor version: a newer minor loads what this version reads; unknown fields are ignored. 1 = water (story 029).</summary>
-        public const int FormatMinor = 1;
+        /// <summary>
+        /// The newest format minor version this game reads: a newer minor loads what this version reads; unknown fields are
+        /// ignored. 1 = water (story 029), 2 = scenario (story 079).
+        /// </summary>
+        public const int FormatMinor = 2;
+        /// <summary>The minor version a castle without a scenario, and a blueprint, are written as (nothing in them is newer).</summary>
+        public const int PlainFormatMinor = 1;
         /// <summary>Why a castle file from an older major version (the cell grid, story 027) is refused.</summary>
         public const string OlderCastleMessage =
             "This castle was saved before the dual-grid update and can't be opened.";
@@ -342,6 +399,25 @@ namespace CastleArchitect.Building
             public string name;
             public string saved_utc;
             public int block_count;
+            public ScenarioDto scenario;
+        }
+
+        [Serializable]
+        private sealed class UnitCountDto
+        {
+            public string type;
+            public int count;
+        }
+
+        // is_set tells a scenario from a missing field, which JsonUtility may read as an empty object.
+        [Serializable]
+        private sealed class ScenarioDto
+        {
+            public bool is_set;
+            public UnitCountDto[] units;
+            public bool any_side;
+            public int[] sides;
+            public string[] rewards;
         }
 
         [Serializable]
@@ -370,7 +446,7 @@ namespace CastleArchitect.Building
         }
 
         [Serializable]
-        private sealed class CastleDto
+        private class CastleDto
         {
             public int format_major;
             public int format_minor;
@@ -383,6 +459,13 @@ namespace CastleArchitect.Building
             public int keep_level;
             public BlockDto[] blocks;
             public int[] water;
+        }
+
+        // A plain castle is written from the base class, so its file has no scenario field at all.
+        [Serializable]
+        private sealed class ScenarioCastleDto : CastleDto
+        {
+            public ScenarioDto scenario;
         }
 
         [Serializable]
@@ -455,9 +538,10 @@ namespace CastleArchitect.Building
         /// <summary>
         /// The JSON text of a castle file: format version, board identity, keep vertex, every block but the keep, in
         /// vertex then level order, and the water points in order, so the same castle (same name and time) always gives the same text. Derived state is
-        /// not written.
+        /// not written. With a <paramref name="scenario"/> (story 079) the file also holds its attack setup and rewards.
         /// </summary>
-        public static string WriteCastleJson(VertexCastleState state, GridIdentity grid, string name, DateTime savedUtc)
+        public static string WriteCastleJson(VertexCastleState state, GridIdentity grid, string name, DateTime savedUtc,
+            CastleScenario scenario = null)
         {
             if (state == null) throw new ArgumentNullException(nameof(state));
             if (grid == null) throw new ArgumentNullException(nameof(grid));
@@ -476,33 +560,31 @@ namespace CastleArchitect.Building
             blocks.Sort((a, b) => a.vertex != b.vertex ? a.vertex.CompareTo(b.vertex) : a.level.CompareTo(b.level));
             var water = new List<int>(state.Water);
             water.Sort();
-            var file = new CastleDto
+            CastleDto file = scenario == null ? new CastleDto() : new ScenarioCastleDto { scenario = ToDto(scenario) };
+            file.format_major = FormatMajor;
+            file.format_minor = scenario == null ? PlainFormatMinor : FormatMinor;
+            file.kind = CastleKind;
+            file.name = SanitizeName(name, DefaultCastleName);
+            file.saved_utc = FormatUtc(savedUtc);
+            file.block_count = blocks.Count;
+            file.grid = new GridDto
             {
-                format_major = FormatMajor,
-                format_minor = FormatMinor,
-                kind = CastleKind,
-                name = SanitizeName(name, DefaultCastleName),
-                saved_utc = FormatUtc(savedUtc),
-                block_count = blocks.Count,
-                grid = new GridDto
-                {
-                    has_settings = grid.HasSettings,
-                    seed = grid.Seed,
-                    radius = grid.Radius,
-                    hex_spacing = grid.HexSpacing,
-                    irregularity = grid.Irregularity,
-                    relaxation_strength = grid.RelaxationStrength,
-                    relaxation_iterations = grid.RelaxationIterations,
-                    region_x = grid.Region.x,
-                    region_y = grid.Region.y,
-                    quad_count = grid.QuadCount,
-                    checksum = grid.Checksum.ToString("X16", CultureInfo.InvariantCulture)
-                },
-                keep_vertex = state.KeepVertex.VertexIndex,
-                keep_level = state.KeepVertex.Level,
-                blocks = blocks.ToArray(),
-                water = water.ToArray()
+                has_settings = grid.HasSettings,
+                seed = grid.Seed,
+                radius = grid.Radius,
+                hex_spacing = grid.HexSpacing,
+                irregularity = grid.Irregularity,
+                relaxation_strength = grid.RelaxationStrength,
+                relaxation_iterations = grid.RelaxationIterations,
+                region_x = grid.Region.x,
+                region_y = grid.Region.y,
+                quad_count = grid.QuadCount,
+                checksum = grid.Checksum.ToString("X16", CultureInfo.InvariantCulture)
             };
+            file.keep_vertex = state.KeepVertex.VertexIndex;
+            file.keep_level = state.KeepVertex.Level;
+            file.blocks = blocks.ToArray();
+            file.water = water.ToArray();
             return JsonUtility.ToJson(file, true);
         }
 
@@ -519,8 +601,8 @@ namespace CastleArchitect.Building
             if (rules == null) throw new ArgumentNullException(nameof(rules));
             if (string.IsNullOrWhiteSpace(json)) return CastleLoadResult.Refuse("The castle file is empty.");
             if (json.Length > MaxFileBytes) return CastleLoadResult.Refuse("The castle file is too large to load.");
-            CastleDto file;
-            try { file = JsonUtility.FromJson<CastleDto>(json); }
+            ScenarioCastleDto file;
+            try { file = JsonUtility.FromJson<ScenarioCastleDto>(json); }
             catch (Exception) { return CastleLoadResult.Refuse("The castle file is damaged and cannot be read."); }
             if (file == null) return CastleLoadResult.Refuse("The castle file is damaged and cannot be read.");
             if (file.kind == BlueprintKind) return CastleLoadResult.Refuse("This is a blueprint, not a castle.");
@@ -559,9 +641,14 @@ namespace CastleArchitect.Building
                 if (point < 0 || point >= rules.VertexCount || built.Contains(point) ||
                     (rules.CanHoldWater != null && !rules.CanHoldWater(point)) || !water.Add(point)) skippedWater++;
 
+            int skippedScenario = 0;
+            CastleScenario scenario = ReadScenario(file.scenario, ref skippedScenario);
+
             return new CastleLoadResult
             {
                 Success = true,
+                Scenario = scenario,
+                SkippedScenarioEntries = skippedScenario,
                 Message = (Notes(skipped, false, "block") + " " + Notes(skippedWater, newer, "water point")).Trim(),
                 Name = SanitizeName(file.name, DefaultCastleName),
                 SavedUtc = ParseUtc(file.saved_utc),
@@ -573,17 +660,57 @@ namespace CastleArchitect.Building
             };
         }
 
+        private static ScenarioDto ToDto(CastleScenario scenario)
+        {
+            var units = new UnitCountDto[scenario.Units.Count];
+            for (int i = 0; i < units.Length; i++)
+                units[i] = new UnitCountDto { type = scenario.Units[i].Type, count = scenario.Units[i].Count };
+            return new ScenarioDto
+            {
+                is_set = true,
+                units = units,
+                any_side = scenario.AnySide,
+                sides = new List<int>(scenario.Sides).ToArray(),
+                rewards = new List<string>(scenario.Rewards).ToArray()
+            };
+        }
+
+        // Null for a plain castle. Entries that cannot be meant (no id, a negative count, a side off the board, a repeat)
+        // are left out and counted.
+        private static CastleScenario ReadScenario(ScenarioDto dto, ref int skipped)
+        {
+            if (dto == null || !dto.is_set) return null;
+            var units = new List<ScenarioUnit>();
+            var types = new HashSet<string>();
+            foreach (UnitCountDto unit in dto.units ?? Array.Empty<UnitCountDto>())
+                if (unit == null || !IsUsableId(unit.type) || unit.count < 0 || !types.Add(unit.type)) skipped++;
+                else units.Add(new ScenarioUnit(unit.type, unit.count));
+            var sides = new List<int>();
+            foreach (int side in dto.sides ?? Array.Empty<int>())
+                if (!BoardSides.IsSide(side) || sides.Contains(side)) skipped++;
+                else sides.Add(side);
+            var rewards = new List<string>();
+            var ids = new HashSet<string>();
+            foreach (string id in dto.rewards ?? Array.Empty<string>())
+                if (!IsUsableId(id) || !ids.Add(id)) skipped++;
+                else rewards.Add(id);
+            return new CastleScenario(units, dto.any_side, sides, rewards);
+        }
+
+        private static bool IsUsableId(string id) => !string.IsNullOrWhiteSpace(id) && id.Length <= MaxTypeIdLength;
+
         /// <summary>
         /// Save a castle as <c>castles/NAME.json</c> and, when given, its thumbnail as <c>castles/NAME.png</c>. A castle of
-        /// the same name is replaced. Returns the file name written.
+        /// the same name is replaced. With a <paramref name="scenario"/> the file is a scenario (story 079). Returns the file
+        /// name written.
         /// </summary>
         public static string SaveCastle(ISaveFileStore store, VertexCastleState state, GridIdentity grid, string name,
-            DateTime savedUtc, byte[] thumbnailPng)
+            DateTime savedUtc, byte[] thumbnailPng, CastleScenario scenario = null)
         {
             if (store == null) throw new ArgumentNullException(nameof(store));
             string safe = SanitizeName(name, DefaultCastleName);
             string fileName = safe + JsonExtension;
-            store.WriteText(Combine(CastleFolder, fileName), WriteCastleJson(state, grid, safe, savedUtc));
+            store.WriteText(Combine(CastleFolder, fileName), WriteCastleJson(state, grid, safe, savedUtc, scenario));
             if (thumbnailPng != null && thumbnailPng.Length > 0 && thumbnailPng.Length <= MaxThumbnailBytes)
                 store.WriteBytes(Combine(CastleFolder, safe + ThumbnailExtension), thumbnailPng);
             return fileName;
@@ -685,7 +812,7 @@ namespace CastleArchitect.Building
             var file = new BlueprintDto
             {
                 format_major = FormatMajor,
-                format_minor = FormatMinor,
+                format_minor = PlainFormatMinor,
                 kind = BlueprintKind,
                 name = SanitizeName(name, DefaultBlueprintName),
                 saved_utc = FormatUtc(savedUtc),
@@ -871,6 +998,7 @@ namespace CastleArchitect.Building
                     info.Name = SanitizeName(header.name, stem);
                     info.SavedUtc = ParseUtc(header.saved_utc);
                     info.BlockCount = Math.Max(0, header.block_count);
+                    info.IsScenario = header.scenario != null && header.scenario.is_set;
                 }
                 string thumbnail = Combine(folder, stem + ThumbnailExtension);
                 if (thumbnails && store.Exists(thumbnail)) info.ThumbnailPath = thumbnail;

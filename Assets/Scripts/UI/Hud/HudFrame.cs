@@ -185,6 +185,9 @@ namespace CastleArchitect.UI
         private void OnGUI()
         {
             if (!Ready) return;
+            // Story 079: under the Save/Load panel or the reward list the HUD is drawn but takes no mouse or key.
+            EventType type = Event.current.type;
+            if (SaveLoadPanel.IsOpen && type != EventType.Repaint && type != EventType.Layout) return;
             HudArrangement arrangement = Arrange();
             // Story 078: the Repairs panel under the tall Sandbox setup (drawn outside the frame until it fills its slot) folds it too.
             StatsPanel.FoldRequested = arrangement.FoldStats || BetweenWavesPanel.ReachesStats;

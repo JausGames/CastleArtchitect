@@ -1,12 +1,12 @@
 # Story 076: Models for the new units
 
 > **Epic**: game-modes
-> **Status**: Implemented (slice 1 done 2026-12-24; slice 2 done 2026-12-24, owner in-game look gate approved 2026-12-24)
+> **Status**: Complete
 > **Layer**: Presentation
 > **Type**: Visual/Feel
 > **Estimate**: M
 > **Manifest Version**: N/A (minimal — no control manifest)
-> **Last Updated**: 2026-12-24
+> **Last Updated**: 2026-12-27
 
 ## Context
 
@@ -64,3 +64,20 @@ Launch Unity and Blender only through `tools/run-hidden.ps1` (`CLAUDE.md`, "Neve
 **Status**: [x] Complete: slice 1 renders, export log and sign-off; slice 2 in-game shots (colour, grey, colour-blind), `unity-import.txt`,
 `draw-calls.txt` and `stamp.txt`, all in `production/qa/evidence/story-076-unit-models-evidence.md` and its folder. The
 owner approved the in-game look (AC-5) on 2026-12-24.
+
+## Completion Notes
+**Completed**: 2026-12-27
+**Criteria**: 5/5 passing (AC-1 and AC-2 by the grey and colour-blind screenshots; AC-3 by `unity-import.txt` and the Blender
+export log; AC-4 by `draw-calls.txt`, models add 179 draw calls against 331 for placeholders; AC-5 by the owner's sign-off rows)
+**Deviations**: ADVISORY: at the default camera a unit is 6 to 8 px tall; walker, runner, sapper and archer read as dots and short
+strokes, walker and archer closest. Same size as the placeholders; unit size at the default camera stays an open owner decision.
+The evidence stamp shows 9 files changed after capture by later stories.
+**Test Evidence**: `production/qa/evidence/story-076-unit-models/` and `production/qa/evidence/story-076-unit-models-evidence.md`
+(screenshots and sign-off required, both present; EditMode 357/357 at capture, 972/972 on main bbd9353, 2026-12-27)
+**Reviewed by**: self, no independent review (QL-TEST-COVERAGE and LP-CODE-REVIEW skipped, solo mode)
+
+## Calls beyond the design
+- Every model is drawn at `walker.model_height` 0.18 with the same 12° lean (`walker.model_lean_degrees`) (`SiegeLookData.json`) · kept 2026-12-27
+- The ram is a two-carrier team with a log, not a covered ram (`unit_models.py`) · kept 2026-12-27
+- Each unit model may have at most 700 triangles, enforced by the importer (`UnitModelImporter.cs`) · kept 2026-12-27
+- A type without a model keeps its placeholder, and `--unit-placeholders` forces placeholders for all (`WalkerVisual.cs`) · kept 2026-12-27

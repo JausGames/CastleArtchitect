@@ -1,12 +1,12 @@
 # Story 065: HUD frame per mode
 
 > **Epic**: game-modes
-> **Status**: In Progress
+> **Status**: Complete
 > **Layer**: Core
 > **Type**: UI
 > **Estimate**: M
 > **Manifest Version**: N/A (minimal — no control manifest)
-> **Last Updated**: 2026-12-24
+> **Last Updated**: 2026-12-27
 
 ## Context
 
@@ -96,4 +96,24 @@ button unchanged); the front-end state and Pause (060); Title (061); `EndScreens
 **Required evidence**: EditMode tests in `Assets/Tests/EditMode/UI/Editor/`; before/after screenshots of each phase and `--hud-demo`
 screenshots at 100 % and 150 %, in `production/qa/evidence/story-065-hud-frame-per-mode/`
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created: `HudColumnLayoutTests` (17), `HudFrameRegistrationTests` (5), before/after and 12 `--hud-demo` screenshots,
+`story-065-evidence.md`
+
+## Completion Notes
+**Completed**: 2026-12-27
+**Criteria**: 7/7 passing (AC-2 confirmed by the owner, with the scripted `--hud-click-check` log)
+**Deviations**: ADVISORY: `BetweenWavesPanel.cs` (story 082) draws itself in the top-right column under the frame
+(`HudFrame.ColumnBottom`) instead of through `BetweenWavesSlot.cs`, which drifts from AC-7. ADVISORY: story 082's File list still
+names `PhaseHud.cs` (the follow-up recorded in `EPIC.md` was not done). The evidence stamp shows 11 files changed after capture, by
+the mode stories that filled their slots (078, 082, 083, 084).
+**Test Evidence**: `production/qa/evidence/story-065-hud-frame-per-mode/` (screenshots required; tests waived at qa.level minimal,
+written anyway; EditMode 972/972 on main bbd9353, 2026-12-27)
+**Reviewed by**: self, no independent review (QL-TEST-COVERAGE and LP-CODE-REVIEW skipped, solo mode)
+
+## Calls beyond the design
+- When the column would reach the stats panel, only collapsible panels the player has not opened (`HudFold.Auto`) collapse, then
+  the stats panel folds (`HudColumnLayout.Stack`, `HudFrame.OnGUI`) · kept 2026-12-27
+- While the frame folds the stats panel, "Show castle stats" (T) does not reopen it (`StatsPanel`, `FoldRequested`) · kept 2026-12-27
+- The bottom-left rewards list collapses before it would reach the help panel (`HudColumnLayout.Arrange`, `StackUp`) · kept 2026-12-27
+- Centre panels (reward picker, end of run) narrow to stay clear of the help panel and the right column
+  (`HudColumnLayout.Arrange`, `Centre`) · kept 2026-12-27

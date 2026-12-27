@@ -47,5 +47,28 @@
     { "mix": [ { "type": "walker", "count": 11 } ], "spawn_rate": 1.3 },
     { "mix": [ { "type": "walker", "count": 16 } ], "spawn_rate": 1.6 },
     { "mix": [ { "type": "walker", "count": 22 } ], "spawn_rate": 2.0 }
-  ]
+  ],
+  "endless": {
+    "count_growth": 1.15,
+    "rate_step": 0.2,
+    "rate_cap": 3.5,
+    "health_step": 0.08,
+    "damage_step": 0.0,
+    "share_ramp_waves": 3,
+    "boss_every": 5,
+    "boss_budget_multiplier": 1.3,
+    "boss_shares": { "brute": 0.25, "ram": 0.15 },
+    "boss_groups": 3,
+    "groups_by_wave": [ { "from_wave": 1, "groups": 1 }, { "from_wave": 6, "groups": 2 }, { "from_wave": 11, "groups": 3 } ],
+    "max_units": 120,
+    "units": {
+      "walker":  { "threat": 1.0 },
+      "runner":  { "first_wave": 2,  "share_cap": 0.20, "threat": 0.6 },
+      "brute":   { "first_wave": 4,  "share_cap": 0.12, "threat": 3.0 },
+      "ram":     { "first_wave": 5,  "share_cap": 0.08, "threat": 2.5 },
+      "climber": { "first_wave": 9,  "share_cap": 0.12, "threat": 1.0 },
+      "sapper":  { "first_wave": 12, "share_cap": 0.06, "threat": 1.5 },
+      "archer":  { "first_wave": 7,  "share_cap": 0.12, "threat": 1.2 }
+    }
+  }
 }

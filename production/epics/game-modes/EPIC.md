@@ -16,27 +16,27 @@ and an endless roguelike **Siege** with credits, repairs, rewards and seven enem
 | 058 | Clay UI widgets | UI | Ready | — |
 | 059 | Settings store and apply | Logic | Ready | 058 |
 | 060 | Front-end state, Pause and Quit confirm | UI | Complete | 058, 065 |
-| 061 | Title screen | UI | Ready | 058, 060, 065, 070 (Continue reads 086) |
-| 062 | Settings screen | UI | Ready | 058, 059, 060 |
-| 063 | Controls overlay | UI | Ready | 058, 060 |
-| 064 | First-run hints | UI | Ready | 058, 059 (hints fire once 066, 071, 078, 080, 082–085 exist) |
-| 065 | HUD frame per mode | UI | Ready | 058, 070 |
-| 066 | Unit legend | UI | Ready | 058, 060, 071 |
+| 061 | Title screen | UI | Complete | 058, 060, 065, 070 (Continue reads 086) |
+| 062 | Settings screen | UI | Complete | 058, 059, 060 |
+| 063 | Controls overlay | UI | Complete | 058, 060 |
+| 064 | First-run hints | UI | Complete | 058, 059 (hints fire once 066, 071, 078, 080, 082–085 exist) |
+| 065 | HUD frame per mode | UI | Complete | 058, 070 |
+| 066 | Unit legend | UI | Complete | 058, 060, 071 |
 | 070 | Mode setting and run seed | Logic | Complete | — |
 | 071 | Unit roster as data | Logic | Complete | — |
 | 072 | Units I: runner, brute, ram, sapper | Integration | Complete | 071 |
-| 073 | Units II: climber and archer | Integration | Ready | 072 |
-| 074 | Distraction score: an organic siege | Integration | Ready | 072 |
+| 073 | Units II: climber and archer | Integration | Complete | 072 |
+| 074 | Distraction score: an organic siege | Integration | Complete | 072 |
 | 075 | Wave formations and attack sides | Integration | Complete | 071 |
-| 076 | Models for the new units | Visual/Feel | Ready | 071 (names) |
+| 076 | Models for the new units | Visual/Feel | Complete | 071 (names) |
 | 077 | House fire look | Visual/Feel | Ready | castle-architect 050 |
-| 078 | Sandbox attack | Integration | Ready | 070, 071, 075, UX 058, UX 065 |
-| 079 | Sandbox extras: rewards and scenarios | Integration | Ready | 078, 083 |
-| 080 | Credits and block cost | Logic | Ready | 070, UX 058, UX 065 |
-| 081 | A closed wall needs a gate | Logic | Ready | UX 065 (where the refusal shows) |
-| 082 | Between waves: repair, rubble, endless run | Integration | Ready | 080, UX 065 |
-| 083 | Rewards: pick 1 of 3 | Logic | Ready | 080, 072, 073, UX 058, UX 065 |
-| 084 | Wave generator, bosses and next-wave preview | Logic | Ready | 071, 075, UX 065 |
+| 078 | Sandbox attack | Integration | Complete | 070, 071, 075, UX 058, UX 065 |
+| 079 | Sandbox extras: rewards and scenarios | Integration | Complete | 078, 083 |
+| 080 | Credits and block cost | Logic | Complete | 070, UX 058, UX 065 |
+| 081 | A closed wall needs a gate | Logic | Complete | UX 065 (where the refusal shows) |
+| 082 | Between waves: repair, rubble, endless run | Integration | Complete | 080, UX 065 |
+| 083 | Rewards: pick 1 of 3 | Logic | Complete | 080, 072, 073, UX 058, UX 065 |
+| 084 | Wave generator, bosses and next-wave preview | Logic | Complete | 071, 075, UX 065 |
 | 085 | Challenges every 5 waves | Integration | Ready | 082, 084, UX 065 |
 | 086 | Run autosave | Integration | Ready | 080, 082, 083 |
 | 087 | Siege balance pass | Config/Data | Ready | 072–086 |

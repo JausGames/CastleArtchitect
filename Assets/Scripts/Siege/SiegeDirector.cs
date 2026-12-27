@@ -109,6 +109,9 @@ namespace CastleArchitect.Siege
         private bool _customWave; // a wave started by StartWaveForDemo: it moves neither the wave number nor the win
         private bool _ready;
         private RunSettings _run;
+        private WaveGenerator _generator;   // story 084: the endless waves; null in Sandbox and without the endless block
+        private GeneratedWave _plan;        // the generated next wave, kept until the wave number changes
+        private WaveDefinition _generated;  // _plan with sides; null again after any castle change
         private CreditLedger _ledger;
         private SiegeRun _score;
         private BetweenWaves _betweenWaves;
@@ -158,6 +161,27 @@ namespace CastleArchitect.Siege
         /// goes back to the preset). Starts nothing.
         /// </summary>
         public void ShowNextWaveForDemo(WaveDefinition wave) => _nextWaveForDemo = wave;
+
+        /// <summary>
+        /// Story 084 check and screenshot aid: make wave number <paramref name="wave"/> (from 1) the next one without playing the ones
+        /// before. Only in Build; the score and the credits stay as they are.
+        /// </summary>
+        public bool SkipToWaveForDemo(int wave)
+        {
+            if (!_ready || Phases.Current != GamePhase.Build || wave < 1) return false;
+            _waveIndex = wave - 1;
+            return true;
+        }
+
+        /// <summary>
+        /// Story 084: the wave the previews show and <see cref="StartWave()"/> starts (the one of <see cref="ShowNextWaveForDemo"/> in
+        /// its place when set), before the attack sides replace its formation. The same object until the wave number or the castle
+        /// changes. Null until the castle exists.
+        /// </summary>
+        public WaveDefinition NextWaveDefinition => NextWave();
+
+        /// <summary>Story 084: the endless wave generator of this run; null in Sandbox and for a wave file without <c>endless</c>.</summary>
+        public WaveGenerator Generator => _generator;
 
         /// <summary>Story 075: the six sides of the board, which the attack sides and formations name. Null until the castle exists.</summary>
         public BoardSides BoardSides => _boardSides;
@@ -239,8 +263,21 @@ namespace CastleArchitect.Siege
 
         // The wave the next StartWave() starts, or the demo's; in Sandbox the attack setup's (story 078); null before the castle exists.
         private WaveDefinition NextWave() =>
-            !_ready ? null : _nextWaveForDemo ?? (_sandbox != null ? SandboxWave()
-                : _waves.Waves[SiegeRun.PresetIndex(_waveIndex, WaveCount)]);
+            !_ready ? null : _nextWaveForDemo ?? (_sandbox != null ? SandboxWave() : UpcomingWave());
+
+        // Story 084 AC-4: the one source of the wave StartWave() starts, for the previews too. The generated wave's sides depend on
+        // which sides are reachable, so it is put together again after a castle change.
+        private WaveDefinition UpcomingWave()
+        {
+            if (_generator == null) return _waves.Waves[SiegeRun.PresetIndex(_waveIndex, WaveCount)]; // stories 071, 082
+            if (_plan == null || _plan.Number != _waveIndex + 1)
+            {
+                _plan = _generator.Generate(_waveIndex + 1);
+                _generated = null;
+            }
+            return _generated ?? (_generated = _plan.Arriving(
+                side => _boardSides.IsReachable(_placement.VertexState, side, RouteFrom, out _), _waves.FormationWindow));
+        }
 
         /// <summary>
         /// Story 078: whether this run follows the Sandbox rules: building without limit or cost, one attack staged from
@@ -431,6 +468,42 @@ namespace CastleArchitect.Siege
         /// <summary>Damage multiplier of the two towers flanking a gatehouse against walkers attacking it (<c>gatehouse_fire_bonus</c>).</summary>
         public float GatehouseFireBonus => RewardCombat.GatehouseFireBonus(_waves.GatehouseFireBonus, _rewards?.Modifiers);
 
+        /// <summary>Whether the siege systems exist (the first frame the castle stands), so the run can be read and changed.</summary>
+        public bool Ready => _ready;
+
+        /// <summary>Story 079: whether rewards can be switched now: Sandbox, with reward data, and no attack running.</summary>
+        public bool CanSwitchRewards => _ready && IsSandbox && _rewards != null && !AttackRunning;
+
+        /// <summary>
+        /// Story 079, the Sandbox reward list: switch the reward <paramref name="id"/> on (one stack) or off. It stays on until
+        /// switched off and applies to the next attack as it does in Siege. False, changing nothing, outside Sandbox, while an
+        /// attack runs, or for a reward Sandbox cannot switch (<see cref="SandboxScenario.CanSwitch"/>).
+        /// </summary>
+        public bool SwitchReward(string id, bool on)
+        {
+            if (!CanSwitchRewards || !SandboxScenario.CanSwitch(_rewards.Settings.Find(id))) return false;
+            _rewards.Set(id, on ? 1 : 0);
+            return true;
+        }
+
+        /// <summary>Story 079: the attack setup and switched-on rewards to save with the castle; null outside Sandbox.</summary>
+        public CastleScenario CaptureScenario() =>
+            _ready && IsSandbox ? SandboxScenario.Capture(_sandbox, _rewards) : null;
+
+        /// <summary>
+        /// Story 079: take a loaded scenario's attack setup and rewards, after its castle was restored, with every block and the
+        /// keep at full health, so the same file gives the same attack. False, changing nothing, outside Sandbox or while an
+        /// attack runs; <paramref name="skipped"/> counts the entries that could not be used.
+        /// </summary>
+        public bool TryApplyScenario(CastleScenario scenario, out int skipped)
+        {
+            skipped = 0;
+            if (scenario == null || !_ready || !IsSandbox || AttackRunning) return false;
+            skipped = SandboxScenario.Apply(scenario, _sandbox, _rewards);
+            _health.ResetAll();
+            return true;
+        }
+
         /// <summary>
         /// Story 083: the rewards the run holds (null in a scene without <c>RewardData.json</c>). Both modes have them: Siege takes them
         /// from offers, Sandbox (story 079) switches them from outside with <see cref="RunRewards.Set"/>.
@@ -468,11 +541,13 @@ namespace CastleArchitect.Siege
 
         /// <summary>
         /// Story 083: whether a unit type has appeared in the waves played so far, the next one included. A reward that needs a type
-        /// (climbers, brutes and rams) is offered only once it has. Story 084's generator replaces the preset this reads.
+        /// (climbers, brutes and rams) is offered only once it has. With the endless waves of story 084 a type has appeared from the
+        /// wave that introduces it (<c>first_wave</c>).
         /// </summary>
         public bool UnitTypeAppeared(string type)
         {
             if (_waves == null) return false;
+            if (_generator != null) return _generator.Introduced(type, _waveIndex + 1);
             int last = SiegeRun.PresetIndex(_waveIndex, WaveCount);
             for (int i = 0; i <= last; i++)
                 foreach (WaveGroup group in _waves.Waves[i].Mix)
@@ -587,7 +662,8 @@ namespace CastleArchitect.Siege
         public int WaveCount => _waves == null ? 0 : _waves.Waves.Length;
 
         /// <summary>
-        /// Whether this run follows the Siege rules of story 082: endless waves (the last preset wave repeats until story 084),
+        /// Whether this run follows the Siege rules of story 082: endless waves (generated by story 084; without the
+        /// <c>endless</c> block the last preset wave repeats),
         /// damage that carries between waves, no restore, and a run that ends when the keep falls.
         /// </summary>
         public bool IsSiege => _run != null && _run.Mode == GameMode.Siege;
@@ -659,8 +735,7 @@ namespace CastleArchitect.Siege
         /// <see cref="ClosedWithoutGate"/> (story 081), or while a side the wave comes from (story 075: its formation, or the attack sides)
         /// is not reachable; <see cref="LastStartRefusal"/> says why.
         /// </summary>
-        public bool StartWave() =>
-            _ready && StartWave(_waves.Waves[SiegeRun.PresetIndex(_waveIndex, WaveCount)], false); // story 082: endless in Siege
+        public bool StartWave() => _ready && StartWave(UpcomingWave(), false); // stories 082, 084: endless in Siege
 
         /// <summary>
         /// Screenshot and check aid (story 072): start a wave of your own, a mix of the roster's types, instead of the next one of the
@@ -684,7 +759,7 @@ namespace CastleArchitect.Siege
                 return false;
             }
             // Story 075: the attack sides replace the data formation; every side the wave comes from must still be reachable.
-            if (_attackFormation != null) wave = new WaveDefinition(wave.Mix, wave.SpawnRate, _attackFormation);
+            if (_attackFormation != null) wave = wave.WithFormation(_attackFormation);
             foreach (FormationGroup group in wave.Formation.Groups)
                 if (group.Side != Pathfinding.BoardSides.Any &&
                     !_boardSides.IsReachable(_placement.VertexState, group.Side, RouteFrom, out string reason))
@@ -712,8 +787,10 @@ namespace CastleArchitect.Siege
             _breachShapes.Clear();
             _bridgesFallen = 0;
             _attackFrom.Clear(); // aprons and damaged faces show where this wave attacked from
-            // Story 074: the same wave always draws the same thresholds; story 084's run seed will join the wave index here.
-            if (_distraction != null) _distraction.StartWave(custom ? CustomWaveSeed : _waveIndex);
+            // Story 074: the same wave always draws the same thresholds. A generated wave (story 084) joins the run seed to its index.
+            if (_distraction != null)
+                _distraction.StartWave(custom ? CustomWaveSeed
+                    : _generator != null ? WaveGenerator.StreamSeed(_run.Seed, _waveIndex) : _waveIndex);
             _spawner.StartWave(wave);
             return true;
         }
@@ -1121,6 +1198,7 @@ namespace CastleArchitect.Siege
                 Debug.Log("Run board: seed " + _grid.Seed + ", " + _grid.Data.Quads.Count + " quads, checksum " +
                     _grid.Data.ComputeChecksum().ToString("x16"));
             _waves = WaveSet.Parse(_waveData.text);
+            if (IsSiege && _waves.Endless != null) _generator = new WaveGenerator(_waves.Endless, _waves.Waves, _run.Seed);
             _look = SiegeLookSettings.Parse(_lookData.text);
             if (Array.IndexOf(Environment.GetCommandLineArgs(), UnitPlaceholdersArgument) < 0) _look.AttachModels(_unitModels);
             _boardSides = new BoardSides(_grid.Data, _placement.VertexState.Topology);
@@ -1229,6 +1307,11 @@ namespace CastleArchitect.Siege
                 if (args[i] == SandboxDemoArgument)
                     gameObject.AddComponent<SandboxAttackDemoStage>().Begin(this, _grid, args[i + 1],
                         i + 2 < args.Length && !args[i + 2].StartsWith("--", StringComparison.Ordinal) ? args[i + 2] : null);
+            // "--scenario-demo rewards|save|load|replay|siege [<log path>]" stages story 079 evidence and checks.
+            for (int i = 0; i < args.Length - 1; i++)
+                if (args[i] == ScenarioDemoStage.Argument)
+                    gameObject.AddComponent<ScenarioDemoStage>().Begin(this, _grid, args[i + 1],
+                        i + 2 < args.Length && !args[i + 2].StartsWith("--", StringComparison.Ordinal) ? args[i + 2] : null);
             // "--rewards-demo picker|reroll|list|offers|fight|keys" stages story 083 evidence; "--rewards id:n,id" holds rewards from the start.
             for (int i = 0; i < args.Length - 1; i++)
                 if (args[i] == RewardsDemoArgument) gameObject.AddComponent<RewardsDemoStage>().Begin(this, args[i + 1]);
@@ -1269,6 +1352,10 @@ namespace CastleArchitect.Siege
             for (int i = 0; i < args.Length - 2; i++)
                 if (args[i] == WaveFormationDemoStage.Argument)
                     gameObject.AddComponent<WaveFormationDemoStage>().Begin(this, args[i + 1], args[i + 2]);
+            // "--wave-generator-demo <output folder>" (story 084): the generated waves in a log, the next-wave panel and a boss wave.
+            for (int i = 0; i < args.Length - 1; i++)
+                if (args[i] == WaveGeneratorDemoStage.Argument)
+                    gameObject.AddComponent<WaveGeneratorDemoStage>().Begin(this, args[i + 1]);
             // "--cutaway <level>" (story 025): start with the view cut at that level, counted from 1 like the HUD.
             for (int i = 0; i < args.Length - 1; i++)
             {
@@ -1660,6 +1747,8 @@ namespace CastleArchitect.Siege
                 PayWaveRewards();
             }
             else if (!_customWave && outcome == WaveOutcome.Cleared && _waveIndex < WaveCount - 1) _waveIndex++;
+            // Story 079: the free-repair reward mends a Sandbox attack's damage however it ended (Siege does it in PayWaveRewards).
+            if (_sandboxAttack) WaveRewardPay.Pay(_health, null, _rewards);
             WaveEnded?.Invoke(outcome);
             if (lastWaveCleared) AllWavesCleared?.Invoke();
             Phases.TryTransition(GamePhase.Review);
@@ -1771,6 +1860,7 @@ namespace CastleArchitect.Siege
         {
             _towerPointsStale = true;
             _pathGraph = null;
+            _generated = null; // story 084: the sides units can come from may have changed
         }
 
         // Story 073: the nearest grid point within `range` (on the ground) of `point` whose ground block is a tower, or -1. A tower standing

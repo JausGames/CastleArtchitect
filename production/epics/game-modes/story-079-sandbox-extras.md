@@ -1,12 +1,12 @@
 # Story 079: Sandbox extras: rewards and scenarios
 
 > **Epic**: game-modes
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Feature
 > **Type**: Integration
 > **Estimate**: S
 > **Manifest Version**: N/A (minimal — no control manifest)
-> **Last Updated**: 2026-12-23
+> **Last Updated**: 2026-12-27
 
 ## Context
 
@@ -37,8 +37,18 @@
 
 ## Files
 
-- Assets/Scripts/Building/CastleSaveFile.cs, Assets/Scripts/UI/SaveLoadPanel.cs
-- Assets/Scripts/Siege/ (reward switches read by the reward system of 083)
+- Assets/Scripts/Building/CastleSaveFile.cs
+- Assets/Scripts/Siege/SandboxScenario.cs (new)
+- Assets/Scripts/Siege/ScenarioDemoStage.cs (new)
+- Assets/Scripts/Siege/SiegeDirector.cs
+- Assets/Scripts/Siege/TowerFireController.cs
+- Assets/Scripts/UI/RewardListPanel.cs (new)
+- Assets/Scripts/UI/SaveLoadPanel.cs
+- Assets/Scripts/UI/Hud/AttackSetupSlot.cs
+- Assets/Scripts/UI/Hud/HudFrame.cs
+- Assets/Scripts/UI/BetweenWavesPanel.cs
+- Assets/Data/UI/Resources/Controls.json
+- Assets/Tests/EditMode/Siege/Editor/ScenarioTests.cs (new, 19 cases)
 
 Launch the game and Unity only through `tools/run-hidden.ps1` (`CLAUDE.md`, "Never interrupt the user's screen").
 
@@ -48,4 +58,24 @@ Launch the game and Unity only through `tools/run-hidden.ps1` (`CLAUDE.md`, "Nev
 **Required evidence**: EditMode tests for the scenario file; screenshots of the reward list and a reloaded scenario, in
 `production/qa/evidence/story-079-sandbox-extras/`
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created 2026-12-27: `ScenarioTests` (19 cases, all 903 EditMode tests pass) and screenshots with a README in
+`production/qa/evidence/story-079-sandbox-extras/`
+
+## Completion Notes
+**Completed**: 2026-12-27
+**Criteria**: 4/4 passing (none deferred; AC-2 replay checked at a fixed 1/50 s step, accepted by the owner)
+**Deviations**: Advisory: Economy rewards are listed but cannot be switched on (owner's choice); built while story 083 still read In
+Progress; `SaveLoadPanel` re-reads every castle file while a matching save name is typed, and `RewardListPanel` allocates in OnGUI;
+keys, mouse, gamepad, 150 % UI scale and loading a scenario from the title screen were not tried with real input.
+**Test Evidence**: `production/qa/evidence/story-079-sandbox-extras/` and `Assets/Tests/EditMode/Siege/Editor/ScenarioTests.cs`
+**Reviewed by**: self, no independent review
+
+## Calls beyond the design
+- Scenarios are castle format 2.2, plain castles stay 2.1; unknown, bad or Economy entries are skipped and counted, too-high unit counts capped (`CastleSaveFile.cs`, `SandboxScenario.cs`) · kept 2026-12-27
+- Loading a scenario sets unlisted units to 0 and unlisted rewards off and repairs every block; loading a plain castle leaves setup and rewards alone (`SandboxScenario.cs`, `SiegeDirector.cs`) · kept 2026-12-27
+- Scenarios show in both the Castles and Scenarios tabs; files load only once the siege is ready (`SaveLoadPanel.cs`) · kept 2026-12-27
+- A switched-on reward never expires, "for a few waves" ones included; Royal masons repairs after every Sandbox attack, Stop and keep fall too (`SiegeDirector.cs`) · kept 2026-12-27
+- Towers start each Sandbox attack with cooldowns reset (`TowerFireController.cs`) · kept 2026-12-27
+- Save scenario button and Ctrl+S on the Scenarios tab, default name "My scenario"; "Rewards… (n)" button, after which Enter still attacks (`SaveLoadPanel.cs`, `AttackSetupSlot.cs`) · kept 2026-12-27
+- The HUD ignores input while the reward list or save panel is open, in Siege too; the list closes when an attack starts (`HudFrame.cs`, `BetweenWavesPanel.cs`, `RewardListPanel.cs`) · kept 2026-12-27
+- Wording: "Needs credits: not in Sandbox", "A reward stays on until you switch it off…", "Loading replaces the castle, the attack and the rewards", "Rewards and attack setup are Sandbox only: castle loaded"; text stays in code (`RewardListPanel.cs`, `SaveLoadPanel.cs`) · kept 2026-12-27

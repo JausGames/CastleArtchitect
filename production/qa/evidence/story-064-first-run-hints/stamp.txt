@@ -6,7 +6,7 @@ Reviewed-Content-Hash: Assets/Scripts/UI/Hints/HintStrings.cs 54e83434dee695c5a2
 Reviewed-Content-Hash: Assets/Scripts/UI/Hints/HintTable.cs a7629e568ae29bef2cd0af91ac716abd356bb05e
 Reviewed-Content-Hash: Assets/Scripts/UI/Hints/HintTile.cs 58d20db98003605c47d90ccd252077f66f009e02
 Reviewed-Content-Hash: Assets/Scripts/UI/Hints/HintTriggers.cs d500e988c2721c0bc5f27c4cc38cf85847d1936e
-Reviewed-Content-Hash: Assets/Data/UI/Resources/Hints.json d17e76b814bf55facfe9d583d0dc8091806f5943
+Reviewed-Content-Hash: Assets/Data/UI/Resources/Hints.json ce8cc89f173cbf3e0eebcfa67c7cb2f619807f24
 Reviewed-Content-Hash: Assets/Data/UI/Hints.md 875b6b3e4efbfeb234888ddf8edf74c3edd9fae6
 Reviewed-Content-Hash: Assets/Data/UI/Resources/Controls.json f9eb537348eb39bd3be20cb3f252652e0bd8deba
 Reviewed-Content-Hash: Assets/Scripts/UI/BetweenWavesPanel.cs 89de322401094255bf9427af14b83df938c6bf13
