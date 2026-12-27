@@ -1,12 +1,12 @@
 # Story 082: Between waves: repair, rubble, endless run
 
 > **Epic**: game-modes
-> **Status**: In Progress
+> **Status**: Complete
 > **Layer**: Feature
 > **Type**: Integration
 > **Estimate**: M
 > **Manifest Version**: N/A (minimal — no control manifest)
-> **Last Updated**: 2026-12-24
+> **Last Updated**: 2026-12-27
 
 ## Context
 
@@ -71,4 +71,25 @@
 **Required evidence**: EditMode tests for repair cost and best score; screenshots of repair, rubble and the run's end screen, in
 `production/qa/evidence/story-082-between-waves/`
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created: `RepairCostTests` (24), `BetweenWavesTests` (26), `run-log.txt`, 7 screenshots (repair, rubble, wave 7, run
+over with new best and best kept, Sandbox keep lost, retry)
+
+## Completion Notes
+**Completed**: 2026-12-27
+**Criteria**: 5/5 passing (confirmed by the owner; `run-log.txt` shows repair paid 13 against formula 13, rubble cleared free and
+rebuilt at 18, wave 7 after a preset of 5, best 3 kept on the next launch)
+**Deviations**: ADVISORY: `BetweenWavesPanel.cs` draws in the top-right column below `HudFrame.ColumnBottom` instead of through
+story 065's `BetweenWavesSlot.cs`. ADVISORY: the File list names `Assets/Scripts/UI/PhaseHud.cs`, which no longer exists (065's HUD
+split replaced it). ADVISORY: the staged end screens read "No breach · 0 pieces lost" while the keep has fallen (the demo stages the
+fall). The evidence stamp shows 19 files changed after capture by later stories.
+**Test Evidence**: `production/qa/evidence/story-082-between-waves/` (integration test waived at qa.level minimal; EditMode 223/223 at
+capture, 972/972 on main bbd9353, 2026-12-27)
+**Reviewed by**: self, no independent review (QL-TEST-COVERAGE and LP-CODE-REVIEW skipped, solo mode)
+
+## Calls beyond the design
+- The end screen reads "The keep has fallen · N waves survived · New best!" with New run (Enter) and Retry this board (R)
+  (`EndScreens.cs`) · kept 2026-12-27
+- K toggles a Mend tool: click a damaged block to repair it, or rubble to clear it (`BetweenWavesPanel.cs`) · kept 2026-12-27
+- Repair all is all or nothing: refused, changing nothing, when the credits do not cover every repair (`BetweenWaves.TryRepairAll`)
+  · kept 2026-12-27
+- The best score lives in its own file, `siege-best.json` under `Application.persistentDataPath` (`BestScoreStore.cs`) · kept 2026-12-27
