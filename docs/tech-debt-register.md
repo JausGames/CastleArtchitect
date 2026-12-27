@@ -1,7 +1,7 @@
 ## Technical Debt Register
 
 Last updated: 2026-12-27
-Total items: 11 | Estimated total effort: S x9 + M x2
+Total items: 12 | Estimated total effort: S x9 + M x3
 
 | ID | Category | Description | Files | Effort | Impact | Priority | Status | Added | Sprint |
 |----|----------|-------------|-------|--------|--------|----------|--------|-------|--------|
@@ -16,3 +16,4 @@ Total items: 11 | Estimated total effort: S x9 + M x2
 | TD-009 | Performance | A 100-cell connected stroke solves in ~18 ms in the editor against story 013 budget of 7 ms; a ground-level stroke solves in the same ~18 ms, so the solver slowdown predates story 013 (story 003c measured 4.4 ms and it no longer reproduces) — from production/epics/castle-architect/story-013-overhangs-auto-columns.md | Assets/Scripts/TileSolver/TileSolverModel.cs, Assets/Scripts/TileSolver/Editor/TileSolverPreviewBuild.cs | M | Med | — | Open | 2026-12-02 | Backlog |
 | TD-010 | Code Quality | Reward picker cards are too narrow to read below 1920 px wide at 150 % UI scale — from production/epics/game-modes/story-083-rewards.md | Assets/Scripts/UI/Hud/RewardPickerSlot.cs | S | Med | — | Open | 2026-12-27 | Backlog |
 | TD-011 | Code Quality | The UX spec's 60 ms reward card stagger is not built — from production/epics/game-modes/story-083-rewards.md | Assets/Scripts/UI/Hud/RewardPickerSlot.cs | S | Low | — | Open | 2026-12-27 | Backlog |
+| TD-012 | Performance | Settings opening frame takes 32.1 ms against the 16.6 ms limit (median 7 ms, the screen's own draw 3.6 ms; cause not found, needs a profiler capture in a development build) — from production/epics/game-modes/story-062-settings-screen.md | Assets/Scripts/UI/FrontEnd/SettingsScreen.cs | M | Low | — | Open | 2026-12-27 | Backlog |
