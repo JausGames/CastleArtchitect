@@ -128,6 +128,21 @@ namespace CastleArchitect.UI
                 " (now " + controller.State + ", time scale " + Time.timeScale + ")");
         }
 
+        /// <summary>
+        /// The silhouette the legend draws for <paramref name="unitId"/> (its authored icon, else its letter stamp), for the unit icons
+        /// of the play panels (next-wave panel, story 084). False while the roster is not loaded or has no such type.
+        /// </summary>
+        public bool TryGetGlyph(string unitId, out ClayGlyph glyph)
+        {
+            glyph = default;
+            if (_root == null || !EnsureRows()) return false;
+            int index = UnitLegendData.IndexOf(_rows, unitId);
+            if (index < 0) return false;
+            UnitLegendRow row = _rows[index];
+            glyph = _icons.TryGetValue(row.Id, out Texture2D texture) ? ClayGlyph.Picture(texture) : ClayGlyph.Letter(row.Letter, row.Tint);
+            return true;
+        }
+
         /// <summary>Close to the opener: Pause or Title stay, play resumes.</summary>
         public void Close()
         {
