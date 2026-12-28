@@ -111,6 +111,18 @@ namespace CastleArchitect.Building
         /// <summary>How high the cap of a tower stands over the top of its block (<see cref="DualCastleView.TowerCapRise"/>).</summary>
         public float TowerCapRise(VertexAddress block) => _castleView.TowerCapRise(block);
 
+        /// <summary>The castle view's transform, the space of the triangles the two collectors below give; null before the view is set (story 050).</summary>
+        internal Transform CastleViewTransform => _castleView != null ? _castleView.transform : null;
+
+        /// <summary>The triangles drawn for one block (<see cref="DualCastleView.CollectBlockTriangles"/>, story 050). Appends.</summary>
+        internal void CollectBlockTriangles(VertexAddress block, List<Vector3> triangles) => _castleView.CollectBlockTriangles(block, triangles);
+
+        /// <summary>The castle's block triangles near a place (<see cref="DualCastleView.CollectCastleTriangles"/>, story 050). Appends.</summary>
+        internal void CollectCastleTriangles(Vector2 near, float reach, List<Vector3> triangles) => _castleView.CollectCastleTriangles(near, reach, triangles);
+
+        /// <summary>The triangles of the castle's window panes (<see cref="DualCastleView.CollectWindowTriangles"/>, story 050). Appends.</summary>
+        internal void CollectWindowTriangles(List<Vector3> triangles) => _castleView.CollectWindowTriangles(triangles);
+
         /// <summary>The shape of an octagon tower (<see cref="DualCastleView.TryGetTowerShape"/>).</summary>
         public bool TryGetTowerShape(VertexAddress top, out TowerShape shape) => _castleView.TryGetTowerShape(top, out shape);
 

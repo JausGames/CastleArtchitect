@@ -6,7 +6,7 @@
 > **Type**: Visual/Feel
 > **Estimate**: M
 > **Manifest Version**: N/A (minimal — no control manifest)
-> **Last Updated**: 2026-12-23
+> **Last Updated**: 2026-12-24
 
 ## Context
 
@@ -42,14 +42,22 @@ Story 048 tried to fix this by tuning and lost it after seven rounds. Only `prod
    count of faces tested went from about 800 to 470 to 1,400 per board. Narrowing it hid failures. `Surroundings.Inside` (in
    `WallSeamValidation.Damage.cs`) can read solid where coincident faces overlap.
 
-### Owner decisions (open)
+### Owner decisions (2026-12-24; the first four accepted as proposed)
 
-| Question | Proposal |
+| Question | Decision |
 |---|---|
-| Rotated marks | Patches, rims and shards turn with the face, so most are no longer square to the grid axes. **The owner must accept this for the look** before slice 2. The fallback is none: an axis box cannot sit flush on a face 30–45° off the axis (fact 4) |
+| Rotated marks | Patches, rims and shards turn with the face, so most are no longer square to the grid axes. Accepted for the look before slice 2; the look gate still judges it on screen. There was no fallback: an axis box cannot sit flush on a face 30–45° off the axis (fact 4) |
 | Stand-out | The patch front stands 0.025 shortest edges past the face (setting `patch_stand_out`, range 0.02–0.03), so it clears timber beams that stand out 0.02. The rim front stands at half that |
 | No face found | No mark on that side, counted in the log. Never a guessed position |
-| Story 048 | Its AC-5 ("damage marks can be seen on all three styles") moves to this story, so 048 can close without it. Otherwise 048 waits for this story |
+| Fit along the face (2026-12-24, after slice 2's first oracle runs) | Slide each patch along its face to fit, skip the side as "no room" when nothing fits; not shrink the patch. See "Fit along the face" under The rule |
+| Stone under the patch (2026-12-26, "From the stone") | The patch and rim stand out from the surface the patch mostly covers (the median over the patch); a groove under it counts as a recess. The finder and the oracle both measure from there |
+| Surface beside the patch (2026-12-27, "drop") | The oracle no longer tests the surface beside a patch. It failed 99.9% of patches on seeds 5, 7 and 11, for grooves, corners and wall ends beside good patches. The stand-out, measured from the stone under the patch, is the measure |
+| Buried back (2026-12-27, "correct") | The oracle also accepts a back when the ray to its own face and the ray farther in both show solid stone. A surface inside a house mesh misled the old test (seed 11, point 48: 16 false failures) |
+| Crack size on houses (2026-12-27, "Shrink to fit") | Changes "not shrink the patch" of 2026-12-24, for cracks on houses only. Where the full crack patch does not fit, it gets shorter, down to a chip's height, stays centred in its panel (last, at chip size, it may go where a chip goes) and keeps its rim; at chip size the rim may be half as wide. Chips and wall cracks keep their size. No patch goes over a window pane (found at the look gate) |
+| Wall through the grid point (2026-12-27, "Yes, if open in front") | A face through the grid point counts when there is open air in front of it. Faces inside the castle at the point stay ignored. The count of marks is taken again |
+| Look of slice 2 (2026-12-27, "approved") | Turned marks on plaster, stone, framed and wall faces at Chip and Crack, `slice2/look/look-sheet.png` in the evidence folder |
+| Seed 11 (2026-12-27) | Run once: repeatability is shown on seeds 5 and 7 |
+| Story 048 | Its AC-5 ("damage marks can be seen on all three styles") moves to this story, so 048 can close without it (048 records the move, 2026-12-23; confirmed 2026-12-24). AC-3 and AC-8 cover all three styles |
 
 ## The rule
 
@@ -58,14 +66,19 @@ approval and a new count of faces tested.
 
 - **Block:** a wall or house block at a grid point and level, as `HealthDamageView` marks it today.
 - **Face of a block:** where a horizontal ray from inside the block, at the mark's height, first leaves the block's own solid for air. Hits
-  within 0.02 shortest edges of the grid point are ignored (fact 2). The ray starts at the grid point, not at the quarter outline (fact 3),
+  within 0.02 shortest edges of the grid point are ignored (fact 2), unless the face there has open air in front (owner, 2026-12-27). The ray starts at the grid point, not at the quarter outline (fact 3),
   and only the triangles drawn for this block count (fact 5).
-- **Free face:** a face with no castle geometry within 0.10 shortest edges in front of it, along its normal.
+- **Free face:** a face with no castle geometry within 0.10 shortest edges in front of it, along its normal. Geometry the face itself stands proud with by less than `patch_stand_out` (a lip the patch front covers, such as a groove 0.006 deep) does not count (owner decision 2026-12-24).
 - **Which face:** the attacked face is the free face hit by the ray toward the attacker (the side `GuessedSide` and `FaceOf` pick today).
   A chip's second patch is the free face hit by the opposite ray. A crack's four patches come from rays at that direction and every 90°
   after it. Two rays landing within one
   patch width on the same face give one patch.
 - **Normal:** the face's horizontal normal at the hit, read from the hit triangle, not the ray direction.
+- **Fit along the face** (owner decision 2026-12-24, "Yes, fit and skip"): the patch, with its rim on a crack, slides along its face from the hit,
+  in steps of 0.02 shortest edges up to 0.5 each way, to the nearest spot where all of it sits on the face and the face is free. "Sits on the face":
+  over a 5 by 3 grid of the patch, the surface behind lies no more than `patch_stand_out` in front of the face and no more than 0.03 behind it (so
+  corners it would hang past, and frames standing out farther than the patch, fail it). The patch centre stays over the block's own triangles. A side
+  where no spot fits gets no mark and is logged as "no room" (or "not free" when the face is not free where the ray hit it). Patch size does not change, except a crack's on a house, which shrinks to fit (owner, 2026-12-27).
 
 ## Scope
 
@@ -100,10 +113,11 @@ Work to do:
    patch it casts a 9 by 9 grid of rays from outside, well in front of the patch front and inward along the patch's own normal:
    - **Shows:** the ray hits the patch before any castle geometry on at least 90% of samples (at least 75% on framed faces, where beams may
      cross it).
-   - **Sits on the face:** where the ray passes beside the patch, the castle surface is within 0.01 shortest edges of where the face
-     finder's rule says it is, and the patch front stands past it by `patch_stand_out` ± 0.01. No sample shows the patch floating more than
-     0.06 off the surface.
-   - **Buried back:** a ray from the opposite side never reaches the patch's back before the castle (the back does not come out of a thin wall).
+   - **Sits on the face:** the patch front stands past the stone under the patch (the median surface over it) by `patch_stand_out` ± 0.01. No
+     sample shows the patch floating more than 0.06 off the surface. (Changed 2026-12-26 and 2026-12-27, owner: the surface beside the patch is
+     no longer tested.)
+   - **Buried back:** a ray from the opposite side never reaches the patch's back before the castle (the back does not come out of a thin wall). A
+     back also passes when the ray to its own face and the one farther in both show solid stone (owner, 2026-12-27).
    - **Rims:** the rim border shows on at least half its samples, and its front is between the face and the patch front.
    - **Shards:** each shard's foot is inside the block, and no shard pokes through a roof or a neighbour.
 3. **A fixed count.** The checks run on the regular and warped fixtures and on generated boards of seeds 5, 7 and 11. On each board, every

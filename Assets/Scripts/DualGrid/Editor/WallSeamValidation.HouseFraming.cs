@@ -298,18 +298,20 @@ namespace CastleArchitect.DualGrid.Editor
             Check("AC-5 damage patches and rims buried in what stands on a house face", 0, buried);
             Check("AC-5 damage patches and rims that do not reach into their house", 0, floating);
 
-            // Planted faults: a patch centre that sinks the marks into the house, and one that holds them off it, must both be caught.
+            // Planted faults: a stand-out that sinks the marks into the house, and one that holds them off it, must both be caught. Story 050 slice 2: wall
+            // and house patches stand on their faces by patch_stand_out, so patch_centre no longer moves them; the faults are planted in the stand-out.
             SiegeLookSettings sunk = SiegeLookSettings.Parse(System.IO.File.ReadAllText(SiegeLookPath)), held = SiegeLookSettings.Parse(System.IO.File.ReadAllText(SiegeLookPath));
-            sunk.Damage.patch_centre = PlantedSunkCentre;
-            held.Damage.patch_centre = PlantedHeldCentre;
+            sunk.Damage.patch_stand_out = PlantedSunkStandOut;
+            held.Damage.patch_stand_out = PlantedHeldStandOut;
             MarkFaults sunkFaults = HouseMarkFaults(set, sunk, false), heldFaults = HouseMarkFaults(set, held, false);
-            Log.AppendLine($"INFO AC-5 planted marks: sunk centre {PlantedSunkCentre}: buried {sunkFaults.Buried}, unseen {sunkFaults.Unseen}; held centre {PlantedHeldCentre}: floating {heldFaults.Floating}");
-            Check("AC-5 planted patch centre that sinks the marks is caught", true, sunkFaults.Buried > 0 && sunkFaults.Unseen > 0);
-            Check("AC-5 planted patch centre that holds the marks off the house is caught", true, heldFaults.Floating > 0);
+            Log.AppendLine($"INFO AC-5 planted marks: sunk stand-out {PlantedSunkStandOut}: buried {sunkFaults.Buried}, unseen {sunkFaults.Unseen}; held stand-out {PlantedHeldStandOut}: floating {heldFaults.Floating}");
+            Check("AC-5 planted stand-out that sinks the marks is caught", true, sunkFaults.Buried > 0 && sunkFaults.Unseen > 0);
+            Check("AC-5 planted stand-out that holds the marks off the house is caught", true, heldFaults.Floating > 0);
         }
 
-        /// <summary>Patch centres, in shortest edges, that plant a fault in the damage mark check (the real one is in the look data): one sinks the patch under every face, one holds it off.</summary>
-        private const float PlantedSunkCentre = 0.30f, PlantedHeldCentre = 0.80f;
+        /// <summary>Stand-outs, in shortest edges, that plant a fault in the damage mark check (the real one is in the look data, 0.02 to 0.03): one sinks the
+        /// patch behind every face, one holds its back off the house (story 050 slice 2; they were patch centres 0.30 and 0.80 before).</summary>
+        private const float PlantedSunkStandOut = -0.15f, PlantedHeldStandOut = 0.30f;
 
         /// <summary>What the damage marks of each house style get wrong: the patches and rims tested, those on a face with air beside it, and the counts that are buried, floating, and the style-and-tier cases with no patch that shows.</summary>
         private struct MarkFaults { public int Patches, OnAir, Buried, Floating, Unseen; }

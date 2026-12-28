@@ -2230,6 +2230,11 @@ namespace CastleArchitect.DualGrid
             cell.Renderer.enabled = address.Level <= Cutaway.HiddenAbove;
         }
 
+        // Scratch lists of the two collectors below, reused so a damage mark redraw allocates nothing here (story 050).
+        private readonly List<Vector3> _collectVertices = new List<Vector3>();
+        private readonly List<int> _collectIndices = new List<int>();
+        private readonly List<int> _collectSeen = new List<int>(4);
+
         /// <summary>
         /// Story 050: the triangles drawn for one block, as corner triples in this view's space: the quarter of the block in every cell round its
         /// point on its level (story 050 "The rule": only the triangles drawn for this block count). What is drawn apart from the cells (house
@@ -2237,17 +2242,20 @@ namespace CastleArchitect.DualGrid
         /// </summary>
         internal void CollectBlockTriangles(VertexAddress block, List<Vector3> triangles)
         {
-            var vertices = new List<Vector3>();
-            var indices = new List<int>();
+            List<Vector3> vertices = _collectVertices;
+            List<int> indices = _collectIndices;
             foreach (int quadIndex in _state.Topology.GetVertexQuads(block.VertexIndex))
             {
                 if (!_cells.TryGetValue(new DualCellAddress(quadIndex, block.Level), out CellObject cell)) continue;
                 int quarter = Array.IndexOf(_grid.Quads[quadIndex], block.VertexIndex);
+                if (quarter < 0) continue;
                 int count = cell.QuarterTriangles[quarter];
                 if (count == 0) continue;
                 // The sub-meshes follow the first appearance of each key among the quarters that drew something, and a bucket holds its quarters in order.
+                // This mirrors how Rebuild(DualCellAddress) fills _bucketKeys and _bucketTriangles: if that order changes, this lookup must change with it.
                 int bucket = 0, offset = 0;
-                var seen = new List<int>(4);
+                List<int> seen = _collectSeen;
+                seen.Clear();
                 for (int q = 0; q < 4; q++)
                 {
                     if (cell.QuarterTriangles[q] == 0) continue;
@@ -2263,13 +2271,13 @@ namespace CastleArchitect.DualGrid
         }
 
         /// <summary>
-        /// Story 050: the triangles of the castle's blocks (cells, tower columns, gatehouses, flares, stairs and ramps; no house timber or other decoration)
+        /// Story 050: the triangles of the castle's blocks (cells, tower columns, gatehouses, flares, stairs and ramps) and of house timber and opening frames
         /// whose meshes reach within <paramref name="reach"/> of <paramref name="near"/>, as corner triples in this view's space. Appends.
         /// </summary>
         internal void CollectCastleTriangles(Vector2 near, float reach, List<Vector3> triangles)
         {
-            var vertices = new List<Vector3>();
-            var indices = new List<int>();
+            List<Vector3> vertices = _collectVertices;
+            List<int> indices = _collectIndices;
             void Add(Mesh mesh)
             {
                 if (mesh == null || mesh.vertexCount == 0) return;
@@ -2287,6 +2295,20 @@ namespace CastleArchitect.DualGrid
             foreach (GatehouseObject gateway in _gatehouses.Values) Add(gateway.Mesh);
             foreach (GatehouseObject flare in _batters.Values) Add(flare.Mesh);
             foreach (GatehouseObject access in _accessObjects.Values) Add(access.Mesh);
+            // Story 050: house timber and the frames of openings, drawn apart from the cells, can cover a patch.
+            Add(_houseTimberMesh);
+            Add(_houseOpenings?.TimberMesh);
+            Add(_houseOpenings?.StoneMesh);
+        }
+
+        /// <summary>Story 050: the triangles of the castle's window panes, as corner triples in this view's space: no damage patch goes over one. Appends.</summary>
+        internal void CollectWindowTriangles(List<Vector3> triangles)
+        {
+            Mesh glass = HouseWindowMesh;
+            if (glass == null || glass.vertexCount == 0) return;
+            glass.GetVertices(_collectVertices);
+            glass.GetTriangles(_collectIndices, 0);
+            foreach (int index in _collectIndices) triangles.Add(_collectVertices[index]);
         }
 
         private void CacheHouseTimber(DualCellAddress address)

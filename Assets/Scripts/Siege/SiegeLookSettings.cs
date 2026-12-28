@@ -91,9 +91,9 @@ namespace CastleArchitect.Siege
         [Serializable]
         public sealed class DamageLook
         {
-            /// <summary>Distance of a patch from the cell centre, outward along its face, in shortest edges. The face of every drawn block stands at about half an edge on a regular board (plaster 0.50, stone and wall 0.45 to 0.50, timber 0.52), so 0.42 puts the patch front about 0.53 out and its back about 0.31 in: it just shows, near-flush (story 048 AC-5: at 0.21 the patches sat inside the wall; at 0.5 they stood about 0.11 proud and read as red bars). On the game's irregular board the face lies anywhere from about a third of the shortest edge to over one, so many marks are still hidden: fitting marks to each face is a later story.</summary>
+            /// <summary>Distance of a patch from the cell centre, outward along its face, in shortest edges. The face of every drawn block stands at about half an edge on a regular board (plaster 0.50, stone and wall 0.45 to 0.50, timber 0.52), so 0.42 puts the patch front about 0.53 out and its back about 0.31 in: it just shows, near-flush (story 048 AC-5: at 0.21 the patches sat inside the wall; at 0.5 they stood about 0.11 proud and read as red bars). Since story 050 slice 2 wall and house patches stand on the faces the face finder finds (see patch_stand_out); this distance still places the patches of the other blocks that use the axis placement.</summary>
             public float patch_centre;
-            /// <summary>How far the front of a patch stands past the face it marks, in shortest edges (story 050; range 0.02 to 0.03, so it clears timber beams that stand out 0.02). A crack rim front stands at half of it. Read by the face-fit checks; the placement uses it from story 050 slice 2.</summary>
+            /// <summary>How far the front of a patch stands past the face it marks, in shortest edges (story 050; range 0.02 to 0.03, so it clears timber beams that stand out 0.02). A crack rim front stands at half of it. Wall and house patches stand on their faces by it from story 050 slice 2; a value outside the range is pulled back in.</summary>
             public float patch_stand_out;
             /// <summary>Depth of a patch through the face.</summary>
             public float patch_depth;
@@ -444,6 +444,8 @@ namespace CastleArchitect.Siege
             decor.tree_clump_chance = Mathf.Clamp(decor.tree_clump_chance, 0f, 0.5f);
             decor.tree_max_height = Mathf.Clamp(decor.tree_max_height, 0.4f, 1.5f);
             decor.decor_max_draw_calls = Mathf.Clamp(decor.decor_max_draw_calls, 8, 40);
+            // Story 050: a patch front closer than 0.02 hides behind timber beams, farther than 0.03 reads as stuck on (owner decision 2026-12-24).
+            file.damage.patch_stand_out = Mathf.Clamp(file.damage.patch_stand_out, 0.02f, 0.03f);
             // Story 029: the water lies below the grooves and above the plinth's base.
             file.moat.water_depth = Mathf.Clamp(file.moat.water_depth, 0.1f, 0.28f);
             if (!ColorUtility.TryParseHtmlString(file.moat.water_colour, out Color water))

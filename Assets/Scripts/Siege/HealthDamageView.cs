@@ -54,6 +54,45 @@ namespace CastleArchitect.Siege
         // The side each mark was drawn for. The siege forgets its strikes when the next wave starts, but the mark stays (story 045).
         private readonly Dictionary<VertexAddress, Vector2> _drawnFrom = new Dictionary<VertexAddress, Vector2>();
 
+        // Story 050: the faces each wall or house mark at Chip or Crack was drawn on, in grid space; null for every other mark.
+        private readonly Dictionary<VertexAddress, List<BlockFaceFinder.Face>> _drawnFaces = new Dictionary<VertexAddress, List<BlockFaceFinder.Face>>();
+        // Scratch for the face finder, reused on every redraw.
+        private readonly List<Vector3> _ownTriangles = new List<Vector3>(), _castleTriangles = new List<Vector3>(), _windowTriangles = new List<Vector3>();
+        private Matrix4x4 _gridToView = Matrix4x4.identity; // of the last FacesNow call, whose triangles _castleTriangles holds
+        private readonly List<BlockFaceFinder.Face> _viewFaces = new List<BlockFaceFinder.Face>(), _facesNow = new List<BlockFaceFinder.Face>();
+        private readonly int[] _skipped = new int[BlockFaceFinder.SkipCount];
+        private readonly List<BlockFaceFinder.PatchSize> _patchSizes = new List<BlockFaceFinder.PatchSize>();
+
+        // Story 050 (owner decision 2026-12-27): on a house a crack's patch shrinks to fit between beams, doors and windows, in this many steps from its full
+        // height to a chip's. It stays centred where a full crack is, which is the middle of a panel: moved up toward the chip's place, its rim runs into the
+        // beam above. At chip size its rim may then be this share of its width, and last it may go where a chip goes.
+        private const int ShrinkSteps = 3;
+        private const float ThinRim = 0.5f;
+
+        /// <summary>
+        /// Story 050: the sizes a wall or house patch may be drawn at, best first, in world units: one for a chip and for a wall's crack; on a house a crack
+        /// goes on down to the size of a chip. A crack always keeps a rim, so it still reads as worse than a chip.
+        /// </summary>
+        internal static void PatchSizes(SiegeLookSettings.DamageLook look, bool crack, bool house, float shortest, float blockHeight, List<BlockFaceFinder.PatchSize> sizes)
+        {
+            sizes.Clear();
+            float width = look.patch_width * shortest, chip = look.chip_patch_height * blockHeight;
+            if (!crack) { sizes.Add(new BlockFaceFinder.PatchSize(width, chip)); return; }
+            float full = look.crack_patch_height * blockHeight, rim = look.rim_border * 2f * shortest;
+            sizes.Add(new BlockFaceFinder.PatchSize(width, full, rim));
+            if (!house || full <= chip) return;
+            float raise = (look.chip_patch_lift - look.crack_patch_lift) * blockHeight;
+            for (int i = 1; i <= ShrinkSteps; i++)
+                sizes.Add(new BlockFaceFinder.PatchSize(width, Mathf.Lerp(full, chip, (float)i / ShrinkSteps), rim));
+            sizes.Add(new BlockFaceFinder.PatchSize(width, chip, rim * ThinRim));
+            sizes.Add(new BlockFaceFinder.PatchSize(width, chip, rim * ThinRim, raise));
+        }
+        // How far a face may move before its mark is redrawn, in grid units, and its normal, as a dot product.
+        private const float FaceMoved = 1e-4f, NormalTurned = 0.99999f;
+
+        /// <summary>Story 050: sides left without a mark since the view bound, indexed by <see cref="BlockFaceFinder.Skip"/> (no face, face not free, board edge).</summary>
+        internal int[] SkippedSides { get; } = new int[BlockFaceFinder.SkipCount];
+
         /// <summary>Bind scene references when authoring a preview through Unity Editor APIs.</summary>
         public void Configure(SiegeDirector director, GridRenderer grid)
         {
@@ -116,7 +155,78 @@ namespace CastleArchitect.Siege
             if (_health == null) return; // still waiting for the siege: Update has to run again
             enabled = false;
             foreach (VertexAddress vertex in new List<VertexAddress>(_marks.Keys))
-                if (PlanMoved(vertex)) Refresh(vertex);
+                if (PlanMoved(vertex) || FacesMoved(vertex)) Refresh(vertex);
+        }
+
+        // Story 050: a block built or removed beside a wall or house mark can move, hide or free the faces it stands on.
+        private bool FacesMoved(VertexAddress vertex)
+        {
+            if (!_drawnFaces.TryGetValue(vertex, out List<BlockFaceFinder.Face> drawn) || drawn == null) return false;
+            RegionOf(vertex.VertexIndex, out _, out float shortest);
+            FacesNow(vertex, _health.TierAt(vertex) == DamageTier.Crack, _drawnFrom[vertex], shortest, _facesNow, false);
+            if (_facesNow.Count != drawn.Count) return true;
+            for (int i = 0; i < drawn.Count; i++)
+                if ((_facesNow[i].Point - drawn[i].Point).sqrMagnitude > FaceMoved * FaceMoved || Mathf.Abs(_facesNow[i].Size.FitHeight - drawn[i].Size.FitHeight) > FaceMoved || Vector2.Dot(_facesNow[i].Normal, drawn[i].Normal) < NormalTurned) return true;
+            return false;
+        }
+
+        // Story 050: whether a block takes its marks on the faces the face finder finds (walls and houses) rather than on its own plan or the axes.
+        private bool OnFaces(VertexAddress vertex)
+        {
+            CellShape shape = _director.Placement.VertexState.Classify(vertex);
+            return shape == CellShape.Wall || shape == CellShape.House;
+        }
+
+        /// <summary>
+        /// Story 050: the faces a wall or house mark goes on, in grid space (<see cref="BlockFaceFinder"/>, "The rule" of story 050): a chip the attacked face
+        /// and the opposite one, a crack four faces 90° apart from the attacked one. A side with no free face gets none; <paramref name="count"/> adds it to
+        /// <see cref="SkippedSides"/>.
+        /// </summary>
+        private void FacesNow(VertexAddress vertex, bool crack, Vector2 from, float shortest, List<BlockFaceFinder.Face> faces, bool count)
+        {
+            faces.Clear();
+            BlockPlacementController placement = _director.Placement;
+            Transform view = placement.CastleViewTransform;
+            if (view == null) return;
+            // The finder works in the castle view's space; the marks live in grid space (the damage root sits on the grid at identity).
+            Matrix4x4 gridToView = view.worldToLocalMatrix * _grid.transform.localToWorldMatrix, viewToGrid = gridToView.inverse;
+            _gridToView = gridToView;
+            Vector2 point = _grid.Data.Vertices[vertex.VertexIndex];
+            float height = placement.BlockHeight;
+            float lift = crack ? _look.crack_patch_lift : _look.chip_patch_lift;
+            Vector3 origin = gridToView.MultiplyPoint3x4(new Vector3(point.x, LevelBottom(vertex) + height * lift, point.y));
+            Vector3 toward = gridToView.MultiplyVector(new Vector3(from.x, 0f, from.y));
+            var flatOrigin = new Vector2(origin.x, origin.z);
+            VertexCastleState castle = placement.VertexState;
+            bool border = castle.Topology.IsBorderVertex(vertex.VertexIndex);
+            // Story 050 fact 6: an edge point has no cell outward, so a side with no face there is skipped as a board edge.
+            var finder = new BlockFaceFinder((at, direction) =>
+            {
+                if (!border) return true;
+                Vector3 inside = viewToGrid.MultiplyPoint3x4(new Vector3(at.x + direction.x * 0.05f * shortest, origin.y, at.y + direction.y * 0.05f * shortest));
+                foreach (int quad in castle.Topology.GetVertexQuads(vertex.VertexIndex))
+                    if (QuadMath.ContainsPoint(_grid.Data, quad, new Vector2(inside.x, inside.z))) return true;
+                return false;
+            }, _look.patch_stand_out, _look.patch_depth - _look.patch_stand_out, _windowTriangles);
+            _windowTriangles.Clear();
+            if (castle.Classify(vertex) == CellShape.House) placement.CollectWindowTriangles(_windowTriangles);
+            _ownTriangles.Clear();
+            _castleTriangles.Clear();
+            placement.CollectBlockTriangles(vertex, _ownTriangles);
+            placement.CollectCastleTriangles(flatOrigin, 2f * shortest, _castleTriangles);
+            _viewFaces.Clear();
+            System.Array.Clear(_skipped, 0, _skipped.Length);
+            PatchSizes(_look, crack, castle.Classify(vertex) == CellShape.House, shortest, height, _patchSizes);
+            finder.Which(_ownTriangles, _castleTriangles, flatOrigin, origin.y, new Vector2(toward.x, toward.z).normalized, crack, shortest,
+                _patchSizes, _viewFaces, _skipped);
+            if (count) for (int i = 0; i < _skipped.Length; i++) SkippedSides[i] += _skipped[i];
+            foreach (BlockFaceFinder.Face face in _viewFaces)
+            {
+                Vector3 normal = viewToGrid.MultiplyVector(new Vector3(face.Normal.x, 0f, face.Normal.y));
+                Vector3 direction = viewToGrid.MultiplyVector(new Vector3(face.Direction.x, 0f, face.Direction.y));
+                faces.Add(new BlockFaceFinder.Face(viewToGrid.MultiplyPoint3x4(face.Point), new Vector2(normal.x, normal.z).normalized,
+                    new Vector2(direction.x, direction.z).normalized, viewToGrid.MultiplyPoint3x4(face.Hit), face.Room, face.Size));
+            }
         }
 
         // Only new damage can turn a mark to another side.
@@ -295,6 +405,7 @@ namespace CastleArchitect.Siege
                 _drawnBattered.Remove(vertex);
                 _drawnRoof.Remove(vertex);
                 _drawnPlans.Remove(vertex);
+                _drawnFaces.Remove(vertex);
             }
             DamageTier tier = _health.TierAt(vertex);
             if (tier == DamageTier.None)
@@ -321,9 +432,30 @@ namespace CastleArchitect.Siege
             _drawnPlans[vertex] = plan;
             float angle = Mathf.Atan2(from.y, from.x) * Mathf.Rad2Deg;
             int face = FaceOf(from);
+            List<BlockFaceFinder.Face> faces = null;
+            if (plan == null && tier != DamageTier.Breach && OnFaces(vertex))
+            {
+                faces = new List<BlockFaceFinder.Face>(4);
+                FacesNow(vertex, tier == DamageTier.Crack, from, shortest, faces, true);
+            }
+            _drawnFaces[vertex] = faces;
 
             if (plan != null) DrawPlan(mark.transform, plan, vertex);
             else if (tier == DamageTier.Breach) DrawBreach(mark.transform, vertex, shortest, height, angle);
+            else if (faces != null)
+            {
+                // Story 050: walls and houses take their patches on the faces found, turned to each face; a side with no free face has none.
+                bool crack = tier == DamageTier.Crack;
+                Transform rims = crack ? AddRims(mark.transform) : null;
+                foreach (BlockFaceFinder.Face onFace in faces)
+                    DrawPatch(mark.transform, rims, onFace, shortest);
+                // Story 050 AC-3: no shard pokes into the block above, a roof or a neighbour; a shard with anything over the face top is left out.
+                bool covered = _director.Placement.VertexState.Contains(new VertexAddress(vertex.VertexIndex, vertex.Level + 1));
+                if (crack && !covered)
+                    foreach (BlockFaceFinder.Face onFace in faces)
+                        if (Vector2.Dot(onFace.Direction, from.normalized) > 0.99f) DrawShards(mark.transform, onFace, shortest, height);
+                DrawChunks(mark.transform, vertex, angle, crack ? _look.crack_chunk_count : _look.chip_chunk_count, shortest, 0);
+            }
             else if (tier == DamageTier.Chip)
             {
                 // Two patches on opposite faces, the attacked one first.
@@ -500,6 +632,83 @@ namespace CastleArchitect.Siege
                     face % 2 == 0 ? new Vector3(thickness, tall, width) : new Vector3(width, tall, thickness),
                     CastleVisualStyle.Core, true);
                 shard.transform.localRotation = tilt;
+            }
+        }
+
+        /// <summary>
+        /// Story 050: a patch on a face found by <see cref="BlockFaceFinder"/>, turned to the face's normal (the box's forward axis points out of the face,
+        /// which the face checks read as the patch's normal). Its front stands <c>patch_stand_out</c> past the face and the rest is buried behind it. With a
+        /// rims parent it also gets a larger, shallower rim box whose front stands at half the stand-out, so the rim shows as a border around the patch.
+        /// </summary>
+        private void DrawPatch(Transform parent, Transform rims, BlockFaceFinder.Face face, float shortest)
+        {
+            var normal = new Vector3(face.Normal.x, 0f, face.Normal.y);
+            Quaternion turn = Quaternion.LookRotation(normal, Vector3.up);
+            float depth = shortest * _look.patch_depth, width = face.Size.Width, tall = face.Size.Height;
+            float standOut = shortest * _look.patch_stand_out;
+            // Story 050: on a wall thinner than the patch is deep, the buried part is cut short so its back stays inside (the front does not move).
+            depth = Mathf.Max(standOut + 0.01f * shortest, Mathf.Min(depth, standOut + face.Room - BlockFaceFinder.RoomMargin * shortest));
+            // A box is never drawn thinner than MinFeature and stays centred, so a thinner one would push the front out: it is thickened behind instead.
+            depth = Mathf.Max(depth, CastleVisualStyle.MinFeature);
+            Vector3 onFace = face.Point - parent.localPosition; // the face is in grid space, the mark sits at its grid point and level
+            CastleVisualStyle.Box(parent, "Kiln Core patch", onFace + normal * (standOut - depth * 0.5f), new Vector3(width, tall, depth),
+                CastleVisualStyle.Core, true).transform.localRotation = turn;
+            if (rims == null) return;
+            float border = face.Size.Rim, rimDepth = Mathf.Max(depth * _look.rim_depth_fraction, CastleVisualStyle.MinFeature);
+            // Not bevelled: the rim's front stands only half the stand-out past the face, and a bevelled edge dips back to where a warped face bulges.
+            CastleVisualStyle.Box(rims, "Crack rim", onFace + normal * (standOut * 0.5f - rimDepth * 0.5f), new Vector3(width + border, tall + border, rimDepth),
+                CastleVisualStyle.CrackRim(_look.rim_emission_intensity), false).transform.localRotation = turn;
+        }
+
+        /// <summary>
+        /// Story 050: whether a shard centred at <paramref name="local"/> (parent space) and turned by <paramref name="turn"/> may be drawn. Its foot must
+        /// be under the block top (the top is met going up from it), the column over each of its four top corners, from just over the block top to
+        /// the corner, must be empty, and no corner may lie inside the castle: a roof, a block above or a neighbour there leaves the shard out.
+        /// </summary>
+        private bool ShardClear(Transform parent, Vector3 local, Quaternion turn, float width, float tall, float thickness, float height, float shortest, Vector3 up)
+        {
+            Vector3 View(Vector3 at) => _gridToView.MultiplyPoint3x4(parent.localPosition + at);
+            Vector3 foot = local + turn * new Vector3(0f, -tall * 0.5f, 0f);
+            if (foot.y < height)
+            {
+                Vector3 footView = View(foot), topView = View(new Vector3(foot.x, height + 0.01f * shortest, foot.z));
+                if (!BlockFaceFinder.AnyHit(_castleTriangles, footView, up, Vector3.Distance(footView, topView))) return false;
+            }
+            for (int corner = 0; corner < 4; corner++)
+            {
+                Vector3 top = local + turn * new Vector3((corner % 2 == 0 ? -0.5f : 0.5f) * width, tall * 0.5f, (corner < 2 ? -0.5f : 0.5f) * thickness);
+                if (top.y <= height) continue;
+                Vector3 low = View(new Vector3(top.x, height + 0.002f * shortest, top.z)), high = View(top);
+                float reach = Vector3.Distance(low, high);
+                if (BlockFaceFinder.AnyHit(_castleTriangles, low, up, reach) || BlockFaceFinder.AnyHit(_castleTriangles, high, -up, reach)) return false;
+                if (BlockFaceFinder.InsideOf(_castleTriangles, high, 3f * shortest)) return false; // in a block above or a taller neighbour
+            }
+            return true;
+        }
+
+        /// <summary>
+        /// Story 050: tilted Kiln Core shards on the top of the attacked face, spread along it and turned with it. Their outer side starts at the face, set
+        /// in by as far as the tilt swings the foot, so the foot stays buried in the block whichever way the tilt leans.
+        /// </summary>
+        private void DrawShards(Transform parent, BlockFaceFinder.Face face, float shortest, float height)
+        {
+            var outward = new Vector3(face.Normal.x, 0f, face.Normal.y);
+            Vector3 along = Vector3.Cross(Vector3.up, outward).normalized;
+            Quaternion turn = Quaternion.AngleAxis(_look.shard_tilt_degrees, along) * Quaternion.LookRotation(outward, Vector3.up);
+            // Sized as Box draws them (no side under MinFeature), so the clearance test and the inset see the shard that is drawn.
+            float width = Mathf.Max(shortest * _look.shard_width, CastleVisualStyle.MinFeature), thickness = Mathf.Max(shortest * _look.patch_depth * 0.5f, CastleVisualStyle.MinFeature),
+                tall = Mathf.Max(height * _look.shard_height, CastleVisualStyle.MinFeature);
+            float inset = thickness * 0.5f + tall * 0.5f * Mathf.Sin(_look.shard_tilt_degrees * Mathf.Deg2Rad);
+            Vector3 onFace = face.Point - parent.localPosition;
+            Vector3 centre = new Vector3(onFace.x, height + tall * 0.2f, onFace.z) - outward * inset;
+            Vector3 up = _gridToView.MultiplyVector(Vector3.up).normalized;
+            for (int i = 0; i < _look.crack_shard_count; i++)
+            {
+                float offset = (i - (_look.crack_shard_count - 1) * 0.5f) * shortest * (_look.shard_width + _look.shard_spacing);
+                Vector3 local = centre + along * offset;
+                if (!ShardClear(parent, local, turn, width, tall, thickness, height, shortest, up)) continue;
+                CastleVisualStyle.Box(parent, "Kiln Core shard", local, new Vector3(width, tall, thickness), CastleVisualStyle.Core, true)
+                    .transform.localRotation = turn;
             }
         }
 
