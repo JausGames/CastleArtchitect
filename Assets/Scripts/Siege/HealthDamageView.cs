@@ -144,7 +144,7 @@ namespace CastleArchitect.Siege
             foreach (VertexAddress vertex in new List<VertexAddress>(_marks.Keys))
                 if ((vertex.Level == 0 && waterMoved) ||
                     (vertex.Level == 0 && _drawnBattered.TryGetValue(vertex, out bool drawn) && drawn != IsBatteredNow(vertex)) ||
-                    (_drawnRoof.TryGetValue(vertex, out float roof) && !Mathf.Approximately(roof, RoofRiseNow(vertex))))
+                    RoofMoved(vertex))
                     Refresh(vertex);
             enabled = true; // the tower marks wait for LateUpdate: many blocks can fall in one frame
         }
@@ -155,8 +155,12 @@ namespace CastleArchitect.Siege
             if (_health == null) return; // still waiting for the siege: Update has to run again
             enabled = false;
             foreach (VertexAddress vertex in new List<VertexAddress>(_marks.Keys))
-                if (PlanMoved(vertex) || FacesMoved(vertex)) Refresh(vertex);
+                if (PlanMoved(vertex) || FacesMoved(vertex) || RoofMoved(vertex)) Refresh(vertex);
         }
+
+        // Story 050: the roof rise also changes when the cutaway moves (the castle view rebuilds the cut level), not only when the castle changes.
+        private bool RoofMoved(VertexAddress vertex) =>
+            _drawnRoof.TryGetValue(vertex, out float roof) && !Mathf.Approximately(roof, RoofRiseNow(vertex));
 
         // Story 050: a block built or removed beside a wall or house mark can move, hide or free the faces it stands on.
         private bool FacesMoved(VertexAddress vertex)
@@ -339,6 +343,7 @@ namespace CastleArchitect.Siege
         {
             foreach (KeyValuePair<VertexAddress, GameObject> mark in _marks) mark.Value.SetActive(IsMarkShown(mark.Key));
             UpdatePennant(_director.Placement.VertexState.KeepVertex);
+            enabled = true; // story 050: the castle view rebuilds the cut level and the one under it, so the faces of the marks there can move
         }
 
         // The crack rim shows during Test only (art bible 4.3, 4.4): off in Build and Review.

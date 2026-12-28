@@ -117,3 +117,118 @@ The approved version on every board (`slice2/final-*.log`, all exit 0, no compil
 - A and B of seeds 5 and 7 are identical apart from the start time in the first line, detail files included.
 - Other sessions committed to main during the runs, so they did not all compile the same code around story 050. Main at the end of each run: fixtures and seed 5 A 4d9da14, seed 7 A b59e31b, seed 11 A, seed 5 B and seed 7 B f06eacf. The results of A and B are the same all the same.
 - **Not covered by "0 failures": sides with no mark.** They are counted, not failed. Plaster has marks on seed 5 (42 chip and 72 crack sides, 36 blocks) and seed 7 (26 and 40, 12 blocks), but on seed 11 its 29 plaster blocks still have none: every side is "no face". Most likely right: all 29 look like inner blocks of a house. Each draws only 8 to 20 triangles, and no wall is nearer than 0.54 shortest edges in any of the 8 directions, while a plaster block with a wall of its own has it at the grid point (SIDES lines in `slice2/final-seed11-A.log.fails`). Not proven: the log does not say which way those 8 to 20 triangles face, so the oracle still has to count upright ones. Three blocks do have a wall at the grid point and still show no mark at either tier: seed 5 plaster 1200 level 0 and framed 311 level 2, and seed 7 framed 634 level 2 (framed 305 level 2 shows a crack but no chip). Framed sides with a face but no fit, "not free": 44 cracks on seed 5, 68 on seed 7, 24 on seed 11.
+
+## Slice 3: checks and evidence, 2026-12-28
+
+Logs in `slice3/`. Every run went through `tools/run-hidden.ps1` on `main` 23a9674, with the slice 3 changes uncommitted. All exited 0 with no compile errors. Unity logs over 20 MB were cut down to their errors and their last 300 lines.
+
+### Checking-tool faults from the slice 2 regressions: fixed
+
+- `AccessValidation.cs` looked up `EnemyPathfinder.KindOf` as a non-public method. Story 074 made it public, so the lookup found nothing and the run crashed. It now calls the method directly.
+- `WallSeamValidation.HouseFraming.cs` planted its sunk marks as a stand-out of -0.15. Slice 2's finder refuses such a face, so no mark was drawn and there was nothing to catch. The check now draws the marks, then moves each patch and rim inward by its own depth. A new check makes sure there were marks to move: 9 patches and rims, buried 2, unseen 6, caught.
+
+### Regressions
+
+| Validator | First run | Final code |
+|---|---|---|
+| `AccessValidation.Run` | `slice3/access.log`: PASS, 83 checks | does not use the damage view |
+| `WallSeamValidation.RunHousesOnly` | `slice3/houses.log`: PASS, 344 checks | `slice3/houses-final.log`: PASS, 344 checks |
+| `WallSeamValidation.Run` | `slice3/full.log`: PASS, 2,425 checks | `slice3/full-final.log`: PASS, 2,425 checks |
+
+The first full run started after the cutaway fix below. The first house run started 13 s before it, so it may not have compiled it. Both reran after the roof fix.
+
+### AC-6 live updates: `WallSeamValidation.RunDamageLiveOnly` (new, `WallSeamValidation.DamageLive.cs`)
+
+The check binds the game's own live damage view to the siege's events (the `LiveSiege` rig of story 045). After each step it compares every block's live mark with a fresh view's full redraw. It runs on style-beside-regular, style-beside-warped and plain-house-regular.
+
+- Two marks are equal when both are shown or both hidden, and when they match part for part: same name, mesh size and world matrix, within 1e-4.
+- Where marks differ, the live view is made to redraw every mark and they are compared again. If they are then equal, the view missed the event.
+- The redraw uses the side the live mark was drawn from, because a mark keeps its side until the block is hit again.
+
+What the runs found:
+
+- **First runs** (`slice3/live-first-try.log`, `live-diag.log`, `live.log`): equal after a hit, a tier change, a restore and a load.
+  - The cutaway moving: 90 of 760 shown marks differed, and 0 after the forced redraw. When the cut moves, the castle view rebuilds the cut level and the level under it, but `HealthDamageView.OnCutawayChanged` only showed or hid marks.
+  - "Build returning": 109 marks differed, but the fault was in the check. Those compares ran after a new wave started. A new wave forgets the attack sides, so the redraw guessed a side where the live mark rightly kept its own. Each step is now compared and counted on its own.
+- **Owner, 2026-12-28: "Re-check faces".** `OnCutawayChanged` now asks for one `LateUpdate`, which redraws every mark whose faces moved, as a built block already does. That left 3 differences (`live-fixed2.log`): roof holes (story 022) on top house blocks of the warped board, because the roof rise changes with the cut.
+- **Owner: "Re-check roof too".** `LateUpdate` now also redraws a mark whose roof rise changed (`RoofMoved`, the same test `OnCastleChanged` already made).
+- **Final run (`slice3/live-final.log`): PASS.**
+  - 0 differences after a hit, a tier change, a restore, a load, Build returning, a block built beside a marked one and a wave starting (138 block comparisons each), and after the cutaway moving (760).
+  - Planted stale mark, caught 3 of 3: a block built beside a marked ground block, compared before the view's next frame.
+
+### AC-7 tower and gate against the code before this story
+
+`RunTowerGateDamageDump` ran twice: once on `main` and once in a temporary worktree at aa8a775 with story 050's three commits reverted (aa8a775, 4730cd8, 7b3ae2b). Logs: `slice3/tower-gate-after.log` and `tower-gate-before.log`.
+
+- Covered: towers, gates of 10 kinds, narrow towers, stacked towers and gatehouses, and styled towers on both warps, at chip and crack from 8 sides. In all, 82 boards, 4,992 marks and 39,352 parts.
+- **The two dumps are the same line for line**, apart from the time stamp.
+- Planted fault: the first tower part moved 0.0005 in x (the `.planted` files), found as exactly one differing line.
+- The worktree was then unregistered from git. Its folder `.claude/worktrees/story-050-before` could not be deleted ("Filename too long" in the copied Library) and is left for the owner to delete.
+
+### Oracle, authored walls on and off, with the new planted faults
+
+`RunDamageFaceOnly`, with the temporary slice 2 diagnostics removed. The fixtures ran twice, and the count of marks tested was identical across the two runs. Each seed ran once. `-oracleWalls off` turns the authored walls off, which leaves the dual-mesh fallback. House blocks are then plain blocks, so the window plants do not apply.
+
+| Run | Log | Patches | Failed | Same count as slice 2 |
+|---|---|---|---|---|
+| fixtures, 25 boards, 2 runs | `oracle-fixtures.log` | 8,533 | 0 | yes |
+| seed 5 | `oracle-seed5.log` | 8,226 | 0 | yes |
+| seed 7 | `oracle-seed7.log` | 9,689 | 0 | yes |
+| seed 11 | `oracle-seed11.log` | 7,812 | 0 | yes |
+| fixtures, walls off | `oracle-fixtures-off.log` | 8,972 | 0 | (new) |
+| seed 5, walls off | `oracle-seed5-off.log` | 8,308 | 0 | (new) |
+| seed 7, walls off | `oracle-seed7-off.log` | 9,943 | 0 | (new) |
+| seed 11, walls off | `oracle-seed11-off.log` | 8,086 | 0 | (new) |
+
+### Planted faults: each check proven once (approach item 5)
+
+Counts are for one run with walls on; walls-off counts are in brackets. None of the planted faults was accepted.
+
+| Planted fault | Check that catches it | Fixtures | Seed 5 | Seed 7 | Seed 11 |
+|---|---|---|---|---|---|
+| back of the patch in the open | buried back | 6,045 (6,241) | 7,764 (7,912) | 9,141 (9,525) | 7,216 (7,594) |
+| patch on a window pane | over a window | 712 | 88 | 104 | 40 |
+| stand-out 0 | stand-out | 806 (830) | 700 (707) | 850 (853) | 682 (683) |
+| stand-out -0.02 | stand-out | 806 (830) | 700 (707) | 850 (853) | 682 (683) |
+| patch turned 30° off the face | AC-4, parallel within 3° | 806 (830) | 700 (707) | 850 (853) | 682 (683) |
+| oracle ray that skips the first exit | Shows (the oracle's own face ray) | 806 (830) | 700 (707) | 850 (853) | 682 (683) |
+| oracle ray from the quarter outline | Shows | 365 | 273 | 335 | 288 |
+| patch at a board-edge side with no face | AC-5, drawn where no face | none on fixtures | 44 (44) | 36 (36) | 8 (8) |
+
+The other planted faults:
+
+- **A block type dropped from the selection**, caught by the fixed count of marks. Tried on towerhouse-regular: dropping plaster, then house, changed the count each time. On the seed runs this plant shows NOT RUN (no fixture board), as expected.
+- **Sunk marks, held marks, a floating piece and an unfrozen view**, caught by the house validator's AC-5 checks (`houses.log`).
+- **A stale live mark**, caught by the AC-6 check: 3 of 3 (`live-final.log`).
+- **A tower part moved 0.0005**, caught by the AC-7 part-for-part comparison: 1 line of 39,352.
+
+Notes on the counts:
+
+- **Quarter outline:** this plant is tried only where the outline of the vertex's quarters lies in front of the face.
+  - Where the outline lies at or past the face, it would find the same face, so it is counted apart: fixtures 441, seeds 325, 425 and 360.
+  - With walls off, every outline lies at or past the face, so this plant is proven with walls on only.
+  - It is not tried on a wall through the grid point: seeds 102, 90 and 34.
+- **Backs that land in another solid** are counted, not planted: fixtures 169, seeds 252, 233 and 266.
+- **The old axis placement** (0.42 from the grid point) is proven by slice 1's AC-2 runs (owner decision 2026-12-28).
+
+### Blocks with no mark (new report, not a failure)
+
+A block that gets no patch at a tier from any of the 8 sides gets a `NO MARK` line after its board. The line gives the area of the block's own upright triangles at the mark height that have open air in front, in chip patches. Since the last runs it also gives the finder's skip reasons over those sides. Chip asks 2 rays per side, crack 4.
+
+- **Seed 11's 29 plaster blocks: settled.** None has an upright triangle at the mark height: each has 8 to 20 own triangles, all flat. They are inner blocks of a house, and right to show no mark. Of seed 11's 192 block tiers with no mark, 174 have no upright triangle; the other 18 are wall cracks (see below).
+- **Seed 5 and 7 blocks named in slice 2** (`slice3/nomark-seed5.log`, `nomark-seed7.log`, run on those points only):
+
+  | Block | Tiers with no mark | Open area, chip / crack (chip patches) | Finder's skip reasons |
+  |---|---|---|---|
+  | seed 5 plaster 1200, level 0 | both | 7.2 / 14.5 | NoFace and **BoardEdge** on every side: it stands at the board edge |
+  | seed 5 framed 311, level 2 | both | 2.4 / 5.1 | NoFace and **NotFree** only |
+  | seed 5 framed 1128, levels 2 and 3 | crack only | 12.5 and 8.3 | NoFace 16, NotFree 16 |
+  | seed 7 framed 634, level 2 | both | 2.7 / 6.0 | NoFace and NotFree only |
+  | seed 7 framed 305, level 2 | chip only | 3.8 | NoFace 6, NotFree 1, **NoRoom** 9 |
+
+- **Fixtures** (`slice3/nomark-fixtures.log`):
+  - Ground walls 51, 62 and 73 of style-beside, on both warps: a chip but no crack, with 5 to 7 chip patches open. Crack rays: NoFace 20, NotFree 12. The house beside them reaches in front of the taller crack.
+  - Framed blocks on walls of style-onwalls-warped (points 48, 59, 70 and 71, level 2): no mark at either tier, with 5 to 20 chip patches open. Every side is NoFace or NotFree. On the regular board the same blocks have marks.
+- **Wall blocks with a chip but no crack:** seed 5 28, seed 7 37, seed 11 18. With walls off: 27, 37 and 17.
+
+All of these follow the rule: a side with no free face is skipped (owner decision 2026-12-24). Whether framed "not free" faces should take a mark is the open question carried over from slice 2.

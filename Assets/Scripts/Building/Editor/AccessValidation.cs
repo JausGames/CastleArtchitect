@@ -207,8 +207,8 @@ namespace CastleArchitect.Building.Editor
 
         private static PathCellKind KindAt(VertexCastleState castle, int point)
         {
-            MethodInfo kindOf = typeof(EnemyPathfinder).GetMethod("KindOf", BindingFlags.Static | BindingFlags.NonPublic);
-            return (PathCellKind)kindOf.Invoke(null, new object[] { castle, point, castle.KeepVertex.VertexIndex });
+            // Story 074 made EnemyPathfinder.KindOf public; the reflection lookup for a non-public method found nothing after it.
+            return EnemyPathfinder.KindOf(castle, point, castle.KeepVertex.VertexIndex);
         }
 
         // ---- No room (AC-3) ----

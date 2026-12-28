@@ -153,16 +153,34 @@ Work to do:
   frames, 12 under batters, 6 at style-tower point 81, and 24 at point 37 where the stairs at 48 reach inside the 0.10 clearance at the
   patch. The finder calls that face free because it tests the clearance with one ray from the face centre: slice 2 tests it over the patch.
 - [ ] AC-3 **Marks show:** with the new placement, every mark tested passes every oracle check, on fixtures and on seeds 5, 7 and 11, for
-  walls and all three house styles, at Chip and Crack. Zero failures.
-- [ ] AC-4 **Turned to the face:** on faces 30–45° off the axes, the patch front is parallel to the face within 3°.
+  walls and all three house styles, at Chip and Crack. Zero failures. **Met 2026-12-28** (slice 3 reruns, same counts as slice 2):
+  0 failures in 8,533 fixture patches (two runs, same count), and 8,226, 9,689 and 7,812 on seeds 5, 7 and 11.
+- [ ] AC-4 **Turned to the face:** on faces 30–45° off the axes, the patch front is parallel to the face within 3°. **Met 2026-12-28:**
+  0 fail in the runs above. A patch planted 30° off the face is caught every time.
 - [ ] AC-5 **Skipped marks:** every skipped side is listed with its reason. No mark is drawn at a board-edge point without a face.
+  **Met 2026-12-28:**
+  - Skips are counted per reason.
+  - A block with no mark at a tier is listed with its open upright area and its skip reasons.
+  - A patch planted at a board-edge side is caught 44, 36 and 8 times on the seeds.
+  - Seed 11's 29 plaster blocks have no upright face at the mark height (inner blocks).
+  - Framed blocks with open faces but every side "not free" stay the open question from slice 2 (evidence README).
 - [ ] AC-6 **Live updates:** marks equal those of a full redraw after a hit, a tier change, a restore, load, the cutaway moving and
-  Build returning.
+  Build returning. **Met 2026-12-28** (`WallSeamValidation.RunDamageLiveOnly`, `slice3/live-final.log`): 0 differences on three boards
+  after each of these steps, and after a block built beside a marked one and a wave starting; a planted stale mark is caught 3 of 3. It
+  took two fixes to `HealthDamageView`, both approved by the owner. When the cutaway moves, the marks whose faces moved ("Re-check faces")
+  and whose roof rise changed ("Re-check roof too") are redrawn.
 - [ ] AC-7 **Regression:**
   - Tower and gate damage match the commit of story 048 (or the last commit before this story), part for part.
   - With authored walls off, marks on the dual mesh also pass AC-3.
   - The house validator (`WallSeamValidation.RunHousesOnly`), the full `WallSeamValidation.Run` and `AccessValidation` pass.
   - Each new check is proven once against its planted fault (Approach, item 5).
+  - **Met 2026-12-28** (evidence README, "Slice 3"):
+    - Tower and gate dumps from before and after this story are the same line for line: 82 boards and 39,352 parts. The planted
+      0.0005 shift is found.
+    - With authored walls off: 0 failures on the fixtures and on seeds 5, 7 and 11.
+    - Access (83 checks), houses (344) and full (2,425) pass.
+    - Every planted fault is caught.
+    - All three pass again after the roof fix (houses 344, full 2,425).
 - [ ] AC-8 **Feel:** the owner approves turned marks at the look gate. From the default camera distance, a chip and a crack can be told apart
   on plaster, stone, framing and wall.
 - [ ] AC-9 **Performance:** measured on this PC before and after (older timings came from a faster machine), on the scene of story 047's
@@ -206,12 +224,18 @@ Written so far (slice 1):
 - `Assets/Data/Siege/SiegeLookData.json`
 - `Assets/Data/Siege/SiegeLookData.md`
 
-Still to change (slices 2 and 3):
+Slice 2 (commit aa8a775): placement on the faces in `Assets/Scripts/Siege/HealthDamageView.cs`, with the oracle and its fixtures.
 
-- `Assets/Scripts/Siege/HealthDamageView.cs` (`DrawPatch`, `DrawShards`, `Refresh`)
-- `Assets/Scripts/DualGrid/Editor/WallSeamValidation.Damage.cs` (planted faults)
-- `Assets/Scripts/Siege/HouseRoofDemoStage.cs` (stagings for the close-ups)
+Slice 3 (checks and evidence):
+
+- `Assets/Scripts/Siege/HealthDamageView.cs` (the cutaway asks for one `LateUpdate`; `RoofMoved`)
+- `Assets/Scripts/DualGrid/Editor/WallSeamValidation.DamageFace.cs` (diagnostics removed; missing-mark report, `-oracleWalls off`, planted faults)
+- `Assets/Scripts/DualGrid/Editor/WallSeamValidation.DamageLive.cs` (new: AC-6 live check, AC-7 tower and gate dump)
+- `Assets/Scripts/DualGrid/Editor/WallSeamValidation.HouseFraming.cs` (sunk marks planted by moving the drawn marks)
+- `Assets/Scripts/Building/Editor/AccessValidation.cs` (`EnemyPathfinder.KindOf` called directly)
 - `production/qa/evidence/story-050-damage-marks-on-faces/`
+
+Still to come: `Assets/Scripts/Siege/HouseRoofDemoStage.cs` (stagings for the close-ups of AC-10), and the AC-9 measurements.
 
 Launch the game, Unity and Blender only through `tools/run-hidden.ps1` (`CLAUDE.md`, "Never interrupt the user's screen").
 
