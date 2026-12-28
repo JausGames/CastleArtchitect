@@ -1,12 +1,12 @@
 # Story 086: Run autosave
 
 > **Epic**: game-modes
-> **Status**: In Progress
+> **Status**: Complete
 > **Layer**: Feature
 > **Type**: Integration
 > **Estimate**: M
 > **Manifest Version**: N/A (minimal — no control manifest)
-> **Last Updated**: 2026-12-24
+> **Last Updated**: 2026-12-28
 
 ## Context
 
@@ -60,4 +60,29 @@ Launch the game and Unity only through `tools/run-hidden.ps1` (`CLAUDE.md`, "Nev
 **Story Type**: Integration
 **Required evidence**: EditMode round-trip tests; a log of quit-and-continue checks, in `production/qa/evidence/story-086-run-autosave/`
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created: `RunAutosaveTests` (52), `README.md`, `run-log.txt`, `sample-review-save.json`, screenshots 01–12
+(quit and Continue) and 14–19 (broken save)
+
+## Completion Notes
+**Completed**: 2026-12-28
+**Criteria**: 6/6 passing (AC-1 to AC-4 and AC-6 confirmed by the owner; AC-5 by `RunAutosaveTests`; AC-6 also by screenshots 14–19,
+where each set-aside file is byte for byte its broken save)
+**Deviations**: ADVISORY: if the rename fails after Continue refuses a save on load, the next autosave can still write over it (logged,
+noted in the evidence README). ADVISORY: pressing Start on the New Siege run confirm has not been run live. Story 085 has to add its
+challenge state to the save. The evidence stamp shows `SiegeDirector.cs` changed after capture.
+**Test Evidence**: `production/qa/evidence/story-086-run-autosave/` (integration test waived at qa.level minimal; EditMode 894/894 at
+capture, 982/982 on main b829359, 2026-12-27)
+**Reviewed by**: self, no independent review (QL-TEST-COVERAGE and LP-CODE-REVIEW skipped, solo mode)
+
+## Calls beyond the design
+- The last wave's Review report is not saved, so a run resumed in Review shows "No breach · 0 pieces lost" (`RunAutosave.cs`) · kept 2026-12-27
+- A resumed run starts with no undo history (`VertexCastleState.ClearHistory`) · kept 2026-12-27
+- A fallen drawbridge saved in Review comes back raised (`SiegeDirector.cs`) · kept 2026-12-27
+- An older-format save is left untouched on disk, neither loaded nor overwritten (`RunAutosave.cs`) · kept 2026-12-27
+- A broken save is renamed `siege-run.unreadable-yyyyMMdd-HHmmss.json` beside the save, with `-2` on a clash
+  (`RunAutosave.SetAsideFileName`) · kept 2026-12-28
+- The title's "Your saved run could not be read." shows once and is gone the next time the title opens
+  (`FrontEndRoot.Title.cs`) · kept 2026-12-28
+- A save that looks whole but fails on Continue is set aside and a fresh run starts, the reason only in the log
+  (`SiegeDirector.SetAsideRefusedSave`) · kept 2026-12-28
+- When the rename fails, the run's autosave is skipped instead of overwriting the file, only logged (`SiegeDirector.cs`) · kept 2026-12-28
