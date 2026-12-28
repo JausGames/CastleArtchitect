@@ -120,6 +120,12 @@ namespace CastleArchitect.Building
         /// <summary>The castle's block triangles near a place (<see cref="DualCastleView.CollectCastleTriangles"/>, story 050). Appends.</summary>
         internal void CollectCastleTriangles(Vector2 near, float reach, List<Vector3> triangles) => _castleView.CollectCastleTriangles(near, reach, triangles);
 
+        /// <summary>The meshes the castle's block triangles near a place come from (<see cref="DualCastleView.CollectCastleMeshes"/>, story 050). Appends.</summary>
+        internal void CollectCastleMeshes(Vector2 near, float reach, List<Mesh> meshes) => _castleView.CollectCastleMeshes(near, reach, meshes);
+
+        /// <summary>A castle mesh's triangles (<see cref="DualCastleView.AppendTriangles"/>, story 050). Appends.</summary>
+        internal void AppendTriangles(Mesh mesh, List<Vector3> triangles) => _castleView.AppendTriangles(mesh, triangles);
+
         /// <summary>The triangles of the castle's window panes (<see cref="DualCastleView.CollectWindowTriangles"/>, story 050). Appends.</summary>
         internal void CollectWindowTriangles(List<Vector3> triangles) => _castleView.CollectWindowTriangles(triangles);
 

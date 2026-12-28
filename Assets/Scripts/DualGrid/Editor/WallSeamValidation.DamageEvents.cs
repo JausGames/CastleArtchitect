@@ -59,6 +59,7 @@ namespace CastleArchitect.DualGrid.Editor
                 FrameOf(_damage);
                 DamageRig.Set(director, "_health", health);
                 Waits = _damage.enabled;
+                _damage.Uncapped = true; // story 050 (AC-9): the checks see every mark drawn when its event comes, unless one asks for the budget (Capped)
                 _damage.enabled = true; // the rest is checked either way
                 StartWave(); // the range rings need the scene's preview, and show outside a wave only
                 Frame();
@@ -80,6 +81,29 @@ namespace CastleArchitect.DualGrid.Editor
             {
                 FrameOf(_damage);
                 FrameOf(Fire);
+            }
+
+            /// <summary>Story 050 (AC-9): whether the damage view keeps its per-frame budget for face searches, as in the game.</summary>
+            public bool Capped
+            {
+                get => !_damage.Uncapped;
+                set { _damage.Uncapped = !value; _damage.ThreadsInEditMode = value; }
+            }
+
+            /// <summary>Story 050 (AC-9): searches the damage view made on worker threads, and those that failed there.</summary>
+            public (int Searches, int Errors) Workers => (_damage.WorkerSearches, _damage.WorkerErrors);
+
+            /// <summary>Story 050 (AC-9): frames until the damage view has drawn every waiting mark and re-checked every mark; the frames it took.</summary>
+            public int CatchUp()
+            {
+                int frames = 0;
+                for (; _damage.Behind > 0; frames++)
+                {
+                    if (frames == 100000) throw new InvalidOperationException("The damage view did not catch up in 100,000 frames.");
+                    if (frames > 0) System.Threading.Thread.Sleep(1); // searches run on worker threads: a frame of the game is a few milliseconds
+                    Frame();
+                }
+                return frames;
             }
 
             public void StartWave()

@@ -32,6 +32,7 @@
     "patch_centre": 0.42,
     "patch_stand_out": 0.025,
     "patch_depth": 0.22,
+    "face_search_budget_ms": 4,
     "patch_width": 0.16,
     "chip_patch_height": 0.30,
     "chip_patch_lift": 0.70,

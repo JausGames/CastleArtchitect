@@ -46,7 +46,7 @@ namespace CastleArchitect.Siege
             // Story 048 look-gate stagings: house height and whether a taller wall stands beside it.
             { "style-low", "hip" }, { "style-half", "hip" }, { "style-small", "hip" }, { "style-tall", "hip" }, { "style-long", "gable" },
             // Story 048 AC-11 captures: three houses in a row, and one hip house grown, walled, coloured or fitted with a synthetic brace panel.
-            { "ac11-styles", "row3" }, { "ac11-damage", "row3" }, { "ac11-damage-chip", "row3" }, { "ac11-off", "row3" }, { "ac11-nowall", "hip" }, { "ac11-colours-framed", "hip" },
+            { "ac11-styles", "row3" }, { "ac11-damage", "row3" }, { "ac11-damage-chip", "row3" }, { "ac11-damage-test", "row3" }, { "ac11-damage-lose", "row3" }, { "ac11-off", "row3" }, { "ac11-nowall", "hip" }, { "ac11-colours-framed", "hip" },
             { "ac11-colours-stone", "hip" }, { "ac11-corner", "hip" }, { "ac11-braces", "hip" }
         };
 
@@ -160,6 +160,8 @@ namespace CastleArchitect.Siege
                 case "ac11-styles":
                 case "ac11-damage":
                 case "ac11-damage-chip":
+                case "ac11-damage-test":
+                case "ac11-damage-lose":
                 case "ac11-off": return houses.IndexOf(point) % 6 / 2 == 0 ? 2 : 4;
             }
             return -1;
@@ -275,6 +277,8 @@ namespace CastleArchitect.Siege
                 case "ac11-styles":
                 case "ac11-damage":
                 case "ac11-damage-chip":
+                case "ac11-damage-test":
+                case "ac11-damage-lose":
                 case "ac11-off":
                     // A wall five blocks high beside the last house of the row, so that house has a stone base and the middle one does not.
                     FarRingPair(state, painted, houses, out int wallA, out int wallB);
@@ -286,7 +290,7 @@ namespace CastleArchitect.Siege
                     }
                     state.ApplyEdits(wallEdits);
                     Debug.Log("[house-roof-demo] " + form + " wall beside the last house at " + wallA + "," + wallB);
-                    if (form != "ac11-damage" && form != "ac11-damage-chip") break;
+                    if (!form.StartsWith("ac11-damage")) break;
                     // Crack one block on each style and a wall block, break one framed block, then end the wave: Review keeps the marks.
                     if (!director.StartWave()) { Debug.LogError("[house-roof-demo] could not start the damage wave"); break; }
                     void Crack(int point, int level) =>
@@ -296,7 +300,11 @@ namespace CastleArchitect.Siege
                     Crack(wallA, 1); if (wallB >= 0) Crack(wallB, 1);
                     var framedBroken = new VertexAddress(houses[3], 3);
                     director.Health.Damage(framedBroken, director.Health.MaxHealthOf(framedBroken));
-                    Debug.Log("[house-roof-demo] damage staged; framed block broken=" + !state.Contains(framedBroken) + " review=" + director.EndWaveForDemo());
+                    // Story 050 AC-10: "-test" stays in the wave, so the crack rims show; "-lose" then lets the keep fall (the Lose of the real flow).
+                    if (form == "ac11-damage-lose") director.Health.Damage(state.KeepVertex, director.Health.KeepMaxHealth);
+                    bool review = form != "ac11-damage-test" && form != "ac11-damage-lose" && director.EndWaveForDemo();
+                    Debug.Log("[house-roof-demo] damage staged; framed block broken=" + !state.Contains(framedBroken) + " review=" + review + " phase=" + director.Phases.Current);
+                    director.StartCoroutine(LogPatchAngles());
                     break;
                 case "upper-damage":
                     // This explicit story-047 fixture hits visible upper walls. The historical damage fixture stays unchanged.
@@ -370,6 +378,25 @@ namespace CastleArchitect.Siege
                         " healthBreaches=" + string.Join(",", director.Health.Breaches));
                     director.StartCoroutine(LogBreachMark(struck));
                     break;
+            }
+        }
+
+        // Story 050 AC-10 evidence: after the marks have drawn, one line per Kiln Core patch with its mark, centre, the yaw of its front
+        // (the box's forward, 0 = +z), how far that front is turned off the nearest world axis, and the camera yaw that looks straight at it.
+        private static System.Collections.IEnumerator LogPatchAngles()
+        {
+            for (int i = 0; i < 10; i++) yield return null;
+            foreach (MeshFilter part in FindObjectsByType<MeshFilter>(FindObjectsSortMode.None))
+            {
+                if (part.name != "Kiln Core patch" || !part.gameObject.activeInHierarchy) continue;
+                Vector3 front = part.transform.forward;
+                float yaw = Mathf.Repeat(Mathf.Atan2(front.x, front.z) * Mathf.Rad2Deg, 360f);
+                float off = Mathf.Repeat(yaw, 90f);
+                Transform mark = part.transform;
+                while (mark.parent != null && !mark.name.StartsWith("Damage ")) mark = mark.parent;
+                Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture,
+                    "[house-damage-patch] {0} centre=({1:F3},{2:F3},{3:F3}) front yaw={4:F1} off axis={5:F1} camera yaw={6:F1}",
+                    mark.name, part.transform.position.x, part.transform.position.y, part.transform.position.z, yaw, Mathf.Min(off, 90f - off), Mathf.Repeat(yaw + 180f, 360f)));
             }
         }
 

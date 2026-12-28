@@ -231,4 +231,110 @@ A block that gets no patch at a tier from any of the 8 sides gets a `NO MARK` li
   - Framed blocks on walls of style-onwalls-warped (points 48, 59, 70 and 71, level 2): no mark at either tier, with 5 to 20 chip patches open. Every side is NoFace or NotFree. On the regular board the same blocks have marks.
 - **Wall blocks with a chip but no crack:** seed 5 28, seed 7 37, seed 11 18. With walls off: 27, 37 and 17.
 
-All of these follow the rule: a side with no free face is skipped (owner decision 2026-12-24). Whether framed "not free" faces should take a mark is the open question carried over from slice 2.
+All of these follow the rule: a side with no free face is skipped (owner decision 2026-12-24). Whether framed "not free" faces should take a mark was the open question carried over from slice 2; the owner accepted the rule at the look check (next section).
+
+### AC-10 pictures and the AC-8 look check, 2026-12-28
+
+In `slice3/look/`. Every picture was taken by the game's own `--screenshot` (frames after the start, `--after`), through `tools/run-hidden.ps1`. Each launch used `--mode sandbox`, `--hide-hud`, and run save and best score files in the scratchpad. The Review and Attack panels are not hidden by `--hide-hud`; slice 2's approved pictures show them too.
+
+- **New placement:** a preview player built from `main` at eec6755 plus the new capture hooks in `HouseRoofDemoStage.cs` (`build-look-unity.log`).
+- **Old placement:** the same player built in a temporary worktree with story 050's four commits reverted (`old-build-unity.log`). The worktree was removed afterwards.
+- Stagings and cameras as in slice 2: `--house-roof-demo walls-ac11-damage` (crack) or `walls-ac11-damage-chip`, `--house-roof-focus` and `--house-roof-camera`.
+
+| Picture | Files | Staging |
+|---|---|---|
+| close-ups, chip and crack: plaster, stone base, framed, wall, overview | `chip-*.png`, `crack-*.png`; old placement `old-chip-*.png`, `old-crack-*.png`; sheets `compare-chip.png`, `compare-crack.png` | focus 0 / 4 / 8 / 5, cameras 125,20,1.8 / 125,10,1.8 / 305,16,2.6 / 330,22,2.2; overview 125,26,4.0 |
+| faces 30–45° off the axes | `angle-plaster-30deg.png` (plaster 162 level 1, front 30.2° off), `angle-house-35deg.png` (659 level 1, 34.6° off), old placement `old-angle-*`; sheet `compare-angle.png` | the angles come from the new `[house-damage-patch]` log lines (`angles-crack-player.log`): every patch with its front yaw, angle off the nearest axis and the camera yaw that faces it |
+| crack rims during Test | `rims-test-overview.png`, `rims-test-plaster.png`, `rims-test-wall.png` | new staging `walls-ac11-damage-test`: the same damage, the wave left running |
+| Lose | `rims-lose.png` | new staging `walls-ac11-damage-lose`: then the keep falls. Lose ends the wave (phase Review), so the rims are off, as the rule says (Test only) |
+| authored walls off | `walls-off-overview.png`, `walls-off-wall.png` | `--house-walls-off` |
+| damaged castle on seed 5 and 7 boards, far and near | `seed5-far.png`, `seed7-far.png`, `seed5-near.png`, `seed7-near.png`; sheets `extras.png`, `seed-near.png` | `--seed N --lighting-castle --siege-demo late-damage`, near `--lighting-camera 35,30,4.8` |
+
+- On the angled faces the old placement shows no patch: its axis box sinks into the face. The new one shows the patch lying on the face.
+- **Owner, 2026-12-28: look "Approved" (AC-8).**
+- **Owner, 2026-12-28: framed blocks whose every side is "not free"** (seed 5 311 and 1128, seed 7 634, the framed blocks on walls of the warped style board) **are "Acceptable"**: they keep the rule.
+
+### AC-9 performance, 2026-12-28: met after three speed rounds the owner approved
+
+Everything is in `slice3/perf/`.
+
+**Method (owner: "Yes, measure so").**
+
+- **Old:** `main` with story 050's commits reverted, built in a temporary worktree (`story-050-old-build.log`). The worktree was removed afterwards.
+- **New:** `main` as it was at each round.
+- **Harness:** `WallSeamValidation.RunDamagePerformance` in the editor, two runs per side. It uses the house ring of story 047 AC-12 (80 wall and 57 house blocks) and reports:
+  - the time to draw one mark, at Chip and at Crack, the median of 10 per block;
+  - the renderers, materials and triangles of the shown marks.
+- **Bench:** the preview player with `--seed 5 --lighting-castle --siege-demo late-damage-test --lighting-bench 8`, three runs per side, alternating.
+  - Each state is held 1.5 s, then measured for 8 s.
+  - The castle is damaged as soon as it settles, then the wave starts.
+  - `max_ms` is the worst frame.
+- **Launches:** all through `tools/run-hidden.ps1`, with `--mode sandbox`, and run save and best score files in the scratchpad.
+- **The Unity Hub was running** (the owner's, left alone) during every run. It may skew the timings a little, on both sides.
+- **In the final round only, the new build also holds story 085 (f174102).** That story adds the boss-wave logic and no damage-mark code.
+
+**Round 1: as committed (eec6755). Over the line, so the owner was told.** Files `harness-*`, `bench-*`.
+
+| | Old | New |
+|---|---|---|
+| draw one mark, chip (median) | 0.35–0.43 ms | 9.3–10.7 ms |
+| draw one mark, crack (median) | 0.67–0.91 ms | 47.6–57.0 ms |
+| worst frame in Build (3 runs) | 30.8 / 29.5 / 29.9 ms | 1,488.9 / 1,364.0 / 1,393.1 ms |
+
+Profile (`profile-new.log`): one crack search cost 76–84 ms. Almost all of it was the finder's rays: about 880 rays against about 8,134 castle triangles.
+
+**The owner's decisions, in order.**
+
+1. "Profile and speed up". Then "Yes, make the fix": a faster finder.
+   - The castle triangles go into flat bins. A ray skips a bin its segment misses, and a triangle whose box misses the segment.
+   - Same maths, same order of hits.
+   - One finder search: 76 → 20–23 ms (`profile-fixed.log`, `final-profile.log`).
+2. "Yes, make it": a fingerprint of everything a mark's search reads.
+   - It covers the block, its side and tier, the ray start, the patch sizes, its own triangles, the window panes, and every nearby castle mesh.
+   - On a re-check with the same fingerprint the faces cannot have moved, so the search is skipped.
+3. Round 2 (files `r2-*`): worst Build frame 477 / 651 / 493 ms, still over. The owner chose "Spread over frames": face searches stop at `face_search_budget_ms` (4 ms) a frame.
+4. Round 3 (files `r3-*`): 65.8 / 147.5 / 82.4 ms, still over.
+   - The floor was single slow searches, which the cap cannot split. Median 16 ms, max 126 ms (`profile-slow.log`).
+   - The slow ones are house cracks that try all 6 patch sizes, and walls with a side that has no free face.
+   - The owner chose "Background thread".
+5. Final: in the game, each search runs on a worker thread (at most 4 at once), on copies of what it reads.
+   - The main thread gathers the inputs and fingerprint within the budget.
+   - When a search is back, the main thread gathers again. It draws the faces only if the fingerprint is unchanged; otherwise it asks again.
+   - The old drawing of a mark stays until its new one is ready.
+   - The checks and edit mode search on the main thread, as before. So does a build without threads (WebGL), with the per-frame cap.
+
+**Final round (files `r4-*`): met.**
+
+| | Old (3 runs) | New (3 runs) | New / old |
+|---|---|---|---|
+| worst frame in Build (marks drawn) | 28.3 / 28.6 / 29.7 ms | 31.6 / 35.0 / 35.7 ms | 1.12 / 1.22 / 1.20 |
+| worst frame in Test (the wave) | 13.3 / 14.9 / 14.5 ms | 14.0 / 15.9 / 15.9 ms | 1.05 / 1.07 / 1.10 |
+| average frame in Build | 5.75 / 5.72 / 5.61 ms | 5.89 / 5.79 / 5.66 ms | |
+| draw one mark, chip (harness median, main thread) | 0.36 / 0.37 ms | 7.8 / 7.5 ms | |
+| draw one mark, crack (harness median, main thread) | 0.73 / 0.68 ms | 18.3 / 18.3 ms | |
+| shown renderers, chip / crack | 598 / 2,018 | 389 / 939 | fewer |
+| materials, chip / crack | 1 / 2 | 1 / 2 | same |
+| triangles, chip / crack | 16,744 / 56,504 | 10,892 / 23,988 | fewer |
+
+- **Within the line:** the worst frame grows by 1.12–1.22 times, under 1.25, and draw calls do not rise.
+- **Other states:**
+  - Review, Menu, Win and Lose stay at 13.6–20.6 ms on both sides.
+  - Single runs of either side have outliers of this size: the old side had 70.6 ms in Test in round 3 and 39.6 ms in Menu in round 2.
+- **Draw-one-mark:** the harness draws one mark with its search on the main thread (the checks' path), so it shows the whole search. In the game that search runs on a worker.
+
+**Results unchanged, checked after each code change.**
+
+- **The faster finder** (`same-*`):
+  - The oracle on fixtures and seeds 5, 7 and 11 is line for line the committed `slice3/oracle-*.log`. The only difference is the "finder skipped" detail added after that commit.
+  - The disagree files are byte for byte the same.
+  - The live check is byte for byte `live-final.log`.
+- **With the fingerprint** (`final-*`):
+  - The oracle is line for line the faster-finder run.
+  - Live, profile, access 83, houses 344 and full 2,425 all pass.
+- **With the worker threads** (`cap-*`, overwriting the per-frame cap's run of the same checks, which also passed):
+  - The live check runs capped and threaded, as in the game.
+  - After each step it waits for the view to catch up, at most 85 frames with a 1 ms pause between frames, then compares.
+  - 0 differences after every step. The planted stale mark is caught 3 of 3.
+  - 818 searches ran on worker threads and none failed (a new check).
+  - Access 83, houses 344 and full 2,425 pass.
+- **AC-6 now reads "after the view catches up":** a new or moved mark appears a few frames after its event (the owner accepted this with "Spread over frames").

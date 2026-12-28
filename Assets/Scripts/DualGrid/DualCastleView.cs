@@ -2234,6 +2234,7 @@ namespace CastleArchitect.DualGrid
         private readonly List<Vector3> _collectVertices = new List<Vector3>();
         private readonly List<int> _collectIndices = new List<int>();
         private readonly List<int> _collectSeen = new List<int>(4);
+        private readonly List<Mesh> _collectMeshes = new List<Mesh>();
 
         /// <summary>
         /// Story 050: the triangles drawn for one block, as corner triples in this view's space: the quarter of the block in every cell round its
@@ -2272,23 +2273,28 @@ namespace CastleArchitect.DualGrid
 
         /// <summary>
         /// Story 050: the triangles of the castle's blocks (cells, tower columns, gatehouses, flares, stairs and ramps) and of house timber and opening frames
-        /// whose meshes reach within <paramref name="reach"/> of <paramref name="near"/>, as corner triples in this view's space. Appends.
+        /// whose meshes reach within <paramref name="reach"/> of <paramref name="near"/>, as corner triples in this view's space: the triangles of the meshes
+        /// <see cref="CollectCastleMeshes"/> gives, in its order. Appends.
         /// </summary>
         internal void CollectCastleTriangles(Vector2 near, float reach, List<Vector3> triangles)
         {
-            List<Vector3> vertices = _collectVertices;
-            List<int> indices = _collectIndices;
+            _collectMeshes.Clear();
+            CollectCastleMeshes(near, reach, _collectMeshes);
+            foreach (Mesh mesh in _collectMeshes) AppendTriangles(mesh, triangles);
+        }
+
+        /// <summary>
+        /// Story 050: the meshes <see cref="CollectCastleTriangles"/> takes its triangles from: those of the castle's blocks (cells, tower columns, gatehouses,
+        /// flares, stairs and ramps), house timber and opening frames that reach within <paramref name="reach"/> of <paramref name="near"/>. Appends.
+        /// </summary>
+        internal void CollectCastleMeshes(Vector2 near, float reach, List<Mesh> meshes)
+        {
             void Add(Mesh mesh)
             {
                 if (mesh == null || mesh.vertexCount == 0) return;
                 Bounds bounds = mesh.bounds;
                 if (Vector2.Distance(new Vector2(bounds.center.x, bounds.center.z), near) > reach + bounds.extents.magnitude) return;
-                mesh.GetVertices(vertices);
-                for (int sub = 0; sub < mesh.subMeshCount; sub++)
-                {
-                    mesh.GetTriangles(indices, sub);
-                    foreach (int index in indices) triangles.Add(vertices[index]);
-                }
+                meshes.Add(mesh);
             }
             foreach (CellObject cell in _cells.Values) Add(cell.Mesh);
             foreach (GatehouseObject tower in _towers.Values) Add(tower.Mesh);
@@ -2299,6 +2305,17 @@ namespace CastleArchitect.DualGrid
             Add(_houseTimberMesh);
             Add(_houseOpenings?.TimberMesh);
             Add(_houseOpenings?.StoneMesh);
+        }
+
+        /// <summary>Story 050: a mesh's triangles as corner triples, sub-mesh by sub-mesh, as <see cref="CollectCastleTriangles"/> takes them. Appends.</summary>
+        internal void AppendTriangles(Mesh mesh, List<Vector3> triangles)
+        {
+            mesh.GetVertices(_collectVertices);
+            for (int sub = 0; sub < mesh.subMeshCount; sub++)
+            {
+                mesh.GetTriangles(_collectIndices, sub);
+                foreach (int index in _collectIndices) triangles.Add(_collectVertices[index]);
+            }
         }
 
         /// <summary>Story 050: the triangles of the castle's window panes, as corner triples in this view's space: no damage patch goes over one. Appends.</summary>

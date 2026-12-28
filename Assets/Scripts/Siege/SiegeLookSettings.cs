@@ -97,6 +97,8 @@ namespace CastleArchitect.Siege
             public float patch_stand_out;
             /// <summary>Depth of a patch through the face.</summary>
             public float patch_depth;
+            /// <summary>Story 050 (AC-9): the most time, in milliseconds a frame, the face searches of wall and house marks may take (range 1 to 16). A mark whose search would go over it keeps its old drawing and is drawn in a following frame, oldest first; at least one waiting mark is drawn each frame.</summary>
+            public float face_search_budget_ms;
             /// <summary>Width of a patch along the face.</summary>
             public float patch_width;
             /// <summary>Height of a chip patch, in blocks.</summary>
@@ -446,6 +448,8 @@ namespace CastleArchitect.Siege
             decor.decor_max_draw_calls = Mathf.Clamp(decor.decor_max_draw_calls, 8, 40);
             // Story 050: a patch front closer than 0.02 hides behind timber beams, farther than 0.03 reads as stuck on (owner decision 2026-12-24).
             file.damage.patch_stand_out = Mathf.Clamp(file.damage.patch_stand_out, 0.02f, 0.03f);
+            // Story 050 (AC-9): below 1 ms a crack's search waits a frame for itself; above 16 the searches alone fill a 60 fps frame.
+            file.damage.face_search_budget_ms = Mathf.Clamp(file.damage.face_search_budget_ms, 1f, 16f);
             // Story 029: the water lies below the grooves and above the plinth's base.
             file.moat.water_depth = Mathf.Clamp(file.moat.water_depth, 0.1f, 0.28f);
             if (!ColorUtility.TryParseHtmlString(file.moat.water_colour, out Color water))

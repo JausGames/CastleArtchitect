@@ -528,58 +528,123 @@ namespace CastleArchitect.Siege
 
         // Story 050 (speed): the castle round a block holds thousands of triangles and the fit casts thousands of short rays, so the castle list is put
         // in bins of the ground plane once per Which. A ray tests the triangles of every bin its segment's box covers (no bin is skipped), each once.
-        private const float BinSize = 0.25f;
+        // AC-9: the bins are one flat grid, and each triangle's corner, edges and box are stored when it is binned; a ray skips a triangle whose box
+        // misses the box of its segment (no such triangle can be hit) and tests the rest as Hit does, in the same order, with the same numbers.
+        private const float BinSize = 0.25f, BinMargin = 1e-4f;
+        private const int MaxBins = 1 << 22; // past this, the castle list is not binned (every ray then tests every triangle)
         private IReadOnlyList<Vector3> _indexed;
-        private readonly Dictionary<long, List<int>> _bins = new Dictionary<long, List<int>>();
-        private readonly Stack<List<int>> _spareBins = new Stack<List<int>>();
-        private readonly List<float> _binLow = new List<float>(), _binHigh = new List<float>();
+        private int _binX0, _binZ0, _binsWide, _binsDeep;
+        private int[] _binStart = new int[0], _binIds = new int[0], _binFill = new int[0];
+        private Vector3[] _corner = new Vector3[0], _edge1 = new Vector3[0], _edge2 = new Vector3[0];
+        private float[] _lowX = new float[0], _highX = new float[0], _lowY = new float[0], _highY = new float[0], _lowZ = new float[0], _highZ = new float[0];
+        private int[] _firstBinX = new int[0], _lastBinX = new int[0], _firstBinZ = new int[0], _lastBinZ = new int[0];
         private int[] _seen = new int[0];
         private int _stamp;
 
-        private static long BinKey(int x, int z) => ((long)(x + 100000) << 32) | (uint)(z + 100000);
+        private static void Grow<T>(ref T[] array, int count)
+        {
+            if (array.Length < count) array = new T[count + 1024];
+        }
 
         private void Index(IReadOnlyList<Vector3> castle)
         {
-            foreach (List<int> list in _bins.Values) { list.Clear(); _spareBins.Push(list); }
-            _bins.Clear();
-            _binLow.Clear(); _binHigh.Clear();
+            _indexed = null;
             int count = castle.Count / 3;
-            if (_seen.Length < count) _seen = new int[count + 1024];
+            if (_stamp > int.MaxValue - 1000000) { System.Array.Clear(_seen, 0, _seen.Length); _stamp = 0; } // a finder kept for many searches
+            Grow(ref _seen, count); Grow(ref _corner, count); Grow(ref _edge1, count); Grow(ref _edge2, count);
+            Grow(ref _lowX, count); Grow(ref _highX, count); Grow(ref _lowY, count); Grow(ref _highY, count); Grow(ref _lowZ, count); Grow(ref _highZ, count);
+            Grow(ref _firstBinX, count); Grow(ref _lastBinX, count); Grow(ref _firstBinZ, count); Grow(ref _lastBinZ, count);
+            int x0 = int.MaxValue, x1 = int.MinValue, z0 = int.MaxValue, z1 = int.MinValue;
             for (int id = 0; id < count; id++)
             {
                 Vector3 a = castle[id * 3], b = castle[id * 3 + 1], c = castle[id * 3 + 2];
-                _binLow.Add(Mathf.Min(a.y, Mathf.Min(b.y, c.y))); _binHigh.Add(Mathf.Max(a.y, Mathf.Max(b.y, c.y)));
-                int x0 = Mathf.FloorToInt(Mathf.Min(a.x, Mathf.Min(b.x, c.x)) / BinSize), x1 = Mathf.FloorToInt(Mathf.Max(a.x, Mathf.Max(b.x, c.x)) / BinSize);
-                int z0 = Mathf.FloorToInt(Mathf.Min(a.z, Mathf.Min(b.z, c.z)) / BinSize), z1 = Mathf.FloorToInt(Mathf.Max(a.z, Mathf.Max(b.z, c.z)) / BinSize);
-                for (int x = x0; x <= x1; x++)
-                    for (int z = z0; z <= z1; z++)
-                    {
-                        if (!_bins.TryGetValue(BinKey(x, z), out List<int> list))
-                            _bins.Add(BinKey(x, z), list = _spareBins.Count > 0 ? _spareBins.Pop() : new List<int>());
-                        list.Add(id);
-                    }
+                _corner[id] = a; _edge1[id] = b - a; _edge2[id] = c - a;
+                _lowX[id] = Mathf.Min(a.x, Mathf.Min(b.x, c.x)); _highX[id] = Mathf.Max(a.x, Mathf.Max(b.x, c.x));
+                _lowY[id] = Mathf.Min(a.y, Mathf.Min(b.y, c.y)); _highY[id] = Mathf.Max(a.y, Mathf.Max(b.y, c.y));
+                _lowZ[id] = Mathf.Min(a.z, Mathf.Min(b.z, c.z)); _highZ[id] = Mathf.Max(a.z, Mathf.Max(b.z, c.z));
+                _firstBinX[id] = Mathf.FloorToInt(_lowX[id] / BinSize); _lastBinX[id] = Mathf.FloorToInt(_highX[id] / BinSize);
+                _firstBinZ[id] = Mathf.FloorToInt(_lowZ[id] / BinSize); _lastBinZ[id] = Mathf.FloorToInt(_highZ[id] / BinSize);
+                x0 = Mathf.Min(x0, _firstBinX[id]); x1 = Mathf.Max(x1, _lastBinX[id]);
+                z0 = Mathf.Min(z0, _firstBinZ[id]); z1 = Mathf.Max(z1, _lastBinZ[id]);
             }
+            if (count == 0 || (long)(x1 - x0 + 1) * (z1 - z0 + 1) > MaxBins) return;
+            _binX0 = x0; _binZ0 = z0; _binsWide = x1 - x0 + 1; _binsDeep = z1 - z0 + 1;
+            int bins = _binsWide * _binsDeep;
+            Grow(ref _binStart, bins + 1); Grow(ref _binFill, bins);
+            System.Array.Clear(_binStart, 0, bins + 1);
+            int entries = 0;
+            for (int id = 0; id < count; id++)
+                for (int x = _firstBinX[id]; x <= _lastBinX[id]; x++)
+                    for (int z = _firstBinZ[id]; z <= _lastBinZ[id]; z++) { _binStart[(x - x0) * _binsDeep + (z - z0) + 1]++; entries++; }
+            for (int bin = 0; bin < bins; bin++) _binStart[bin + 1] += _binStart[bin];
+            Grow(ref _binIds, entries);
+            System.Array.Copy(_binStart, _binFill, bins);
+            for (int id = 0; id < count; id++) // ids go into each bin in rising order, as the bins of a dictionary of lists held them
+                for (int x = _firstBinX[id]; x <= _lastBinX[id]; x++)
+                    for (int z = _firstBinZ[id]; z <= _lastBinZ[id]; z++) _binIds[_binFill[(x - x0) * _binsDeep + (z - z0)]++] = id;
             _indexed = castle;
         }
 
         private void CastBinned(IReadOnlyList<Vector3> triangles, Vector3 origin, Vector3 direction, float maxT, List<(float, Vector3)> hits)
         {
             Vector3 end = origin + direction * maxT;
-            float lowest = Mathf.Min(origin.y, end.y) - 1e-4f, highest = Mathf.Max(origin.y, end.y) + 1e-4f;
-            int x0 = Mathf.FloorToInt((Mathf.Min(origin.x, end.x) - 1e-4f) / BinSize), x1 = Mathf.FloorToInt((Mathf.Max(origin.x, end.x) + 1e-4f) / BinSize);
-            int z0 = Mathf.FloorToInt((Mathf.Min(origin.z, end.z) - 1e-4f) / BinSize), z1 = Mathf.FloorToInt((Mathf.Max(origin.z, end.z) + 1e-4f) / BinSize);
+            float lowest = Mathf.Min(origin.y, end.y) - BinMargin, highest = Mathf.Max(origin.y, end.y) + BinMargin;
+            float left = Mathf.Min(origin.x, end.x) - BinMargin, right = Mathf.Max(origin.x, end.x) + BinMargin;
+            float near = Mathf.Min(origin.z, end.z) - BinMargin, far = Mathf.Max(origin.z, end.z) + BinMargin;
+            int x0 = Mathf.Max(Mathf.FloorToInt(left / BinSize), _binX0), x1 = Mathf.Min(Mathf.FloorToInt(right / BinSize), _binX0 + _binsWide - 1);
+            int z0 = Mathf.Max(Mathf.FloorToInt(near / BinSize), _binZ0), z1 = Mathf.Min(Mathf.FloorToInt(far / BinSize), _binZ0 + _binsDeep - 1);
             _stamp++;
             for (int x = x0; x <= x1; x++)
                 for (int z = z0; z <= z1; z++)
                 {
-                    if (!_bins.TryGetValue(BinKey(x, z), out List<int> list)) continue;
-                    foreach (int id in list)
+                    if (!Crosses(origin, end, x, z)) continue; // the segment misses this bin, so none of its hits lies in it
+                    int bin = (x - _binX0) * _binsDeep + (z - _binZ0);
+                    for (int entry = _binStart[bin], last = _binStart[bin + 1]; entry < last; entry++)
                     {
-                        if (_seen[id] == _stamp || _binHigh[id] < lowest || _binLow[id] > highest) continue;
+                        int id = _binIds[entry];
+                        if (_seen[id] == _stamp || _highY[id] < lowest || _lowY[id] > highest) continue;
                         _seen[id] = _stamp;
-                        Hit(triangles[id * 3], triangles[id * 3 + 1], triangles[id * 3 + 2], origin, direction, maxT, hits);
+                        if (_highX[id] < left || _lowX[id] > right || _highZ[id] < near || _lowZ[id] > far) continue; // the segment cannot reach it
+                        HitStored(_corner[id], _edge1[id], _edge2[id], origin, direction, maxT, hits);
                     }
                 }
+        }
+
+        // Whether the ground-plane shadow of the segment from origin to end passes through bin (x, z), widened by BinMargin on every side.
+        private static bool Crosses(Vector3 origin, Vector3 end, int x, int z)
+        {
+            float enter = 0f, leave = 1f;
+            return Slab(origin.x, end.x - origin.x, x * BinSize - BinMargin, (x + 1) * BinSize + BinMargin, ref enter, ref leave)
+                && Slab(origin.z, end.z - origin.z, z * BinSize - BinMargin, (z + 1) * BinSize + BinMargin, ref enter, ref leave);
+        }
+
+        private static bool Slab(float start, float delta, float low, float high, ref float enter, ref float leave)
+        {
+            if (Mathf.Abs(delta) < 1e-12f) return start >= low && start <= high;
+            float a = (low - start) / delta, b = (high - start) / delta;
+            if (a > b) { float swap = a; a = b; b = swap; }
+            enter = Mathf.Max(enter, a); leave = Mathf.Min(leave, b);
+            return enter <= leave;
+        }
+
+        // Hit, with the triangle's edges already taken (b - a and c - a, as Hit takes them).
+        private static void HitStored(Vector3 a, Vector3 edge1, Vector3 edge2, Vector3 origin, Vector3 direction, float maxT, List<(float, Vector3)> hits)
+        {
+                Vector3 p = Vector3.Cross(direction, edge2);
+                float det = Vector3.Dot(edge1, p);
+                if (Mathf.Abs(det) < 1e-12f) return;
+                float inverse = 1f / det;
+                Vector3 offset = origin - a;
+                float u = Vector3.Dot(offset, p) * inverse;
+                if (u < 0f || u > 1f) return;
+                Vector3 q = Vector3.Cross(offset, edge1);
+                float v = Vector3.Dot(direction, q) * inverse;
+                if (v < 0f || u + v > 1f) return;
+                float t = Vector3.Dot(edge2, q) * inverse;
+                if (t < 0f || t > maxT) return;
+                Vector3 normal = Vector3.Cross(edge1, edge2);
+                if (normal.sqrMagnitude < 1e-16f) return;
+                hits.Add((t, normal.normalized));
         }
 
         private static void CastAll(IReadOnlyList<Vector3> triangles, Vector3 origin, Vector3 direction, float maxT, List<(float, Vector3)> hits)

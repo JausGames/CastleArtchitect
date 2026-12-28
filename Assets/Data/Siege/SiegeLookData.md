@@ -65,6 +65,7 @@ keys above stay the placeholders' and draw a type whose model is missing, or eve
 |---|---|---|
 | `patch_centre`, `patch_depth`, `patch_width` | cell edge | Placement and size of a Kiln Core patch on a face. Since story 050 slice 2, `patch_centre` no longer places wall and house patches (they stand on their faces), only those of other blocks drawn on the axes. |
 | `patch_stand_out` | shortest edge | Story 050: how far the front of a patch stands past the face it marks (range 0.02 to 0.03, clears timber beams that stand out 0.02). Wall and house patches stand on their faces by it from story 050 slice 2; outside the range it is pulled back in. |
+| `face_search_budget_ms` | milliseconds | Story 050 (AC-9): the most main-thread time a frame the face searches of wall and house marks may take (range 1 to 16; in the game the searches themselves run on worker threads, so this covers gathering what they read and drawing what they find). A mark over it keeps its old drawing and is drawn in a following frame. |
 | `chip_patch_height`, `chip_patch_lift` | blocks | Chip patch height and centre height. |
 | `crack_patch_height`, `crack_patch_lift` | blocks | Crack patch height and centre height. |
 | `scar_size` | cell edge | Breach scar on the ground. |

@@ -53,13 +53,15 @@ namespace CastleArchitect.DualGrid.Editor
             var wrong = steps.ToDictionary(step => step, step => 0);
             var compared = steps.ToDictionary(step => step, step => 0);
             var stillWrong = steps.ToDictionary(step => step, step => 0);
-            int staleCaught = 0, staleTried = 0, marksSeen = 0;
+            int staleCaught = 0, staleTried = 0, marksSeen = 0, workerSearches = 0, workerErrors = 0;
+            var catchUp = steps.ToDictionary(step => step, step => 0); // story 050 (AC-9): the most frames a step's marks took to catch up
             var detail = new StringBuilder();
             Sample beside = StyleSample("beside", false), warped = StyleSample("beside", true), plain = PlainHouseSample();
             beside.Name = "style-beside-regular"; warped.Name = "style-beside-warped"; plain.Name = "plain-house-regular";
             foreach (Sample sample in new[] { beside, warped, plain })
             {
                 var siege = new LiveSiege(sample, set, look);
+                siege.Capped = true; // story 050 (AC-9): the live view as in the game, its face searches within the per-frame budget
                 try
                 {
                     // The house look as in the game (BindHouseView does the same to a plain bound view).
@@ -81,6 +83,8 @@ namespace CastleArchitect.DualGrid.Editor
                     // redraw itself differs. The live view is left redrawn, so each step starts from marks equal to a redraw.
                     void Compare(string step)
                     {
+                        // Story 050 (AC-9): marks whose face search went over a frame's budget are drawn in the frames after; the view must catch up.
+                        catchUp[step] = Mathf.Max(catchUp[step], siege.CatchUp());
                         compared[step] += blocks.Count;
                         int differ = LiveMismatches(siege, blocks, sample.Name + ", after " + step, detail);
                         wrong[step] += differ;
@@ -93,6 +97,7 @@ namespace CastleArchitect.DualGrid.Editor
 
                     foreach (VertexAddress block in blocks) Quiet(() => health.Damage(block, chip * health.MaxHealthOf(block)));
                     siege.Frame();
+                    catchUp["a hit"] = siege.CatchUp();
                     marksSeen += blocks.Count(block => siege.Mark(block) != null);
                     Compare("a hit");
 
@@ -152,9 +157,19 @@ namespace CastleArchitect.DualGrid.Editor
                     siege.Frame();
                     Compare("a wave starting");
                 }
-                finally { siege.Release(); }
+                finally
+                {
+                    workerSearches += siege.Workers.Searches;
+                    workerErrors += siege.Workers.Errors;
+                    siege.Release();
+                }
             }
+            Log.AppendLine($"INFO AC-9 face searches on worker threads: {workerSearches}, failed there {workerErrors}");
+            Check("AC-9 face searches made on worker threads", true, workerSearches > 0);
+            Check("AC-9 face searches that failed on a worker thread", 0, workerErrors);
             Log.AppendLine($"INFO AC-6 live marks against a full redraw: {marksSeen} marks drawn by the first hits on three boards");
+            Log.AppendLine($"INFO AC-9 face searches within {look.Damage.face_search_budget_ms} ms a frame: most frames to catch up after each step: " +
+                string.Join(", ", steps.Select(step => step + " " + catchUp[step])));
             foreach (string step in steps)
             {
                 Log.AppendLine($"INFO AC-6 after {step}: {compared[step]} block comparisons, {wrong[step]} shown marks differ, {stillWrong[step]} still differ after a forced redraw of the live view");
@@ -239,7 +254,10 @@ namespace CastleArchitect.DualGrid.Editor
             object view = typeof(LiveSiege).GetField("_damage", Hidden).GetValue(siege);
             var marks = (Dictionary<VertexAddress, GameObject>)typeof(HealthDamageView).GetField("_marks", Hidden).GetValue(view);
             System.Reflection.MethodInfo refresh = typeof(HealthDamageView).GetMethod("Refresh", Hidden);
-            foreach (VertexAddress vertex in marks.Keys.ToList()) refresh.Invoke(view, new object[] { vertex });
+            bool capped = siege.Capped;
+            siege.Capped = false; // story 050 (AC-9): the forced redraw draws every mark now
+            try { foreach (VertexAddress vertex in marks.Keys.ToList()) refresh.Invoke(view, new object[] { vertex }); }
+            finally { siege.Capped = capped; }
         }
 
         // A mark's parts in a fixed order: by name, then by position rounded to a millimetre.

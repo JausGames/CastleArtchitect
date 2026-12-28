@@ -169,6 +169,10 @@ Work to do:
   after each of these steps, and after a block built beside a marked one and a wave starting; a planted stale mark is caught 3 of 3. It
   took two fixes to `HealthDamageView`, both approved by the owner. When the cutaway moves, the marks whose faces moved ("Re-check faces")
   and whose roof rise changed ("Re-check roof too") are redrawn.
+  **Since AC-9 (owner "Spread over frames", then "Background thread", 2026-12-28):** in the game the face searches run on worker threads, so a new or
+  moved mark appears a few frames after its event, its old drawing shown until then. The check now runs the live view as in the game and compares
+  once it has caught up: 0 differences after every step on the final code (`slice3/perf/cap-live.log`, at most 85 frames to catch up), the planted
+  stale mark caught 3 of 3, and 818 searches made on worker threads with none failed.
 - [ ] AC-7 **Regression:**
   - Tower and gate damage match the commit of story 048 (or the last commit before this story), part for part.
   - With authored walls off, marks on the dual mesh also pass AC-3.
@@ -183,9 +187,23 @@ Work to do:
     - All three pass again after the roof fix (houses 344, full 2,425).
 - [ ] AC-8 **Feel:** the owner approves turned marks at the look gate. From the default camera distance, a chip and a crack can be told apart
   on plaster, stone, framing and wall.
+  **Met 2026-12-28: owner "Approved"** the look check on the AC-10 pictures. At the same check, framed blocks whose every side is
+  "not free" were accepted ("Acceptable"): they keep the rule.
 - [ ] AC-9 **Performance:** measured on this PC before and after (older timings came from a faster machine), on the scene of story 047's
   AC-12 during a wave. Record the time to draw one mark, the worst frame of the wave, and draw calls. If the worst frame grows by more than
   1.25 times, or draw calls rise by more than 5, stop and tell the owner.
+  **Met 2026-12-28** (evidence README, "AC-9 performance"; files in `slice3/perf/`), after three speed rounds, each approved by the owner when the
+  figures crossed the line:
+  - **As committed:** the worst frame in Build was about 1,400 ms against 30 ms. The owner chose "Profile and speed up".
+  - **Approved fixes:** a faster face finder ("Yes, make the fix") and a fingerprint that skips re-checks whose inputs did not change ("Yes, make it").
+  - **Then:** "Spread over frames" (`face_search_budget_ms`, 4 ms), then "Background thread": each search runs on a worker on copies of what it reads.
+  - **Final, old against new:**
+    - Worst frame in Build, where the marks are drawn: 28.3 / 28.6 / 29.7 ms against 31.6 / 35.0 / 35.7 ms (1.12–1.22 times).
+    - Worst frame in Test: 13.3–14.9 ms against 14.0–15.9 ms.
+    - Draw calls do not rise: shown renderers 598 → 389 (chip) and 2,018 → 939 (crack), materials 1 and 2 on both sides.
+    - Draw one mark, measured with its search on the main thread: chip 0.36 → 7.6 ms, crack 0.70 → 18.3 ms. In the game that search runs on a worker.
+  - Oracle, live, access, houses and full give the same results after each fix.
+  - The owner's Unity Hub ran during the measures. The final new build also holds story 085.
 - [ ] AC-10 **Evidence:** screenshots from the siege scene, kept in `production/qa/evidence/story-050-damage-marks-on-faces/`:
   - close-ups at Chip and at Crack on: plaster, a stone base storey, a framed face, and a wall
   - the same views with the old placement, for comparison
@@ -195,6 +213,8 @@ Work to do:
   - marks with authored walls off
   - with the logs: the oracle on fixtures and seeds, the planted faults, the house validator, `WallSeamValidation.Run`,
     `AccessValidation` and the performance figures
+  - **Met 2026-12-28** (the performance figures: AC-9 above, evidence README "AC-9 performance"): pictures in `slice3/look/` (evidence README, "AC-10 pictures"),
+    the old placement from a build with story 050 reverted. In Lose the rims are off: Lose ends the wave, and rims show in Test only.
 
 ## Risks
 
@@ -206,6 +226,7 @@ Work to do:
 - **Thin walls:** a 0.22 deep patch may come out of the other side of a thin wall piece. The buried-back check catches it; shorten the depth to
   what the wall allows rather than move the front.
 - **Cost:** one ray per side per mark when a tier changes. Many marks at once during a heavy wave may cause a spike; AC-9 measures it.
+  It did (about 1.4 s in Build); since AC-9 the searches run on worker threads within a per-frame budget.
 - **Story 049 collision:** 049 also changes `HealthDamageView` for the keep. Run them one after the other, never side by side.
 
 ## Dependencies
@@ -235,7 +256,16 @@ Slice 3 (checks and evidence):
 - `Assets/Scripts/Building/Editor/AccessValidation.cs` (`EnemyPathfinder.KindOf` called directly)
 - `production/qa/evidence/story-050-damage-marks-on-faces/`
 
-Still to come: `Assets/Scripts/Siege/HouseRoofDemoStage.cs` (stagings for the close-ups of AC-10), and the AC-9 measurements.
+AC-10: `Assets/Scripts/Siege/HouseRoofDemoStage.cs` (stagings `ac11-damage-test` and `ac11-damage-lose`, `[house-damage-patch]` log).
+
+AC-9 (performance, three speed rounds approved by the owner):
+
+- `Assets/Scripts/Siege/BlockFaceFinder.cs` (flat bins; a bin or triangle the ray's segment misses is skipped; a finder can be kept for many searches)
+- `Assets/Scripts/Siege/HealthDamageView.cs` (inputs fingerprint; per-frame budget; searches on worker threads, `FaceSearch`)
+- `Assets/Scripts/DualGrid/DualCastleView.cs` and `Assets/Scripts/Building/BlockPlacementController.cs` (`CollectCastleMeshes`, `AppendTriangles`)
+- `Assets/Scripts/Siege/SiegeLookSettings.cs`, `Assets/Data/Siege/SiegeLookData.json`, `Assets/Data/Siege/SiegeLookData.md` (`face_search_budget_ms`)
+- `Assets/Scripts/DualGrid/Editor/WallSeamValidation.DamagePerformance.cs` (new: the AC-9 harness and the face search profile)
+- `Assets/Scripts/DualGrid/Editor/WallSeamValidation.DamageEvents.cs` and `WallSeamValidation.DamageLive.cs` (the live check runs the view as in the game)
 
 Launch the game, Unity and Blender only through `tools/run-hidden.ps1` (`CLAUDE.md`, "Never interrupt the user's screen").
 

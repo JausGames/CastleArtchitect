@@ -62,6 +62,43 @@ namespace CastleArchitect.Siege
         private readonly List<BlockFaceFinder.Face> _viewFaces = new List<BlockFaceFinder.Face>(), _facesNow = new List<BlockFaceFinder.Face>();
         private readonly int[] _skipped = new int[BlockFaceFinder.SkipCount];
         private readonly List<BlockFaceFinder.PatchSize> _patchSizes = new List<BlockFaceFinder.PatchSize>();
+        // Story 050 (AC-9): a fingerprint of everything the face search of each wall or house mark read when it was drawn, or when a re-check last found
+        // its faces in place; a re-check whose inputs give the same fingerprint would find the same faces, so it is skipped.
+        private readonly Dictionary<VertexAddress, ulong> _drawnPrints = new Dictionary<VertexAddress, ulong>();
+        private readonly List<Mesh> _nearMeshes = new List<Mesh>();
+        private readonly Dictionary<Mesh, ulong> _meshPrints = new Dictionary<Mesh, ulong>(); // during one check pass only: the meshes do not change in it
+        private readonly List<Vector3> _printVertices = new List<Vector3>();
+        private readonly List<int> _printIndices = new List<int>();
+        private bool _printing;
+        // Story 050 (AC-9): one face finder for every search, and the block the search is for, which HasCellToward reads.
+        private BlockFaceFinder _finder;
+        private float _finderLip, _finderBuried;
+        private bool _edgeBorder;
+        private int _edgeVertex;
+        private Matrix4x4 _edgeViewToGrid;
+        private float _edgeHeight, _edgeShortest;
+        private VertexCastleState _edgeCastle;
+        // Story 050 (AC-9, owner decision 2026-12-28): the face searches of a frame stop at face_search_budget_ms. A mark over it waits, its old drawing
+        // still shown, and LateUpdate draws the waiting marks oldest first; marks still to re-check after the budget wait for the next LateUpdate.
+        private readonly List<VertexAddress> _waitingOrder = new List<VertexAddress>();
+        private readonly HashSet<VertexAddress> _waiting = new HashSet<VertexAddress>();
+        private readonly List<VertexAddress> _recheckLeft = new List<VertexAddress>();
+        private bool _scanAll = true;
+        private long _searchTicks;
+        private int _searches;
+        private readonly System.Diagnostics.Stopwatch _searchClock = new System.Diagnostics.Stopwatch();
+        // Story 050 (AC-9, owner decision 2026-12-28 "Background thread"): in the game the face searches run on worker threads, each on copies of what it
+        // reads; the main thread only gathers a search's inputs and, once it is back, draws its faces if those inputs have not changed since.
+        private readonly Dictionary<VertexAddress, FaceSearch> _running = new Dictionary<VertexAddress, FaceSearch>();
+        private readonly Stack<FaceSearch> _idle = new Stack<FaceSearch>();
+        private readonly Dictionary<VertexAddress, int> _drawnGeneration = new Dictionary<VertexAddress, int>();
+        private int _generation;
+        private readonly List<BlockFaceFinder.Face> _foundFaces = new List<BlockFaceFinder.Face>();
+        private static readonly int MostRunning = System.Math.Max(1, System.Math.Min(4, System.Environment.ProcessorCount / 2));
+        // What the last Gather found, for the search it starts or the faces it checks.
+        private Matrix4x4 _gatherGridToView, _gatherViewToGrid;
+        private Vector3 _gatherOrigin, _gatherToward;
+        private float _gatherShortest;
 
         // Story 050 (owner decision 2026-12-27): on a house a crack's patch shrinks to fit between beams, doors and windows, in this many steps from its full
         // height to a chip's. It stays centred where a full crack is, which is the middle of a panel: moved up toward the chip's place, its rim runs into the
@@ -92,6 +129,12 @@ namespace CastleArchitect.Siege
 
         /// <summary>Story 050: sides left without a mark since the view bound, indexed by <see cref="BlockFaceFinder.Skip"/> (no face, face not free, board edge).</summary>
         internal int[] SkippedSides { get; } = new int[BlockFaceFinder.SkipCount];
+
+        /// <summary>Story 050 (AC-9): the marks waiting for their face search and the marks still to re-check; 0 once the view has caught up.</summary>
+        internal int Behind => _waiting.Count + _recheckLeft.Count + _running.Count;
+
+        /// <summary>Story 050 (AC-9): for the checks, face searches without the per-frame budget: every mark is drawn when its event comes.</summary>
+        internal bool Uncapped { get; set; }
 
         /// <summary>Bind scene references when authoring a preview through Unity Editor APIs.</summary>
         public void Configure(SiegeDirector director, GridRenderer grid)
@@ -141,11 +184,17 @@ namespace CastleArchitect.Siege
             UpdatePennant(_director.Placement.VertexState.KeepVertex);
             bool waterMoved = _drawnWater != _director.Placement.VertexState.WaterVersion;
             _drawnWater = _director.Placement.VertexState.WaterVersion;
-            foreach (VertexAddress vertex in new List<VertexAddress>(_marks.Keys))
-                if ((vertex.Level == 0 && waterMoved) ||
-                    (vertex.Level == 0 && _drawnBattered.TryGetValue(vertex, out bool drawn) && drawn != IsBatteredNow(vertex)) ||
-                    RoofMoved(vertex))
-                    Refresh(vertex);
+            BeginPrints();
+            try
+            {
+                foreach (VertexAddress vertex in new List<VertexAddress>(_marks.Keys))
+                    if ((vertex.Level == 0 && waterMoved) ||
+                        (vertex.Level == 0 && _drawnBattered.TryGetValue(vertex, out bool drawn) && drawn != IsBatteredNow(vertex)) ||
+                        RoofMoved(vertex))
+                        Refresh(vertex);
+            }
+            finally { EndPrints(); }
+            _scanAll = true;
             enabled = true; // the tower marks wait for LateUpdate: many blocks can fall in one frame
         }
 
@@ -154,8 +203,277 @@ namespace CastleArchitect.Siege
         {
             if (_health == null) return; // still waiting for the siege: Update has to run again
             enabled = false;
-            foreach (VertexAddress vertex in new List<VertexAddress>(_marks.Keys))
-                if (PlanMoved(vertex) || FacesMoved(vertex) || RoofMoved(vertex)) Refresh(vertex);
+            BeginPrints();
+            try
+            {
+                // Story 050 (AC-9): searches back from the workers, as many as this frame's budget allows.
+                if (_running.Count > 0)
+                    foreach (FaceSearch search in new List<FaceSearch>(_running.Values))
+                    {
+                        if (!search.Task.IsCompleted) continue;
+                        if (!MaySearch()) break;
+                        Timed(() => Finish(search));
+                    }
+                // The marks that waited for their face search, oldest first: started on a worker, or (without workers) searched here, at least one a frame
+                // so the wait always ends.
+                int done = 0;
+                for (; done < _waitingOrder.Count; done++)
+                {
+                    VertexAddress vertex = _waitingOrder[done];
+                    if (!_waiting.Contains(vertex)) continue; // drawn since it began to wait
+                    if (Threaded)
+                    {
+                        if (_running.TryGetValue(vertex, out FaceSearch busy)) { busy.Redraw = true; _waiting.Remove(vertex); continue; } // drawn when it is back
+                        if (_running.Count >= MostRunning || !MaySearch()) break;
+                        _waiting.Remove(vertex);
+                        Timed(() => Start(vertex));
+                    }
+                    else
+                    {
+                        if (done > 0 && !MaySearch()) break;
+                        Draw(vertex);
+                    }
+                }
+                _waitingOrder.RemoveRange(0, done);
+                List<VertexAddress> scan = _scanAll ? new List<VertexAddress>(_marks.Keys) : new List<VertexAddress>(_recheckLeft);
+                _scanAll = false;
+                _recheckLeft.Clear();
+                foreach (VertexAddress vertex in scan)
+                {
+                    if (!_marks.ContainsKey(vertex) || _waiting.Contains(vertex)) continue; // gone, or to be drawn anew anyway
+                    if (_running.ContainsKey(vertex)) continue; // its search is checked against the castle as it is when it comes back
+                    if (PlanMoved(vertex) || RoofMoved(vertex)) Refresh(vertex);
+                    else if (!MaySearch() || (Threaded && _running.Count >= MostRunning)) _recheckLeft.Add(vertex);
+                    else if (Threaded) Timed(() => Recheck(vertex));
+                    else if (FacesMoved(vertex)) Refresh(vertex);
+                }
+            }
+            finally { EndPrints(); }
+            if (Behind > 0) enabled = true;
+            _searchTicks = 0;
+            _searches = 0;
+        }
+
+        // Story 050 (AC-9): whether this frame's face searches still have time; the first one of a frame always may.
+        private bool MaySearch() => Uncapped || _searches == 0 ||
+            _searchTicks < (long)(_look.face_search_budget_ms * System.Diagnostics.Stopwatch.Frequency / 1000.0);
+
+        // FacesNow, with its time counted against the frame's budget.
+        private bool TimedFacesNow(VertexAddress vertex, bool crack, Vector2 from, float shortest, List<BlockFaceFinder.Face> faces, bool count, bool skipIfSame,
+            ref ulong print)
+        {
+            _searchClock.Restart();
+            bool searched = FacesNow(vertex, crack, from, shortest, faces, count, skipIfSame, ref print);
+            _searchTicks += _searchClock.ElapsedTicks;
+            if (searched) _searches++;
+            return searched;
+        }
+
+        // Story 050 (AC-9): searches run on workers in the game (and in a check that asks for them); the checks, edit mode and a build without threads
+        // search on the main thread.
+        private bool Threaded => !Uncapped && (Application.isPlaying || ThreadsInEditMode) && Application.platform != RuntimePlatform.WebGLPlayer;
+
+        /// <summary>Story 050 (AC-9): for the checks, the worker threads outside Play mode, as in the game.</summary>
+        internal bool ThreadsInEditMode { get; set; }
+
+        /// <summary>Story 050 (AC-9): searches made on worker threads, and those that failed there (searched again on the main thread).</summary>
+        internal int WorkerSearches { get; private set; }
+
+        /// <inheritdoc cref="WorkerSearches"/>
+        internal int WorkerErrors { get; private set; }
+
+        // Main-thread search work, counted against the frame's budget.
+        private void Timed(System.Action work)
+        {
+            _searchClock.Restart();
+            work();
+            _searchTicks += _searchClock.ElapsedTicks;
+            _searches++;
+        }
+
+        // Story 050 (AC-9): starts the search that redraws a block's mark on a worker. Its old drawing stays until the search is back.
+        private void Start(VertexAddress vertex)
+        {
+            if (!NeedsSearch(vertex)) { Draw(vertex); return; } // no search any more: its event decided the mark
+            RegionOf(vertex.VertexIndex, out _, out float shortest);
+            Vector2 from = _drawnFrom.TryGetValue(vertex, out Vector2 side) ? side : GuessedSide(vertex);
+            bool crack = _health.TierAt(vertex) == DamageTier.Crack;
+            if (!Gather(vertex, crack, from, shortest, out ulong print)) { Draw(vertex); return; }
+            Launch(vertex, true, 0, crack, print);
+        }
+
+        // Story 050 (AC-9): re-checks the faces of a drawn wall or house mark; the same inputs as when drawn find the same faces, other inputs start a search.
+        private void Recheck(VertexAddress vertex)
+        {
+            if (!_drawnFaces.TryGetValue(vertex, out List<BlockFaceFinder.Face> drawn) || drawn == null) return;
+            RegionOf(vertex.VertexIndex, out _, out float shortest);
+            bool crack = _health.TierAt(vertex) == DamageTier.Crack;
+            if (!Gather(vertex, crack, _drawnFrom[vertex], shortest, out ulong print)) return;
+            if (_drawnPrints.TryGetValue(vertex, out ulong known) && known == print) return;
+            Launch(vertex, false, _drawnGeneration[vertex], crack, print);
+        }
+
+        // Hands the inputs the last Gather found to a worker.
+        private void Launch(VertexAddress vertex, bool redraw, int generation, bool crack, ulong print)
+        {
+            FaceSearch search = _idle.Count > 0 ? _idle.Pop() : new FaceSearch();
+            search.Vertex = vertex;
+            search.Redraw = redraw;
+            search.Generation = generation;
+            search.Print = print;
+            search.Crack = crack;
+            search.FlatOrigin = new Vector2(_gatherOrigin.x, _gatherOrigin.z);
+            search.Height = _gatherOrigin.y;
+            search.Toward = new Vector2(_gatherToward.x, _gatherToward.z).normalized;
+            search.Shortest = _gatherShortest;
+            search.Border = _edgeBorder;
+            search.ViewToGrid = _gatherViewToGrid;
+            search.Grid = _grid.Data;
+            search.Quads.Clear();
+            search.Quads.AddRange(_edgeCastle.Topology.GetVertexQuads(vertex.VertexIndex));
+            search.Own.Clear(); search.Own.AddRange(_ownTriangles);
+            search.Windows.Clear(); search.Windows.AddRange(_windowTriangles);
+            search.Sizes.Clear(); search.Sizes.AddRange(_patchSizes);
+            search.Castle.Clear();
+            foreach (Mesh mesh in _nearMeshes) _director.Placement.AppendTriangles(mesh, search.Castle);
+            search.Prepare(_look.patch_stand_out, _look.patch_depth - _look.patch_stand_out);
+            search.Task = System.Threading.Tasks.Task.Run(search.Run);
+            _running[vertex] = search;
+            enabled = true;
+        }
+
+        // Story 050 (AC-9): a search back from its worker. Its faces are drawn only if the inputs gathered now are those it searched; else it asks again.
+        private void Finish(FaceSearch search)
+        {
+            VertexAddress vertex = search.Vertex;
+            _running.Remove(vertex);
+            WorkerSearches++;
+            try
+            {
+                if (search.Error != null)
+                {
+                    WorkerErrors++;
+                    Debug.LogException(search.Error);
+                    if (search.Redraw && NeedsSearch(vertex)) Draw(vertex); // searched here instead
+                    return;
+                }
+                if (search.Redraw)
+                {
+                    if (!NeedsSearch(vertex)) return; // the mark needs no faces any more, and its event drew it
+                    RegionOf(vertex.VertexIndex, out _, out float shortest);
+                    Vector2 from = _drawnFrom.TryGetValue(vertex, out Vector2 side) ? side : GuessedSide(vertex);
+                    if (!Gather(vertex, _health.TierAt(vertex) == DamageTier.Crack, from, shortest, out ulong now) || now != search.Print)
+                    {
+                        if (_waiting.Add(vertex)) _waitingOrder.Add(vertex); // the castle or the mark changed while it ran
+                        return;
+                    }
+                    FillCastle();
+                    ToGrid(search.Found, _foundFaces);
+                    Draw(vertex, search, _foundFaces);
+                    return;
+                }
+                if (!_marks.ContainsKey(vertex) || !_drawnGeneration.TryGetValue(vertex, out int generation) || generation != search.Generation) return; // redrawn
+                if (!_drawnFaces.TryGetValue(vertex, out List<BlockFaceFinder.Face> drawn) || drawn == null) return;
+                RegionOf(vertex.VertexIndex, out _, out float edge);
+                if (!Gather(vertex, _health.TierAt(vertex) == DamageTier.Crack, _drawnFrom[vertex], edge, out ulong print)) return;
+                if (print != search.Print) { _recheckLeft.Add(vertex); return; } // the castle changed again while it ran: check again
+                ToGrid(search.Found, _facesNow);
+                if (FacesDiffer(drawn, _facesNow))
+                {
+                    FillCastle();
+                    Draw(vertex, search, _facesNow);
+                }
+                else _drawnPrints[vertex] = print; // the faces stay where they were drawn
+            }
+            finally { _idle.Push(search); }
+        }
+
+        // Story 050 (AC-9): whether the faces found now are not those a mark was drawn on.
+        private static bool FacesDiffer(List<BlockFaceFinder.Face> drawn, List<BlockFaceFinder.Face> now)
+        {
+            if (now.Count != drawn.Count) return true;
+            for (int i = 0; i < drawn.Count; i++)
+                if ((now[i].Point - drawn[i].Point).sqrMagnitude > FaceMoved * FaceMoved || Mathf.Abs(now[i].Size.FitHeight - drawn[i].Size.FitHeight) > FaceMoved ||
+                    Vector2.Dot(now[i].Normal, drawn[i].Normal) < NormalTurned) return true;
+            return false;
+        }
+
+        /// <summary>
+        /// Story 050 (AC-9): one face search on a worker thread, on copies of everything it reads: the block's own triangles, the castle's near it, the window
+        /// panes, the patch sizes, and for HasCellToward the quads round the point and the grid (which does not change). Kept and used again.
+        /// </summary>
+        private sealed class FaceSearch
+        {
+            public VertexAddress Vertex;
+            public bool Redraw; // false: a re-check of the faces a drawn mark stands on
+            public int Generation; // the drawing a re-check is for
+            public ulong Print;
+            public bool Crack;
+            public Vector2 FlatOrigin, Toward;
+            public float Height, Shortest;
+            public bool Border;
+            public Matrix4x4 ViewToGrid;
+            public GridData Grid;
+            public readonly List<int> Quads = new List<int>();
+            public readonly List<Vector3> Own = new List<Vector3>(), Castle = new List<Vector3>(), Windows = new List<Vector3>();
+            public readonly List<BlockFaceFinder.PatchSize> Sizes = new List<BlockFaceFinder.PatchSize>();
+            public readonly List<BlockFaceFinder.Face> Found = new List<BlockFaceFinder.Face>(); // in the castle view's space
+            public readonly int[] Skipped = new int[BlockFaceFinder.SkipCount];
+            public System.Threading.Tasks.Task Task;
+            public System.Exception Error;
+            private BlockFaceFinder _finder;
+            private float _lip, _buried;
+
+            public void Prepare(float lip, float buried)
+            {
+                Error = null;
+                if (_finder != null && _lip == lip && _buried == buried) return;
+                _finder = new BlockFaceFinder(HasCellToward, lip, buried, Windows);
+                _lip = lip;
+                _buried = buried;
+            }
+
+            public void Run()
+            {
+                try
+                {
+                    Found.Clear();
+                    System.Array.Clear(Skipped, 0, Skipped.Length);
+                    _finder.Which(Own, Castle, FlatOrigin, Height, Toward, Crack, Shortest, Sizes, Found, Skipped);
+                }
+                catch (System.Exception error) { Error = error; }
+            }
+
+            // As HealthDamageView.HasCellToward, on the copies.
+            private bool HasCellToward(Vector2 at, Vector2 direction)
+            {
+                if (!Border) return true;
+                Vector3 inside = ViewToGrid.MultiplyPoint3x4(new Vector3(at.x + direction.x * 0.05f * Shortest, Height, at.y + direction.y * 0.05f * Shortest));
+                foreach (int quad in Quads)
+                    if (QuadMath.ContainsPoint(Grid, quad, new Vector2(inside.x, inside.z))) return true;
+                return false;
+            }
+        }
+
+        // Story 050 (AC-9): whether a block's mark needs a face search to be drawn: a chip or a crack on a wall or house on land, not a gateway.
+        private bool NeedsSearch(VertexAddress vertex)
+        {
+            DamageTier tier = _health.TierAt(vertex);
+            if (tier == DamageTier.None || tier == DamageTier.Breach || !OnFaces(vertex)) return false;
+            if (vertex.Level == 0 && _director.Placement.VertexState.IsWater(vertex.VertexIndex)) return false;
+            return PlanNow(vertex, tier, _drawnFrom.TryGetValue(vertex, out Vector2 from) ? from : GuessedSide(vertex)) == null;
+        }
+
+        private void BeginPrints()
+        {
+            _meshPrints.Clear();
+            _printing = true;
+        }
+
+        private void EndPrints()
+        {
+            _printing = false;
+            _meshPrints.Clear();
         }
 
         // Story 050: the roof rise also changes when the cutaway moves (the castle view rebuilds the cut level), not only when the castle changes.
@@ -167,10 +485,11 @@ namespace CastleArchitect.Siege
         {
             if (!_drawnFaces.TryGetValue(vertex, out List<BlockFaceFinder.Face> drawn) || drawn == null) return false;
             RegionOf(vertex.VertexIndex, out _, out float shortest);
-            FacesNow(vertex, _health.TierAt(vertex) == DamageTier.Crack, _drawnFrom[vertex], shortest, _facesNow, false);
-            if (_facesNow.Count != drawn.Count) return true;
-            for (int i = 0; i < drawn.Count; i++)
-                if ((_facesNow[i].Point - drawn[i].Point).sqrMagnitude > FaceMoved * FaceMoved || Mathf.Abs(_facesNow[i].Size.FitHeight - drawn[i].Size.FitHeight) > FaceMoved || Vector2.Dot(_facesNow[i].Normal, drawn[i].Normal) < NormalTurned) return true;
+            bool known = _drawnPrints.TryGetValue(vertex, out ulong print);
+            // Story 050 (AC-9): the same inputs give the same faces, so a mark whose surroundings did not change needs no new search.
+            if (!TimedFacesNow(vertex, _health.TierAt(vertex) == DamageTier.Crack, _drawnFrom[vertex], shortest, _facesNow, false, known, ref print)) return false;
+            if (FacesDiffer(drawn, _facesNow)) return true;
+            _drawnPrints[vertex] = print; // the faces stay where they were drawn; the next re-check compares with these inputs
             return false;
         }
 
@@ -184,17 +503,43 @@ namespace CastleArchitect.Siege
         /// <summary>
         /// Story 050: the faces a wall or house mark goes on, in grid space (<see cref="BlockFaceFinder"/>, "The rule" of story 050): a chip the attacked face
         /// and the opposite one, a crack four faces 90° apart from the attacked one. A side with no free face gets none; <paramref name="count"/> adds it to
-        /// <see cref="SkippedSides"/>.
+        /// <see cref="SkippedSides"/>. <paramref name="print"/> gets the fingerprint of what the search reads (AC-9); with <paramref name="skipIfSame"/>, a
+        /// fingerprint equal to the one passed in skips the search and returns false, leaving <paramref name="faces"/> empty. Otherwise returns true.
         /// </summary>
-        private void FacesNow(VertexAddress vertex, bool crack, Vector2 from, float shortest, List<BlockFaceFinder.Face> faces, bool count)
+        private bool FacesNow(VertexAddress vertex, bool crack, Vector2 from, float shortest, List<BlockFaceFinder.Face> faces, bool count, bool skipIfSame,
+            ref ulong print)
         {
             faces.Clear();
+            if (!Gather(vertex, crack, from, shortest, out ulong now)) return true;
+            if (skipIfSame && now == print) return false;
+            print = now;
+            FillCastle();
+            float lip = _look.patch_stand_out, buried = _look.patch_depth - _look.patch_stand_out;
+            if (_finder == null || _finderLip != lip || _finderBuried != buried)
+            {
+                _finder = new BlockFaceFinder(HasCellToward, lip, buried, _windowTriangles);
+                _finderLip = lip;
+                _finderBuried = buried;
+            }
+            _viewFaces.Clear();
+            System.Array.Clear(_skipped, 0, _skipped.Length);
+            _finder.Which(_ownTriangles, _castleTriangles, new Vector2(_gatherOrigin.x, _gatherOrigin.z), _gatherOrigin.y,
+                new Vector2(_gatherToward.x, _gatherToward.z).normalized, crack, shortest, _patchSizes, _viewFaces, _skipped);
+            if (count) for (int i = 0; i < _skipped.Length; i++) SkippedSides[i] += _skipped[i];
+            ToGrid(_viewFaces, faces);
+            return true;
+        }
+
+        // Story 050: everything the face search of a wall or house mark reads, gathered on the main thread, and its fingerprint (InputsPrint). False when
+        // there is no castle view to search.
+        private bool Gather(VertexAddress vertex, bool crack, Vector2 from, float shortest, out ulong print)
+        {
+            print = 0;
             BlockPlacementController placement = _director.Placement;
             Transform view = placement.CastleViewTransform;
-            if (view == null) return;
+            if (view == null) return false;
             // The finder works in the castle view's space; the marks live in grid space (the damage root sits on the grid at identity).
             Matrix4x4 gridToView = view.worldToLocalMatrix * _grid.transform.localToWorldMatrix, viewToGrid = gridToView.inverse;
-            _gridToView = gridToView;
             Vector2 point = _grid.Data.Vertices[vertex.VertexIndex];
             float height = placement.BlockHeight;
             float lift = crack ? _look.crack_patch_lift : _look.chip_patch_lift;
@@ -203,28 +548,34 @@ namespace CastleArchitect.Siege
             var flatOrigin = new Vector2(origin.x, origin.z);
             VertexCastleState castle = placement.VertexState;
             bool border = castle.Topology.IsBorderVertex(vertex.VertexIndex);
-            // Story 050 fact 6: an edge point has no cell outward, so a side with no face there is skipped as a board edge.
-            var finder = new BlockFaceFinder((at, direction) =>
-            {
-                if (!border) return true;
-                Vector3 inside = viewToGrid.MultiplyPoint3x4(new Vector3(at.x + direction.x * 0.05f * shortest, origin.y, at.y + direction.y * 0.05f * shortest));
-                foreach (int quad in castle.Topology.GetVertexQuads(vertex.VertexIndex))
-                    if (QuadMath.ContainsPoint(_grid.Data, quad, new Vector2(inside.x, inside.z))) return true;
-                return false;
-            }, _look.patch_stand_out, _look.patch_depth - _look.patch_stand_out, _windowTriangles);
+            // Story 050 fact 6: an edge point has no cell outward, so a side with no face there is skipped as a board edge (HasCellToward).
+            _edgeBorder = border; _edgeVertex = vertex.VertexIndex; _edgeViewToGrid = viewToGrid; _edgeHeight = origin.y; _edgeShortest = shortest; _edgeCastle = castle;
+            _gatherGridToView = gridToView; _gatherViewToGrid = viewToGrid; _gatherOrigin = origin; _gatherToward = toward; _gatherShortest = shortest;
             _windowTriangles.Clear();
             if (castle.Classify(vertex) == CellShape.House) placement.CollectWindowTriangles(_windowTriangles);
             _ownTriangles.Clear();
-            _castleTriangles.Clear();
             placement.CollectBlockTriangles(vertex, _ownTriangles);
-            placement.CollectCastleTriangles(flatOrigin, 2f * shortest, _castleTriangles);
-            _viewFaces.Clear();
-            System.Array.Clear(_skipped, 0, _skipped.Length);
+            _nearMeshes.Clear();
+            placement.CollectCastleMeshes(flatOrigin, 2f * shortest, _nearMeshes);
             PatchSizes(_look, crack, castle.Classify(vertex) == CellShape.House, shortest, height, _patchSizes);
-            finder.Which(_ownTriangles, _castleTriangles, flatOrigin, origin.y, new Vector2(toward.x, toward.z).normalized, crack, shortest,
-                _patchSizes, _viewFaces, _skipped);
-            if (count) for (int i = 0; i < _skipped.Length; i++) SkippedSides[i] += _skipped[i];
-            foreach (BlockFaceFinder.Face face in _viewFaces)
+            print = InputsPrint(vertex, crack, border, origin, toward, shortest, gridToView);
+            return true;
+        }
+
+        // The castle's triangles near the block the last Gather was for, as the shards' clearance test reads them.
+        private void FillCastle()
+        {
+            _gridToView = _gatherGridToView;
+            _castleTriangles.Clear();
+            foreach (Mesh mesh in _nearMeshes) _director.Placement.AppendTriangles(mesh, _castleTriangles);
+        }
+
+        // Faces found in the castle view's space, turned to grid space with the last Gather's view.
+        private void ToGrid(List<BlockFaceFinder.Face> viewFaces, List<BlockFaceFinder.Face> faces)
+        {
+            faces.Clear();
+            Matrix4x4 viewToGrid = _gatherViewToGrid;
+            foreach (BlockFaceFinder.Face face in viewFaces)
             {
                 Vector3 normal = viewToGrid.MultiplyVector(new Vector3(face.Normal.x, 0f, face.Normal.y));
                 Vector3 direction = viewToGrid.MultiplyVector(new Vector3(face.Direction.x, 0f, face.Direction.y));
@@ -232,6 +583,65 @@ namespace CastleArchitect.Siege
                     new Vector2(direction.x, direction.z).normalized, viewToGrid.MultiplyPoint3x4(face.Hit), face.Room, face.Size));
             }
         }
+
+        // Story 050: whether the board has a cell beyond the block's point in a direction; only an edge point can lack one. Reads the block FacesNow set.
+        private bool HasCellToward(Vector2 at, Vector2 direction)
+        {
+            if (!_edgeBorder) return true;
+            Vector3 inside = _edgeViewToGrid.MultiplyPoint3x4(new Vector3(at.x + direction.x * 0.05f * _edgeShortest, _edgeHeight, at.y + direction.y * 0.05f * _edgeShortest));
+            foreach (int quad in _edgeCastle.Topology.GetVertexQuads(_edgeVertex))
+                if (QuadMath.ContainsPoint(_grid.Data, quad, new Vector2(inside.x, inside.z))) return true;
+            return false;
+        }
+
+        // Story 050 (AC-9): a fingerprint of everything FacesNow hands the face finder: the block, its side and tier, where the rays start, the patch sizes,
+        // its own triangles, the window panes and the castle meshes near it (each by its corners and triangles, in the order they are read).
+        private ulong InputsPrint(VertexAddress vertex, bool crack, bool border, Vector3 origin, Vector3 toward, float shortest, Matrix4x4 gridToView)
+        {
+            ulong print = Print(Print(Print(Print(PrintOffset, vertex.VertexIndex), vertex.Level), crack ? 1 : 0), border ? 1 : 0);
+            print = Print(Print(Print(print, origin), toward), shortest);
+            for (int i = 0; i < 16; i++) print = Print(print, gridToView[i]);
+            print = Print(Print(print, _look.patch_stand_out), _look.patch_depth);
+            print = Print(print, _patchSizes.Count);
+            foreach (BlockFaceFinder.PatchSize size in _patchSizes) print = Print(Print(Print(Print(print, size.Width), size.Height), size.Rim), size.Raise);
+            print = Print(print, _ownTriangles.Count);
+            foreach (Vector3 corner in _ownTriangles) print = Print(print, corner);
+            print = Print(print, _windowTriangles.Count);
+            foreach (Vector3 corner in _windowTriangles) print = Print(print, corner);
+            print = Print(print, _nearMeshes.Count);
+            foreach (Mesh mesh in _nearMeshes) print = Print(print, MeshPrint(mesh));
+            return print;
+        }
+
+        // A mesh's fingerprint: its corners, and its triangles sub-mesh by sub-mesh. Kept for the rest of a check pass, in which no mesh changes.
+        private ulong MeshPrint(Mesh mesh)
+        {
+            if (_printing && _meshPrints.TryGetValue(mesh, out ulong known)) return known;
+            mesh.GetVertices(_printVertices);
+            ulong print = Print(Print(PrintOffset, _printVertices.Count), mesh.subMeshCount);
+            foreach (Vector3 corner in _printVertices) print = Print(print, corner);
+            for (int sub = 0; sub < mesh.subMeshCount; sub++)
+            {
+                mesh.GetTriangles(_printIndices, sub);
+                print = Print(print, _printIndices.Count);
+                foreach (int index in _printIndices) print = Print(print, index);
+            }
+            if (_printing) _meshPrints[mesh] = print;
+            return print;
+        }
+
+        private const ulong PrintOffset = 14695981039346656037UL, PrintPrime = 1099511628211UL; // 64-bit FNV-1a, a 32-bit word at a time
+
+        private static ulong Print(ulong print, ulong value) => Print(Print(print, (int)(uint)value), (int)(uint)(value >> 32));
+
+        private static ulong Print(ulong print, int value)
+        {
+            unchecked { return (print ^ (uint)value) * PrintPrime; }
+        }
+
+        private static ulong Print(ulong print, float value) => Print(print, System.BitConverter.SingleToInt32Bits(value));
+
+        private static ulong Print(ulong print, Vector3 value) => Print(Print(Print(print, value.x), value.y), value.z);
 
         // Only new damage can turn a mark to another side.
         private void OnHealthChanged(VertexAddress vertex)
@@ -343,6 +753,7 @@ namespace CastleArchitect.Siege
         {
             foreach (KeyValuePair<VertexAddress, GameObject> mark in _marks) mark.Value.SetActive(IsMarkShown(mark.Key));
             UpdatePennant(_director.Placement.VertexState.KeepVertex);
+            _scanAll = true;
             enabled = true; // story 050: the castle view rebuilds the cut level and the one under it, so the faces of the marks there can move
         }
 
@@ -395,8 +806,32 @@ namespace CastleArchitect.Siege
             _pennant.SetActive(poleTop <= _director.Placement.CutPlaneHeight(keep.VertexIndex));
         }
 
+        // Story 050 (AC-9): redraws a block's mark now, or, when its face search would go over this frame's budget, keeps the old drawing and has it
+        // wait for LateUpdate.
         private void Refresh(VertexAddress vertex)
         {
+            if (Threaded && NeedsSearch(vertex))
+            {
+                // Story 050 (AC-9): searched on a worker; a search already running for the block is drawn from when it is back, if still right.
+                if (_running.TryGetValue(vertex, out FaceSearch busy)) busy.Redraw = true;
+                else if (_waiting.Add(vertex)) _waitingOrder.Add(vertex);
+                enabled = true;
+                return;
+            }
+            if (!MaySearch() && NeedsSearch(vertex))
+            {
+                if (_waiting.Add(vertex)) _waitingOrder.Add(vertex);
+                enabled = true;
+                return;
+            }
+            Draw(vertex);
+        }
+
+        // Draws a block's mark. found: the search a worker made for it and its faces in grid space, gathered against the castle as it is now (Finish).
+        private void Draw(VertexAddress vertex, FaceSearch found = null, List<BlockFaceFinder.Face> foundFaces = null)
+        {
+            _waiting.Remove(vertex);
+            _drawnGeneration[vertex] = ++_generation;
             if (_surfaceMeshes.TryGetValue(vertex, out List<Mesh> surfaces))
             {
                 foreach (Mesh mesh in surfaces) Destroy(mesh);
@@ -411,6 +846,7 @@ namespace CastleArchitect.Siege
                 _drawnRoof.Remove(vertex);
                 _drawnPlans.Remove(vertex);
                 _drawnFaces.Remove(vertex);
+                _drawnPrints.Remove(vertex);
             }
             DamageTier tier = _health.TierAt(vertex);
             if (tier == DamageTier.None)
@@ -441,7 +877,18 @@ namespace CastleArchitect.Siege
             if (plan == null && tier != DamageTier.Breach && OnFaces(vertex))
             {
                 faces = new List<BlockFaceFinder.Face>(4);
-                FacesNow(vertex, tier == DamageTier.Crack, from, shortest, faces, true);
+                if (found != null)
+                {
+                    faces.AddRange(foundFaces);
+                    for (int i = 0; i < found.Skipped.Length; i++) SkippedSides[i] += found.Skipped[i];
+                    _drawnPrints[vertex] = found.Print;
+                }
+                else
+                {
+                    ulong print = 0;
+                    TimedFacesNow(vertex, tier == DamageTier.Crack, from, shortest, faces, true, false, ref print);
+                    _drawnPrints[vertex] = print;
+                }
             }
             _drawnFaces[vertex] = faces;
 
