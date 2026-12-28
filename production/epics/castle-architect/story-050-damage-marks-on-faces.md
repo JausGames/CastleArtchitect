@@ -1,12 +1,12 @@
 # Story 050: Damage marks on the face
 
 > **Epic**: castle-architect
-> **Status**: In Progress
+> **Status**: Complete
 > **Layer**: Presentation
 > **Type**: Visual/Feel
 > **Estimate**: M
 > **Manifest Version**: N/A (minimal — no control manifest)
-> **Last Updated**: 2026-12-24
+> **Last Updated**: 2026-12-28
 
 ## Context
 
@@ -76,7 +76,7 @@ approval and a new count of faces tested.
 - **Normal:** the face's horizontal normal at the hit, read from the hit triangle, not the ray direction.
 - **Fit along the face** (owner decision 2026-12-24, "Yes, fit and skip"): the patch, with its rim on a crack, slides along its face from the hit,
   in steps of 0.02 shortest edges up to 0.5 each way, to the nearest spot where all of it sits on the face and the face is free. "Sits on the face":
-  over a 5 by 3 grid of the patch, the surface behind lies no more than `patch_stand_out` in front of the face and no more than 0.03 behind it (so
+  over a 9 by 9 grid of the patch (owner, 2026-12-28: the code has used 9 by 9 since slice 2; it was 5 by 3), the surface behind lies no more than `patch_stand_out` in front of the face and no more than 0.03 behind it (so
   corners it would hang past, and frames standing out farther than the patch, fail it). The patch centre stays over the block's own triangles. A side
   where no spot fits gets no mark and is logged as "no room" (or "not free" when the face is not free where the ray hit it). Patch size does not change, except a crack's on a house, which shrinks to fit (owner, 2026-12-27).
 
@@ -137,9 +137,14 @@ Work to do:
 
 ## Acceptance Criteria
 
-- [ ] AC-1 **Rule frozen:** the definitions of "The rule" are written in the code's doc comments as they are here. The log prints the count
+- [x] AC-1 **Rule frozen:** the definitions of "The rule" are written in the code's doc comments as they are here. The log prints the count
   of marks tested per board, and it is the same on two runs.
-- [ ] AC-2 **Oracle sees the old fault:** on today's placement the oracle's **Shows** check, on attacks **along the axes** only, fails on
+  **Met 2026-12-28:**
+  - `BlockFaceFinder`'s class comment quotes "The rule" word for word.
+  - The check found one difference. The code has sampled "sits on the face" on a 9 by 9 grid since slice 2, where the rule said 5 by 3.
+    The owner approved 9 by 9 ("Approve 9 by 9"), and the rule now says so. Every result was already made with 9 by 9, so nothing was rerun.
+  - Two fixture runs tested the same 8,533 patches.
+- [x] AC-2 **Oracle sees the old fault:** on today's placement the oracle's **Shows** check, on attacks **along the axes** only, fails on
   seeds 5, 7 and 11 and passes on the regular fixture. (Owner decision 2026-12-23: the old placement cannot pass the full oracle even on a
   regular fixture, because 45° attacks snap to an axis and its front stands about 0.04 past the face, outside `patch_stand_out` ± 0.01.
   The full oracle, all 8 directions and every check, stays the bar for AC-3.) **Met 2026-12-23 (owner):** seeds 5, 7 and 11 fail on 84–88%
@@ -152,19 +157,20 @@ Work to do:
   **Rerun 2026-12-24:** seeds 5, 7 and 11 fail 83.8%, 85.7% and 83.6% of axis patches; regular fixtures 132 of 2,274 (was 146): 90 under
   frames, 12 under batters, 6 at style-tower point 81, and 24 at point 37 where the stairs at 48 reach inside the 0.10 clearance at the
   patch. The finder calls that face free because it tests the clearance with one ray from the face centre: slice 2 tests it over the patch.
-- [ ] AC-3 **Marks show:** with the new placement, every mark tested passes every oracle check, on fixtures and on seeds 5, 7 and 11, for
+- [x] AC-3 **Marks show:** with the new placement, every mark tested passes every oracle check, on fixtures and on seeds 5, 7 and 11, for
   walls and all three house styles, at Chip and Crack. Zero failures. **Met 2026-12-28** (slice 3 reruns, same counts as slice 2):
   0 failures in 8,533 fixture patches (two runs, same count), and 8,226, 9,689 and 7,812 on seeds 5, 7 and 11.
-- [ ] AC-4 **Turned to the face:** on faces 30–45° off the axes, the patch front is parallel to the face within 3°. **Met 2026-12-28:**
+- [x] AC-4 **Turned to the face:** on faces 30–45° off the axes, the patch front is parallel to the face within 3°. **Met 2026-12-28:**
   0 fail in the runs above. A patch planted 30° off the face is caught every time.
-- [ ] AC-5 **Skipped marks:** every skipped side is listed with its reason. No mark is drawn at a board-edge point without a face.
+- [x] AC-5 **Skipped marks:** every skipped side is listed with its reason. No mark is drawn at a board-edge point without a face.
   **Met 2026-12-28:**
   - Skips are counted per reason.
   - A block with no mark at a tier is listed with its open upright area and its skip reasons.
   - A patch planted at a board-edge side is caught 44, 36 and 8 times on the seeds.
   - Seed 11's 29 plaster blocks have no upright face at the mark height (inner blocks).
-  - Framed blocks with open faces but every side "not free" stay the open question from slice 2 (evidence README).
-- [ ] AC-6 **Live updates:** marks equal those of a full redraw after a hit, a tier change, a restore, load, the cutaway moving and
+  - Framed blocks with open faces but every side "not free" were the open question from slice 2. The owner settled it at the look check
+    (AC-8, "Acceptable"): they keep the rule.
+- [x] AC-6 **Live updates:** marks equal those of a full redraw after a hit, a tier change, a restore, load, the cutaway moving and
   Build returning. **Met 2026-12-28** (`WallSeamValidation.RunDamageLiveOnly`, `slice3/live-final.log`): 0 differences on three boards
   after each of these steps, and after a block built beside a marked one and a wave starting; a planted stale mark is caught 3 of 3. It
   took two fixes to `HealthDamageView`, both approved by the owner. When the cutaway moves, the marks whose faces moved ("Re-check faces")
@@ -173,7 +179,7 @@ Work to do:
   moved mark appears a few frames after its event, its old drawing shown until then. The check now runs the live view as in the game and compares
   once it has caught up: 0 differences after every step on the final code (`slice3/perf/cap-live.log`, at most 85 frames to catch up), the planted
   stale mark caught 3 of 3, and 818 searches made on worker threads with none failed.
-- [ ] AC-7 **Regression:**
+- [x] AC-7 **Regression:**
   - Tower and gate damage match the commit of story 048 (or the last commit before this story), part for part.
   - With authored walls off, marks on the dual mesh also pass AC-3.
   - The house validator (`WallSeamValidation.RunHousesOnly`), the full `WallSeamValidation.Run` and `AccessValidation` pass.
@@ -185,11 +191,11 @@ Work to do:
     - Access (83 checks), houses (344) and full (2,425) pass.
     - Every planted fault is caught.
     - All three pass again after the roof fix (houses 344, full 2,425).
-- [ ] AC-8 **Feel:** the owner approves turned marks at the look gate. From the default camera distance, a chip and a crack can be told apart
+- [x] AC-8 **Feel:** the owner approves turned marks at the look gate. From the default camera distance, a chip and a crack can be told apart
   on plaster, stone, framing and wall.
   **Met 2026-12-28: owner "Approved"** the look check on the AC-10 pictures. At the same check, framed blocks whose every side is
   "not free" were accepted ("Acceptable"): they keep the rule.
-- [ ] AC-9 **Performance:** measured on this PC before and after (older timings came from a faster machine), on the scene of story 047's
+- [x] AC-9 **Performance:** measured on this PC before and after (older timings came from a faster machine), on the scene of story 047's
   AC-12 during a wave. Record the time to draw one mark, the worst frame of the wave, and draw calls. If the worst frame grows by more than
   1.25 times, or draw calls rise by more than 5, stop and tell the owner.
   **Met 2026-12-28** (evidence README, "AC-9 performance"; files in `slice3/perf/`), after three speed rounds, each approved by the owner when the
@@ -204,7 +210,7 @@ Work to do:
     - Draw one mark, measured with its search on the main thread: chip 0.36 → 7.6 ms, crack 0.70 → 18.3 ms. In the game that search runs on a worker.
   - Oracle, live, access, houses and full give the same results after each fix.
   - The owner's Unity Hub ran during the measures. The final new build also holds story 085.
-- [ ] AC-10 **Evidence:** screenshots from the siege scene, kept in `production/qa/evidence/story-050-damage-marks-on-faces/`:
+- [x] AC-10 **Evidence:** screenshots from the siege scene, kept in `production/qa/evidence/story-050-damage-marks-on-faces/`:
   - close-ups at Chip and at Crack on: plaster, a stone base storey, a framed face, and a wall
   - the same views with the old placement, for comparison
   - a mark on a face 30–45° off the axes, close up
@@ -277,4 +283,8 @@ Launch the game, Unity and Blender only through `tools/run-hidden.ps1` (`CLAUDE.
 **Required evidence**: oracle and validator logs, planted-fault results, performance figures, retained screenshots and owner sign-off in
 `production/qa/evidence/story-050-damage-marks-on-faces/`
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created 2026-12-28. Everything is in `production/qa/evidence/story-050-damage-marks-on-faces/` (README):
+- oracle, validator and planted-fault logs (kept on disk; `*.log` is gitignored)
+- performance figures (`slice3/perf/*.csv`)
+- screenshots (`slice3/look/`)
+- the owner's look sign-off (AC-8)

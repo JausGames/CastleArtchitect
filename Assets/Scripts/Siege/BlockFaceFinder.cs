@@ -11,22 +11,27 @@ namespace CastleArchitect.Siege
     /// The definitions below are fixed for the whole story and are quoted as written there; a change to any of them needs the owner's approval
     /// and a new count of faces tested.
     /// <list type="bullet">
-    /// <item><b>Block:</b> a wall or house block at a grid point and level, as <see cref="HealthDamageView"/> marks it today.</item>
+    /// <item><b>Block:</b> a wall or house block at a grid point and level, as <c>HealthDamageView</c> marks it today.</item>
     /// <item><b>Face of a block:</b> where a horizontal ray from inside the block, at the mark's height, first leaves the block's own solid for air. Hits
-    /// within 0.02 shortest edges of the grid point are ignored (fact 2), unless the face there has open air in front (owner decision 2026-12-27: the
-    /// outer wall of some houses runs through their grid points). The ray starts at the grid point, not at the quarter outline (fact 3),
-    /// and only the triangles drawn for this block count (fact 5).</item>
-    /// <item><b>Free face:</b> a face with no castle geometry within 0.10 shortest edges in front of it, along its normal.
-    /// (Owner decision 2026-12-24: a sample that starts inside a lip shallower than <c>patch_stand_out</c>, such as a groove 0.006 deep, does not make the face not free; see the constructor.)</item>
+    /// within 0.02 shortest edges of the grid point are ignored (fact 2), unless the face there has open air in front (owner, 2026-12-27). The ray starts at
+    /// the grid point, not at the quarter outline (fact 3), and only the triangles drawn for this block count (fact 5).</item>
+    /// <item><b>Free face:</b> a face with no castle geometry within 0.10 shortest edges in front of it, along its normal. Geometry the face itself stands
+    /// proud with by less than <c>patch_stand_out</c> (a lip the patch front covers, such as a groove 0.006 deep) does not count (owner decision 2026-12-24).</item>
     /// <item><b>Which face:</b> the attacked face is the free face hit by the ray toward the attacker (the side <c>GuessedSide</c> and <c>FaceOf</c> pick today).
     /// A chip's second patch is the free face hit by the opposite ray. A crack's four patches come from rays at that direction and every 90°
     /// after it. Two rays landing within one patch width on the same face give one patch.</item>
     /// <item><b>Normal:</b> the face's horizontal normal at the hit, read from the hit triangle, not the ray direction.</item>
+    /// <item><b>Fit along the face</b> (owner decision 2026-12-24, "Yes, fit and skip"): the patch, with its rim on a crack, slides along its face from the hit,
+    /// in steps of 0.02 shortest edges up to 0.5 each way, to the nearest spot where all of it sits on the face and the face is free. "Sits on the face":
+    /// over a 9 by 9 grid of the patch (owner, 2026-12-28: the code has used 9 by 9 since slice 2; it was 5 by 3), the surface behind lies no more than
+    /// <c>patch_stand_out</c> in front of the face and no more than 0.03 behind it (so corners it would hang past, and frames standing out farther than the
+    /// patch, fail it). The patch centre stays over the block's own triangles. A side where no spot fits gets no mark and is logged as "no room" (or "not
+    /// free" when the face is not free where the ray hit it). Patch size does not change, except a crack's on a house, which shrinks to fit (owner,
+    /// 2026-12-27).</item>
     /// </list>
     /// A point with no cell outward gets no face on that side (fact 6), unless the block's own face is really there and free (story 050, approach item 4).
-    /// <para><b>Fit along the face</b> (owner decision 2026-12-24): the patch slides along its face, from where the ray hit, to the nearest spot where all of it
-    /// sits on the face, clear of frames and free; its centre stays over the block's own triangles. A side where no spot fits has no mark and is counted as
-    /// <see cref="Skip.NoRoom"/> (or <see cref="Skip.NotFree"/> when the face is not free where the ray hit it).</para>
+    /// In the code: <see cref="IgnoreNearPoint"/>, <see cref="FreeReach"/>, <see cref="FitStep"/>, <see cref="FitReach"/>, <see cref="FitAcross"/> by
+    /// <see cref="FitUp"/>, <see cref="OnFaceDepth"/>, <see cref="Skip.NoRoom"/> and <see cref="Skip.NotFree"/>; window panes count as castle geometry.
     /// </summary>
     internal sealed class BlockFaceFinder
     {
