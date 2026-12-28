@@ -12,5 +12,9 @@
   "starting_credits": 250,
   "wave_income": 60,
   "repair_factor": 1.0,
-  "keep_repair_value": 100
+  "keep_repair_value": 100,
+  "challenges": {
+    "challenge_bonus": 100,
+    "kill_seconds": 45
+  }
 }

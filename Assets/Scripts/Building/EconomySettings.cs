@@ -1,4 +1,5 @@
 using System;
+using System.Text.RegularExpressions;
 using UnityEngine;
 
 namespace CastleArchitect.Building
@@ -11,6 +12,7 @@ namespace CastleArchitect.Building
     {
         // Wire format: field names are the snake_case JSON keys, bound by exact name.
         [Serializable] private sealed class RoleDto { public float tower; public float wall; public float house; }
+        [Serializable] private sealed class ChallengesDto { public int challenge_bonus = -1; public float kill_seconds = -1f; }
 
         [Serializable]
         private sealed class FileDto
@@ -25,6 +27,7 @@ namespace CastleArchitect.Building
             public int wave_income = -1;
             public float repair_factor = -1f;
             public int keep_repair_value = -1;
+            public ChallengesDto challenges;
         }
 
         /// <summary><c>base</c>: the price of a ground block before its role modifier.</summary>
@@ -72,11 +75,25 @@ namespace CastleArchitect.Building
         /// </summary>
         public float HouseCostFactor { get; }
 
+        /// <summary>Story 085: <c>challenges.challenge_bonus</c>, the credits a met boss wave challenge pays.</summary>
+        public int ChallengeBonus { get; }
+
+        /// <summary>Story 085: <c>challenges.kill_seconds</c>, the time the kill challenge allows; 0 without the block.</summary>
+        public float ChallengeKillSeconds { get; }
+
+        /// <summary>Story 085: whether boss waves carry a challenge: the data file has a <c>challenges</c> block.</summary>
+        public bool HasChallenges => ChallengeKillSeconds > 0f;
+
         /// <summary>Make the settings directly (tests). Throws on a value the data file would refuse.</summary>
         public EconomySettings(float baseCost, float heightFactor, float towerModifier, float wallModifier,
             float houseModifier, int columnCost, int gatehouseCost, int waterCost, int startingCredits, int waveIncome,
-            float repairFactor, int keepRepairValue, float houseCostFactor = 1f)
+            float repairFactor, int keepRepairValue, float houseCostFactor = 1f, int challengeBonus = 0,
+            float challengeKillSeconds = 0f)
         {
+            if (challengeBonus < 0) throw new FormatException("challenge_bonus must be 0 or more.");
+            if (!(challengeKillSeconds >= 0f)) throw new FormatException("kill_seconds must be 0 or more.");
+            ChallengeBonus = challengeBonus;
+            ChallengeKillSeconds = challengeKillSeconds;
             if (!(repairFactor >= 0f)) throw new FormatException("repair_factor must be 0 or more.");
             if (!(houseCostFactor >= 0f)) throw new FormatException("The house cost factor must be 0 or more.");
             HouseCostFactor = houseCostFactor;
@@ -104,15 +121,23 @@ namespace CastleArchitect.Building
             KeepRepairValue = keepRepairValue;
         }
 
-        /// <summary>Parse the JSON text of the economy data file. A missing key or a value out of range throws.</summary>
+        /// <summary>
+        /// Parse the JSON text of the economy data file. A missing key or a value out of range throws. The <c>challenges</c> block
+        /// (story 085) may be left out as a whole: there are then no challenges.
+        /// </summary>
         public static EconomySettings Parse(string json)
         {
             FileDto file = string.IsNullOrEmpty(json) ? null : JsonUtility.FromJson<FileDto>(json);
             if (file == null) throw new FormatException("EconomyData.json is empty.");
             if (file.role_modifier == null) throw new FormatException("EconomyData.json has no role_modifier.");
+            // JsonUtility fills an absent block with a default object, so presence is found in the text.
+            bool challenges = Regex.IsMatch(json, "\"challenges\"\\s*:\\s*\\{");
+            if (challenges && !(file.challenges.kill_seconds > 0f))
+                throw new FormatException("challenges.kill_seconds is missing or not above 0.");
             return new EconomySettings(file.base_cost, file.height_factor, file.role_modifier.tower,
                 file.role_modifier.wall, file.role_modifier.house, file.column_cost, file.gatehouse_cost,
-                file.water_cost, file.starting_credits, file.wave_income, file.repair_factor, file.keep_repair_value);
+                file.water_cost, file.starting_credits, file.wave_income, file.repair_factor, file.keep_repair_value,
+                1f, challenges ? file.challenges.challenge_bonus : 0, challenges ? file.challenges.kill_seconds : 0f);
         }
 
         /// <summary>
@@ -122,7 +147,7 @@ namespace CastleArchitect.Building
         public EconomySettings WithRewards(float houseCostFactor, float repairFactorMultiplier) =>
             new EconomySettings(BaseCost, HeightFactor, TowerModifier, WallModifier, HouseModifier, ColumnCost, GatehouseCost,
                 WaterCost, StartingCredits, WaveIncome, RepairFactor * repairFactorMultiplier, KeepRepairValue,
-                HouseCostFactor * houseCostFactor);
+                HouseCostFactor * houseCostFactor, ChallengeBonus, ChallengeKillSeconds);
 
         /// <summary>The role modifier for <paramref name="role"/>: tower, wall or house; 0 for any other shape.</summary>
         public float RoleModifier(CellShape role)

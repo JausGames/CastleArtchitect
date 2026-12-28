@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Globalization;
+using CastleArchitect.Building;
 using CastleArchitect.Mode;
 using CastleArchitect.Siege;
 using UnityEngine;
@@ -10,7 +11,8 @@ namespace CastleArchitect.UI
     /// Next-wave panel (UX spec "Siege HUD", story 084): the boss mark (wedge and the word BOSS) and, for each unit type of the next
     /// wave, its icon and count; a click on an icon opens the unit legend on that unit. The wave is the director's
     /// <see cref="SiegeDirector.NextWaveDefinition"/>, the one Test starts. Siege Build, under the phase panel; hidden during a wave.
-    /// TODO(085): the challenge row is drawn inside this panel.
+    /// Before a boss wave the panel ends with the challenge row (story 085): the star, the bonus and the goal
+    /// (<see cref="SiegeDirector.NextChallenge"/>).
     /// </summary>
     public sealed class NextWaveSlot : IHudSlot
     {
@@ -19,6 +21,7 @@ namespace CastleArchitect.UI
 
         private const string Title = "NEXT WAVE";
         private const string Boss = "BOSS";
+        private const string Challenge = "CHALLENGE";
         private const float EntryWidth = 60f; // 1080p px: the icon and a count of two digits
         private const float BossWidth = 52f;  // 1080p px: the word BOSS
 
@@ -27,6 +30,8 @@ namespace CastleArchitect.UI
         private string[] _counts;
         private ClayGlyph[] _glyphs;
         private UnitLegend _legend;
+        private (ChallengeKind Kind, int Bonus, float Seconds) _challenge; // what the two challenge lines below say
+        private string _bonus, _goal;
 
         /// <summary>Make the panel for <paramref name="frame"/>.</summary>
         public NextWaveSlot(HudFrame frame) => _frame = frame;
@@ -55,13 +60,27 @@ namespace CastleArchitect.UI
         /// <inheritdoc/>
         public bool Visible(HudContext context) => InState(context) && Next != null;
 
+        /// <summary>A challenge in words, for this panel and the Review report (story 085).</summary>
+        public static string GoalText(ChallengeKind kind, float killSeconds)
+        {
+            switch (kind)
+            {
+                case ChallengeKind.LoseNoTower: return "Lose no tower";
+                case ChallengeKind.LoseNoHouse: return "Lose no house";
+                default: return "Kill every enemy within " + killSeconds.ToString("0.#", CultureInfo.InvariantCulture) + " s";
+            }
+        }
+
         /// <inheritdoc/>
         public float Height(float width, HudContext context)
         {
             int perRow = PerRow(width);
             int rows = (Next.Mix.Count + perRow - 1) / perRow;
-            return ClayUi.S(ClayUi.Tuning.Pad) * 2f + ClayUi.S(ClayUi.Tuning.BodyLine) +
-                   rows * (ClayUi.S(ClayUi.Tuning.IconSize) + ClayUi.S(ClayUi.Tuning.Gap));
+            float height = ClayUi.S(ClayUi.Tuning.Pad) * 2f + ClayUi.S(ClayUi.Tuning.BodyLine) +
+                           rows * (ClayUi.S(ClayUi.Tuning.IconSize) + ClayUi.S(ClayUi.Tuning.Gap));
+            if (_frame.Director.NextChallenge.HasValue)
+                height += ClayUi.S(ClayUi.Tuning.Gap) + ClayUi.S(ClayUi.Tuning.BodyLine) * 2f;
+            return height;
         }
 
         /// <inheritdoc/>
@@ -103,6 +122,23 @@ namespace CastleArchitect.UI
                 if (stamp.Contains(Event.current.mousePosition)) ui.FocusRing(stamp);
                 if (GUI.Button(stamp, GUIContent.none, GUIStyle.none) && _legend != null) _legend.Open(_mix[i].Type);
             }
+
+            if (!(_frame.Director.NextChallenge is ChallengeKind kind)) return;
+            EconomySettings economy = _frame.Director.Ledger.Economy;
+            var shown = (kind, economy.ChallengeBonus, economy.ChallengeKillSeconds);
+            if (_goal == null || shown != _challenge)
+            {
+                _challenge = shown;
+                _bonus = "+" + economy.ChallengeBonus.ToString(CultureInfo.InvariantCulture) + " credits";
+                _goal = GoalText(kind, economy.ChallengeKillSeconds);
+            }
+            float line = ClayUi.S(ClayUi.Tuning.BodyLine);
+            float y = title.yMax + (_mix.Count + perRow - 1) / perRow * (icon + gap) + gap;
+            ui.Icon(new Rect(title.x, y + (line - icon) * 0.5f, icon, icon), ClayIcon.Challenge, ClayUi.Tuning.EmberGold);
+            var head = new Rect(title.x + icon + gap, y, title.width - icon - gap, line);
+            ui.Label(head, Challenge, ClayText.Strong, ClayUi.Tuning.KilnInk);
+            ui.Label(head, _bonus, ClayText.Strong, ClayUi.Tuning.KilnInk, TextAnchor.MiddleRight);
+            ui.Label(new Rect(head.x, head.yMax, head.width, line), _goal, ClayText.Body, ClayUi.Tuning.KilnInk);
         }
 
         private static int PerRow(float width)

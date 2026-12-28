@@ -105,6 +105,10 @@ namespace CastleArchitect.Siege
         private int _piecesLost;
         private int _bridgesFallen;
         private int _walkersKilled;
+        private BossChallenge _challenge;          // story 085: the running boss wave's, fixed when Test started
+        private ChallengeResult? _lastChallenge;   // story 085: the last survived boss wave's, for the Review report
+        private ChallengeKind? _nextChallenge;     // story 085: the draw for wave index _nextChallengeWave, on the castle as it is
+        private int _nextChallengeWave = -1;       // -1: draw again (the wave number or the castle changed)
         private int _waveIndex;
         private bool _customWave; // a wave started by StartWaveForDemo: it moves neither the wave number nor the win
         private bool _ready;
@@ -179,6 +183,35 @@ namespace CastleArchitect.Siege
         /// changes. Null until the castle exists.
         /// </summary>
         public WaveDefinition NextWaveDefinition => NextWave();
+
+        /// <summary>
+        /// Story 085: the challenge <see cref="StartWave()"/> would carry now, for the next-wave panel: null unless the next wave is
+        /// a boss wave of a Siege run with the <c>challenges</c> settings. Drawn again when the castle changes
+        /// (<see cref="BossChallenge.Draw"/>) and fixed when Test starts. A staged preview wave carries none.
+        /// </summary>
+        public ChallengeKind? NextChallenge
+        {
+            get
+            {
+                if (!_ready || _nextWaveForDemo != null || _sandbox != null) return null;
+                if (_nextChallengeWave != _waveIndex)
+                {
+                    _nextChallenge = ChallengeFor(UpcomingWave());
+                    _nextChallengeWave = _waveIndex;
+                }
+                return _nextChallenge;
+            }
+        }
+
+        /// <summary>
+        /// Story 085: how the challenge of the boss wave just survived ended, for the Review report; null after any other wave.
+        /// </summary>
+        public ChallengeResult? LastChallenge => _lastChallenge;
+
+        private ChallengeKind? ChallengeFor(WaveDefinition wave) =>
+            IsSiege && wave.IsBoss && _ledger != null && _ledger.Economy.HasChallenges
+                ? BossChallenge.Draw(_run.Seed, _waveIndex + 1, _placement.VertexState)
+                : (ChallengeKind?)null;
 
         /// <summary>Story 084: the endless wave generator of this run; null in Sandbox and for a wave file without <c>endless</c>.</summary>
         public WaveGenerator Generator => _generator;
@@ -779,6 +812,16 @@ namespace CastleArchitect.Siege
             _pickerHidden = false;
             // Story 086: the run as this wave begins, before the siege marks anything; quitting mid-wave restarts from here.
             if (!custom) Autosave(SavedRunPhase.Build, "wave start");
+            // Story 085: the challenge is fixed now, on the castle as Test finds it. A staged wave carries none.
+            _lastChallenge = null;
+            _challenge = null;
+            ChallengeKind? challenge = custom ? (ChallengeKind?)null : ChallengeFor(wave);
+            if (challenge.HasValue)
+            {
+                _challenge = new BossChallenge(challenge.Value, _placement.VertexState, wave.EnemyCount,
+                    _ledger.Economy.ChallengeKillSeconds, _ledger.Economy.ChallengeBonus);
+                Debug.Log("Challenge for wave " + (_waveIndex + 1) + ": " + challenge.Value);
+            }
             _preWaveSnapshot = _placement.VertexState.Capture();
             _placement.VertexState.BeginSiege(); // story 040: columns freeze for the wave, no new ones, destroyed ones stay broken; the drawbridges go up (story 029)
             _ledger?.MarkWaveFaced(_placement.VertexState); // story 080: what stands now faces this wave and refunds nothing
@@ -910,6 +953,8 @@ namespace CastleArchitect.Siege
             string[] args = Environment.GetCommandLineArgs();
             for (int i = 0; i < args.Length - 1; i++)
                 if (args[i] == RunSaveFileArgument) return new FileRunSaveStore(args[i + 1]);
+            if (Array.IndexOf(args, ChallengeDemoStage.Argument) >= 0) // story 085: the demo never writes the player's run
+                return new FileRunSaveStore(ChallengeDemoStage.DemoFile(ChallengeDemoStage.RunFile));
             return FileRunSaveStore.Default();
         }
 
@@ -1067,7 +1112,8 @@ namespace CastleArchitect.Siege
             Ledger = _ledger,
             Health = _health,
             Rewards = _rewards,
-            Offer = _offer
+            Offer = _offer,
+            Challenge = phase == SavedRunPhase.Review ? _lastChallenge : null
         };
 
         // Story 086: the run ended; its save goes (the best score has its own file and stays).
@@ -1104,6 +1150,7 @@ namespace CastleArchitect.Siege
             _waveIndex = save.WaveIndex; // first: which unit types have appeared decides the offer's cards
             _offer = RunAutosave.Apply(save, Parts(save.Phase), UnitTypeAppeared);
             if (_offer != null) _offer.Changed += OnOfferChanged;
+            _lastChallenge = save.Phase == SavedRunPhase.Review ? save.Challenge : null; // story 085: shown again, never paid again
             PickerHidden = false;
             if (save.Phase == SavedRunPhase.Review) Phases.ResumeInReview();
             RefreshEditingLock(); // story 083: an open offer pauses building
@@ -1173,6 +1220,7 @@ namespace CastleArchitect.Siege
                 RefreshEditingLock(); // the key that closed the picker is gone: building may go on
             }
             if (Phases.Current != GamePhase.Test) return;
+            _challenge?.Tick(Time.deltaTime); // story 085: game time, so a pause stops the kill timer
             if (_sandboxAttack) _attackSeconds += Time.deltaTime; // story 078: how long the keep holds
             _spawner.Tick(Time.deltaTime);
             if (_distraction != null) _distraction.Tick(Time.deltaTime); // story 074: after the spawner, so a new unit is scored at once
@@ -1220,7 +1268,12 @@ namespace CastleArchitect.Siege
             _placement.VertexState.StateChanged += MarkTowerPointsStale;
             _spawner = new WaveSpawner(_waves.Units, _look.Walker, _walkerMaterial, _grid.transform, _grid.Data,
                 (stats, side) => PathFor(stats, side), OnStrike, _look, new UnitSurroundings(_placement.BlockHeight, NearestTower, Shoot));
-            _spawner.EnemyRemoved += (walker, reason) => { if (reason == WalkerRemoval.Killed) _walkersKilled++; };
+            _spawner.EnemyRemoved += (walker, reason) =>
+            {
+                if (reason != WalkerRemoval.Killed) return;
+                _walkersKilled++;
+                _challenge?.EnemyKilled(); // story 085
+            };
             if (_waves.Distraction != null)
                 _distraction = new DistractionField(_waves.Distraction, new CastleBuildings(_placement.VertexState, () => Graph), _grid.Data.Vertices,
                     _spawner.Alive, RaidPath, ReturnPath, kind => EnemyPathfinder.CostOf(kind, _pathSettings));
@@ -1352,6 +1405,9 @@ namespace CastleArchitect.Siege
             for (int i = 0; i < args.Length - 2; i++)
                 if (args[i] == WaveFormationDemoStage.Argument)
                     gameObject.AddComponent<WaveFormationDemoStage>().Begin(this, args[i + 1], args[i + 2]);
+            // "--challenge-demo <output folder>" (story 085): a boss wave's challenge in the preview, met and missed in Review.
+            for (int i = 0; i < args.Length - 1; i++)
+                if (args[i] == ChallengeDemoStage.Argument) gameObject.AddComponent<ChallengeDemoStage>().Begin(this, args[i + 1]);
             // "--wave-generator-demo <output folder>" (story 084): the generated waves in a log, the next-wave panel and a boss wave.
             for (int i = 0; i < args.Length - 1; i++)
                 if (args[i] == WaveGeneratorDemoStage.Argument)
@@ -1420,6 +1476,8 @@ namespace CastleArchitect.Siege
             string[] args = Environment.GetCommandLineArgs();
             for (int i = 0; i < args.Length - 1; i++)
                 if (args[i] == BestScoreFileArgument) return new FileBestScoreStore(args[i + 1]);
+            if (Array.IndexOf(args, ChallengeDemoStage.Argument) >= 0) // story 085: nor the player's best
+                return new FileBestScoreStore(ChallengeDemoStage.DemoFile(ChallengeDemoStage.BestFile));
             return FileBestScoreStore.Default();
         }
 
@@ -1703,9 +1761,13 @@ namespace CastleArchitect.Siege
 
         // Story 083: what a survived Siege wave pays and ends. The free repair, the wave income and the interest come first; then the
         // timed rewards lose a wave, and the offer for the next pick opens. Interest counts the credits left before the income lands.
+        // Story 085: a boss wave's challenge is settled in the same step, before the income, so interest counts its bonus.
         private void PayWaveRewards()
         {
-            WaveRewardPay.Pay(_health, _ledger, _rewards);
+            WaveRewardPay.Pay(_health, _ledger, _rewards, _challenge, _placement.VertexState);
+            _lastChallenge = _challenge?.Result;
+            if (_lastChallenge is ChallengeResult result)
+                Debug.Log("Challenge " + result.Kind + ": " + (result.Met ? "met, paid " + result.Bonus : "missed"));
             if (_rewards == null) return;
             _rewards.WaveCleared();
             _offer = new RewardOffer(_rewards, _run.Seed, _score.WavesSurvived, UnitTypeAppeared);
@@ -1747,6 +1809,7 @@ namespace CastleArchitect.Siege
                 PayWaveRewards();
             }
             else if (!_customWave && outcome == WaveOutcome.Cleared && _waveIndex < WaveCount - 1) _waveIndex++;
+            _challenge = null; // story 085: settled once above; a keep that fell pays nothing
             // Story 079: the free-repair reward mends a Sandbox attack's damage however it ended (Siege does it in PayWaveRewards).
             if (_sandboxAttack) WaveRewardPay.Pay(_health, null, _rewards);
             WaveEnded?.Invoke(outcome);
@@ -1861,6 +1924,7 @@ namespace CastleArchitect.Siege
             _towerPointsStale = true;
             _pathGraph = null;
             _generated = null; // story 084: the sides units can come from may have changed
+            _nextChallengeWave = -1; // story 085: the last tower or house may have gone, or a first one been built
         }
 
         // Story 073: the nearest grid point within `range` (on the ground) of `point` whose ground block is a tower, or -1. A tower standing

@@ -13,7 +13,7 @@ namespace CastleArchitect.UI
     /// 065, which moved it here from <c>PhaseHud</c> unchanged): a Glaze Cream tile with the phase name, a row of chips
     /// (<see cref="IHudChip"/>: wave and enemies built in, others registered by their own stories), the chip saying why Test
     /// is refused (water cuts the keep off, story 029, or a closed wall needs a gate, story 081),
-    /// the Review report and the Test / Continue button; under it in Build the enemy route button and, while a pre-wave
+    /// the Review report (with, after a boss wave, how its challenge ended, story 085) and the Test / Continue button; under it in Build the enemy route button and, while a pre-wave
     /// snapshot can be restored, the restore button. Keep health is not shown here: it is diegetic (the keep's pennant and
     /// cracks, art bible 7.3).
     /// </summary>
@@ -89,6 +89,8 @@ namespace CastleArchitect.UI
             float height = ClayUi.Tuning.Pad * 2f + ClayUi.Tuning.TitleRowHeight + ClayUi.Tuning.Gap + ClayUi.Tuning.ChipHeight;
             if (ShowsCutOff(phase)) height += ClayUi.Tuning.Gap + ClayUi.Tuning.ChipHeight;
             if (phase == GamePhase.Review)
+                height += ClayUi.Tuning.Gap + ClayUi.Tuning.BodyLine * 2f;
+            if (phase == GamePhase.Review && Director.LastChallenge.HasValue)
                 height += ClayUi.Tuning.Gap + ClayUi.Tuning.BodyLine * 2f;
             if (phase != GamePhase.Test)
                 height += ClayUi.Tuning.Gap + ClayUi.Tuning.ButtonHeight;
@@ -213,6 +215,13 @@ namespace CastleArchitect.UI
                 ui.Label(new Rect(x + icon + gap, y, width - icon - gap, reportHeight),
                     ui.ReviewReport(Director), ClayText.Body, ClayUi.Tuning.KilnInk, TextAnchor.UpperLeft, true);
                 y += reportHeight + gap;
+
+                if (Director.LastChallenge is ChallengeResult challenge)
+                {
+                    float challengeHeight = ClayUi.S(ClayUi.Tuning.BodyLine * 2f);
+                    DrawChallengeResult(new Rect(x, y, width, challengeHeight), challenge);
+                    y += challengeHeight + gap;
+                }
             }
 
             var button = new Rect(x, y, width, ClayUi.S(ClayUi.Tuning.ButtonHeight));
@@ -239,6 +248,36 @@ namespace CastleArchitect.UI
                 if (ui.Button(restore, "restore", "Restore pre-wave castle", "Ctrl+R", false))
                     Director.RestoreCastle();
             }
+        }
+
+        // Story 085: met (with the bonus) or missed, then the goal, under the report's two lines. The two texts are made once per
+        // result, not on every OnGUI event.
+        private ChallengeResult? _shownChallenge;
+        private float _shownKillSeconds;
+        private string _challengeHeading, _challengeGoal;
+
+        private void DrawChallengeResult(Rect area, ChallengeResult challenge)
+        {
+            float killSeconds = Director.Ledger.Economy.ChallengeKillSeconds;
+            if (!_shownChallenge.HasValue || _shownChallenge.Value.Kind != challenge.Kind ||
+                _shownChallenge.Value.Met != challenge.Met || _shownChallenge.Value.Bonus != challenge.Bonus || _shownKillSeconds != killSeconds)
+            {
+                _shownChallenge = challenge;
+                _shownKillSeconds = killSeconds;
+                _challengeHeading = challenge.Met ? "Challenge met: +" + challenge.Bonus + " credits" : "Challenge missed";
+                _challengeGoal = NextWaveSlot.GoalText(challenge.Kind, killSeconds);
+            }
+            float line = area.height * 0.5f;
+            float icon = ClayUi.S(ClayUi.Tuning.IconSize);
+            float textX = area.x + icon + ClayUi.S(ClayUi.Tuning.Gap);
+            Ui.Icon(new Rect(area.x, area.y + (line - icon) * 0.5f, icon, icon), ClayIcon.Challenge,
+                challenge.Met ? ClayUi.Tuning.EmberGold : ClayUi.Tuning.InvalidGrey);
+            Ui.Label(new Rect(textX, area.y, area.xMax - textX, line),
+                _challengeHeading,
+                ClayText.Strong, ClayUi.Tuning.KilnInk);
+            Ui.Label(new Rect(textX, area.y + line, area.xMax - textX, line),
+                _challengeGoal,
+                ClayText.Body, ClayUi.Tuning.KilnInk);
         }
 
         // The visible chips share the row's width equally, in order, a gap apart.

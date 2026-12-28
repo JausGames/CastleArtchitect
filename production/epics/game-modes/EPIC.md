@@ -37,7 +37,7 @@ and an endless roguelike **Siege** with credits, repairs, rewards and seven enem
 | 082 | Between waves: repair, rubble, endless run | Integration | Complete | 080, UX 065 |
 | 083 | Rewards: pick 1 of 3 | Logic | Complete | 080, 072, 073, UX 058, UX 065 |
 | 084 | Wave generator, bosses and next-wave preview | Logic | Complete | 071, 075, UX 065 |
-| 085 | Challenges every 5 waves | Integration | Ready | 082, 084, UX 065 |
+| 085 | Challenges every 5 waves | Integration | Complete | 082, 084, UX 065 |
 | 086 | Run autosave | Integration | Complete | 080, 082, 083 |
 | 087 | Siege balance pass | Config/Data | Ready | 072–086 |
 

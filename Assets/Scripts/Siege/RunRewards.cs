@@ -280,18 +280,25 @@ namespace CastleArchitect.Siege
 
     /// <summary>
     /// Story 083: what a survived Siege wave pays, in the order <see cref="SiegeDirector"/> runs it before the timed rewards count
-    /// down. The free-repair reward first mends everything damaged (rubble stays rubble); then the wave income lands, with the income
-    /// rewards and the interest on the credits held before it.
+    /// down. The free-repair reward first mends everything damaged (rubble stays rubble); then a boss wave's challenge bonus lands
+    /// (story 085), and last the wave income, with the income rewards and the interest on the credits held before it, the bonus
+    /// included.
     /// </summary>
     public static class WaveRewardPay
     {
-        /// <summary>Repair and pay for a survived wave; returns the credits added (0 without a ledger).</summary>
-        public static int Pay(HealthModel health, CreditLedger ledger, RunRewards rewards)
+        /// <summary>
+        /// Repair and pay for a survived wave; returns the income added (0 without a ledger). <paramref name="challenge"/> is the
+        /// wave's, or null; it is settled on <paramref name="castle"/> (<see cref="BossChallenge.Settle"/>) and is not part of the
+        /// returned income.
+        /// </summary>
+        public static int Pay(HealthModel health, CreditLedger ledger, RunRewards rewards, BossChallenge challenge = null,
+            CastleArchitect.Building.VertexCastleState castle = null)
         {
             RewardModifiers mods = rewards?.Modifiers;
             if (mods != null && mods.FreeRepair && health != null)
                 foreach (CastleArchitect.DualGrid.VertexAddress vertex in new List<CastleArchitect.DualGrid.VertexAddress>(health.DamagedVertices))
                     health.Repair(vertex);
+            challenge?.Settle(castle, ledger);
             if (ledger == null) return 0;
             int income = rewards == null ? ledger.Economy.WaveIncome : rewards.WaveIncome(ledger.Economy.WaveIncome, ledger.Credits);
             ledger.AddCredits(income);

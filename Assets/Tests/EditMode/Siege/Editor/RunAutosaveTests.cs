@@ -443,6 +443,7 @@ namespace CastleArchitect.Tests.Siege
         // ---- AC-4: another format, or anything out of range, is refused whole ----
 
         [TestCase(0, RunAutosave.OlderRunMessage)]
+        [TestCase(1, RunAutosave.OlderRunMessage)] // story 085 raised the format to 2
         [TestCase(RunAutosave.FormatVersion + 1, RunAutosave.NewerRunMessage)]
         public void Read_OtherFormat_IsRefusedWithItsReason(int format, string reason)
         {

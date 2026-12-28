@@ -155,6 +155,8 @@ namespace CastleArchitect.Siege
         public RunRewards Rewards;
         /// <summary>The reward offer, open or picked; null for none.</summary>
         public RewardOffer Offer;
+        /// <summary>Story 085: how the last wave's challenge ended, for the Review report; null for none.</summary>
+        public ChallengeResult? Challenge;
     }
 
     /// <summary>What a run save holds once read and checked; nothing of it has been applied.</summary>
@@ -208,6 +210,11 @@ namespace CastleArchitect.Siege
         public int OfferRerolls { get; internal set; }
         /// <summary>Whether a card was taken.</summary>
         public bool OfferPicked { get; internal set; }
+        /// <summary>
+        /// Story 085: how the last wave's challenge ended, or null. Shown again in Review; its bonus is already in
+        /// <see cref="Credits"/> and is never paid again.
+        /// </summary>
+        public ChallengeResult? Challenge { get; internal set; }
 
         internal static RunLoadResult Refuse(string message) => new RunLoadResult { Success = false, Message = message };
     }
@@ -250,8 +257,11 @@ namespace CastleArchitect.Siege
     /// </summary>
     public static class RunAutosave
     {
-        /// <summary>The run save's format. Raise it when a field is added (stories 084, 085): older saves are then refused.</summary>
-        public const int FormatVersion = 1;
+        /// <summary>
+        /// The run save's format. Raise it when a field is added (stories 084, 085): older saves are then refused. 2 added the
+        /// last wave's challenge result (story 085).
+        /// </summary>
+        public const int FormatVersion = 2;
 
         /// <summary>Why a save of an older format is refused.</summary>
         public const string OlderRunMessage = "This run was saved by an older version of the game and cannot be continued.";
@@ -329,6 +339,10 @@ namespace CastleArchitect.Siege
             public int offer_index;
             public int offer_rerolls;
             public bool offer_picked;
+            public bool has_challenge;
+            public string challenge_kind;
+            public bool challenge_met;
+            public int challenge_paid;
             public string castle;
         }
 
@@ -387,6 +401,13 @@ namespace CastleArchitect.Siege
                 file.offer_index = parts.Offer.Index;
                 file.offer_rerolls = parts.Offer.RerollsDone;
                 file.offer_picked = parts.Offer.Picked;
+            }
+            if (parts.Challenge is ChallengeResult challenge)
+            {
+                file.has_challenge = true;
+                file.challenge_kind = challenge.Kind.ToString();
+                file.challenge_met = challenge.Met;
+                file.challenge_paid = challenge.Bonus;
             }
             return JsonUtility.ToJson(file, true);
         }
@@ -546,7 +567,7 @@ namespace CastleArchitect.Siege
             foreach (DamageDto entry in file.damage ?? Array.Empty<DamageDto>())
             {
                 if (entry == null || !TryPoint(entry.vertex, entry.level, rules, out VertexAddress vertex) || !seen.Add(vertex) ||
-                    !(entry.fraction > 0f && entry.fraction < 1f) || !TryShape(entry.derived, out CellShape derived))
+                    !(entry.fraction > 0f && entry.fraction < 1f) || !TryName(entry.derived, out CellShape derived))
                     return RunLoadResult.Refuse(DamagedMessage);
                 damage.Add((vertex, entry.fraction, derived));
             }
@@ -557,7 +578,7 @@ namespace CastleArchitect.Siege
             foreach (RubbleDto entry in file.rubble ?? Array.Empty<RubbleDto>())
             {
                 if (entry == null || !TryPoint(entry.vertex, entry.level, rules, out VertexAddress vertex) || !seen.Add(vertex) ||
-                    !TryShape(entry.shape, out CellShape shape))
+                    !TryName(entry.shape, out CellShape shape))
                     return RunLoadResult.Refuse(DamagedMessage);
                 rubble.Add(new KeyValuePair<VertexAddress, CellShape>(vertex, shape));
             }
@@ -585,6 +606,15 @@ namespace CastleArchitect.Siege
             result.OfferIndex = file.offer_index;
             result.OfferRerolls = file.offer_rerolls;
             result.OfferPicked = file.offer_picked;
+
+            if (file.has_challenge)
+            {
+                // A missed challenge paid nothing.
+                if (!TryName(file.challenge_kind, out ChallengeKind kind) || file.challenge_paid < 0 ||
+                    (!file.challenge_met && file.challenge_paid != 0))
+                    return RunLoadResult.Refuse(DamagedMessage);
+                result.Challenge = new ChallengeResult(kind, file.challenge_met, file.challenge_paid);
+            }
             return result;
         }
 
@@ -618,8 +648,9 @@ namespace CastleArchitect.Siege
             return true;
         }
 
-        private static bool TryShape(string text, out CellShape shape) =>
-            Enum.TryParse(text, false, out shape) && Enum.IsDefined(typeof(CellShape), shape) &&
+        // An enum value saved by its name; a number is not a name.
+        private static bool TryName<T>(string text, out T value) where T : struct, Enum =>
+            Enum.TryParse(text, false, out value) && Enum.IsDefined(typeof(T), value) &&
             !int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out _);
 
         private static DateTime ParseUtc(string text) =>

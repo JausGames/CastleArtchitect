@@ -41,6 +41,18 @@ repair_cost = ceil(cost × repair_factor × missing_health / max_health)
 - Rubble (a destroyed block's breach) is cleared for free. Rebuilding on it is an ordinary placement at full price.
 - `wave_income` is paid after each wave the keep survives.
 
+### Challenges (story 085)
+
+- Each boss wave of a Siege run carries one challenge: kill every enemy within `kill_seconds`, lose no tower, or lose no
+  house. The run seed and wave number put the three in an order; the first one the castle can fail is drawn (no tower or
+  house to lose skips that one). The choice is fixed when Test starts.
+- Met: `challenge_bonus` is paid when the keep survives the wave, before the wave income, so interest counts it. Missed:
+  nothing is lost. A wave that brings the keep down pays nothing.
+- The kill time is game time from the start of Test (pause stops it). A unit that leaves the field without being killed
+  (a sapper that blows up, a ram that gives up) means not every enemy was killed.
+- Lost means destroyed: a tower or house block standing when Test starts is gone when the wave ends. A damaged one, or a
+  house that became a wall because a neighbour fell, is not lost.
+
 ## Keys
 
 | Key | Unit | Meaning |
@@ -57,6 +69,9 @@ repair_cost = ceil(cost × repair_factor × missing_health / max_health)
 | `wave_income` | credits per wave | Paid after each wave by story 082. |
 | `repair_factor` | multiplier | Story 082: a repair costs this share of the piece's cost for the health it is missing. 1.0 repays the whole cost for a piece at zero health. 0 or more. |
 | `keep_repair_value` | credits | Story 082: the keep's cost in the repair formula (it has no block cost): a full keep repair at `repair_factor` 1.0 costs this. |
+| `challenges` | block | Story 085. May be left out as a whole: there are then no challenges. |
+| `challenges.challenge_bonus` | credits | Paid for a met challenge. From the balance review, section 2. Whole number, 0 or more. |
+| `challenges.kill_seconds` | seconds | The time the "kill every enemy" challenge allows, the same on every boss wave. Above 0. A first guess for story 087 to tune. |
 
 Every value except `height_factor` and `repair_factor` must be a whole number of 0 or more, apart from the role modifiers, which may be negative.
 A block's price never goes below 0, whatever the modifier.
