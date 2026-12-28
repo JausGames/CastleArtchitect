@@ -13,8 +13,8 @@ and an endless roguelike **Siege** with credits, repairs, rewards and seven enem
 
 | # | Story | Type | Status | Depends on |
 |---|-------|------|--------|------------|
-| 058 | Clay UI widgets | UI | Ready | — |
-| 059 | Settings store and apply | Logic | Ready | 058 |
+| 058 | Clay UI widgets | UI | Complete | — |
+| 059 | Settings store and apply | Logic | Complete | 058 |
 | 060 | Front-end state, Pause and Quit confirm | UI | Complete | 058, 065 |
 | 061 | Title screen | UI | Complete | 058, 060, 065, 070 (Continue reads 086) |
 | 062 | Settings screen | UI | Complete | 058, 059, 060 |
