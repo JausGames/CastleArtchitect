@@ -102,6 +102,9 @@ Framed houses, smoke over the broken house in Test, flames in full colour in Los
 - Flame tips pass through the roof eaves (`crack-plaster.png`); accepted by the owner under AC-2.
 - A second flicker wave runs at 1.37 times `flicker_hertz`, which the loader allows up to 3, so a value above about 2.19
   would break art bible §7.2's 3 Hz limit. The shipped 2.1 gives about 2.9 Hz (`HouseFireView`, `SiegeLookSettings`).
+  Fixed after the close (owner, 2026-12-29): the loader now caps `flicker_hertz` at `FireLook.MaxFlickerHertz` (3 / 1.37,
+  about 2.19), so the faster wave stays within 3 Hz. The shipped 2.1 is unchanged, so the pictures still show the build;
+  `stamp.txt` predates this change.
 **Test Evidence**: `production/qa/evidence/story-077-house-fire-look/` and
 `production/qa/evidence/story-077-house-fire-look-evidence.md`
 **Reviewed by**: self, no independent review

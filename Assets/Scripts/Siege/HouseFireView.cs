@@ -175,8 +175,8 @@ namespace CastleArchitect.Siege
                         _puffs[_puffCount++] = Matrix4x4.TRS(centre, Quaternion.Euler(0f, fire.Phase * 360f + age * 40f, 0f), Vector3.one * Mathf.Max(size, 1e-4f));
                         continue;
                     }
-                    // Two slow waves (both at most 3 Hz, art bible 7.2), so the tongues do not beat together.
-                    float flicker = _look.flicker_amount * (0.7f * Mathf.Sin(turn + fire.Phase) + 0.3f * Mathf.Sin(turn * 1.37f + fire.Phase * 2f));
+                    // Two slow waves, so the tongues do not beat together; the loader caps flicker_hertz so the faster one stays within 3 Hz (art bible 7.2).
+                    float flicker = _look.flicker_amount * (0.7f * Mathf.Sin(turn + fire.Phase) + 0.3f * Mathf.Sin(turn * SiegeLookSettings.FireLook.SecondWaveRatio + fire.Phase * 2f));
                     var scale = new Vector3(fire.Size.x * (1f - 0.3f * flicker), fire.Size.y * (1f + flicker), fire.Size.z);
                     _flames[_flameCount] = Matrix4x4.TRS(fire.Foot, fire.Turn, scale);
                     // The core stands forward in the tongue, so its front shows through the tongue's front (the tongue is opaque).
