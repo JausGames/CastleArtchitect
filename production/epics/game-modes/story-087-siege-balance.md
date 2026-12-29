@@ -1,7 +1,7 @@
 # Story 087: Siege balance pass
 
 > **Epic**: game-modes
-> **Status**: In Progress
+> **Status**: Complete
 > **Layer**: Polish
 > **Type**: Config/Data
 > **Estimate**: M
@@ -98,3 +98,25 @@
    stall against one-high towers, cards offered only with their feature, attack cards outvaluing defence, and rams
    against castles without walls.
 12. **Story 077's work was not changed.** Nothing in the balance needed it.
+
+## Completion Notes
+**Completed**: 2026-12-29
+**Criteria**: 3/5 passing (AC-2, AC-4, AC-5). Closed anyway with AC-1 and AC-3 not met, on the owner's choice. A spam
+that builds towers two high from the start still outlasts the walled castle on 7 of 8 maps (22.1 against 19.9). Four
+reward cards are taken in over half their offers. Neither can be fixed with data alone: the follow-up is the rule
+stories proposed in `production/qa/balance-2026-12-29.md` section 7.
+**Deviations**: ADVISORY: the story's scope said "Data only", but it adds the balance harness and its attribution hook
+(`SiegeBalanceStage.cs`, `SiegeDirector.cs`, `WaveSpawner.cs`) and 13 updated `RewardTests` assertions. ADVISORY: some
+test fixtures and doc comments still describe the old shipped values (for example "a ground wall 4" in
+`RepairCostTests.cs`, `gatehouse: 60f`); those tests build their own settings and pass.
+**Test Evidence**: `production/qa/smoke-2026-12-29.md` (EditMode 1014/1014; the owner confirmed the manual run on
+2026-12-29), `production/qa/balance-2026-12-29.md`, `production/qa/evidence/story-087-siege-balance/`
+**Reviewed by**: self, no independent review
+
+## Calls beyond the design
+- Target wave 20 for AC-2 (this file, AC-2) · kept 2026-12-29
+- The balance harness ships in every build, started by `--siege-balance` (`Assets/Scripts/Siege/SiegeBalanceStage.cs`) · kept 2026-12-29
+- A ground wall block costs 1 credit, `role_modifier.wall` -9 (`Assets/Data/Siege/EconomyData.json`) · kept 2026-12-29
+- Raids pull twice as hard toward towers, `distraction.near_weight.tower` and `hit_weight` 2.0 (`Assets/Data/Waves/WaveData.json`) · kept 2026-12-29
+- Gatehouse health 240, gate health stays 25 (`Assets/Data/Waves/WaveData.json`) · kept 2026-12-29
+- Ten reward values: tower damage and fire rate +8 %, fire arrows 3 a second, splash 15 %, crossfire +100 points, walls +50 %, gates +200 %, gatehouse +120, sloped footings +50 points, cheap houses 50 % (`Assets/Data/Siege/RewardData.json`) · kept 2026-12-29
