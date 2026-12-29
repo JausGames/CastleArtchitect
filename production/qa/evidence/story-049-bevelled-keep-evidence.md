@@ -6,6 +6,14 @@ Updated: 2026-12-29. Branch `claude/story-049-bevelled-keep-e00e30`, base `0be23
 Owner look gates: slice 1 (stone) approved, slice 2 (complete keep) approved ("Approve, go to slice 3"). The final look of slice 3 (door,
 damage, Win and Lose) approved on 2026-12-29 ("Approve the look as is"), with the damage marks on the keep's ground storey only.
 
+## Sign-off
+
+| Role | Subject | Status | Date |
+|---|---|---|---|
+| Owner | AC-12 slice 1: the bevelled stone keep (`slice1/`) | [x] Approved | 2026-12-28 |
+| Owner | AC-12 slice 2: the complete keep with roof, door, windows and flag (`slice2/`) | [x] Approved | 2026-12-28 |
+| Owner | Final look (`final/`); AC-6 accepted with damage marks on the keep's ground storey only | [x] Approved | 2026-12-29 |
+
 ## Checks
 
 | Check | Result | Log (in `story-049-bevelled-keep/checks/`) |

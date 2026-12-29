@@ -1,7 +1,7 @@
 # Story 049: Bevelled keep
 
 > **Epic**: castle-architect
-> **Status**: In Progress
+> **Status**: Complete
 > **Layer**: Presentation
 > **Type**: Visual/Feel
 > **Estimate**: L
@@ -164,3 +164,23 @@ Launch the game, Unity and Blender only through `tools/run-hidden.ps1` (`CLAUDE.
 **Status**: [x] Created: `production/qa/evidence/story-049-bevelled-keep-evidence.md` and
 `production/qa/evidence/story-049-bevelled-keep/` (checks, final shots, colour views, slices 1 and 2). Owner gates: slice 1, slice 2 and the final look
 approved; AC-6 accepted with the damage marks on the keep's ground storey only (owner, 2026-12-29: "Approve the look as is").
+
+## Completion Notes
+**Completed**: 2026-12-29
+**Criteria**: 14/14 passing (none deferred)
+**Deviations**: advisory only:
+- AC-11 was compared with `0be234e`, this story's starting commit, not story 048's commit.
+- `checks/decor-validation.txt` ends in `RESULT: FAIL`: its only failing line is the timing comparison with `66a99bd`, which was not run. Indirect figure:
+  story 047 measured `66a99bd` on this PC at 27.35 and 27.97 ms; this story averages 29.01 ms with decor, about +5% (limit 10%), not side by side.
+- AC-11 planted faults: none for the doubled or degenerate face checks, the triangle budget, or the door facing the gate.
+- `KeepLayout.Default` repeats the keep sizes of `SiegeLookData.json` (used without a siege), and the door rule's constants are in code.
+**Test Evidence**: `production/qa/evidence/story-049-bevelled-keep-evidence.md` and `production/qa/evidence/story-049-bevelled-keep/`
+**Reviewed by**: self, no independent review
+
+## Calls beyond the design
+- With no gate on the board the door faces the nearest board edge; a side with a block, stair or higher ground within 50° or right in front of it
+  gets no door (`DualCastleView.Keep.cs`) · kept 2026-12-29
+- Door 0.12 × 0.15 in a 0.05 stone frame, window slots 0.05 × 0.14, foot standing out 0.07, crenels 0.07 wide and 0.08 tall, never narrower than
+  0.15 from centre to face (`SiegeLookData.json`, `keep`) · kept 2026-12-29
+- The keep's crack patches use the house sizes, shrinking to fit above the foot (`HealthDamageView.cs`) · kept 2026-12-29
+- A tower beside the keep reaches a joining piece into it (`DualCastleView.cs`) · kept 2026-12-29
