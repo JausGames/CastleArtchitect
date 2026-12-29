@@ -111,6 +111,9 @@ namespace CastleArchitect.Building
         /// <summary>How high the cap of a tower stands over the top of its block (<see cref="DualCastleView.TowerCapRise"/>).</summary>
         public float TowerCapRise(VertexAddress block) => _castleView.TowerCapRise(block);
 
+        /// <summary>Story 049: the highest point of a tower's cap over its top block, the cutaway ignored (<see cref="DualCastleView.TowerCapTop"/>).</summary>
+        public float TowerCapTop(VertexAddress block) => _castleView != null ? _castleView.TowerCapTop(block) : 0f;
+
         /// <summary>The castle view's transform, the space of the triangles the two collectors below give; null before the view is set (story 050).</summary>
         internal Transform CastleViewTransform => _castleView != null ? _castleView.transform : null;
 
@@ -128,6 +131,13 @@ namespace CastleArchitect.Building
 
         /// <summary>The triangles of the castle's window panes (<see cref="DualCastleView.CollectWindowTriangles"/>, story 050). Appends.</summary>
         internal void CollectWindowTriangles(List<Vector3> triangles) => _castleView.CollectWindowTriangles(triangles);
+
+        /// <summary>The triangles of the authored keep's door and window slots, no patch goes over one (story 049). Appends.</summary>
+        internal void CollectKeepOpeningTriangles(List<Vector3> triangles) =>
+            _castleView.CollectKeepTriangles(_vertexState.KeepVertex, triangles, true);
+
+        /// <summary>Whether the keep is drawn from its authored pieces (<see cref="DualCastleView.DrawsAuthoredKeep"/>, story 049).</summary>
+        public bool DrawsAuthoredKeep => _castleView != null && _castleView.DrawsAuthoredKeep;
 
         /// <summary>The shape of an octagon tower (<see cref="DualCastleView.TryGetTowerShape"/>).</summary>
         public bool TryGetTowerShape(VertexAddress top, out TowerShape shape) => _castleView.TryGetTowerShape(top, out shape);

@@ -1,0 +1,25 @@
+First full WallSeamValidation.Run of story 049 (before the keep-cell exemption and the tower-beside-keep neck). Its FAIL lines and their context:
+529-  differs: keepbeside-regular cell q57@0 v=110 s=1 08E097F5A4633B68
+530-  differs: towerhouse-regular cell q90@0 v=86 s=1 E55D7C34083E9323
+531-  differs: keepbeside-warped cell q47@0 v=109 s=1 2AF778E40CBA278E
+532:FAIL AC-7 authored walls on: cells away from towers/gates/houses, unchanged crenels, stairs and flares (1476 tower keys, 16 gate keys, 96 house dependency keys left out) equal the dump of c4f2b1b (5485 cell, 795 crenels, 0 doors, 59 stone, 187 flare meshes): expected 0 different, 6526 lines, got 164 different, 6382 lines
+533-PASS the wall detail set is linked and its crenel pieces are usable: expected True
+--
+2011-OPEN tower-keep-regular: (5.5000, 0.3600, 5.0000) - (5.5000, 0.3600, 5.5000)
+2012-OPEN tower-keep-regular: (5.5000, 0.0000, 5.5000) - (5.5000, 0.0000, 5.0000)
+2013-OPEN tower-keep-regular: (5.5000, 0.3600, 5.5000) - (5.5000, 0.0000, 5.5000)
+2014:FAIL tower-keep-regular: authored walls add no open edge beyond the procedural baseline (baseline 0): expected True, got False
+2015-PASS tower-keep-regular: flipped or doubled edges of authored walls that are not doubled in the procedural baseline (of 0, baseline 0): expected 0
+--
+2151-OPEN tower-keep-warped: (5.6320, 0.3600, 4.9993) - (5.4995, 0.3600, 5.5123)
+2152-OPEN tower-keep-warped: (5.4995, 0.0000, 5.5123) - (5.6320, 0.0000, 4.9993)
+2153-OPEN tower-keep-warped: (5.4995, 0.3600, 5.5123) - (5.4995, 0.0000, 5.5123)
+2154:FAIL tower-keep-warped: authored walls add no open edge beyond the procedural baseline (baseline 0): expected True, got False
+2155-PASS tower-keep-warped: flipped or doubled edges of authored walls that are not doubled in the procedural baseline (of 0, baseline 0): expected 0
+--
+2207-  tower-keep-regular: 9 points of the joint of tower 60 and 61 at level 0 lie in the open
+2208-  tower-keep-warped: 12 points of the joint of tower 60 and 61 at level 0 lie in the open
+2209-INFO tower joints: 12420 points in 380 joints, 3196 of them outside the octagon, where only the neck closes the joint
+2210:FAIL AC-2 joints of a tower and the block beside it with a gap (of 380): expected 0, got 3
+2211-PASS AC-2 points of a neck where no tower stands at its height: expected 0
+RESULT FAIL: 4 check(s)

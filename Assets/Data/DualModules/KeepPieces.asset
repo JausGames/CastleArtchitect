@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cf435bd084c5ea849ac3cee400b80cab, type: 3}
+  m_Name: KeepPieces
+  m_EditorClassIdentifier: Assembly-CSharp::CastleArchitect.DualGrid.DualKeepPieceSet
+  _slots:
+  - Piece: 0
+    Mesh: {fileID: 5300205525808653697, guid: c37a37732772d8346bd92c4329d1e664, type: 3}
+  - Piece: 1
+    Mesh: {fileID: -606197427693753995, guid: 0f088e628a28ab640bf060828ef300cc, type: 3}
+  - Piece: 2
+    Mesh: {fileID: 1318845475140045074, guid: 93a85937f23ae98439d5b5f238ec563e, type: 3}
+  - Piece: 3
+    Mesh: {fileID: -261307897970092224, guid: 78a10220d8e9140458d5d233fc29baa0, type: 3}
+  - Piece: 4
+    Mesh: {fileID: -7995805997102700431, guid: 542c4855548ce6a40ad7f92911dfa99e, type: 3}
+  _triangleBudget: 100
+  _keepTriangleBudget: 4000
+  _bevelShare: 0.9

@@ -497,7 +497,8 @@ namespace CastleArchitect.Siege
         private bool OnFaces(VertexAddress vertex)
         {
             CellShape shape = _director.Placement.VertexState.Classify(vertex);
-            return shape == CellShape.Wall || shape == CellShape.House;
+            // Story 049: the authored keep too, its patches on its square's faces.
+            return shape == CellShape.Wall || shape == CellShape.House || (shape == CellShape.Keep && _director.Placement.DrawsAuthoredKeep);
         }
 
         /// <summary>
@@ -553,11 +554,12 @@ namespace CastleArchitect.Siege
             _gatherGridToView = gridToView; _gatherViewToGrid = viewToGrid; _gatherOrigin = origin; _gatherToward = toward; _gatherShortest = shortest;
             _windowTriangles.Clear();
             if (castle.Classify(vertex) == CellShape.House) placement.CollectWindowTriangles(_windowTriangles);
+            else if (castle.Classify(vertex) == CellShape.Keep) placement.CollectKeepOpeningTriangles(_windowTriangles); // story 049: door and slots
             _ownTriangles.Clear();
             placement.CollectBlockTriangles(vertex, _ownTriangles);
             _nearMeshes.Clear();
             placement.CollectCastleMeshes(flatOrigin, 2f * shortest, _nearMeshes);
-            PatchSizes(_look, crack, castle.Classify(vertex) == CellShape.House, shortest, height, _patchSizes);
+            PatchSizes(_look, crack, castle.Classify(vertex) != CellShape.Wall, shortest, height, _patchSizes); // story 049: the keep's crack shrinks as a house's, above its foot
             print = InputsPrint(vertex, crack, border, origin, toward, shortest, gridToView);
             return true;
         }
@@ -788,6 +790,7 @@ namespace CastleArchitect.Siege
         private void UpdatePennant(VertexAddress keep)
         {
             if (_pennant != null) Destroy(_pennant);
+            if (_director.KeepView == null) return; // a damage view of its own (the story 050 oracle) draws marks only
             RegionOf(keep.VertexIndex, out Vector2 centre, out float shortest);
             float height = _director.Placement.BlockHeight;
             float fraction = _health.FractionAt(keep);
@@ -798,11 +801,11 @@ namespace CastleArchitect.Siege
             _pennant.transform.SetParent(_root, false);
             _pennant.transform.localPosition = new Vector3(centre.x, poleBase, centre.y);
             CastleVisualStyle.Box(_pennant.transform, "Pennant pole", Vector3.up * (pole * 0.5f),
-                new Vector3(shortest * PennantPoleWidth, pole, shortest * PennantPoleWidth), CastleVisualStyle.Wood);
+                new Vector3(shortest * PennantPoleWidth, pole, shortest * PennantPoleWidth), CastleVisualStyle.Wood, beveled: true); // story 049: bevelled
             CastleVisualStyle.Box(_pennant.transform, "Pennant flag",
                 new Vector3(shortest * PennantFlagLength * 0.5f, pole * Mathf.Lerp(PennantLowest, PennantHighest, fraction), 0f),
                 new Vector3(shortest * PennantFlagLength, height * PennantFlagHeight, shortest * PennantPoleWidth * 0.6f),
-                CastleVisualStyle.Verdigris);
+                CastleVisualStyle.Verdigris, beveled: true);
             _pennant.SetActive(poleTop <= _director.Placement.CutPlaneHeight(keep.VertexIndex));
         }
 

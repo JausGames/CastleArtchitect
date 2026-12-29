@@ -1,0 +1,31 @@
+Story 023 keep validation, 2026-12-28 23:49
+PASS: the grid has enough free ground points (1086) to reach the cap
+PASS: an empty castle gives the keep 1 storey
+PASS: ... at the base health 150 (health.keep)
+PASS: 11 blocks leave the keep at 1 storey
+PASS: 12 blocks (keep_storey_blocks) give the keep its 2nd storey
+PASS: ... and the keep is taller: 1.008 against 0.648
+PASS: (max - 1) * keep_storey_blocks blocks give the max 4 storeys
+PASS: blocks beyond that do not add a storey beyond keep_max_storeys
+PASS: a block can be placed on the keep's point one level up
+PASS: the keep stops at 1 storey with a block on its next level
+PASS: the pole still clears the block on the keep's point (1.368)
+PASS: the block survives and no block was deleted (37 + 1 = 38)
+PASS: with the way clear again the keep is back at the max
+PASS: max storeys give max health 375 = health.keep + (storeys - 1) * keep_health_per_storey
+PASS: the keep took damage down to fraction 0.6
+PASS: fewer blocks shrink the keep to 1 storey and its max health to 150
+PASS: ... and the health fraction stays 0.6 (health 90)
+PASS: growing again raises the max and keeps the fraction
+PASS: restoring the keep gives it its full current max health
+PASS: damage equal to the new max destroys the keep (the loss path)
+PASS: the blocks that make the 2nd storey are one undo step: 2 storeys
+PASS: undo shrinks the keep to 1 storey
+PASS: redo grows it to 2 storeys again
+PASS: restoring a saved castle (load) brings the 2nd storey back
+PASS: with no tower the pole is the keep top plus pole_margin
+PASS: a 3-block isolated tower stands
+PASS: the tower (top 1.08) is above the keep (top 0.648)
+PASS: the pole rises to the tower's highest point (1.584, its blocks end at 1.08) plus pole_margin (1.944)
+PASS: the pole still starts on the keep's cap
+RESULT: PASS

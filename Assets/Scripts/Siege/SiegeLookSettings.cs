@@ -273,6 +273,54 @@ namespace CastleArchitect.Siege
             public float cap_overhang;
             /// <summary>Height of the pennant pole above the highest of the keep top and the tallest tower top, in blocks.</summary>
             public float pole_margin;
+            /// <summary>Story 049, authored keep: how much narrower each storey is than the one below (its half width times (1 - this)). 0 to 0.3.</summary>
+            public float authored_step_inset;
+            /// <summary>Story 049: ground area of the keep's body, as a multiple of the area of the keep point's own grid cell (1: as much as a tower). 0.5 to 1.5.</summary>
+            public float size;
+            /// <summary>Story 049: the body's half width on the smallest cells, in world units; it never gets narrower.</summary>
+            public float smallest_apothem;
+            /// <summary>Story 049: how far the foot's lower, outer ledge stands out from the body, in world units.</summary>
+            public float foot_out;
+            /// <summary>Story 049: height of the foot's lower ledge, in world units.</summary>
+            public float foot_height;
+            /// <summary>Story 049: how far the foot's upper, inner ledge stands out from the body, in world units.</summary>
+            public float foot_upper_out;
+            /// <summary>Story 049: height of the foot's upper ledge, in world units.</summary>
+            public float foot_upper_height;
+            /// <summary>Story 049: width of a corner turret, in world units.</summary>
+            public float turret_width;
+            /// <summary>Story 049: how far a corner turret stands out past the body's faces, in world units.</summary>
+            public float turret_out;
+            /// <summary>Story 049: how far the corner turrets of the top storey rise above its crenels, in world units.</summary>
+            public float turret_rise;
+            /// <summary>Story 049: width of a crenel round the top storey, along its side, in world units.</summary>
+            public float crenel_width;
+            /// <summary>Story 049: gap between two crenels, and between a crenel and a turret, in world units.</summary>
+            public float crenel_gap;
+            /// <summary>Story 049: thickness of a crenel, from the keep's face inward, in world units (at least 0.05, art bible 3.1).</summary>
+            public float crenel_depth;
+            /// <summary>Story 049: height of the crenels over the top storey, in world units.</summary>
+            public float crenel_height;
+            /// <summary>Story 049: how deep a crenel's foot sinks into the top storey, in world units.</summary>
+            public float crenel_sink;
+            /// <summary>Story 049: height of the roof from its foot on the top storey to its tip, in level heights (the starting look: about 0.8).</summary>
+            public float roof_height;
+            /// <summary>Story 049: gap between the crenels' inner faces and the roof's rim, in world units.</summary>
+            public float roof_gap;
+            /// <summary>Story 049: width of the keep door's opening, in world units.</summary>
+            public float door_width;
+            /// <summary>Story 049: height of the keep door's opening, in world units.</summary>
+            public float door_height;
+            /// <summary>Story 049: width of the stone frame round the keep door, in world units (at least 0.05, art bible 3.1).</summary>
+            public float door_frame;
+            /// <summary>Story 049: how far the keep door's frame stands out of the face, in world units; the door half as far.</summary>
+            public float door_reach;
+            /// <summary>Story 049: width of a window slot of the keep's upper storeys, in world units.</summary>
+            public float window_width;
+            /// <summary>Story 049: height of a window slot of the keep's upper storeys, in world units.</summary>
+            public float window_height;
+            /// <summary>Story 049: how far a window slot stands out of the face, in world units.</summary>
+            public float window_out;
         }
 
         /// <summary>
@@ -436,6 +484,31 @@ namespace CastleArchitect.Siege
             file.keep.step_inset = Mathf.Clamp(file.keep.step_inset, 0f, 0.5f);
             file.keep.cap_height = Mathf.Max(0f, file.keep.cap_height);
             file.keep.pole_margin = Mathf.Max(0f, file.keep.pole_margin);
+            // Story 049: sizes that would turn the authored keep inside out, or close its storeys to a point.
+            file.keep.authored_step_inset = Mathf.Clamp(file.keep.authored_step_inset, 0f, 0.3f);
+            file.keep.size = Mathf.Clamp(file.keep.size, 0.5f, 1.5f);
+            file.keep.smallest_apothem = Mathf.Clamp(file.keep.smallest_apothem, 0.05f, 0.5f);
+            file.keep.foot_out = Mathf.Max(0f, file.keep.foot_out);
+            file.keep.foot_upper_out = Mathf.Max(0f, file.keep.foot_upper_out);
+            file.keep.foot_height = Mathf.Max(0.01f, file.keep.foot_height);
+            file.keep.foot_upper_height = Mathf.Max(0.01f, file.keep.foot_upper_height);
+            file.keep.turret_width = Mathf.Clamp(file.keep.turret_width, 0.02f, 0.3f);
+            file.keep.turret_out = Mathf.Clamp(file.keep.turret_out, 0f, file.keep.turret_width);
+            file.keep.turret_rise = Mathf.Max(0f, file.keep.turret_rise);
+            file.keep.crenel_width = Mathf.Max(0.02f, file.keep.crenel_width);
+            file.keep.crenel_gap = Mathf.Max(0f, file.keep.crenel_gap);
+            file.keep.crenel_depth = Mathf.Max(0.02f, file.keep.crenel_depth);
+            file.keep.crenel_height = Mathf.Max(0.02f, file.keep.crenel_height);
+            file.keep.crenel_sink = Mathf.Max(0f, file.keep.crenel_sink);
+            file.keep.roof_height = Mathf.Clamp(file.keep.roof_height, 0.2f, 1.5f);
+            file.keep.roof_gap = Mathf.Clamp(file.keep.roof_gap, 0f, 0.1f);
+            file.keep.door_width = Mathf.Clamp(file.keep.door_width, 0.05f, 0.3f);
+            file.keep.door_height = Mathf.Clamp(file.keep.door_height, 0.05f, 0.3f);
+            file.keep.door_frame = Mathf.Clamp(file.keep.door_frame, 0.02f, 0.1f);
+            file.keep.door_reach = Mathf.Clamp(file.keep.door_reach, 0.005f, 0.08f);
+            file.keep.window_width = Mathf.Clamp(file.keep.window_width, 0.03f, 0.2f);
+            file.keep.window_height = Mathf.Clamp(file.keep.window_height, 0.05f, 0.3f);
+            file.keep.window_out = Mathf.Clamp(file.keep.window_out, 0.001f, 0.03f);
             // Story 030 limits (SiegeLookData.md): a value outside them is pulled back in.
             DecorLook decor = file.decor;
             decor.banner_min_height = Mathf.Clamp(decor.banner_min_height, 2, 6);

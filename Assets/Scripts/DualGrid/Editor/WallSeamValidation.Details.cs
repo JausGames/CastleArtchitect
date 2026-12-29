@@ -129,6 +129,13 @@ namespace CastleArchitect.DualGrid.Editor
                 drawn.Add("flare " + point, HashOf(mesh) + " " + Materials(child.GetComponent<Renderer>()));
             foreach ((int point, GameObject child, Mesh mesh) in PointObjects(view, "_towers"))
                 drawn.Add("tower " + point, HashOf(mesh) + " " + Materials(child.GetComponent<Renderer>()));
+            // Story 049: the authored keep, one object.
+            object keep = typeof(DualCastleView).GetField("_keepObject", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(view);
+            if (keep != null)
+            {
+                var keepObject = (GameObject)keep.GetType().GetField("Object").GetValue(keep);
+                drawn.Add("keep", HashOf((Mesh)keep.GetType().GetField("Mesh").GetValue(keep)) + " " + Materials(keepObject.GetComponent<Renderer>()));
+            }
             return drawn;
         }
 
@@ -137,10 +144,11 @@ namespace CastleArchitect.DualGrid.Editor
         private static List<string> DifferencesFromFresh(DualCastleView view, Sample sample, DualWallModuleSet set, out string counts)
         {
             DualCastleView rebuilt = BindFresh(sample, set, view.Cutaway.HiddenAbove);
+            rebuilt.SetKeepLayout(view.CurrentKeepLayout); // story 049: the same storeys and looks
             Dictionary<string, string> live = Drawn(view), fresh = Drawn(rebuilt);
             Release(rebuilt);
             int Count(string kind) => fresh.Keys.Count(key => key.StartsWith(kind));
-            counts = $"{Count("cell")} cells, {Count("detail")} details, {Count("flare")} flares, {Count("tower")} towers";
+            counts = $"{Count("cell")} cells, {Count("detail")} details, {Count("flare")} flares, {Count("tower")} towers" + (fresh.ContainsKey("keep") ? ", the keep" : "");
             var roofs = (DualHouseRoofView)typeof(DualCastleView).GetField("_houseRoofs", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(view);
             // The same goes for the cap of a tower under such a roof (story 045), which CheckCapUnderRuin looks at.
             bool UnderRuin(string key) => (key.StartsWith("detail ") || key.StartsWith("tower ")) && Enumerable.Range(0, sample.Castle.LevelCap).Any(level =>
@@ -304,11 +312,19 @@ namespace CastleArchitect.DualGrid.Editor
                             foreach (int quad in sample.Castle.Topology.GetVertexQuads(block.Key.VertexIndex))
                                 for (int level = Math.Max(0, block.Key.Level - 1); level <= block.Key.Level + 1; level++)
                                     atHouses.Add($"{sample.Name} cell {new DualCellAddress(quad, level)} ");
+            // Story 049 draws the keep from its own pieces: the cells round its point, on every level, lose its procedural quarter and take its necks.
+            var atKeep = new HashSet<string>();
+            if (set.Keep != null)
+                foreach (Sample sample in ReferenceSamples())
+                    foreach (int quad in sample.Castle.Topology.GetVertexQuads(sample.Castle.KeepVertex.VertexIndex))
+                        for (int level = 0; level < sample.Castle.LevelCap; level++)
+                            atKeep.Add($"{sample.Name} cell {new DualCellAddress(quad, level)} ");
+            bool AtKeep(string line) => line.Contains(" cell ") && atKeep.Contains(line.Substring(0, line.IndexOf(" v=", StringComparison.Ordinal) + 1));
             bool AtHouse(string line) => line.Contains(" cell ") && atHouses.Contains(line.Substring(0, line.IndexOf(" v=", StringComparison.Ordinal) + 1));
             bool AtTower(string line) => atTowers.Contains(line.Substring(0, line.IndexOf(line.Contains(" cell ") ? " v=" : " t=", StringComparison.Ordinal) + 1));
             bool AtGate(string line) => atGates.Contains(line.Substring(0, line.IndexOf(line.Contains(" cell ") ? " v=" : " t=", StringComparison.Ordinal) + 1));
-            CompareReference($"authored walls on: cells away from towers/gates/houses, unchanged crenels, stairs and flares ({atTowers.Count} tower keys, {atGates.Count} gate keys, {atHouses.Count} house dependency keys left out)",
-                ReferenceOnName, set, line => !AtTower(line) && !AtGate(line), AtHouse);
+            CompareReference($"authored walls on: cells away from towers/gates/houses/the keep, unchanged crenels, stairs and flares ({atTowers.Count} tower keys, {atGates.Count} gate keys, {atKeep.Count} keep keys, {atHouses.Count} house dependency keys left out)",
+                ReferenceOnName, set, line => !AtTower(line) && !AtGate(line) && !AtKeep(line), AtHouse);
         }
 
         // ---- AC-9: live updates of details and flares ----

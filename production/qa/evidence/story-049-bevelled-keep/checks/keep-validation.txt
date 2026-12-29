@@ -1,0 +1,213 @@
+Story 049 bevelled keep: WallSeamValidation.RunKeepOnly() 2026-12-29 00:11
+PASS the wall module set is complete, authored walls are on and the keep pieces are usable: expected True
+Story 049 keep:
+PASS the generated board has a point with 3 neighbours for the keep: expected True
+PASS the generated board has a point with 4 neighbours for the keep: expected True
+PASS the generated board has a point with 5 neighbours for the keep: expected True
+INFO keep boards: 124 keeps drawn; joints 11970 points in 266 joints; doors 58, no door 4 (0 of them with a side the oracle finds free: the door rule is stricter, 50 degrees)
+PASS AC-1 keeps that are not drawn from pieces (every board, 1 to 4 storeys): expected 0
+PASS AC-1 procedural leftovers: cell quarters of the keep's column that still draw triangles: expected 0
+PASS AC-1 procedural leftovers with the cut through each level of a 4-storey keep: expected 0
+PASS the keep boards include points with 2, 3, 4 and 5 neighbours: expected 2,3,4,5
+INFO keep meshes: 18752 open edges resting on another face of the keep (crenel and door feet)
+PASS AC-3 open edges in the keep's mesh that rest on no other face of it: expected 0
+PASS AC-3 doubled (same-direction) edges in the keep's mesh: expected 0
+PASS AC-3 degenerate triangles in the keep's mesh: expected 0
+PASS AC-3 joints of the keep and a wall or house beside it with a gap (of 266): expected 0
+PASS AC-3 points of a neck toward the keep where no keep storey stands: expected 0
+PASS AC-3 the joint check catches a planted fault (the necks removed: joints with gaps found): expected True
+PASS AC-8 doors on a side the oracle finds blocked: expected 0
+PASS AC-8 doors drawn without a door side, or a door side without a door: expected 0
+PASS AC-8 doors not standing on the ground storey's foot: expected 0
+PASS AC-8 the boards hold keeps with a door and keeps with no free side: expected True
+INFO door oracle: 58 of 248 sides blocked
+PASS AC-8 the door oracle finds every side of the surrounded keep blocked (so it would catch a door there): expected 0
+PASS AC-8 the door oracle finds blocked sides on the boards: expected True
+PASS AC-8 on the gate boards the door faces the gate: expected 4
+PASS AC-5 1 storeys with a block on top: no roof, no crenels, nothing above the top storey: expected True
+PASS AC-5 1 storeys, the block removed: roof and crenels are back: expected True
+PASS AC-5 1 storeys: the test catches a planted fault (the free keep fails it): expected False
+PASS AC-9 keep with 1 storeys, the block on top removed: live cells, details and flares equal a full rebuild (2 cells, 0 details, 0 flares, 1 towers, the keep): expected 0
+PASS AC-5 2 storeys with a block on top: no roof, no crenels, nothing above the top storey: expected True
+PASS AC-5 2 storeys, the block removed: roof and crenels are back: expected True
+PASS AC-5 2 storeys: the test catches a planted fault (the free keep fails it): expected False
+PASS AC-9 keep with 2 storeys, the block on top removed: live cells, details and flares equal a full rebuild (4 cells, 0 details, 0 flares, 1 towers, the keep): expected 0
+PASS AC-5 3 storeys with a block on top: no roof, no crenels, nothing above the top storey: expected True
+PASS AC-5 3 storeys, the block removed: roof and crenels are back: expected True
+PASS AC-5 3 storeys: the test catches a planted fault (the free keep fails it): expected False
+PASS AC-9 keep with 3 storeys, the block on top removed: live cells, details and flares equal a full rebuild (6 cells, 0 details, 0 flares, 1 towers, the keep): expected 0
+INFO a 4-storey keep has 2010 triangles
+PASS AC-9 a 4-storey keep has at most 4000 triangles: expected True
+PASS AC-9 keep: bound with 2 storeys: live cells, details and flares equal a full rebuild (28 cells, 10 details, 0 flares, 0 towers, the keep): expected 0
+PASS AC-9 keep: a wall placed against it: live cells, details and flares equal a full rebuild (32 cells, 3 details, 0 flares, 0 towers, the keep): expected 0
+PASS AC-9 keep: undo: live cells, details and flares equal a full rebuild (28 cells, 10 details, 0 flares, 0 towers, the keep): expected 0
+PASS AC-9 keep: redo: live cells, details and flares equal a full rebuild (32 cells, 3 details, 0 flares, 0 towers, the keep): expected 0
+PASS AC-9 keep: remove: live cells, details and flares equal a full rebuild (30 cells, 3 details, 0 flares, 0 towers, the keep): expected 0
+PASS AC-9 keep: grown or shrunk to 4 storeys: live cells, details and flares equal a full rebuild (30 cells, 3 details, 0 flares, 0 towers, the keep): expected 0
+PASS AC-9 keep: grown or shrunk to 1 storeys: live cells, details and flares equal a full rebuild (30 cells, 3 details, 0 flares, 0 towers, the keep): expected 0
+PASS AC-9 keep: grown or shrunk to 3 storeys: live cells, details and flares equal a full rebuild (30 cells, 3 details, 0 flares, 0 towers, the keep): expected 0
+PASS AC-9 keep: the gate it faces removed: live cells, details and flares equal a full rebuild (24 cells, 0 details, 0 flares, 1 towers, the keep): expected 0
+PASS AC-9 keep: the gate built again: live cells, details and flares equal a full rebuild (30 cells, 3 details, 0 flares, 0 towers, the keep): expected 0
+PASS AC-9 keep: cut at level 3: live cells, details and flares equal a full rebuild (30 cells, 3 details, 0 flares, 0 towers, the keep): expected 0
+PASS AC-9 keep: cut at level 2: live cells, details and flares equal a full rebuild (30 cells, 3 details, 0 flares, 0 towers, the keep): expected 0
+PASS AC-9 keep: cut at level 1: live cells, details and flares equal a full rebuild (30 cells, 3 details, 0 flares, 0 towers, the keep): expected 0
+PASS AC-9 keep: cut at level 0: live cells, details and flares equal a full rebuild (30 cells, 1 details, 0 flares, 0 towers, the keep): expected 0
+PASS AC-9 keep: cut at level 2: live cells, details and flares equal a full rebuild (30 cells, 3 details, 0 flares, 0 towers, the keep): expected 0
+PASS AC-9 keep: an edit while the cut is at level 2: live cells, details and flares equal a full rebuild (31 cells, 6 details, 0 flares, 0 towers, the keep): expected 0
+PASS AC-9 keep: cut removed: live cells, details and flares equal a full rebuild (31 cells, 6 details, 0 flares, 0 towers, the keep): expected 0
+PASS AC-9 keep in a siege: the wall beside it destroyed: live cells, details and flares equal a full rebuild (30 cells, 9 details, 0 flares, 0 towers, the keep): expected 0
+PASS AC-9 keep: the siege ended: live cells, details and flares equal a full rebuild (30 cells, 10 details, 0 flares, 0 towers, the keep): expected 0
+PASS keep: the snapshot changed the castle: expected True
+PASS AC-9 keep: loaded from the snapshot: live cells, details and flares equal a full rebuild (31 cells, 6 details, 0 flares, 0 towers, the keep): expected 0
+PASS keep: the load changed the castle: expected True
+PASS keep: the load moved the keep: expected 35
+PASS AC-9 keep: moved to another point by a load: live cells, details and flares equal a full rebuild (24 cells, 8 details, 0 flares, 0 towers, the keep): expected 0
+PASS AC-9 keep: the load undone, the keep back: live cells, details and flares equal a full rebuild (31 cells, 6 details, 0 flares, 0 towers, the keep): expected 0
+PASS AC-10 the live check catches a planted fault (a keep of 3 storeys against one of 1): expected True
+PASS AC-1 the coverage check catches a planted fault (a keep piece missing: the keep falls back to its cells, leftovers found): expected True
+PASS AC-3 the seam check catches a planted fault (the ledge narrowed at its foot: exposed open edges found): expected True
+KEEPQUADS straight-regular 90
+KEEPQUADS L-regular 90
+KEEPQUADS T-regular 90
+KEEPQUADS ring-regular 90
+KEEPQUADS step-regular 90
+KEEPQUADS keepbeside-regular 47,48,57,58
+KEEPQUADS ring2-regular 90
+KEEPQUADS towerhouse-regular 90
+KEEPQUADS mixed-regular 90
+KEEPQUADS straight-warped 90
+KEEPQUADS L-warped 90
+KEEPQUADS T-warped 90
+KEEPQUADS ring-warped 90
+KEEPQUADS step-warped 90
+KEEPQUADS keepbeside-warped 47,48,57,58
+KEEPQUADS ring2-warped 90
+KEEPQUADS towerhouse-warped 90
+KEEPQUADS mixed-warped 90
+KEEPQUADS stack2-straight-regular 90
+KEEPQUADS stack2-L-regular 90
+KEEPQUADS stack2-T-regular 90
+KEEPQUADS stack2-ring-regular 90
+KEEPQUADS stack3-straight-regular 90
+KEEPQUADS stack3-L-regular 90
+KEEPQUADS stack3-T-regular 90
+KEEPQUADS stack3-ring-regular 90
+KEEPQUADS stack6-straight-regular 90
+KEEPQUADS stack6-L-regular 90
+KEEPQUADS stack6-T-regular 90
+KEEPQUADS stack6-ring-regular 90
+KEEPQUADS stairs123-regular 90
+KEEPQUADS stack3-step-regular 90
+KEEPQUADS stack2-straight-warped 90
+KEEPQUADS stack2-L-warped 90
+KEEPQUADS stack2-T-warped 90
+KEEPQUADS stack2-ring-warped 90
+KEEPQUADS stack3-straight-warped 90
+KEEPQUADS stack3-L-warped 90
+KEEPQUADS stack3-T-warped 90
+KEEPQUADS stack3-ring-warped 90
+KEEPQUADS stack6-straight-warped 90
+KEEPQUADS stack6-L-warped 90
+KEEPQUADS stack6-T-warped 90
+KEEPQUADS stack6-ring-warped 90
+KEEPQUADS stairs123-warped 90
+KEEPQUADS stack3-step-warped 90
+KEEPQUADS bridge-short-regular 90
+KEEPQUADS bridge-piers-regular 90
+KEEPQUADS overhang-outer-regular 90
+KEEPQUADS overhang-inner-regular 90
+KEEPQUADS crossing-regular 90
+KEEPQUADS stack-tower-regular 90
+KEEPQUADS stack-house-regular 90
+KEEPQUADS stack-gatehouse-regular 90
+KEEPQUADS stack-keep-regular 47,48,57,58
+KEEPQUADS stack-border-regular 90
+KEEPQUADS bridge-short-warped 90
+KEEPQUADS bridge-piers-warped 90
+KEEPQUADS overhang-outer-warped 90
+KEEPQUADS overhang-inner-warped 90
+KEEPQUADS crossing-warped 90
+KEEPQUADS stack-tower-warped 90
+KEEPQUADS stack-house-warped 90
+KEEPQUADS stack-gatehouse-warped 90
+KEEPQUADS stack-keep-warped 47,48,57,58
+KEEPQUADS stack-border-warped 90
+KEEPQUADS batter-ring-regular 90
+KEEPQUADS batter-ring-tower-regular 90
+KEEPQUADS batter-ring-moat-regular 90
+KEEPQUADS batter-L-regular 90
+KEEPQUADS batter-T-regular 90
+KEEPQUADS batter-gate-regular 90
+KEEPQUADS batter-gatehouse-regular 90
+KEEPQUADS batter-tower-wall-regular 90
+KEEPQUADS batter-tower-moat-regular 90
+KEEPQUADS small-ring-regular 90
+KEEPQUADS tall-ring-regular 90
+KEEPQUADS border-end-regular 90
+KEEPQUADS border-corner-regular 90
+KEEPQUADS border-corner-end-regular 90
+KEEPQUADS border-across-regular 90
+KEEPQUADS colours-regular 90
+KEEPQUADS batter-ring-warped 90
+KEEPQUADS batter-ring-tower-warped 90
+KEEPQUADS batter-ring-moat-warped 90
+KEEPQUADS batter-L-warped 90
+KEEPQUADS batter-T-warped 90
+KEEPQUADS batter-gate-warped 90
+KEEPQUADS batter-gatehouse-warped 90
+KEEPQUADS batter-tower-wall-warped 90
+KEEPQUADS batter-tower-moat-warped 90
+KEEPQUADS small-ring-warped 90
+KEEPQUADS tall-ring-warped 90
+KEEPQUADS border-end-warped 90
+KEEPQUADS border-corner-warped 90
+KEEPQUADS border-corner-end-warped 90
+KEEPQUADS border-across-warped 90
+KEEPQUADS colours-warped 90
+KEEPQUADS generated-5 258,259,628,629
+KEEPQUADS generated-7 266,267,998,999
+KEEPQUADS tower-alone1-regular 90
+KEEPQUADS tower-alone3-regular 90
+KEEPQUADS tower-alone6-regular 90
+KEEPQUADS tower-line-regular 90
+KEEPQUADS tower-line-end-regular 90
+KEEPQUADS tower-corner-regular 90
+KEEPQUADS tower-tee-regular 90
+KEEPQUADS tower-setback-regular 90
+KEEPQUADS tower-house-regular 90
+KEEPQUADS tower-air-regular 90
+KEEPQUADS tower-pier-regular 90
+KEEPQUADS tower-step-alone-regular 90
+KEEPQUADS tower-step-regular 90
+KEEPQUADS tower-step-low-regular 90
+KEEPQUADS tower-step-air-regular 90
+KEEPQUADS tower-step-air-wall-regular 90
+KEEPQUADS tower-step-air-high-regular 90
+KEEPQUADS tower-border-regular 90
+KEEPQUADS tower-border-corner-regular 90
+KEEPQUADS tower-border-line-regular 90
+KEEPQUADS tower-diagonal-regular 90
+KEEPQUADS tower-keep-regular 45,46,55,56
+KEEPQUADS tower-alone1-warped 90
+KEEPQUADS tower-alone3-warped 90
+KEEPQUADS tower-alone6-warped 90
+KEEPQUADS tower-line-warped 90
+KEEPQUADS tower-line-end-warped 90
+KEEPQUADS tower-corner-warped 90
+KEEPQUADS tower-tee-warped 90
+KEEPQUADS tower-setback-warped 90
+KEEPQUADS tower-house-warped 90
+KEEPQUADS tower-air-warped 90
+KEEPQUADS tower-pier-warped 90
+KEEPQUADS tower-step-alone-warped 90
+KEEPQUADS tower-step-warped 90
+KEEPQUADS tower-step-low-warped 90
+KEEPQUADS tower-step-air-warped 90
+KEEPQUADS tower-step-air-wall-warped 90
+KEEPQUADS tower-step-air-high-warped 90
+KEEPQUADS tower-border-warped 90
+KEEPQUADS tower-border-corner-warped 90
+KEEPQUADS tower-border-line-warped 90
+KEEPQUADS tower-diagonal-warped 90
+KEEPQUADS tower-keep-warped 45,46,55,56
+RESULT PASS

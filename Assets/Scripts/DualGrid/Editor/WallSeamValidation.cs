@@ -217,6 +217,7 @@ namespace CastleArchitect.DualGrid.Editor
                 CheckProceduralReference(set);
                 CheckDetails(set);
                 CheckTowers(set);
+                CheckKeep(set);
                 CheckGrooveFit(set);
                 ValidateHouseStyles(set);
                 CheckHouseFraming(set);

@@ -187,6 +187,12 @@ namespace CastleArchitect.DualGrid
 
         /// <summary>Colour of the flat caps on the cut level of the cutaway view (story 025).</summary>
         public Color CutCapColor = CastleVisualStyle.Palette.Color(CastleVisualStyle.Palette.KilnStoneLit);
+
+        /// <summary>Story 049: colour of the authored keep's stone (art bible 4.3, Kiln Stone body).</summary>
+        public Color KeepStoneColor = CastleVisualStyle.Palette.Color(CastleVisualStyle.Palette.KilnStoneLit);
+
+        /// <summary>Story 049: colour of the authored keep's roof (art bible 4.3, Verdigris is reserved for the keep's cap).</summary>
+        public Color KeepRoofColor = CastleVisualStyle.Palette.Color(CastleVisualStyle.Palette.Verdigris);
     }
 
     /// <summary>
@@ -198,7 +204,7 @@ namespace CastleArchitect.DualGrid
     /// Reachable walkways get crenels, and the towers and stairs that reach them their doors and steps (story 020).
     /// With <see cref="Cutaway"/> active (story 025) the cells above the cut level are hidden and those on it get flat caps.
     /// </summary>
-    public sealed class DualCastleView : MonoBehaviour
+    public sealed partial class DualCastleView : MonoBehaviour
     {
         [SerializeField] private DualCastleLook _look = new DualCastleLook();
 
@@ -516,6 +522,16 @@ namespace CastleArchitect.DualGrid
         /// </summary>
         public float TowerCapRise(VertexAddress block) => _towerPieces == null || block.Level >= Cutaway.HiddenAbove ? 0f : RiseOf(CapOn(block));
 
+        /// <summary>
+        /// Story 049: how high the highest point of the cap on a tower's top block stands over the block's top, the cutaway ignored: a crown's
+        /// crenel tops or a cone's tip; 0 without a cap or a modelled tower. The keep's flagpole rises above it.
+        /// </summary>
+        public float TowerCapTop(VertexAddress block)
+        {
+            if (!TryGetTowerShape(block, out TowerShape shape)) return 0f;
+            return shape.Cap == TowerCap.Crown ? shape.CapRise + shape.CrenelSize.y : shape.CapRise;
+        }
+
         private float RiseOf(TowerCap cap) =>
             cap == TowerCap.Crown ? _look.TowerCrownHeight * _levelHeight : cap == TowerCap.Cone ? _look.TowerConeHeight * _levelHeight : 0f;
 
@@ -606,6 +622,8 @@ namespace CastleArchitect.DualGrid
             for(int point=0;point<_pointGroundLevels.Length;point++)_pointGroundLevels[point]=state.GroundLevel(point);
             _levelHeight = levelHeight;
             _shapeStamp=1;
+            _keepCellsVertex = -1; // story 049: a new board has no keep cells drawn yet
+            _keepDirty = true;
             _shapes = new CellShape[grid.Vertices.Count * state.LevelCap];
             _shapeStamps = new int[_shapes.Length];
             _styleGrid = new byte[_shapes.Length];
@@ -657,6 +675,7 @@ namespace CastleArchitect.DualGrid
             foreach (GatehouseObject flare in _batters.Values) Destroy(flare.Mesh);
             foreach (GatehouseObject access in _accessObjects.Values) Destroy(access.Mesh);
             foreach (GatehouseObject tower in _towers.Values) Destroy(tower.Mesh);
+            if (_keepObject != null) Destroy(_keepObject.Mesh);
             _houseRoofs?.Dispose();
             _houseOpenings?.Dispose();
             _houseFits?.Clear();
@@ -700,6 +719,7 @@ namespace CastleArchitect.DualGrid
             {
                 _pending.Add(address);
                 AddPendingStep(address.QuadIndex);
+                NoteKeepCell(address);
                 // A flare reads its neighbours' columns, and a column change names cells but no affected vertices (story 019).
                 foreach (int corner in _grid.Quads[address.QuadIndex])
                 {
@@ -726,6 +746,7 @@ namespace CastleArchitect.DualGrid
             int cut = Cutaway.HiddenAbove;
             if (cut == _drawnCut) return;
             _houseTimberDirty=true;
+            _keepDirty = true;
             foreach (KeyValuePair<DualCellAddress, CellObject> cell in _cells)
             {
                 int level = cell.Key.Level;
@@ -773,6 +794,7 @@ namespace CastleArchitect.DualGrid
             WallModule houseFitSource=_wallModules?.Houses?.Timber;
             if(!ReferenceEquals(houseFitSource,_houseFitSource)){_houseFits?.Clear();_houseFitSource=houseFitSource;}
             RefreshHouseStyles();
+            QueueKeepCells();
             foreach (DualCellAddress address in _pending) Rebuild(address);
             _pending.Clear();
             cellsMs=redrawClock.Elapsed.TotalMilliseconds;
@@ -793,6 +815,9 @@ namespace CastleArchitect.DualGrid
             _pendingTowers.Clear();
             foreach (int vertex in _pendingGatehouses) RefreshGateway(vertex);
             _pendingGatehouses.Clear();
+            // Story 049: after the gateways, as the keep's door faces the nearest one.
+            NoteKeepDoorGate();
+            if (_keepDirty) RefreshKeep();
             // Story 044: a flare piece also reads whether the points across its quads flare (a side runs on or ends), so they redraw too.
             DualWallDetailSet details = _wallModules != null ? _wallModules.Details : null;
             if (details != null && details.HasFlares)
@@ -1754,8 +1779,12 @@ namespace CastleArchitect.DualGrid
         {
             towerLevel = level + GroundLevel(beside) - GroundLevel(tower);
             var block = new VertexAddress(beside, level);
-            return level >= 0 && towerLevel >= 0 && (_state.Contains(block) || _state.IsColumn(block)) &&
-                IsTower(new VertexAddress(tower, towerLevel));
+            // Story 049: the keep's column takes necks from what stands beside it and reaches into nothing itself, but a tower beside it takes its
+            // neck from the keep's column, as two towers beside each other do, so the joint is closed from both sides.
+            var column = new VertexAddress(tower, towerLevel);
+            if (level < 0 || towerLevel < 0) return false;
+            if (IsKeepColumn(block)) return _towerPieces != null && IsTower(column);
+            return (_state.Contains(block) || _state.IsColumn(block)) && ((_towerPieces != null && IsTower(column)) || IsKeepColumn(column));
         }
 
         // Whether a neck shows in the cutaway view: the tower's cut level is drawn by its cell, and a hidden tower block needs no neck toward a
@@ -1828,17 +1857,18 @@ namespace CastleArchitect.DualGrid
             for (int quarter = 0; quarter < 4; quarter++)
             {
                 int tower = quad[quarter], necksAbove = 0, necksBelow = 0, necks = 0;
-                bool solid = DualCellMask.Has(inputs.Mask.Here, quarter), column = solid && IsColumnTower(new VertexAddress(tower, address.Level));
+                bool solid = DualCellMask.Has(inputs.Mask.Here, quarter), keep = IsKeepColumn(new VertexAddress(tower, address.Level));
+                bool column = keep || (solid && IsColumnTower(new VertexAddress(tower, address.Level)));
                 for (int side = 0; side < 2 && (column || step); side++)
                 {
                     int beside = quad[(quarter + (side == 0 ? 1 : 3)) % 4], bit = 1 << (quarter * 2 + side);
-                    if (!inputs.CutLevel && HasNeck(tower, beside, address.Level + 1, out int over) && ShowsNeck(address.Level + 1, over)) necksAbove |= bit;
+                    if (!inputs.CutLevel && HasNeck(tower, beside, address.Level + 1, out int over) && (keep || ShowsNeck(address.Level + 1, over))) necksAbove |= bit;
                     if (HasNeck(tower, beside, address.Level - 1, out _)) necksBelow |= bit;
-                    if (!HasNeck(tower, beside, address.Level, out int towerLevel) || !ShowsNeck(address.Level, towerLevel)) continue;
+                    if (!HasNeck(tower, beside, address.Level, out int towerLevel) || !(keep || ShowsNeck(address.Level, towerLevel))) continue;
                     necks |= bit;
                     if (towerLevel != address.Level) inputs.Towers.Dipped |= bit;
                     var under = new VertexAddress(tower, towerLevel - 1);
-                    if (towerLevel > 0 && !IsTower(under) && (_state.Contains(under) || _state.IsColumn(under))) inputs.Towers.Raised |= bit;
+                    if (towerLevel > 0 && !IsTower(under) && !IsKeepColumn(under) && (_state.Contains(under) || _state.IsColumn(under))) inputs.Towers.Raised |= bit;
                 }
                 inputs.Towers.Necks |= necks;
                 inputs.Towers.NecksAbove |= necks & necksAbove;
@@ -1846,7 +1876,8 @@ namespace CastleArchitect.DualGrid
                 if (solid && !column)
                 {
                     if (DualCellMask.Has(inputs.Mask.Above, quarter) && IsColumnTower(new VertexAddress(tower, address.Level + 1))) above &= ~(1 << quarter);
-                    if (DualCellMask.Has(inputs.Mask.Below, quarter) && IsTower(new VertexAddress(tower, address.Level - 1))) below &= ~(1 << quarter);
+                    if (DualCellMask.Has(inputs.Mask.Below, quarter) && (IsTower(new VertexAddress(tower, address.Level - 1)) ||
+                        IsKeepColumn(new VertexAddress(tower, address.Level - 1)))) below &= ~(1 << quarter);
                     continue;
                 }
                 if (necksAbove != 0) above |= 1 << quarter;
@@ -2055,7 +2086,7 @@ namespace CastleArchitect.DualGrid
             if (solid != 0)
             {
                 // Authored modules bring their own tops, so the cut level is drawn procedurally.
-                if (_towerPieces != null) AddTowerInputs(ref inputs, address, quad);
+                if (_towerPieces != null || _keepPieces != null) AddTowerInputs(ref inputs, address, quad);
                 bool authored = !inputs.CutLevel && _wallModules != null && _wallModules.UseAuthoredWall;
                 inputs.WallQuarters = WallInputs(address, inputs.Mask, quad, authored, out inputs.AboveWalls, out inputs.BelowWalls);
                 if(authored && _wallModules.Houses!=null)
@@ -2096,7 +2127,7 @@ namespace CastleArchitect.DualGrid
                     for(int level=0;level<_state.LevelCap && level<=Cutaway.HiddenAbove;level++)
                     {
                         var block=new VertexAddress(quad[q],level);
-                        if((!_state.Contains(block) && !_state.IsColumn(block)) || IsColumnTower(block))continue;
+                        if((!_state.Contains(block) && !_state.IsColumn(block)) || IsColumnTower(block) || IsKeepColumn(block))continue;
                         spans.Add(new Vector2(ground+level*_levelHeight,ground+(level+1)*_levelHeight));
                         stamp=unchecked((stamp^(uint)(q*_state.LevelCap+level+1))*1099511628211UL);
                     }
@@ -2243,6 +2274,7 @@ namespace CastleArchitect.DualGrid
         /// </summary>
         internal void CollectBlockTriangles(VertexAddress block, List<Vector3> triangles)
         {
+            if (CollectKeepTriangles(block, triangles, false)) return; // story 049: the authored keep's own faces
             List<Vector3> vertices = _collectVertices;
             List<int> indices = _collectIndices;
             foreach (int quadIndex in _state.Topology.GetVertexQuads(block.VertexIndex))
@@ -2298,6 +2330,7 @@ namespace CastleArchitect.DualGrid
             }
             foreach (CellObject cell in _cells.Values) Add(cell.Mesh);
             foreach (GatehouseObject tower in _towers.Values) Add(tower.Mesh);
+            if (_keepObject != null) Add(_keepObject.Mesh);
             foreach (GatehouseObject gateway in _gatehouses.Values) Add(gateway.Mesh);
             foreach (GatehouseObject flare in _batters.Values) Add(flare.Mesh);
             foreach (GatehouseObject access in _accessObjects.Values) Add(access.Mesh);
@@ -2427,6 +2460,10 @@ namespace CastleArchitect.DualGrid
                 material = Tinted("Access stone", _look.AccessStoneColor);
             else if (key == TowerDoorKey)
                 material = Tinted("Tower door", _look.TowerDoorColor);
+            else if (key == KeepStoneKey)
+                material = Tinted("Keep stone", _look.KeepStoneColor);
+            else if (key == KeepRoofKey)
+                material = Tinted("Keep roof", _look.KeepRoofColor);
             else
             {
                 var shape = (CellShape)(key >> 8);

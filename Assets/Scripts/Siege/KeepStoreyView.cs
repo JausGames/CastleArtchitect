@@ -16,6 +16,8 @@ namespace CastleArchitect.Siege
     /// Verdigris; the storeys use the keep's own material. One mesh with flat-shaded faces, rebuilt only when the storeys, the keep
     /// point, its ground, whether the cap is free or the cutaway's plane (story 025, which the mesh stops at) change. The pennant is drawn by <see cref="HealthDamageView"/> from
     /// <see cref="GetPole"/>. Look values: <see cref="SiegeLookSettings.KeepLook"/>.
+    /// Story 049: with authored walls on and the keep's pieces usable, the square bevelled keep is drawn by <see cref="DualCastleView"/> from
+    /// the storeys and looks this view hands it (<see cref="DualCastleView.SetKeepLayout"/>), and this view draws nothing itself.
     /// </summary>
     public sealed class KeepStoreyView : MonoBehaviour
     {
@@ -25,6 +27,7 @@ namespace CastleArchitect.Siege
         private GridRenderer _grid;
         private VertexCastleState _castle;
         private CutawayState _cutaway;
+        private DualCastleView _view; // story 049: draws the authored keep
         private Mesh _mesh;
         private readonly List<Vector2> _footprint = new List<Vector2>();
         private readonly Vector2[] _corners = new Vector2[4];
@@ -39,6 +42,7 @@ namespace CastleArchitect.Siege
         private float _drawnBottom;
         private bool _drawnCap;
         private float _drawnPlane;
+        private bool _drawnAuthored;
 
         /// <summary>Start following the castle and draw its keep now.</summary>
         public void Begin(SiegeDirector director, GridRenderer grid)
@@ -46,6 +50,7 @@ namespace CastleArchitect.Siege
             _director = director;
             _grid = grid;
             _castle = director.Placement.VertexState;
+            _view = FindFirstObjectByType<DualCastleView>();
             _mesh = new Mesh { name = "Keep storeys" };
             var body = new GameObject("Keep Storeys");
             body.transform.SetParent(grid.transform, false);
@@ -77,9 +82,11 @@ namespace CastleArchitect.Siege
             topHeight = Mathf.Max(baseHeight, TallestTowerTop()) + _director.Look.Keep.pole_margin * _director.Placement.BlockHeight;
         }
 
-        /// <summary>Height of the top of the keep's highest storey, or of its cap when one is drawn, in grid-local units.</summary>
+        /// <summary>Height of the top of the keep's highest storey, or of its cap when one is drawn, in grid-local units; of the authored keep's
+        /// turrets, or its top storey when a block stands on it (story 049).</summary>
         public float KeepTop()
         {
+            if (Authored) return _view.KeepTopHeight();
             SiegeLookSettings.KeepLook look = _director.Look.Keep;
             float height = _director.Placement.BlockHeight;
             int storeys = _director.Health.KeepStoreys;
@@ -87,13 +94,28 @@ namespace CastleArchitect.Siege
                 (CapFree(storeys) ? look.cap_height * height : 0f);
         }
 
-        /// <summary>Height of the top of the highest tower stack, in grid-local units; zero when there is no tower.</summary>
+        /// <summary>
+        /// Height of the highest point of any tower, in grid-local units; zero when there is no tower. Story 049 (item 6): a tower's crown or
+        /// cone and its pennant count too, so the keep's flag stays above every tower, cone and pennant on the board.
+        /// </summary>
         public float TallestTowerTop()
         {
-            float tallest = 0f;
+            float tallest = 0f, height = _director.Placement.BlockHeight;
+            int pennantFrom = _director.Look.Decor.banner_min_height;
+            float pennant = _director.Look.Decor.pennant_height * height;
             foreach (var block in _castle.Blocks)
-                if (_castle.Classify(block.Key) == CellShape.Tower)
-                    tallest = Mathf.Max(tallest, LevelBottom(block.Key) + _director.Placement.BlockHeight);
+            {
+                if (_castle.Classify(block.Key) != CellShape.Tower) continue;
+                float top = LevelBottom(block.Key) + height;
+                var above = new VertexAddress(block.Key.VertexIndex, block.Key.Level + 1);
+                if (!_castle.Contains(above))
+                {
+                    // The tower's top block: its cap, and the pennant of story 030 on a tower at least banner_min_height blocks tall.
+                    top += _director.Placement.TowerCapTop(block.Key);
+                    if (block.Key.Level + 1 >= pennantFrom) top += pennant;
+                }
+                tallest = Mathf.Max(tallest, top);
+            }
             return tallest;
         }
 
@@ -125,8 +147,37 @@ namespace CastleArchitect.Siege
 
         private float KeepBottom() => LevelBottom(_castle.KeepVertex);
 
+        // Story 049: whether the dual view draws the authored keep.
+        private bool Authored => _view != null && _view.DrawsAuthoredKeep;
+
+        // Story 049: the storeys and looks of the authored keep, from the keep group of SiegeLookData.json.
+        private KeepLayout Layout()
+        {
+            SiegeLookSettings.KeepLook look = _director.Look.Keep;
+            return new KeepLayout
+            {
+                Storeys = _director.Health.KeepStoreys, StoreyHeight = look.storey_height, StepInset = look.authored_step_inset, Size = look.size,
+                SmallestApothem = look.smallest_apothem, FootOut = look.foot_out, FootHeight = look.foot_height, FootUpperOut = look.foot_upper_out,
+                FootUpperHeight = look.foot_upper_height, TurretWidth = look.turret_width, TurretOut = look.turret_out, TurretRise = look.turret_rise,
+                CrenelWidth = look.crenel_width, CrenelGap = look.crenel_gap, CrenelDepth = look.crenel_depth, CrenelHeight = look.crenel_height,
+                CrenelSink = look.crenel_sink, RoofHeight = look.roof_height, RoofGap = look.roof_gap, DoorWidth = look.door_width,
+                DoorHeight = look.door_height, DoorFrame = look.door_frame, DoorReach = look.door_reach, WindowWidth = look.window_width,
+                WindowHeight = look.window_height, WindowOut = look.window_out
+            };
+        }
+
         private void Rebuild()
         {
+            if (_view != null) _view.SetKeepLayout(Layout());
+            bool authored = Authored;
+            if (authored)
+            {
+                if (!_drawnAuthored) _mesh.Clear();
+                _drawnAuthored = true;
+                _drawnStoreys = 0; // draw again when the authored keep goes away
+                return;
+            }
+            _drawnAuthored = false;
             VertexAddress keep = _castle.KeepVertex;
             int storeys = _director.Health.KeepStoreys;
             bool cap = CapFree(storeys);

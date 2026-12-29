@@ -1,0 +1,389 @@
+PASS house kit usable: expected True
+PASS house fit cache regular quad 0 quarter 0 all source codes and positive floors equal original fitter: expected True
+PASS house fit cache regular quad 0 quarter 0 planted wrong floor detected: expected True
+PASS house fit cache regular quad 0 quarter 1 all source codes and positive floors equal original fitter: expected True
+PASS house fit cache regular quad 0 quarter 1 planted wrong floor detected: expected True
+PASS house fit cache regular quad 0 quarter 2 all source codes and positive floors equal original fitter: expected True
+PASS house fit cache regular quad 0 quarter 2 planted wrong floor detected: expected True
+PASS house fit cache regular quad 0 quarter 3 all source codes and positive floors equal original fitter: expected True
+PASS house fit cache regular quad 0 quarter 3 planted wrong floor detected: expected True
+PASS house fit cache regular quad 50 quarter 0 all source codes and positive floors equal original fitter: expected True
+PASS house fit cache regular quad 50 quarter 0 planted wrong floor detected: expected True
+PASS house fit cache regular quad 50 quarter 1 all source codes and positive floors equal original fitter: expected True
+PASS house fit cache regular quad 50 quarter 1 planted wrong floor detected: expected True
+PASS house fit cache regular quad 50 quarter 2 all source codes and positive floors equal original fitter: expected True
+PASS house fit cache regular quad 50 quarter 2 planted wrong floor detected: expected True
+PASS house fit cache regular quad 50 quarter 3 all source codes and positive floors equal original fitter: expected True
+PASS house fit cache regular quad 50 quarter 3 planted wrong floor detected: expected True
+PASS house fit cache warped quad 0 quarter 0 all source codes and positive floors equal original fitter: expected True
+PASS house fit cache warped quad 0 quarter 0 planted wrong floor detected: expected True
+PASS house fit cache warped quad 0 quarter 1 all source codes and positive floors equal original fitter: expected True
+PASS house fit cache warped quad 0 quarter 1 planted wrong floor detected: expected True
+PASS house fit cache warped quad 0 quarter 2 all source codes and positive floors equal original fitter: expected True
+PASS house fit cache warped quad 0 quarter 2 planted wrong floor detected: expected True
+PASS house fit cache warped quad 0 quarter 3 all source codes and positive floors equal original fitter: expected True
+PASS house fit cache warped quad 0 quarter 3 planted wrong floor detected: expected True
+PASS house fit cache warped quad 50 quarter 0 all source codes and positive floors equal original fitter: expected True
+PASS house fit cache warped quad 50 quarter 0 planted wrong floor detected: expected True
+PASS house fit cache warped quad 50 quarter 1 all source codes and positive floors equal original fitter: expected True
+PASS house fit cache warped quad 50 quarter 1 planted wrong floor detected: expected True
+PASS house fit cache warped quad 50 quarter 2 all source codes and positive floors equal original fitter: expected True
+PASS house fit cache warped quad 50 quarter 2 planted wrong floor detected: expected True
+PASS house fit cache warped quad 50 quarter 3 all source codes and positive floors equal original fitter: expected True
+PASS house fit cache warped quad 50 quarter 3 planted wrong floor detected: expected True
+PASS groove fit: wall pieces read (with a groove tag): expected True
+PASS groove fit: no vertex moves at the reference quarter width (worst 0.000000): expected True
+PASS groove fit: slope normals agree at the reference quarter width (worst cosine 0.99933): expected True
+PASS groove fit: every tagged vertex's groove-free position is an untagged vertex of its piece (misses 0): expected 0
+PASS groove fit: a planted wrong tag (scaled by 1.5) is caught: expected True
+PASS AC-1 1 level, a tall wall beside: block 5,5@0: expected Plaster
+PASS AC-1 1 level, a tall wall beside: block 6,5@0: expected Plaster
+PASS AC-1 2 levels, a tall wall beside: block 5,5@0: expected Plaster
+PASS AC-1 2 levels, a tall wall beside: block 5,5@1: expected Plaster
+PASS AC-1 3 levels, only the level-0 ring beside: block 5,5@0: expected Plaster
+PASS AC-1 3 levels, only the level-0 ring beside: block 5,5@1: expected Plaster
+PASS AC-1 3 levels, only the level-0 ring beside: block 5,5@2: expected Framed
+PASS AC-1 5 levels, only the level-0 ring beside: block 5,5@0: expected Plaster
+PASS AC-1 5 levels, only the level-0 ring beside: block 5,5@1: expected Plaster
+PASS AC-1 5 levels, only the level-0 ring beside: block 5,5@2: expected Framed
+PASS AC-1 5 levels, only the level-0 ring beside: block 5,5@4: expected Framed
+PASS AC-1 3 levels, a lower wall beside (one block high): block 5,5@0: expected Stone
+PASS AC-1 3 levels, a lower wall beside (one block high): block 5,5@1: expected Stone
+PASS AC-1 3 levels, a lower wall beside (one block high): block 5,5@2: expected Framed
+PASS AC-1 3 levels, a level wall beside: block 5,5@0: expected Stone
+PASS AC-1 3 levels, a level wall beside: block 5,5@1: expected Stone
+PASS AC-1 3 levels, a level wall beside: block 5,5@2: expected Framed
+PASS AC-1 3 levels, a taller wall beside: block 5,5@0: expected Stone
+PASS AC-1 3 levels, a taller wall beside: block 5,5@1: expected Stone
+PASS AC-1 3 levels, a taller wall beside: block 5,5@2: expected Framed
+PASS AC-1 3 levels, a tower beside: block 5,4@0: expected Stone
+PASS AC-1 3 levels, a tower beside: block 5,4@1: expected Stone
+PASS AC-1 3 levels, a tower beside: block 5,4@2: expected Framed
+PASS AC-1 3 levels, a tower beside: block 5,6@0: expected Stone
+PASS AC-1 3 levels, a tall tower far away: block 5,5@0: expected Plaster
+PASS AC-1 3 levels, a tall tower far away: block 5,5@1: expected Plaster
+PASS AC-1 3 levels, a tall tower far away: block 5,5@2: expected Framed
+PASS AC-1 an L-shaped house, no wall: block 3,5@2: expected Framed
+PASS AC-1 an L-shaped house, no wall: block 5,6@1: expected Plaster
+PASS AC-1 an L-shaped house, no wall: block 7,4@0: expected Plaster
+PASS AC-1 an L-shaped house touching a tall wall at one end: block 3,5@2: expected Framed
+PASS AC-1 an L-shaped house touching a tall wall at one end: block 5,6@1: expected Stone
+PASS AC-1 an L-shaped house touching a tall wall at one end: block 7,4@0: expected Stone
+PASS AC-1 an L-shaped house touching a tall wall at one end: block 3,4@0: expected Stone
+PASS AC-1 3 levels on a terrain step, a level wall beside: block 4,5@0: expected Stone
+PASS AC-1 3 levels on a terrain step, a level wall beside: block 6,5@1: expected Stone
+PASS AC-1 3 levels on a terrain step, a level wall beside: block 5,5@2: expected Framed
+PASS AC-1 5 levels on a terrain step, no wall beside: block 4,5@0: expected Plaster
+PASS AC-1 5 levels on a terrain step, no wall beside: block 6,5@1: expected Plaster
+PASS AC-1 5 levels on a terrain step, no wall beside: block 5,5@3: expected Framed
+PASS AC-1 two houses: A has a tower beside it, B has none (A stone): expected Stone
+PASS AC-1 two houses: B stays plaster while the houses are apart: expected Plaster
+PASS AC-1 two houses: one block joins them: expected True
+PASS AC-1 two houses joined: B takes the stone: expected Stone
+PASS AC-1 two houses joined: B's framed storey stays framed: expected Framed
+PASS AC-1 two houses: the joining block comes out: expected True
+PASS AC-1 two houses split again: B is plaster: expected Plaster
+PASS AC-1 two houses split again: A is still stone: expected Stone
+PASS AC-5 freeze (release drawbridges (Build returns)): the tower beside A gives A its stone: expected Stone
+PASS AC-5 freeze (release drawbridges (Build returns)): the castle is frozen: expected True
+PASS AC-5 freeze (release drawbridges (Build returns)): the siege takes the tower down: expected True
+PASS AC-5 freeze (release drawbridges (Build returns)): the rule alone would now say plaster: expected Plaster
+PASS AC-5 freeze (release drawbridges (Build returns)): the view keeps the wave's styles: expected 46@0=Stone 47@0=Stone 48@0=Stone 50@0=Plaster 51@0=Plaster 52@0=Plaster 57@0=Stone 58@0=Stone 58@1=Stone 58@2=Framed 62@0=Plaster 62@1=Plaster 62@2=Framed 63@0=Plaster 68@0=Stone 69@0=Stone 70@0=Stone 72@0=Plaster 73@0=Plaster 74@0=Plaster
+PASS AC-5 freeze (release drawbridges (Build returns)): a house cell away from the fallen wall is drawn as before: expected 06347191A5C465F8
+PASS AC-5 freeze (release drawbridges (Build returns)): the styles follow the castle again: expected 46@0=Plaster 47@0=Plaster 48@0=Plaster 50@0=Plaster 51@0=Plaster 52@0=Plaster 57@0=Plaster 58@0=Plaster 58@1=Plaster 58@2=Framed 62@0=Plaster 62@1=Plaster 62@2=Framed 63@0=Plaster 68@0=Plaster 69@0=Plaster 70@0=Plaster 72@0=Plaster 73@0=Plaster 74@0=Plaster
+PASS freeze after the freeze ended by release drawbridges (Build returns) physical walls/openings/roof equal fresh view: expected True
+PASS freeze after the freeze ended by release drawbridges (Build returns) facade plan equal independent new view: expected 0/58/1/0.36/(2.50, 4.50)/(3.50, 4.50)/shuttered/clear/-1/(0.00, 0.00);0/58/1/0.36/(2.50, 5.50)/(2.50, 4.50)/shuttered/clear/-1/(0.00, 0.00);0/58/1/0.36/(3.50, 4.50)/(3.50, 5.50)/door/wall-walk/59/(3.50, 5.00);0/58/1/0.36/(3.50, 5.50)/(2.50, 5.50)/shuttered/clear/-1/(0.00, 0.00);0/58/2/0.72/(2.50, 4.50)/(3.50, 4.50)/shuttered/clear/-1/(0.00, 0.00);0/58/2/0.72/(2.50, 5.50)/(2.50, 4.50)/shuttered/clear/-1/(0.00, 0.00);0/58/2/0.72/(3.50, 4.50)/(3.50, 5.50)/shuttered/clear/-1/(0.00, 0.00);0/58/2/0.72/(3.50, 5.50)/(2.50, 5.50)/shuttered/clear/-1/(0.00, 0.00);1/62/1/0.36/(6.50, 4.50)/(7.50, 4.50)/shuttered/clear/-1/(0.00, 0.00);1/62/1/0.36/(6.50, 5.50)/(6.50, 4.50)/door/wall-walk/61/(6.50, 5.00);1/62/1/0.36/(7.50, 4.50)/(7.50, 5.50)/shuttered/clear/-1/(0.00, 0.00);1/62/1/0.36/(7.50, 5.50)/(6.50, 5.50)/shuttered/clear/-1/(0.00, 0.00);1/62/2/0.72/(6.50, 4.50)/(7.50, 4.50)/shuttered/clear/-1/(0.00, 0.00);1/62/2/0.72/(6.50, 5.50)/(6.50, 4.50)/shuttered/clear/-1/(0.00, 0.00);1/62/2/0.72/(7.50, 4.50)/(7.50, 5.50)/shuttered/clear/-1/(0.00, 0.00);1/62/2/0.72/(7.50, 5.50)/(6.50, 5.50)/shuttered/clear/-1/(0.00, 0.00)
+PASS AC-5 freeze (restore): the tower beside A gives A its stone: expected Stone
+PASS AC-5 freeze (restore): the castle is frozen: expected True
+PASS AC-5 freeze (restore): the siege takes the tower down: expected True
+PASS AC-5 freeze (restore): the rule alone would now say plaster: expected Plaster
+PASS AC-5 freeze (restore): the view keeps the wave's styles: expected 46@0=Stone 47@0=Stone 48@0=Stone 50@0=Plaster 51@0=Plaster 52@0=Plaster 57@0=Stone 58@0=Stone 58@1=Stone 58@2=Framed 62@0=Plaster 62@1=Plaster 62@2=Framed 63@0=Plaster 68@0=Stone 69@0=Stone 70@0=Stone 72@0=Plaster 73@0=Plaster 74@0=Plaster
+PASS AC-5 freeze (restore): a house cell away from the fallen wall is drawn as before: expected 06347191A5C465F8
+PASS AC-5 freeze (restore): the styles follow the castle again: expected 46@0=Stone 47@0=Stone 48@0=Stone 50@0=Plaster 51@0=Plaster 52@0=Plaster 57@0=Stone 58@0=Stone 58@1=Stone 58@2=Framed 62@0=Plaster 62@1=Plaster 62@2=Framed 63@0=Plaster 68@0=Stone 69@0=Stone 70@0=Stone 72@0=Plaster 73@0=Plaster 74@0=Plaster
+PASS freeze after the freeze ended by restore physical walls/openings/roof equal fresh view: expected True
+PASS freeze after the freeze ended by restore facade plan equal independent new view: expected 0/58/1/0.36/(2.50, 4.50)/(3.50, 4.50)/shuttered/clear/-1/(0.00, 0.00);0/58/1/0.36/(2.50, 5.50)/(2.50, 4.50)/shuttered/clear/-1/(0.00, 0.00);0/58/1/0.36/(3.50, 4.50)/(3.50, 5.50)/door/wall-walk/59/(3.50, 5.00);0/58/1/0.36/(3.50, 5.50)/(2.50, 5.50)/shuttered/clear/-1/(0.00, 0.00);0/58/2/0.72/(2.50, 4.50)/(3.50, 4.50)/shuttered/clear/-1/(0.00, 0.00);0/58/2/0.72/(2.50, 5.50)/(2.50, 4.50)/shuttered/clear/-1/(0.00, 0.00);0/58/2/0.72/(3.50, 4.50)/(3.50, 5.50)/shuttered/clear/-1/(0.00, 0.00);0/58/2/0.72/(3.50, 5.50)/(2.50, 5.50)/shuttered/clear/-1/(0.00, 0.00);1/62/1/0.36/(6.50, 4.50)/(7.50, 4.50)/shuttered/clear/-1/(0.00, 0.00);1/62/1/0.36/(6.50, 5.50)/(6.50, 4.50)/door/wall-walk/61/(6.50, 5.00);1/62/1/0.36/(7.50, 4.50)/(7.50, 5.50)/shuttered/clear/-1/(0.00, 0.00);1/62/1/0.36/(7.50, 5.50)/(6.50, 5.50)/shuttered/clear/-1/(0.00, 0.00);1/62/2/0.72/(6.50, 4.50)/(7.50, 4.50)/shuttered/clear/-1/(0.00, 0.00);1/62/2/0.72/(6.50, 5.50)/(6.50, 4.50)/shuttered/clear/-1/(0.00, 0.00);1/62/2/0.72/(7.50, 4.50)/(7.50, 5.50)/shuttered/clear/-1/(0.00, 0.00);1/62/2/0.72/(7.50, 5.50)/(6.50, 5.50)/shuttered/clear/-1/(0.00, 0.00)
+PASS AC-5 freeze (edit in Review): the tower beside A gives A its stone: expected Stone
+PASS AC-5 freeze (edit in Review): the castle is frozen: expected True
+PASS AC-5 freeze (edit in Review): the siege takes the tower down: expected True
+PASS AC-5 freeze (edit in Review): the rule alone would now say plaster: expected Plaster
+PASS AC-5 freeze (edit in Review): the view keeps the wave's styles: expected 46@0=Stone 47@0=Stone 48@0=Stone 50@0=Plaster 51@0=Plaster 52@0=Plaster 57@0=Stone 58@0=Stone 58@1=Stone 58@2=Framed 62@0=Plaster 62@1=Plaster 62@2=Framed 63@0=Plaster 68@0=Stone 69@0=Stone 70@0=Stone 72@0=Plaster 73@0=Plaster 74@0=Plaster
+PASS AC-5 freeze (edit in Review): a house cell away from the fallen wall is drawn as before: expected 06347191A5C465F8
+PASS AC-5 freeze (edit in Review): the end of the siege alone keeps the picture: expected 46@0=Stone 47@0=Stone 48@0=Stone 50@0=Plaster 51@0=Plaster 52@0=Plaster 57@0=Stone 58@0=Stone 58@1=Stone 58@2=Framed 62@0=Plaster 62@1=Plaster 62@2=Framed 63@0=Plaster 68@0=Stone 69@0=Stone 70@0=Stone 72@0=Plaster 73@0=Plaster 74@0=Plaster
+PASS AC-5 freeze (edit in Review): a block placed in Review: expected True
+PASS AC-5 freeze (edit in Review): the styles follow the castle again: expected 46@0=Plaster 47@0=Plaster 48@0=Plaster 50@0=Plaster 51@0=Plaster 52@0=Plaster 57@0=Plaster 58@0=Plaster 58@1=Plaster 58@2=Framed 62@0=Plaster 62@1=Plaster 62@2=Framed 63@0=Plaster 68@0=Plaster 69@0=Plaster 70@0=Plaster 72@0=Plaster 73@0=Plaster 74@0=Plaster
+PASS freeze after the freeze ended by edit in Review physical walls/openings/roof equal fresh view: expected True
+PASS freeze after the freeze ended by edit in Review facade plan equal independent new view: expected 0/58/1/0.36/(2.50, 4.50)/(3.50, 4.50)/shuttered/clear/-1/(0.00, 0.00);0/58/1/0.36/(2.50, 5.50)/(2.50, 4.50)/shuttered/clear/-1/(0.00, 0.00);0/58/1/0.36/(3.50, 4.50)/(3.50, 5.50)/door/wall-walk/59/(3.50, 5.00);0/58/1/0.36/(3.50, 5.50)/(2.50, 5.50)/shuttered/clear/-1/(0.00, 0.00);0/58/2/0.72/(2.50, 4.50)/(3.50, 4.50)/shuttered/clear/-1/(0.00, 0.00);0/58/2/0.72/(2.50, 5.50)/(2.50, 4.50)/shuttered/clear/-1/(0.00, 0.00);0/58/2/0.72/(3.50, 4.50)/(3.50, 5.50)/shuttered/clear/-1/(0.00, 0.00);0/58/2/0.72/(3.50, 5.50)/(2.50, 5.50)/shuttered/clear/-1/(0.00, 0.00);1/62/1/0.36/(6.50, 4.50)/(7.50, 4.50)/shuttered/clear/-1/(0.00, 0.00);1/62/1/0.36/(6.50, 5.50)/(6.50, 4.50)/door/wall-walk/61/(6.50, 5.00);1/62/1/0.36/(7.50, 4.50)/(7.50, 5.50)/shuttered/clear/-1/(0.00, 0.00);1/62/1/0.36/(7.50, 5.50)/(6.50, 5.50)/shuttered/clear/-1/(0.00, 0.00);1/62/2/0.72/(6.50, 4.50)/(7.50, 4.50)/shuttered/clear/-1/(0.00, 0.00);1/62/2/0.72/(6.50, 5.50)/(6.50, 4.50)/shuttered/clear/-1/(0.00, 0.00);1/62/2/0.72/(7.50, 4.50)/(7.50, 5.50)/shuttered/clear/-1/(0.00, 0.00);1/62/2/0.72/(7.50, 5.50)/(6.50, 5.50)/shuttered/clear/-1/(0.00, 0.00)
+PASS AC-5 planted unfrozen view is caught (its styles moved): expected False
+PASS AC-5 freeze: a view bound during a wave derives its styles from the castle then: expected 46@0=Plaster 47@0=Plaster 48@0=Plaster 50@0=Plaster 51@0=Plaster 52@0=Plaster 57@0=Plaster 58@0=Plaster 58@1=Plaster 58@2=Framed 62@0=Plaster 62@1=Plaster 62@2=Framed 63@0=Plaster 68@0=Plaster 69@0=Plaster 70@0=Plaster 72@0=Plaster 73@0=Plaster 74@0=Plaster
+PASS AC-6 a wall built beside house A: the view's styles equal the rule on the new castle: expected 46@0=Stone 47@0=Stone 48@0=Stone 50@0=Plaster 51@0=Plaster 52@0=Plaster 57@0=Stone 58@0=Stone 58@1=Stone 58@2=Framed 62@0=Plaster 62@1=Plaster 62@2=Framed 63@0=Plaster 68@0=Stone 69@0=Stone 70@0=Stone 72@0=Plaster 73@0=Plaster 74@0=Plaster
+PASS AC-6 a wall built beside house A: live cells, details and flares equal a full rebuild (76 cells, 27 details, 0 flares, 1 towers, the keep): expected 0
+PASS updates a wall built beside house A physical walls/openings/roof equal fresh view: expected True
+PASS updates a wall built beside house A facade plan equal independent new view: expected 0/58/1/0.36/(2.50, 4.50)/(3.50, 4.50)/shuttered/clear/-1/(0.00, 0.00);0/58/1/0.36/(2.50, 5.50)/(2.50, 4.50)/shuttered/clear/-1/(0.00, 0.00);0/58/1/0.36/(3.50, 4.50)/(3.50, 5.50)/door/wall-walk/59/(3.50, 5.00);0/58/1/0.36/(3.50, 5.50)/(2.50, 5.50)/shuttered/clear/-1/(0.00, 0.00);0/58/2/0.72/(2.50, 4.50)/(3.50, 4.50)/shuttered/clear/-1/(0.00, 0.00);0/58/2/0.72/(2.50, 5.50)/(2.50, 4.50)/shuttered/clear/-1/(0.00, 0.00);0/58/2/0.72/(3.50, 4.50)/(3.50, 5.50)/shuttered/clear/-1/(0.00, 0.00);0/58/2/0.72/(3.50, 5.50)/(2.50, 5.50)/shuttered/clear/-1/(0.00, 0.00);1/62/1/0.36/(6.50, 4.50)/(7.50, 4.50)/shuttered/clear/-1/(0.00, 0.00);1/62/1/0.36/(6.50, 5.50)/(6.50, 4.50)/door/wall-walk/61/(6.50, 5.00);1/62/1/0.36/(7.50, 4.50)/(7.50, 5.50)/shuttered/clear/-1/(0.00, 0.00);1/62/1/0.36/(7.50, 5.50)/(6.50, 5.50)/shuttered/clear/-1/(0.00, 0.00);1/62/2/0.72/(6.50, 4.50)/(7.50, 4.50)/shuttered/clear/-1/(0.00, 0.00);1/62/2/0.72/(6.50, 5.50)/(6.50, 4.50)/shuttered/clear/-1/(0.00, 0.00);1/62/2/0.72/(7.50, 4.50)/(7.50, 5.50)/shuttered/clear/-1/(0.00, 0.00);1/62/2/0.72/(7.50, 5.50)/(6.50, 5.50)/shuttered/clear/-1/(0.00, 0.00)
+PASS AC-6 a wall built beside house A: only cells around the edit or the restyled houses were redrawn (48 of 76 cells; 9 blocks restyled): expected 0
+PASS AC-6 a wall built beside house A: the restyled blocks' own cells were redrawn: expected 0
+PASS AC-6 a wall built beside house A: the houses nothing touched were not redrawn: expected 0
+PASS AC-6 planted cell that differs from a full rebuild is caught: expected True
+PASS AC-6 the redraw count sees redrawn cells (a step that allowed none would fail): expected True
+PASS AC-6 the wall grows: the view's styles equal the rule on the new castle: expected 46@0=Stone 47@0=Stone 48@0=Stone 50@0=Plaster 51@0=Plaster 52@0=Plaster 57@0=Stone 58@0=Stone 58@1=Stone 58@2=Framed 62@0=Plaster 62@1=Plaster 62@2=Framed 63@0=Plaster 68@0=Stone 69@0=Stone 70@0=Stone 72@0=Plaster 73@0=Plaster 74@0=Plaster
+PASS AC-6 the wall grows: live cells, details and flares equal a full rebuild (76 cells, 27 details, 0 flares, 1 towers, the keep): expected 0
+PASS updates the wall grows physical walls/openings/roof equal fresh view: expected True
+PASS updates the wall grows facade plan equal independent new view: expected 0/58/1/0.36/(2.50, 4.50)/(3.50, 4.50)/shuttered/clear/-1/(0.00, 0.00);0/58/1/0.36/(2.50, 5.50)/(2.50, 4.50)/shuttered/clear/-1/(0.00, 0.00);0/58/1/0.36/(3.50, 4.50)/(3.50, 5.50)/door/wall-walk/59/(3.50, 5.00);0/58/1/0.36/(3.50, 5.50)/(2.50, 5.50)/shuttered/clear/-1/(0.00, 0.00);0/58/2/0.72/(2.50, 4.50)/(3.50, 4.50)/shuttered/clear/-1/(0.00, 0.00);0/58/2/0.72/(2.50, 5.50)/(2.50, 4.50)/shuttered/clear/-1/(0.00, 0.00);0/58/2/0.72/(3.50, 4.50)/(3.50, 5.50)/shuttered/clear/-1/(0.00, 0.00);0/58/2/0.72/(3.50, 5.50)/(2.50, 5.50)/shuttered/clear/-1/(0.00, 0.00);1/62/1/0.36/(6.50, 4.50)/(7.50, 4.50)/shuttered/clear/-1/(0.00, 0.00);1/62/1/0.36/(6.50, 5.50)/(6.50, 4.50)/door/wall-walk/61/(6.50, 5.00);1/62/1/0.36/(7.50, 4.50)/(7.50, 5.50)/shuttered/clear/-1/(0.00, 0.00);1/62/1/0.36/(7.50, 5.50)/(6.50, 5.50)/shuttered/clear/-1/(0.00, 0.00);1/62/2/0.72/(6.50, 4.50)/(7.50, 4.50)/shuttered/clear/-1/(0.00, 0.00);1/62/2/0.72/(6.50, 5.50)/(6.50, 4.50)/shuttered/clear/-1/(0.00, 0.00);1/62/2/0.72/(7.50, 4.50)/(7.50, 5.50)/shuttered/clear/-1/(0.00, 0.00);1/62/2/0.72/(7.50, 5.50)/(6.50, 5.50)/shuttered/clear/-1/(0.00, 0.00)
+PASS AC-6 the wall grows: only cells around the edit or the restyled houses were redrawn (16 of 76 cells; 0 blocks restyled): expected 0
+PASS AC-6 the wall grows: no house changed its style: expected 0
+PASS AC-6 the wall grows: the houses nothing touched were not redrawn: expected 0
+PASS AC-6 a recolour inside house A: the view's styles equal the rule on the new castle: expected 46@0=Stone 47@0=Stone 48@0=Stone 50@0=Plaster 51@0=Plaster 52@0=Plaster 57@0=Stone 58@0=Stone 58@1=Stone 58@2=Framed 62@0=Plaster 62@1=Plaster 62@2=Framed 63@0=Plaster 68@0=Stone 69@0=Stone 70@0=Stone 72@0=Plaster 73@0=Plaster 74@0=Plaster
+PASS AC-6 a recolour inside house A: live cells, details and flares equal a full rebuild (76 cells, 27 details, 0 flares, 1 towers, the keep): expected 0
+PASS updates a recolour inside house A physical walls/openings/roof equal fresh view: expected True
+PASS updates a recolour inside house A facade plan equal independent new view: expected 0/58/1/0.36/(2.50, 4.50)/(3.50, 4.50)/shuttered/clear/-1/(0.00, 0.00);0/58/1/0.36/(2.50, 5.50)/(2.50, 4.50)/shuttered/clear/-1/(0.00, 0.00);0/58/1/0.36/(3.50, 4.50)/(3.50, 5.50)/door/wall-walk/59/(3.50, 5.00);0/58/1/0.36/(3.50, 5.50)/(2.50, 5.50)/shuttered/clear/-1/(0.00, 0.00);0/58/2/0.72/(2.50, 4.50)/(3.50, 4.50)/shuttered/clear/-1/(0.00, 0.00);0/58/2/0.72/(2.50, 5.50)/(2.50, 4.50)/shuttered/clear/-1/(0.00, 0.00);0/58/2/0.72/(3.50, 4.50)/(3.50, 5.50)/shuttered/clear/-1/(0.00, 0.00);0/58/2/0.72/(3.50, 5.50)/(2.50, 5.50)/shuttered/clear/-1/(0.00, 0.00);1/62/1/0.36/(6.50, 4.50)/(7.50, 4.50)/shuttered/clear/-1/(0.00, 0.00);1/62/1/0.36/(6.50, 5.50)/(6.50, 4.50)/door/wall-walk/61/(6.50, 5.00);1/62/1/0.36/(7.50, 4.50)/(7.50, 5.50)/shuttered/clear/-1/(0.00, 0.00);1/62/1/0.36/(7.50, 5.50)/(6.50, 5.50)/shuttered/clear/-1/(0.00, 0.00);1/62/2/0.72/(6.50, 4.50)/(7.50, 4.50)/shuttered/clear/-1/(0.00, 0.00);1/62/2/0.72/(6.50, 5.50)/(6.50, 4.50)/shuttered/clear/-1/(0.00, 0.00);1/62/2/0.72/(7.50, 4.50)/(7.50, 5.50)/shuttered/clear/-1/(0.00, 0.00);1/62/2/0.72/(7.50, 5.50)/(6.50, 5.50)/shuttered/clear/-1/(0.00, 0.00)
+PASS AC-6 a recolour inside house A: only cells around the edit or the restyled houses were redrawn (12 of 76 cells; 0 blocks restyled): expected 0
+PASS AC-6 a recolour inside house A: no house changed its style: expected 0
+PASS AC-6 a recolour inside house A: the houses nothing touched were not redrawn: expected 0
+PASS AC-6 undo of the recolour: the view's styles equal the rule on the new castle: expected 46@0=Stone 47@0=Stone 48@0=Stone 50@0=Plaster 51@0=Plaster 52@0=Plaster 57@0=Stone 58@0=Stone 58@1=Stone 58@2=Framed 62@0=Plaster 62@1=Plaster 62@2=Framed 63@0=Plaster 68@0=Stone 69@0=Stone 70@0=Stone 72@0=Plaster 73@0=Plaster 74@0=Plaster
+PASS AC-6 undo of the recolour: live cells, details and flares equal a full rebuild (76 cells, 27 details, 0 flares, 1 towers, the keep): expected 0
+PASS updates undo of the recolour physical walls/openings/roof equal fresh view: expected True
+PASS updates undo of the recolour facade plan equal independent new view: expected 0/58/1/0.36/(2.50, 4.50)/(3.50, 4.50)/shuttered/clear/-1/(0.00, 0.00);0/58/1/0.36/(2.50, 5.50)/(2.50, 4.50)/shuttered/clear/-1/(0.00, 0.00);0/58/1/0.36/(3.50, 4.50)/(3.50, 5.50)/door/wall-walk/59/(3.50, 5.00);0/58/1/0.36/(3.50, 5.50)/(2.50, 5.50)/shuttered/clear/-1/(0.00, 0.00);0/58/2/0.72/(2.50, 4.50)/(3.50, 4.50)/shuttered/clear/-1/(0.00, 0.00);0/58/2/0.72/(2.50, 5.50)/(2.50, 4.50)/shuttered/clear/-1/(0.00, 0.00);0/58/2/0.72/(3.50, 4.50)/(3.50, 5.50)/shuttered/clear/-1/(0.00, 0.00);0/58/2/0.72/(3.50, 5.50)/(2.50, 5.50)/shuttered/clear/-1/(0.00, 0.00);1/62/1/0.36/(6.50, 4.50)/(7.50, 4.50)/shuttered/clear/-1/(0.00, 0.00);1/62/1/0.36/(6.50, 5.50)/(6.50, 4.50)/door/wall-walk/61/(6.50, 5.00);1/62/1/0.36/(7.50, 4.50)/(7.50, 5.50)/shuttered/clear/-1/(0.00, 0.00);1/62/1/0.36/(7.50, 5.50)/(6.50, 5.50)/shuttered/clear/-1/(0.00, 0.00);1/62/2/0.72/(6.50, 4.50)/(7.50, 4.50)/shuttered/clear/-1/(0.00, 0.00);1/62/2/0.72/(6.50, 5.50)/(6.50, 4.50)/shuttered/clear/-1/(0.00, 0.00);1/62/2/0.72/(7.50, 4.50)/(7.50, 5.50)/shuttered/clear/-1/(0.00, 0.00);1/62/2/0.72/(7.50, 5.50)/(6.50, 5.50)/shuttered/clear/-1/(0.00, 0.00)
+PASS AC-6 undo of the recolour: only cells around the edit or the restyled houses were redrawn (12 of 76 cells; 0 blocks restyled): expected 0
+PASS AC-6 undo of the recolour: no house changed its style: expected 0
+PASS AC-6 undo of the recolour: the houses nothing touched were not redrawn: expected 0
+PASS AC-6 redo of the recolour: the view's styles equal the rule on the new castle: expected 46@0=Stone 47@0=Stone 48@0=Stone 50@0=Plaster 51@0=Plaster 52@0=Plaster 57@0=Stone 58@0=Stone 58@1=Stone 58@2=Framed 62@0=Plaster 62@1=Plaster 62@2=Framed 63@0=Plaster 68@0=Stone 69@0=Stone 70@0=Stone 72@0=Plaster 73@0=Plaster 74@0=Plaster
+PASS AC-6 redo of the recolour: live cells, details and flares equal a full rebuild (76 cells, 27 details, 0 flares, 1 towers, the keep): expected 0
+PASS updates redo of the recolour physical walls/openings/roof equal fresh view: expected True
+PASS updates redo of the recolour facade plan equal independent new view: expected 0/58/1/0.36/(2.50, 4.50)/(3.50, 4.50)/shuttered/clear/-1/(0.00, 0.00);0/58/1/0.36/(2.50, 5.50)/(2.50, 4.50)/shuttered/clear/-1/(0.00, 0.00);0/58/1/0.36/(3.50, 4.50)/(3.50, 5.50)/door/wall-walk/59/(3.50, 5.00);0/58/1/0.36/(3.50, 5.50)/(2.50, 5.50)/shuttered/clear/-1/(0.00, 0.00);0/58/2/0.72/(2.50, 4.50)/(3.50, 4.50)/shuttered/clear/-1/(0.00, 0.00);0/58/2/0.72/(2.50, 5.50)/(2.50, 4.50)/shuttered/clear/-1/(0.00, 0.00);0/58/2/0.72/(3.50, 4.50)/(3.50, 5.50)/shuttered/clear/-1/(0.00, 0.00);0/58/2/0.72/(3.50, 5.50)/(2.50, 5.50)/shuttered/clear/-1/(0.00, 0.00);1/62/1/0.36/(6.50, 4.50)/(7.50, 4.50)/shuttered/clear/-1/(0.00, 0.00);1/62/1/0.36/(6.50, 5.50)/(6.50, 4.50)/door/wall-walk/61/(6.50, 5.00);1/62/1/0.36/(7.50, 4.50)/(7.50, 5.50)/shuttered/clear/-1/(0.00, 0.00);1/62/1/0.36/(7.50, 5.50)/(6.50, 5.50)/shuttered/clear/-1/(0.00, 0.00);1/62/2/0.72/(6.50, 4.50)/(7.50, 4.50)/shuttered/clear/-1/(0.00, 0.00);1/62/2/0.72/(6.50, 5.50)/(6.50, 4.50)/shuttered/clear/-1/(0.00, 0.00);1/62/2/0.72/(7.50, 4.50)/(7.50, 5.50)/shuttered/clear/-1/(0.00, 0.00);1/62/2/0.72/(7.50, 5.50)/(6.50, 5.50)/shuttered/clear/-1/(0.00, 0.00)
+PASS AC-6 redo of the recolour: only cells around the edit or the restyled houses were redrawn (12 of 76 cells; 0 blocks restyled): expected 0
+PASS AC-6 redo of the recolour: no house changed its style: expected 0
+PASS AC-6 redo of the recolour: the houses nothing touched were not redrawn: expected 0
+PASS AC-6 two houses joined by one block: the view's styles equal the rule on the new castle: expected 46@0=Stone 47@0=Stone 48@0=Stone 49@0=Stone 50@0=Stone 51@0=Stone 52@0=Stone 57@0=Stone 58@0=Stone 58@1=Stone 58@2=Framed 59@0=Stone 60@0=Stone 61@0=Stone 62@0=Stone 62@1=Stone 62@2=Framed 63@0=Stone 68@0=Stone 69@0=Stone 70@0=Stone 71@0=Stone 72@0=Stone 73@0=Stone 74@0=Stone
+PASS AC-6 two houses joined by one block: live cells, details and flares equal a full rebuild (76 cells, 23 details, 0 flares, 1 towers, the keep): expected 0
+PASS updates two houses joined by one block physical walls/openings/roof equal fresh view: expected True
+PASS updates two houses joined by one block facade plan equal independent new view: expected 0/58/1/0.36/(2.50, 4.50)/(3.50, 4.50)/shuttered/clear/-1/(0.00, 0.00);0/58/1/0.36/(2.50, 5.50)/(2.50, 4.50)/shuttered/clear/-1/(0.00, 0.00);0/58/1/0.36/(3.50, 4.50)/(3.50, 5.50)/shuttered/clear/-1/(0.00, 0.00);0/58/1/0.36/(3.50, 5.50)/(2.50, 5.50)/shuttered/clear/-1/(0.00, 0.00);0/58/2/0.72/(2.50, 4.50)/(3.50, 4.50)/shuttered/clear/-1/(0.00, 0.00);0/58/2/0.72/(2.50, 5.50)/(2.50, 4.50)/shuttered/clear/-1/(0.00, 0.00);0/58/2/0.72/(3.50, 4.50)/(3.50, 5.50)/shuttered/clear/-1/(0.00, 0.00);0/58/2/0.72/(3.50, 5.50)/(2.50, 5.50)/shuttered/clear/-1/(0.00, 0.00);0/62/1/0.36/(6.50, 4.50)/(7.50, 4.50)/shuttered/clear/-1/(0.00, 0.00);0/62/1/0.36/(6.50, 5.50)/(6.50, 4.50)/shuttered/clear/-1/(0.00, 0.00);0/62/1/0.36/(7.50, 4.50)/(7.50, 5.50)/shuttered/clear/-1/(0.00, 0.00);0/62/1/0.36/(7.50, 5.50)/(6.50, 5.50)/shuttered/clear/-1/(0.00, 0.00);0/62/2/0.72/(6.50, 4.50)/(7.50, 4.50)/shuttered/clear/-1/(0.00, 0.00);0/62/2/0.72/(6.50, 5.50)/(6.50, 4.50)/shuttered/clear/-1/(0.00, 0.00);0/62/2/0.72/(7.50, 4.50)/(7.50, 5.50)/shuttered/clear/-1/(0.00, 0.00);0/62/2/0.72/(7.50, 5.50)/(6.50, 5.50)/shuttered/clear/-1/(0.00, 0.00)
+PASS AC-6 two houses joined by one block: only cells around the edit or the restyled houses were redrawn (52 of 76 cells; 14 blocks restyled): expected 0
+PASS AC-6 two houses joined by one block: the restyled blocks' own cells were redrawn: expected 0
+PASS AC-6 two houses joined by one block: the houses nothing touched were not redrawn: expected 0
+PASS AC-6 the joined houses split again: the view's styles equal the rule on the new castle: expected 46@0=Stone 47@0=Stone 48@0=Stone 50@0=Plaster 51@0=Plaster 52@0=Plaster 57@0=Stone 58@0=Stone 58@1=Stone 58@2=Framed 62@0=Plaster 62@1=Plaster 62@2=Framed 63@0=Plaster 68@0=Stone 69@0=Stone 70@0=Stone 72@0=Plaster 73@0=Plaster 74@0=Plaster
+PASS AC-6 the joined houses split again: live cells, details and flares equal a full rebuild (76 cells, 27 details, 0 flares, 1 towers, the keep): expected 0
+PASS updates the joined houses split again physical walls/openings/roof equal fresh view: expected True
+PASS updates the joined houses split again facade plan equal independent new view: expected 0/58/1/0.36/(2.50, 4.50)/(3.50, 4.50)/shuttered/clear/-1/(0.00, 0.00);0/58/1/0.36/(2.50, 5.50)/(2.50, 4.50)/shuttered/clear/-1/(0.00, 0.00);0/58/1/0.36/(3.50, 4.50)/(3.50, 5.50)/door/wall-walk/59/(3.50, 5.00);0/58/1/0.36/(3.50, 5.50)/(2.50, 5.50)/shuttered/clear/-1/(0.00, 0.00);0/58/2/0.72/(2.50, 4.50)/(3.50, 4.50)/shuttered/clear/-1/(0.00, 0.00);0/58/2/0.72/(2.50, 5.50)/(2.50, 4.50)/shuttered/clear/-1/(0.00, 0.00);0/58/2/0.72/(3.50, 4.50)/(3.50, 5.50)/shuttered/clear/-1/(0.00, 0.00);0/58/2/0.72/(3.50, 5.50)/(2.50, 5.50)/shuttered/clear/-1/(0.00, 0.00);1/62/1/0.36/(6.50, 4.50)/(7.50, 4.50)/shuttered/clear/-1/(0.00, 0.00);1/62/1/0.36/(6.50, 5.50)/(6.50, 4.50)/door/wall-walk/61/(6.50, 5.00);1/62/1/0.36/(7.50, 4.50)/(7.50, 5.50)/shuttered/clear/-1/(0.00, 0.00);1/62/1/0.36/(7.50, 5.50)/(6.50, 5.50)/shuttered/clear/-1/(0.00, 0.00);1/62/2/0.72/(6.50, 4.50)/(7.50, 4.50)/shuttered/clear/-1/(0.00, 0.00);1/62/2/0.72/(6.50, 5.50)/(6.50, 4.50)/shuttered/clear/-1/(0.00, 0.00);1/62/2/0.72/(7.50, 4.50)/(7.50, 5.50)/shuttered/clear/-1/(0.00, 0.00);1/62/2/0.72/(7.50, 5.50)/(6.50, 5.50)/shuttered/clear/-1/(0.00, 0.00)
+PASS AC-6 the joined houses split again: only cells around the edit or the restyled houses were redrawn (50 of 76 cells; 14 blocks restyled): expected 0
+PASS AC-6 the joined houses split again: the restyled blocks' own cells were redrawn: expected 0
+PASS AC-6 the joined houses split again: the houses nothing touched were not redrawn: expected 0
+PASS AC-6 a recolour inside house B: the view's styles equal the rule on the new castle: expected 46@0=Stone 47@0=Stone 48@0=Stone 50@0=Plaster 51@0=Plaster 52@0=Plaster 57@0=Stone 58@0=Stone 58@1=Stone 58@2=Framed 62@0=Plaster 62@1=Plaster 62@2=Framed 63@0=Plaster 68@0=Stone 69@0=Stone 70@0=Stone 72@0=Plaster 73@0=Plaster 74@0=Plaster
+PASS AC-6 a recolour inside house B: live cells, details and flares equal a full rebuild (76 cells, 27 details, 0 flares, 1 towers, the keep): expected 0
+PASS updates a recolour inside house B physical walls/openings/roof equal fresh view: expected True
+PASS updates a recolour inside house B facade plan equal independent new view: expected 0/58/1/0.36/(2.50, 4.50)/(3.50, 4.50)/shuttered/clear/-1/(0.00, 0.00);0/58/1/0.36/(2.50, 5.50)/(2.50, 4.50)/shuttered/clear/-1/(0.00, 0.00);0/58/1/0.36/(3.50, 4.50)/(3.50, 5.50)/door/wall-walk/59/(3.50, 5.00);0/58/1/0.36/(3.50, 5.50)/(2.50, 5.50)/shuttered/clear/-1/(0.00, 0.00);0/58/2/0.72/(2.50, 4.50)/(3.50, 4.50)/shuttered/clear/-1/(0.00, 0.00);0/58/2/0.72/(2.50, 5.50)/(2.50, 4.50)/shuttered/clear/-1/(0.00, 0.00);0/58/2/0.72/(3.50, 4.50)/(3.50, 5.50)/shuttered/clear/-1/(0.00, 0.00);0/58/2/0.72/(3.50, 5.50)/(2.50, 5.50)/shuttered/clear/-1/(0.00, 0.00);1/62/1/0.36/(6.50, 4.50)/(7.50, 4.50)/shuttered/clear/-1/(0.00, 0.00);1/62/1/0.36/(6.50, 5.50)/(6.50, 4.50)/door/wall-walk/61/(6.50, 5.00);1/62/1/0.36/(7.50, 4.50)/(7.50, 5.50)/shuttered/clear/-1/(0.00, 0.00);1/62/1/0.36/(7.50, 5.50)/(6.50, 5.50)/shuttered/clear/-1/(0.00, 0.00);1/62/2/0.72/(6.50, 4.50)/(7.50, 4.50)/shuttered/clear/-1/(0.00, 0.00);1/62/2/0.72/(6.50, 5.50)/(6.50, 4.50)/shuttered/clear/-1/(0.00, 0.00);1/62/2/0.72/(7.50, 4.50)/(7.50, 5.50)/shuttered/clear/-1/(0.00, 0.00);1/62/2/0.72/(7.50, 5.50)/(6.50, 5.50)/shuttered/clear/-1/(0.00, 0.00)
+PASS AC-6 a recolour inside house B: only cells around the edit or the restyled houses were redrawn (8 of 76 cells; 0 blocks restyled): expected 0
+PASS AC-6 a recolour inside house B: no house changed its style: expected 0
+PASS AC-6 a recolour inside house B: the houses nothing touched were not redrawn: expected 0
+PASS AC-6 the cutaway moves down: the view's styles equal the rule on the new castle: expected 46@0=Stone 47@0=Stone 48@0=Stone 50@0=Plaster 51@0=Plaster 52@0=Plaster 57@0=Stone 58@0=Stone 58@1=Stone 58@2=Framed 62@0=Plaster 62@1=Plaster 62@2=Framed 63@0=Plaster 68@0=Stone 69@0=Stone 70@0=Stone 72@0=Plaster 73@0=Plaster 74@0=Plaster
+PASS AC-6 the cutaway moves down: live cells, details and flares equal a full rebuild (80 cells, 27 details, 0 flares, 1 towers, the keep): expected 0
+PASS updates the cutaway moves down physical walls/openings/roof equal fresh view: expected True
+PASS updates the cutaway moves down facade plan equal independent new view: expected 0/58/1/0.36/(2.50, 4.50)/(3.50, 4.50)/shuttered/clear/-1/(0.00, 0.00);0/58/1/0.36/(2.50, 5.50)/(2.50, 4.50)/shuttered/clear/-1/(0.00, 0.00);0/58/1/0.36/(3.50, 4.50)/(3.50, 5.50)/door/wall-walk/59/(3.50, 5.00);0/58/1/0.36/(3.50, 5.50)/(2.50, 5.50)/shuttered/clear/-1/(0.00, 0.00);0/58/2/0.72/(2.50, 4.50)/(3.50, 4.50)/shuttered/clear/-1/(0.00, 0.00);0/58/2/0.72/(2.50, 5.50)/(2.50, 4.50)/shuttered/clear/-1/(0.00, 0.00);0/58/2/0.72/(3.50, 4.50)/(3.50, 5.50)/shuttered/clear/-1/(0.00, 0.00);0/58/2/0.72/(3.50, 5.50)/(2.50, 5.50)/shuttered/clear/-1/(0.00, 0.00);1/62/1/0.36/(6.50, 4.50)/(7.50, 4.50)/shuttered/clear/-1/(0.00, 0.00);1/62/1/0.36/(6.50, 5.50)/(6.50, 4.50)/door/wall-walk/61/(6.50, 5.00);1/62/1/0.36/(7.50, 4.50)/(7.50, 5.50)/shuttered/clear/-1/(0.00, 0.00);1/62/1/0.36/(7.50, 5.50)/(6.50, 5.50)/shuttered/clear/-1/(0.00, 0.00);1/62/2/0.72/(6.50, 4.50)/(7.50, 4.50)/shuttered/clear/-1/(0.00, 0.00);1/62/2/0.72/(6.50, 5.50)/(6.50, 4.50)/shuttered/clear/-1/(0.00, 0.00);1/62/2/0.72/(7.50, 4.50)/(7.50, 5.50)/shuttered/clear/-1/(0.00, 0.00);1/62/2/0.72/(7.50, 5.50)/(6.50, 5.50)/shuttered/clear/-1/(0.00, 0.00)
+PASS AC-6 the cutaway moves down: only cells around the edit or the restyled houses were redrawn (20 of 80 cells; 0 blocks restyled): expected 0
+PASS AC-6 the cutaway moves down: the houses nothing touched were not redrawn: expected 0
+PASS AC-6 the cutaway goes away: the view's styles equal the rule on the new castle: expected 46@0=Stone 47@0=Stone 48@0=Stone 50@0=Plaster 51@0=Plaster 52@0=Plaster 57@0=Stone 58@0=Stone 58@1=Stone 58@2=Framed 62@0=Plaster 62@1=Plaster 62@2=Framed 63@0=Plaster 68@0=Stone 69@0=Stone 70@0=Stone 72@0=Plaster 73@0=Plaster 74@0=Plaster
+PASS AC-6 the cutaway goes away: live cells, details and flares equal a full rebuild (76 cells, 27 details, 0 flares, 1 towers, the keep): expected 0
+PASS updates the cutaway goes away physical walls/openings/roof equal fresh view: expected True
+PASS updates the cutaway goes away facade plan equal independent new view: expected 0/58/1/0.36/(2.50, 4.50)/(3.50, 4.50)/shuttered/clear/-1/(0.00, 0.00);0/58/1/0.36/(2.50, 5.50)/(2.50, 4.50)/shuttered/clear/-1/(0.00, 0.00);0/58/1/0.36/(3.50, 4.50)/(3.50, 5.50)/door/wall-walk/59/(3.50, 5.00);0/58/1/0.36/(3.50, 5.50)/(2.50, 5.50)/shuttered/clear/-1/(0.00, 0.00);0/58/2/0.72/(2.50, 4.50)/(3.50, 4.50)/shuttered/clear/-1/(0.00, 0.00);0/58/2/0.72/(2.50, 5.50)/(2.50, 4.50)/shuttered/clear/-1/(0.00, 0.00);0/58/2/0.72/(3.50, 4.50)/(3.50, 5.50)/shuttered/clear/-1/(0.00, 0.00);0/58/2/0.72/(3.50, 5.50)/(2.50, 5.50)/shuttered/clear/-1/(0.00, 0.00);1/62/1/0.36/(6.50, 4.50)/(7.50, 4.50)/shuttered/clear/-1/(0.00, 0.00);1/62/1/0.36/(6.50, 5.50)/(6.50, 4.50)/door/wall-walk/61/(6.50, 5.00);1/62/1/0.36/(7.50, 4.50)/(7.50, 5.50)/shuttered/clear/-1/(0.00, 0.00);1/62/1/0.36/(7.50, 5.50)/(6.50, 5.50)/shuttered/clear/-1/(0.00, 0.00);1/62/2/0.72/(6.50, 4.50)/(7.50, 4.50)/shuttered/clear/-1/(0.00, 0.00);1/62/2/0.72/(6.50, 5.50)/(6.50, 4.50)/shuttered/clear/-1/(0.00, 0.00);1/62/2/0.72/(7.50, 4.50)/(7.50, 5.50)/shuttered/clear/-1/(0.00, 0.00);1/62/2/0.72/(7.50, 5.50)/(6.50, 5.50)/shuttered/clear/-1/(0.00, 0.00)
+PASS AC-6 the cutaway goes away: only cells around the edit or the restyled houses were redrawn (20 of 76 cells; 0 blocks restyled): expected 0
+PASS AC-6 the cutaway goes away: the houses nothing touched were not redrawn: expected 0
+PASS AC-6 a saved castle is loaded (the start): the view's styles equal the rule on the new castle: expected 46@0=Plaster 47@0=Plaster 48@0=Plaster 50@0=Plaster 51@0=Plaster 52@0=Plaster 57@0=Plaster 58@0=Plaster 58@1=Plaster 58@2=Framed 62@0=Plaster 62@1=Plaster 62@2=Framed 63@0=Plaster 68@0=Plaster 69@0=Plaster 70@0=Plaster 72@0=Plaster 73@0=Plaster 74@0=Plaster
+PASS AC-6 a saved castle is loaded (the start): live cells, details and flares equal a full rebuild (76 cells, 28 details, 0 flares, 0 towers, the keep): expected 0
+PASS updates a saved castle is loaded (the start) physical walls/openings/roof equal fresh view: expected True
+PASS updates a saved castle is loaded (the start) facade plan equal independent new view: expected 0/58/1/0.36/(2.50, 4.50)/(3.50, 4.50)/shuttered/clear/-1/(0.00, 0.00);0/58/1/0.36/(2.50, 5.50)/(2.50, 4.50)/shuttered/clear/-1/(0.00, 0.00);0/58/1/0.36/(3.50, 4.50)/(3.50, 5.50)/door/wall-walk/59/(3.50, 5.00);0/58/1/0.36/(3.50, 5.50)/(2.50, 5.50)/shuttered/clear/-1/(0.00, 0.00);0/58/2/0.72/(2.50, 4.50)/(3.50, 4.50)/shuttered/clear/-1/(0.00, 0.00);0/58/2/0.72/(2.50, 5.50)/(2.50, 4.50)/shuttered/clear/-1/(0.00, 0.00);0/58/2/0.72/(3.50, 4.50)/(3.50, 5.50)/shuttered/clear/-1/(0.00, 0.00);0/58/2/0.72/(3.50, 5.50)/(2.50, 5.50)/shuttered/clear/-1/(0.00, 0.00);1/62/1/0.36/(6.50, 4.50)/(7.50, 4.50)/shuttered/clear/-1/(0.00, 0.00);1/62/1/0.36/(6.50, 5.50)/(6.50, 4.50)/door/wall-walk/61/(6.50, 5.00);1/62/1/0.36/(7.50, 4.50)/(7.50, 5.50)/shuttered/clear/-1/(0.00, 0.00);1/62/1/0.36/(7.50, 5.50)/(6.50, 5.50)/shuttered/clear/-1/(0.00, 0.00);1/62/2/0.72/(6.50, 4.50)/(7.50, 4.50)/shuttered/clear/-1/(0.00, 0.00);1/62/2/0.72/(6.50, 5.50)/(6.50, 4.50)/shuttered/clear/-1/(0.00, 0.00);1/62/2/0.72/(7.50, 4.50)/(7.50, 5.50)/shuttered/clear/-1/(0.00, 0.00);1/62/2/0.72/(7.50, 5.50)/(6.50, 5.50)/shuttered/clear/-1/(0.00, 0.00)
+PASS AC-6 a saved castle is loaded (the start): only cells around the edit or the restyled houses were redrawn (64 of 76 cells; 9 blocks restyled): expected 0
+PASS AC-6 a saved castle is loaded (the start): the restyled blocks' own cells were redrawn: expected 0
+PASS AC-6 a saved castle is loaded (the start): the houses nothing touched were not redrawn: expected 0
+PASS AC-6 a wall built beside house A again: the view's styles equal the rule on the new castle: expected 46@0=Stone 47@0=Stone 48@0=Stone 50@0=Plaster 51@0=Plaster 52@0=Plaster 57@0=Stone 58@0=Stone 58@1=Stone 58@2=Framed 62@0=Plaster 62@1=Plaster 62@2=Framed 63@0=Plaster 68@0=Stone 69@0=Stone 70@0=Stone 72@0=Plaster 73@0=Plaster 74@0=Plaster
+PASS AC-6 a wall built beside house A again: live cells, details and flares equal a full rebuild (76 cells, 27 details, 0 flares, 1 towers, the keep): expected 0
+PASS updates a wall built beside house A again physical walls/openings/roof equal fresh view: expected True
+PASS updates a wall built beside house A again facade plan equal independent new view: expected 0/58/1/0.36/(2.50, 4.50)/(3.50, 4.50)/shuttered/clear/-1/(0.00, 0.00);0/58/1/0.36/(2.50, 5.50)/(2.50, 4.50)/shuttered/clear/-1/(0.00, 0.00);0/58/1/0.36/(3.50, 4.50)/(3.50, 5.50)/door/wall-walk/59/(3.50, 5.00);0/58/1/0.36/(3.50, 5.50)/(2.50, 5.50)/shuttered/clear/-1/(0.00, 0.00);0/58/2/0.72/(2.50, 4.50)/(3.50, 4.50)/shuttered/clear/-1/(0.00, 0.00);0/58/2/0.72/(2.50, 5.50)/(2.50, 4.50)/shuttered/clear/-1/(0.00, 0.00);0/58/2/0.72/(3.50, 4.50)/(3.50, 5.50)/shuttered/clear/-1/(0.00, 0.00);0/58/2/0.72/(3.50, 5.50)/(2.50, 5.50)/shuttered/clear/-1/(0.00, 0.00);1/62/1/0.36/(6.50, 4.50)/(7.50, 4.50)/shuttered/clear/-1/(0.00, 0.00);1/62/1/0.36/(6.50, 5.50)/(6.50, 4.50)/door/wall-walk/61/(6.50, 5.00);1/62/1/0.36/(7.50, 4.50)/(7.50, 5.50)/shuttered/clear/-1/(0.00, 0.00);1/62/1/0.36/(7.50, 5.50)/(6.50, 5.50)/shuttered/clear/-1/(0.00, 0.00);1/62/2/0.72/(6.50, 4.50)/(7.50, 4.50)/shuttered/clear/-1/(0.00, 0.00);1/62/2/0.72/(6.50, 5.50)/(6.50, 4.50)/shuttered/clear/-1/(0.00, 0.00);1/62/2/0.72/(7.50, 4.50)/(7.50, 5.50)/shuttered/clear/-1/(0.00, 0.00);1/62/2/0.72/(7.50, 5.50)/(6.50, 5.50)/shuttered/clear/-1/(0.00, 0.00)
+PASS AC-6 a wall built beside house A again: only cells around the edit or the restyled houses were redrawn (48 of 76 cells; 9 blocks restyled): expected 0
+PASS AC-6 a wall built beside house A again: the restyled blocks' own cells were redrawn: expected 0
+PASS AC-6 a wall built beside house A again: the houses nothing touched were not redrawn: expected 0
+PASS AC-6 the wall is taken down: the view's styles equal the rule on the new castle: expected 46@0=Plaster 47@0=Plaster 48@0=Plaster 50@0=Plaster 51@0=Plaster 52@0=Plaster 57@0=Plaster 58@0=Plaster 58@1=Plaster 58@2=Framed 62@0=Plaster 62@1=Plaster 62@2=Framed 63@0=Plaster 68@0=Plaster 69@0=Plaster 70@0=Plaster 72@0=Plaster 73@0=Plaster 74@0=Plaster
+PASS AC-6 the wall is taken down: live cells, details and flares equal a full rebuild (76 cells, 28 details, 0 flares, 0 towers, the keep): expected 0
+PASS updates the wall is taken down physical walls/openings/roof equal fresh view: expected True
+PASS updates the wall is taken down facade plan equal independent new view: expected 0/58/1/0.36/(2.50, 4.50)/(3.50, 4.50)/shuttered/clear/-1/(0.00, 0.00);0/58/1/0.36/(2.50, 5.50)/(2.50, 4.50)/shuttered/clear/-1/(0.00, 0.00);0/58/1/0.36/(3.50, 4.50)/(3.50, 5.50)/door/wall-walk/59/(3.50, 5.00);0/58/1/0.36/(3.50, 5.50)/(2.50, 5.50)/shuttered/clear/-1/(0.00, 0.00);0/58/2/0.72/(2.50, 4.50)/(3.50, 4.50)/shuttered/clear/-1/(0.00, 0.00);0/58/2/0.72/(2.50, 5.50)/(2.50, 4.50)/shuttered/clear/-1/(0.00, 0.00);0/58/2/0.72/(3.50, 4.50)/(3.50, 5.50)/shuttered/clear/-1/(0.00, 0.00);0/58/2/0.72/(3.50, 5.50)/(2.50, 5.50)/shuttered/clear/-1/(0.00, 0.00);1/62/1/0.36/(6.50, 4.50)/(7.50, 4.50)/shuttered/clear/-1/(0.00, 0.00);1/62/1/0.36/(6.50, 5.50)/(6.50, 4.50)/door/wall-walk/61/(6.50, 5.00);1/62/1/0.36/(7.50, 4.50)/(7.50, 5.50)/shuttered/clear/-1/(0.00, 0.00);1/62/1/0.36/(7.50, 5.50)/(6.50, 5.50)/shuttered/clear/-1/(0.00, 0.00);1/62/2/0.72/(6.50, 4.50)/(7.50, 4.50)/shuttered/clear/-1/(0.00, 0.00);1/62/2/0.72/(6.50, 5.50)/(6.50, 4.50)/shuttered/clear/-1/(0.00, 0.00);1/62/2/0.72/(7.50, 4.50)/(7.50, 5.50)/shuttered/clear/-1/(0.00, 0.00);1/62/2/0.72/(7.50, 5.50)/(6.50, 5.50)/shuttered/clear/-1/(0.00, 0.00)
+PASS AC-6 the wall is taken down: only cells around the edit or the restyled houses were redrawn (48 of 76 cells; 9 blocks restyled): expected 0
+PASS AC-6 the wall is taken down: the restyled blocks' own cells were redrawn: expected 0
+PASS AC-6 the wall is taken down: the houses nothing touched were not redrawn: expected 0
+INFO AC-4 framing: 84 framed faces (38 synthetic widths), 18876 beam triangles
+PASS AC-4 beams that enter a window, shutter or door: expected 0
+PASS AC-4 beam vertices beyond a corner, under the floor, over the head of the storey or off the authored proud/depth: expected 0
+PASS AC-4 the faces hold beams to check: expected True
+PASS AC-4 planted post through a window is caught: expected True
+PASS AC-4 planted beam through a corner is caught: expected True
+PASS AC-4 planted post through the roof is caught: expected True
+INFO AC-5 house damage: 9312 house-piece vertices drawn before any damage
+PASS AC-5 house pieces away from every wall before any damage: expected 0
+PASS AC-5 planted floating house piece is caught: expected True
+PASS AC-5 beams, ledges, quoins and stone windows left floating by broken houses: expected 0
+PASS AC-5 damage marks: the plaster block is drawn in that style: expected plaster
+  profile plaster: ###########... (0.05 steps west of the point)
+PASS AC-5 damage marks: the stone block is drawn in that style: expected stone
+  profile stone: ##########.... (0.05 steps west of the point)
+PASS AC-5 damage marks: the framed block is drawn in that style: expected framed
+  profile framed: ###########... (0.05 steps west of the point)
+PASS AC-5 damage marks: styles and tiers with no patch that crosses the face and shows: expected 0
+INFO AC-5 house damage: 12 blocks broken in turn, 178464 house-piece vertices tested, 9 patches and rims on three styles, 9 of them on a face with air beside it
+PASS AC-5 damage patches and rims buried in what stands on a house face: expected 0
+PASS AC-5 damage patches and rims that do not reach into their house: expected 0
+INFO AC-5 planted marks: sunk by their own depth: 9 patches and rims, buried 2, unseen 6; held stand-out 0.3: floating 1
+PASS AC-5 planted sunk marks were drawn before they were moved: expected True
+PASS AC-5 planted stand-out that sinks the marks is caught: expected True
+PASS AC-5 planted stand-out that holds the marks off the house is caught: expected True
+PASS mixed stone/plaster straight interface is flat and sealed: expected True
+PASS planted stone groove continuation into plaster detected: expected False
+PASS isolated timber closed topology and winding: expected True
+PASS planted timber flipped face detected: expected False
+PASS house piece 0 indexed source expanded triangles/normals exact FBX: expected True
+HOUSE-INDEX slot=0 raw=4 indexed=4
+PASS house piece 0 topology: expected True
+PASS house piece 32768 indexed source expanded triangles/normals exact FBX: expected True
+HOUSE-INDEX slot=32768 raw=4 indexed=4
+PASS house piece 32768 topology: expected True
+PASS house piece 1 indexed source expanded triangles/normals exact FBX: expected True
+HOUSE-INDEX slot=1 raw=50 indexed=50
+PASS house piece 1 topology: expected True
+PASS house piece 1 planted hole detected: expected True
+PASS house piece 32769 indexed source expanded triangles/normals exact FBX: expected True
+HOUSE-INDEX slot=32769 raw=50 indexed=50
+PASS house piece 32769 topology: expected True
+PASS house piece 32769 planted hole detected: expected True
+PASS house piece 2049 indexed source expanded triangles/normals exact FBX: expected True
+HOUSE-INDEX slot=2049 raw=20 indexed=20
+PASS house piece 2049 topology: expected True
+PASS house piece 2049 planted hole detected: expected True
+PASS house piece 34817 indexed source expanded triangles/normals exact FBX: expected True
+HOUSE-INDEX slot=34817 raw=20 indexed=20
+PASS house piece 34817 topology: expected True
+PASS house piece 34817 planted hole detected: expected True
+PASS house piece 2 indexed source expanded triangles/normals exact FBX: expected True
+HOUSE-INDEX slot=2 raw=50 indexed=50
+PASS house piece 2 topology: expected True
+PASS house piece 2 planted hole detected: expected True
+PASS house piece 32770 indexed source expanded triangles/normals exact FBX: expected True
+HOUSE-INDEX slot=32770 raw=50 indexed=50
+PASS house piece 32770 topology: expected True
+PASS house piece 32770 planted hole detected: expected True
+PASS house piece 2050 indexed source expanded triangles/normals exact FBX: expected True
+HOUSE-INDEX slot=2050 raw=20 indexed=20
+PASS house piece 2050 topology: expected True
+PASS house piece 2050 planted hole detected: expected True
+PASS house piece 34818 indexed source expanded triangles/normals exact FBX: expected True
+HOUSE-INDEX slot=34818 raw=20 indexed=20
+PASS house piece 34818 topology: expected True
+PASS house piece 34818 planted hole detected: expected True
+PASS house piece 83 indexed source expanded triangles/normals exact FBX: expected True
+HOUSE-INDEX slot=83 raw=92 indexed=92
+PASS house piece 83 topology: expected True
+PASS house piece 83 planted hole detected: expected True
+PASS house piece 32851 indexed source expanded triangles/normals exact FBX: expected True
+HOUSE-INDEX slot=32851 raw=92 indexed=92
+PASS house piece 32851 topology: expected True
+PASS house piece 32851 planted hole detected: expected True
+PASS house piece 2131 indexed source expanded triangles/normals exact FBX: expected True
+HOUSE-INDEX slot=2131 raw=32 indexed=32
+PASS house piece 2131 topology: expected True
+PASS house piece 2131 planted hole detected: expected True
+PASS house piece 34899 indexed source expanded triangles/normals exact FBX: expected True
+HOUSE-INDEX slot=34899 raw=32 indexed=32
+PASS house piece 34899 topology: expected True
+PASS house piece 34899 planted hole detected: expected True
+PASS house piece 87 indexed source expanded triangles/normals exact FBX: expected True
+HOUSE-INDEX slot=87 raw=95 indexed=95
+PASS house piece 87 topology: expected True
+PASS house piece 87 planted hole detected: expected True
+PASS house piece 32855 indexed source expanded triangles/normals exact FBX: expected True
+HOUSE-INDEX slot=32855 raw=95 indexed=95
+PASS house piece 32855 topology: expected True
+PASS house piece 32855 planted hole detected: expected True
+PASS house piece 2135 indexed source expanded triangles/normals exact FBX: expected True
+HOUSE-INDEX slot=2135 raw=39 indexed=39
+PASS house piece 2135 topology: expected True
+PASS house piece 2135 planted hole detected: expected True
+PASS house piece 34903 indexed source expanded triangles/normals exact FBX: expected True
+HOUSE-INDEX slot=34903 raw=39 indexed=39
+PASS house piece 34903 topology: expected True
+PASS house piece 34903 planted hole detected: expected True
+PASS house-2-regular: authored walls add no open edge beyond the procedural baseline (baseline 0): expected True
+PASS house-2-regular: flipped or doubled edges of authored walls that are not doubled in the procedural baseline (of 0, baseline 0): expected 0
+PASS house-2-regular: wall and pier quarters that stayed procedural (of 484, 0 on air): expected 0
+PASS house-2-regular: tower blocks that stayed procedural (of 20): expected 0
+INFO house-2-regular: procedural 1548 triangles, open edges 0, T-junction edges (sealed in space) 0, same-direction edges 0, non-manifold edges 0, degenerate triangles 0; authored 15432 triangles, open edges 0, T-junction edges (sealed in space) 64, same-direction edges 0, non-manifold edges 0, degenerate triangles 0; triangles 1548 -> 15432
+PASS house-2-regular live placement equals rebuild: expected True
+PASS house-2-regular planted missing cell detected: expected False
+PASS house-2-warped: authored walls add no open edge beyond the procedural baseline (baseline 0): expected True
+PASS house-2-warped: flipped or doubled edges of authored walls that are not doubled in the procedural baseline (of 0, baseline 0): expected 0
+PASS house-2-warped: wall and pier quarters that stayed procedural (of 484, 0 on air): expected 0
+PASS house-2-warped: tower blocks that stayed procedural (of 20): expected 0
+INFO house-2-warped: procedural 1548 triangles, open edges 0, T-junction edges (sealed in space) 0, same-direction edges 0, non-manifold edges 0, degenerate triangles 0; authored 15432 triangles, open edges 0, T-junction edges (sealed in space) 64, same-direction edges 0, non-manifold edges 0, degenerate triangles 0; triangles 1548 -> 15432
+PASS house-2-warped live placement equals rebuild: expected True
+PASS house-2-warped planted missing cell detected: expected False
+PASS house-3-regular: authored walls add no open edge beyond the procedural baseline (baseline 0): expected True
+PASS house-3-regular: flipped or doubled edges of authored walls that are not doubled in the procedural baseline (of 0, baseline 0): expected 0
+PASS house-3-regular: wall and pier quarters that stayed procedural (of 488, 0 on air): expected 0
+PASS house-3-regular: tower blocks that stayed procedural (of 20): expected 0
+INFO house-3-regular: procedural 1548 triangles, open edges 0, T-junction edges (sealed in space) 0, same-direction edges 0, non-manifold edges 0, degenerate triangles 0; authored 16418 triangles, open edges 0, T-junction edges (sealed in space) 68, same-direction edges 0, non-manifold edges 0, degenerate triangles 0; triangles 1548 -> 16418
+PASS house-3-regular live placement equals rebuild: expected True
+PASS house-3-regular planted missing cell detected: expected False
+PASS house-3-warped: authored walls add no open edge beyond the procedural baseline (baseline 0): expected True
+PASS house-3-warped: flipped or doubled edges of authored walls that are not doubled in the procedural baseline (of 0, baseline 0): expected 0
+PASS house-3-warped: wall and pier quarters that stayed procedural (of 488, 0 on air): expected 0
+PASS house-3-warped: tower blocks that stayed procedural (of 20): expected 0
+INFO house-3-warped: procedural 1548 triangles, open edges 0, T-junction edges (sealed in space) 0, same-direction edges 0, non-manifold edges 0, degenerate triangles 0; authored 16418 triangles, open edges 0, T-junction edges (sealed in space) 68, same-direction edges 0, non-manifold edges 0, degenerate triangles 0; triangles 1548 -> 16418
+PASS house-3-warped live placement equals rebuild: expected True
+PASS house-3-warped planted missing cell detected: expected False
+PASS house-5-regular: authored walls add no open edge beyond the procedural baseline (baseline 0): expected True
+PASS house-5-regular: flipped or doubled edges of authored walls that are not doubled in the procedural baseline (of 0, baseline 2): expected 0
+PASS house-5-regular: wall and pier quarters that stayed procedural (of 520, 0 on air): expected 0
+PASS house-5-regular: tower blocks that stayed procedural (of 20): expected 0
+INFO house-5-regular: procedural 1612 triangles, open edges 0, T-junction edges (sealed in space) 0, same-direction edges 2, non-manifold edges 2, degenerate triangles 0; first same-direction edge: (2.50, 1.80, 2.50) - (2.50, 1.44, 2.50) x2; authored 18226 triangles, open edges 0, T-junction edges (sealed in space) 84, same-direction edges 0, non-manifold edges 0, degenerate triangles 0; triangles 1612 -> 18226
+PASS house-5-regular live placement equals rebuild: expected True
+PASS house-5-regular planted missing cell detected: expected False
+PASS house-5-warped: authored walls add no open edge beyond the procedural baseline (baseline 0): expected True
+PASS house-5-warped: flipped or doubled edges of authored walls that are not doubled in the procedural baseline (of 0, baseline 2): expected 0
+PASS house-5-warped: wall and pier quarters that stayed procedural (of 520, 0 on air): expected 0
+PASS house-5-warped: tower blocks that stayed procedural (of 20): expected 0
+INFO house-5-warped: procedural 1612 triangles, open edges 0, T-junction edges (sealed in space) 0, same-direction edges 2, non-manifold edges 2, degenerate triangles 0; first same-direction edge: (2.47, 1.80, 2.48) - (2.47, 1.44, 2.48) x2; authored 18226 triangles, open edges 0, T-junction edges (sealed in space) 84, same-direction edges 0, non-manifold edges 0, degenerate triangles 0; triangles 1612 -> 18226
+PASS house-5-warped live placement equals rebuild: expected True
+PASS house-5-warped planted missing cell detected: expected False
+PASS style-beside-regular: authored walls add no open edge beyond the procedural baseline (baseline 0): expected True
+PASS style-beside-regular: flipped or doubled edges of authored walls that are not doubled in the procedural baseline (of 0, baseline 0): expected 0
+PASS style-beside-regular: wall and pier quarters that stayed procedural (of 184, 0 on air): expected 0
+INFO style-beside-regular: procedural 636 triangles, open edges 0, T-junction edges (sealed in space) 0, same-direction edges 0, non-manifold edges 0, degenerate triangles 0; authored 5640 triangles, open edges 0, T-junction edges (sealed in space) 36, same-direction edges 0, non-manifold edges 0, degenerate triangles 0; triangles 636 -> 5640
+PASS style-beside-regular has stone house blocks: expected True
+GROOVE style-beside-regular house side: 
+GROOVE style-beside-regular junction: y=0.3600 depth=0.0000 y=0.3746 depth=0.0000 y=0.3850 depth=0.0000 y=0.4100 depth=0.0000 y=0.4800 depth=0.0000 y=0.5150 depth=0.0000 y=0.5400 depth=0.0060 y=0.5650 depth=0.0000 y=0.6000 depth=0.0000 y=0.6700 depth=0.0000 y=0.6950 depth=0.0000 y=0.7054 depth=0.0000 y=0.7200 depth=0.0000
+GROOVE style-beside-regular wall side: 
+PASS style-onwalls-regular: authored walls add no open edge beyond the procedural baseline (baseline 0): expected True
+PASS style-onwalls-regular: flipped or doubled edges of authored walls that are not doubled in the procedural baseline (of 0, baseline 4): expected 0
+PASS style-onwalls-regular: wall and pier quarters that stayed procedural (of 160, 4 on air): expected 0
+INFO style-onwalls-regular: procedural 604 triangles, open edges 0, T-junction edges (sealed in space) 0, same-direction edges 4, non-manifold edges 4, degenerate triangles 0; first same-direction edge: (6.50, 0.36, 4.50) - (6.50, 0.36, 5.00) x2; authored 4952 triangles, open edges 0, T-junction edges (sealed in space) 30, same-direction edges 0, non-manifold edges 0, degenerate triangles 0; triangles 604 -> 4952
+PASS style-onwalls-regular has stone house blocks: expected True
+PASS style-tower-regular: authored walls add no open edge beyond the procedural baseline (baseline 0): expected True
+PASS style-tower-regular: flipped or doubled edges of authored walls that are not doubled in the procedural baseline (of 0, baseline 0): expected 0
+PASS style-tower-regular: wall and pier quarters that stayed procedural (of 136, 0 on air): expected 0
+PASS style-tower-regular: tower blocks that stayed procedural (of 4): expected 0
+INFO style-tower-regular: procedural 620 triangles, open edges 0, T-junction edges (sealed in space) 0, same-direction edges 0, non-manifold edges 0, degenerate triangles 0; authored 5504 triangles, open edges 0, T-junction edges (sealed in space) 26, same-direction edges 0, non-manifold edges 0, degenerate triangles 0; triangles 620 -> 5504
+PASS style-tower-regular has stone house blocks: expected True
+PASS style-beside-warped: authored walls add no open edge beyond the procedural baseline (baseline 0): expected True
+PASS style-beside-warped: flipped or doubled edges of authored walls that are not doubled in the procedural baseline (of 0, baseline 0): expected 0
+PASS style-beside-warped: wall and pier quarters that stayed procedural (of 184, 0 on air): expected 0
+INFO style-beside-warped: procedural 636 triangles, open edges 0, T-junction edges (sealed in space) 0, same-direction edges 0, non-manifold edges 0, degenerate triangles 0; authored 5640 triangles, open edges 0, T-junction edges (sealed in space) 36, same-direction edges 0, non-manifold edges 0, degenerate triangles 0; triangles 636 -> 5640
+PASS style-beside-warped has stone house blocks: expected True
+GROOVE style-beside-warped house side: 
+GROOVE style-beside-warped junction: y=0.3600 depth=0.0000 y=0.3746 depth=0.0000 y=0.3850 depth=0.0000 y=0.4100 depth=0.0000 y=0.4800 depth=0.0000 y=0.5150 depth=0.0000 y=0.5400 depth=0.0060 y=0.5650 depth=0.0000 y=0.6000 depth=0.0000 y=0.6700 depth=0.0000 y=0.6950 depth=0.0000 y=0.7054 depth=0.0000 y=0.7200 depth=0.0000
+GROOVE style-beside-warped wall side: 
+PASS style-onwalls-warped: authored walls add no open edge beyond the procedural baseline (baseline 0): expected True
+PASS style-onwalls-warped: flipped or doubled edges of authored walls that are not doubled in the procedural baseline (of 0, baseline 4): expected 0
+PASS style-onwalls-warped: wall and pier quarters that stayed procedural (of 160, 4 on air): expected 0
+INFO style-onwalls-warped: procedural 604 triangles, open edges 0, T-junction edges (sealed in space) 0, same-direction edges 4, non-manifold edges 4, degenerate triangles 0; first same-direction edge: (6.53, 0.36, 4.51) - (6.42, 0.36, 4.99) x2; authored 4952 triangles, open edges 0, T-junction edges (sealed in space) 30, same-direction edges 0, non-manifold edges 0, degenerate triangles 0; triangles 604 -> 4952
+PASS style-onwalls-warped has stone house blocks: expected True
+PASS style-tower-warped: authored walls add no open edge beyond the procedural baseline (baseline 0): expected True
+PASS style-tower-warped: flipped or doubled edges of authored walls that are not doubled in the procedural baseline (of 0, baseline 0): expected 0
+PASS style-tower-warped: wall and pier quarters that stayed procedural (of 136, 0 on air): expected 0
+PASS style-tower-warped: tower blocks that stayed procedural (of 4): expected 0
+INFO style-tower-warped: procedural 620 triangles, open edges 0, T-junction edges (sealed in space) 0, same-direction edges 0, non-manifold edges 0, degenerate triangles 0; authored 5504 triangles, open edges 0, T-junction edges (sealed in space) 26, same-direction edges 0, non-manifold edges 0, degenerate triangles 0; triangles 620 -> 5504
+PASS style-tower-warped has stone house blocks: expected True
+SCOPE slice1 only: openings, glow, roof bevels, full fit and evidence await owner wall look gate. Border and terrain-step side faces retain procedural wall-builder closure pending full coverage slice.
+RESULT PASS

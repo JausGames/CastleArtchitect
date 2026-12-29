@@ -117,7 +117,7 @@ holding its placeholder is incomplete; a later run fills only those.
 | House | Box + pitched roof | Triangle roof mass with a visible rim | Shelter, the life you protect |
 | Tower | Tall cylinder/octagon | Cap (cone or crenellated crown) wider than the shaft | Watchfulness, active defence |
 | Gate | Wall with an arch void | Round-arch negative space | Passage, vulnerability |
-| Keep (hero) | Stepped stack, largest footprint | Tallest point on the board + unique cap and pennant | Goal, the thing that must not fall |
+| Keep (hero) | Stepped stack on one grid point, wide stepped foot | Tallest point on the board + unique cap and pennant | Goal, the thing that must not fall |
 
 - The keep stays the tallest silhouette. Tower cap height is capped below the keep's shoulder line.
 - Damage changes the outline (chipped crenels, a broken roof plane, a rubble apron), so state stays readable without colour.
@@ -411,6 +411,27 @@ The owner approved the look at look gate round 5 on 2026-12-22 (stone storey, fr
 | Kit added | Beam, ledge, quoin, stone window (surround and pane), groove piece | Within the authored-piece limit |
 
 Look approval does not waive the final fit, damage, lifecycle and performance checks. The AC-10 one-block edit ratio is about 1.16 times the story 047 time (limit 1.25).
+
+### 8.8 Keep modelling sheet (story 049)
+
+The owner approved the keep's stone at look gate 1 and the complete keep at look gate 2 on 2026-12-28. Settings are in `tools/asset-pipeline/blender/keep_pieces.py` and the `keep` group of `SiegeLookData.json`.
+
+| Item | Value | Why |
+|---|---|---|
+| Plan | Square, one grid point, with the area of the cell it stands on (as a tower's octagon); turned to follow the cell's longest direction; smallest half-width 0.15 | Unlike the octagon towers (§3.2); does not look twisted against the grid lines |
+| Storeys | 1 to 4 (story 023), one level each; each 8% narrower than the one below | Stepped stack with less narrowing than before, so the top stays bulky |
+| Stone courses | Lower course and upper ledge per storey, groove 0.05 wide and 0.006 deep at mid-level; ledge top bevel 0.05 | Lines up with the wall courses (§8.4) |
+| Foot | Two stepped ledges round the ground storey, 0.07 and 0.04 out, 0.07 and 0.14 high; bevel 0.02 | The widest part of the keep; reaches about 0.07 past the cell |
+| Corner turrets | Square posts 0.10 wide, 0.03 proud of each face, full storey height; bevel 0.02; top storey's rise 0.04 above the crenels | A small thick turret at each corner |
+| Crenels | Bevelled wall crenel, 0.07 wide, 0.05 gap, 0.055 deep, 0.08 high; top storey only, centred between the turrets; none under a block above | Smaller than the walls'; above the 0.05 minimum (§3.1) |
+| Colour | Kiln Stone (§4.1) | The yellow keep was replaced; the Verdigris roof carries the hero colour |
+| Neighbours | Walls and houses narrow into the square through the tower neck (§8.5) | Closes the gap between the cell and the square |
+| Walls off | The story 023 keep, in yellow | Unchanged when authored walls are off |
+| Roof | Steep square pyramid inside the crenels, 0.8 of a level high, Verdigris; rim 0.05 high with a 0.02 bevel, slopes start 0.035 in from its edge | The hero colour on the tallest part (§4.3); none under a block above |
+| Door | The tower door (§8.4): timber planks in a stone frame 0.05 wide, opening 0.12 by 0.15, standing on the foot's upper ledge; on the free side facing the nearest gate, else the nearest board edge; none with no free side | Shows where the keep is entered without a new piece |
+| Window slots | One dark slot, 0.05 by 0.14, in the middle of each side of every upper storey, 0.006 proud; the house window's dark pane, no glow | Reads as a lived-in tower at any distance |
+| Pole and flag | The story 023 pole and Verdigris flag, bevelled; the pole stands on the roof's tip and rises above every tower cap and pennant | The keep's flag stays the highest point (§3.2) |
+| Kit | 5 pieces (course, ledge, step, turret, roof) plus the walls' crenel and the tower door; largest 38 triangles | Within the story's limit of 12 pieces |
 
 ## 9. Reference Direction
 

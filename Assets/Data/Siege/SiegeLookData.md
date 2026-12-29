@@ -155,6 +155,8 @@ with a wedge pointing the way the route arrives) marks the first block the route
 
 The growing keep (story 023, art bible 4.3): the keep's own block is drawn by the dual mesh; each added storey (see `keep_storey_blocks` in `WaveData.json`) is a prism of the keep point's own footprint (the dual polygon round it, in the keep's own material) scaled about the point, each smaller than the one below, with a Verdigris cap on the top storey and the pennant above it. The cap is left out where a block or column sits directly on the top storey. Heights are fractions of one block height.
 
+Story 049: with authored walls on and the keep's pieces usable (`KeepPieces.asset`), the keep is drawn instead as a square bevelled keep: a stepped foot, a body of stone courses per storey with a corner turret at each corner, and crenels round the top storey. `step_inset`, `cap_height` and `cap_overhang` then only apply with authored walls off, where the keep is drawn as before. The keys below `pole_margin` size the square keep, in world units unless said otherwise; the bevels and grooves are settings of `tools/asset-pipeline/blender/keep_pieces.py`.
+
 | Key | Unit | Meaning |
 |---|---|---|
 | `step_inset` | 0 to 0.5 | Each storey's footprint is the one below times (1 - this), the keep block being 1, so the keep steps in with an even ledge. Clamped to 0 to 0.5. |
@@ -162,6 +164,30 @@ The growing keep (story 023, art bible 4.3): the keep's own block is drawn by th
 | `cap_height` | blocks | Height of the Verdigris cap on the top storey. |
 | `cap_overhang` | fraction | The cap's footprint is the top storey's (the keep block on a one-storey keep) times (1 + this). |
 | `pole_margin` | blocks | Height of the pennant pole above the highest of the keep top (cap included), any stack on the keep's point and the tallest tower top. |
+| `authored_step_inset` | 0 to 0.3 | Each storey of the square keep is the one below times (1 - this), measured from the keep's point to its sides. Story 049 starting look: 0.08. |
+| `size` | multiple of the cell area | Ground of the body: its area is this times the area of the keep point's own cell, as a tower's (1). Clamped to 0.5 to 1.5. |
+| `smallest_apothem` | world units | The body's half width never gets smaller than this, on the smallest cells. Clamped to 0.05 to 0.5. |
+| `foot_out` | world units | How far the foot's lower, outer ledge stands out from the body. |
+| `foot_height` | world units | Height of the foot's lower ledge. |
+| `foot_upper_out` | world units | How far the foot's upper, inner ledge stands out from the body; keep it below `foot_out` and above `turret_out`, so their faces do not meet. |
+| `foot_upper_height` | world units | Height of the foot's upper ledge; keep it below the course groove at half the level height. |
+| `turret_width` | world units | Width of the square turret at each corner of every storey. Clamped to 0.02 to 0.3. |
+| `turret_out` | world units | How far a turret stands out past the body's faces. Clamped to 0 to `turret_width`. |
+| `turret_rise` | world units | How far the top storey's turrets rise above its crenels. |
+| `crenel_width` | world units | Width of a crenel round the top storey, along its side. |
+| `crenel_gap` | world units | Gap between two crenels, and between the end crenels and the turrets. A side too short for one crenel gets none. |
+| `crenel_depth` | world units | Thickness of a crenel, from the keep's face inward; at least 0.05 (art bible 3.1). |
+| `crenel_height` | world units | Height of the crenels over the top storey. |
+| `crenel_sink` | world units | How deep a crenel's foot sinks into the top storey, so no gap shows on its bevel: at least the storey's top bevel (0.05, `keep_pieces.py --bevel`). |
+| `roof_height` | levels | Height of the square keep's Verdigris roof, from its foot on the top storey inside the crenels to its tip, where the flagpole stands. Clamped to 0.2 to 1.5. |
+| `roof_gap` | world units | Gap between the crenels' inner faces and the roof's rim; 0 lets the rim touch the crenels. Clamped to 0 to 0.1. |
+| `door_width` | world units | Width of the keep door's opening; narrower on a side too short for it. Clamped to 0.05 to 0.3. |
+| `door_height` | world units | Height of the keep door's opening, from the top of the foot's upper ledge; lower when the ground storey has no room for it. Clamped to 0.05 to 0.3. |
+| `door_frame` | world units | Width of the stone frame round the keep door, the tower door's frame (story 044). Clamped to 0.02 to 0.1. |
+| `door_reach` | world units | How far the door frame stands out of the keep's face; the timber door stands half as far. Clamped to 0.005 to 0.08. |
+| `window_width` | world units | Width of the narrow dark window slot in the middle of each side of an upper storey. Clamped to 0.03 to 0.2. |
+| `window_height` | world units | Height of a window slot, centred on the storey's course groove. Clamped to 0.05 to 0.3. |
+| `window_out` | world units | How far a window slot stands out of the face, so it never flickers against the stone. Clamped to 0.001 to 0.03. |
 
 ## decor
 

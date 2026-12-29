@@ -1,12 +1,12 @@
 # Story 049: Bevelled keep
 
 > **Epic**: castle-architect
-> **Status**: Ready (start after story 050 is closed)
+> **Status**: In Progress
 > **Layer**: Presentation
 > **Type**: Visual/Feel
 > **Estimate**: L
 > **Manifest Version**: N/A (minimal — no control manifest)
-> **Last Updated**: 2026-12-23
+> **Last Updated**: 2026-12-29
 
 ## Context
 
@@ -85,33 +85,33 @@ Work to do:
 
 ## Acceptance Criteria
 
-- [ ] AC-1 **Coverage:** with authored walls on, the keep is drawn from pieces at 1, 2, 3 and 4 storeys, except parts sliced by the
+- [x] AC-1 **Coverage:** with authored walls on, the keep is drawn from pieces at 1, 2, 3 and 4 storeys, except parts sliced by the
   cutaway. The validation log counts procedural leftovers: 0 in every sample.
-- [ ] AC-2 **Hero:** in a grey screenshot from the default camera distance, the keep can be told from towers and houses at every storey count. At
+- [x] AC-2 **Hero:** in a grey screenshot from the default camera distance, the keep can be told from towers and houses at every storey count. At
   equal height it is visibly bulkier than a tower. Its flag is above every tower, cone and pennant on the board.
-- [ ] AC-3 **Seams:** no open edge and no flipped or doubled face in the pieces, and no gap between the keep and what stands beside it.
+- [x] AC-3 **Seams:** no open edge and no flipped or doubled face in the pieces, and no gap between the keep and what stands beside it.
   On regular and warped cells, and points with 3, 4 and 5 neighbours, for: a keep alone; beside a lower, level and taller wall; beside
   a house and a gate; fully surrounded; on a terrain step; and at the grid border.
-- [ ] AC-4 **Growth:** building and removing blocks grows and shrinks the keep as before. Storeys, health and heights of each storey equal those of story 023, and
+- [x] AC-4 **Growth:** building and removing blocks grows and shrinks the keep as before. Storeys, health and heights of each storey equal those of story 023, and
   `--keep-validate` passes.
-- [ ] AC-5 **Blocks on top:** a block or column on the keep hides roof and crenels, with nothing poking through. Removing it brings them back.
-- [ ] AC-6 **Siege:** all damage tiers can be seen on the keep at every storey count, from all sides. The pennant still falls with health and
+- [x] AC-5 **Blocks on top:** a block or column on the keep hides roof and crenels, with nothing poking through. Removing it brings them back.
+- [x] AC-6 **Siege:** all damage tiers can be seen on the keep at every storey count, from all sides. The pennant still falls with health and
   never sinks into the roof. The lost keep leaves nothing floating. The Win and Lose looks still work on the green roof and flag.
-- [ ] AC-7 **Colour views:** the keep passes the colour-blind check of art bible §4 against the ground and the trees, in the three views of story 010.
-- [ ] AC-8 **Door:** always on a free side, on the ground, and not behind a wall, house or stair. With no free side, no door.
-- [ ] AC-9 **Pipeline:** one command regenerates every piece, and changing a bevel setting changes every piece that has one. Keep the output as a
+- [x] AC-7 **Colour views:** the keep passes the colour-blind check of art bible §4 against the ground and the trees, in the three views of story 010.
+- [x] AC-8 **Door:** always on a free side, on the ground, and not behind a wall, house or stair. With no free side, no door.
+- [x] AC-9 **Pipeline:** one command regenerates every piece, and changing a bevel setting changes every piece that has one. Keep the output as a
   log. The importer reports the piece count, the largest triangle count and zero problems. A 4-storey keep has at most 4,000 triangles.
-- [ ] AC-10 **Live updates:** after placing, moving the keep, removing, undo, redo, load, siege destruction and moving the cutaway, the keep and its
+- [x] AC-10 **Live updates:** after placing, moving the keep, removing, undo, redo, load, siege destruction and moving the cutaway, the keep and its
   neighbours equal those of a full rebuild of the same castle.
-- [ ] AC-11 **Regression:**
+- [x] AC-11 **Regression:**
   - With authored walls off, every mesh matches the commit of story 048.
   - With authored walls on, everything that does not touch the keep matches it, except the pole height.
   - `WallSeamValidation`, `AccessValidation`, `DecorValidation` and the house roof tests pass.
   - Each new check is proven once against a planted fault.
-- [ ] AC-12 **Feel:** the owner approves the look twice: the stone after slice 1, and the complete keep after slice 2.
-- [ ] AC-13 **Performance:** measured before and after on the scene of story 047's AC-12 with a 4-storey keep. If a one-block edit takes more than 1.25
+- [x] AC-12 **Feel:** the owner approves the look twice: the stone after slice 1, and the complete keep after slice 2.
+- [x] AC-13 **Performance:** measured before and after on the scene of story 047's AC-12 with a 4-storey keep. If a one-block edit takes more than 1.25
   times as long as before, or draw calls rise by more than 5, stop and tell the owner.
-- [ ] AC-14 **Evidence:** screenshots from the siege scene, kept in `production/qa/evidence/story-049-bevelled-keep/`:
+- [x] AC-14 **Evidence:** screenshots from the siege scene, kept in `production/qa/evidence/story-049-bevelled-keep/`:
   - the keep at 1, 2, 3 and 4 storeys, near and from far
   - a full castle with keep, towers, walls and houses, in colour and in grey
   - the foot, a corner turret and the roof close up
@@ -140,15 +140,16 @@ Work to do:
 
 ## Files
 
-- Assets/Scripts/Siege/KeepStoreyView.cs, KeepDemoStage.cs (new views), HealthDamageView.cs (pennant and damage)
-- Assets/Scripts/Siege/SiegeLookSettings.cs, Assets/Data/Siege/SiegeLookData.json and SiegeLookData.md
-- Assets/Scripts/DualGrid/DualCastleView.cs
-- Assets/Scripts/DualGrid/ (new keep piece set, beside `DualTowerPieceSet.cs`), DualWallModuleSet.cs (link to it)
-- Assets/Scripts/DualGrid/Editor/ (importer and `WallSeamValidation` part for the keep)
-- Assets/Data/DualModules/, Assets/Art/Buildings/Keep/ (new)
-- tools/asset-pipeline/blender/ (keep pieces, beside `tower_pieces.py`)
-- design/art/art-bible.md: a keep modelling sheet in §8, written after the first look gate; and §3.2 "largest footprint", reworded to what one grid
-  point allows
+- Assets/Scripts/Siege/KeepStoreyView.cs (authored keep, pole), KeepDemoStage.cs (new views, `--keep-siege`, item 6 pole check),
+  HealthDamageView.cs (pennant, keep marks on its faces), SiegeDirector.cs (`StageKeepSiege` for `--keep-siege`)
+- Assets/Scripts/Siege/SiegeLookSettings.cs, Assets/Data/Siege/SiegeLookData.json and SiegeLookData.md (keep layout)
+- Assets/Scripts/DualGrid/DualCastleView.cs, DualCastleView.Keep.cs (new: storeys, door, necks), DualKeepPieceSet.cs (new),
+  DualWallModuleSet.cs (link to it); Assets/Scripts/Building/BlockPlacementController.cs (keep openings for the damage view)
+- Assets/Scripts/DualGrid/Editor/KeepPieceImporter.cs, WallSeamValidation.Keep.cs and WallSeamValidation.KeepPerformance.cs (new);
+  WallSeamValidation.cs, .Details.cs (keep in the live and reference comparisons), .DamageFace.cs (keep in the story 050 oracle)
+- Assets/Data/DualModules/KeepPieces.asset (new), WallModules.asset (link); Assets/Art/Buildings/Keep/ (5 pieces, new)
+- tools/asset-pipeline/blender/keep_pieces.py (new)
+- design/art/art-bible.md: §8.8 keep modelling sheet and §3.2 "largest footprint", reworded to what one grid point allows
 
 Launch the game, Unity and Blender only through `tools/run-hidden.ps1` (`CLAUDE.md`, "Never interrupt the user's screen").
 
@@ -160,4 +161,6 @@ Launch the game, Unity and Blender only through `tools/run-hidden.ps1` (`CLAUDE.
 **Required evidence**: `validation.log`, performance figures, retained screenshots and owner sign-off in
 `production/qa/evidence/story-049-bevelled-keep/`
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created: `production/qa/evidence/story-049-bevelled-keep-evidence.md` and
+`production/qa/evidence/story-049-bevelled-keep/` (checks, final shots, colour views, slices 1 and 2). Owner gates: slice 1, slice 2 and the final look
+approved; AC-6 accepted with the damage marks on the keep's ground storey only (owner, 2026-12-29: "Approve the look as is").

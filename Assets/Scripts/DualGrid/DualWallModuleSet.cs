@@ -136,6 +136,9 @@ namespace CastleArchitect.DualGrid
 
         [SerializeField] private DualHousePieceSet _houses;
 
+        [Tooltip("Authored square keep (story 049). Empty, or with authored walls off, the keep is drawn procedurally, as before.")]
+        [SerializeField] private DualKeepPieceSet _keep;
+
         /// <summary>The plaster kit; absent with authored walls off or an incomplete kit.</summary>
         public DualHousePieceSet Houses => _useAuthoredWall && _houses != null && _houses.IsUsable ? _houses : null;
 
@@ -152,6 +155,9 @@ namespace CastleArchitect.DualGrid
 
         /// <summary>The tower pieces that go with these walls (story 045); null when either set is unusable or authored walls are off.</summary>
         public DualTowerPieceSet Towers => _towers != null && IsUsable && _towers.IsUsable ? _towers : null;
+
+        /// <summary>The keep pieces that go with these walls (story 049); null when either set is unusable or authored walls are off.</summary>
+        public DualKeepPieceSet Keep => _keep != null && IsUsable && _keep.IsUsable ? _keep : null;
 
         /// <summary>The gatehouse pieces that go with these walls; null when incomplete or authored walls are off.</summary>
         public DualGatePieceSet Gates => _gates != null && IsUsable && _gates.IsUsable ? _gates : null;

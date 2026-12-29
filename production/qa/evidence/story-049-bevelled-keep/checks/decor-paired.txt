@@ -1,0 +1,6 @@
+Story 049 AC-11: DecorValidation (story 030's 100-point stroke) on the 0be234e baseline worktree and on this branch, two alternating pairs on this PC.
+base 1 exit 0 Without decor: 27.388 ms. With decor: 28.578 ms. Change against the same revision: 4.3%
+new 1 exit 0 Without decor: 27.400 ms. With decor: 30.140 ms. Change against the same revision: 10.0%
+base 2 exit 0 Without decor: 26.530 ms. With decor: 28.677 ms. Change against the same revision: 8.1%
+new 2 exit 0 Without decor: 26.114 ms. With decor: 27.884 ms. Change against the same revision: 6.8%
+Mean with decor: baseline 28.628 ms, story 049 29.012 ms (+1.3%).

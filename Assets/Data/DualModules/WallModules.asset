@@ -459,3 +459,4 @@ MonoBehaviour:
   _towers: {fileID: 11400000, guid: 053909e95f8eb214a97987b8580eefa2, type: 2}
   _gates: {fileID: 11400000, guid: ef31a2b05b595ac4fa76288ce8f96839, type: 2}
   _houses: {fileID: 11400000, guid: 0a26ba11b3f3dd545877697d50e21974, type: 2}
+  _keep: {fileID: 11400000, guid: 092b729ef507acd469b602a2c2560e23, type: 2}

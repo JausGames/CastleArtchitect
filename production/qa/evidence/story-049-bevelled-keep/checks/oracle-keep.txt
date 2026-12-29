@@ -1,0 +1,3291 @@
+Story 050 oracle 2026-12-29 00:11: boards fixtures, runs 1, authored walls on, patch_centre 0.42, patch_depth 0.22, patch_stand_out 0.025
+RUN 1
+BOARD straight-regular
+  AC-2 axis patches: 96
+  block triangles: 1830
+  blocks keep: 1
+  blocks wall: 5
+  castle triangles: 1870
+  draws chip: 48
+  draws crack: 48
+  finder face = oracle ray face (within 0.01): 197
+  marks drawn chip: 53
+  marks drawn crack: 144
+  marks expected chip: 53
+  marks expected crack: 144
+  marks skipped at the board edge chip: 0
+  marks skipped at the board edge crack: 0
+  marks skipped, face not free chip: 0
+  marks skipped, face not free crack: 0
+  marks skipped, no face chip: 24
+  marks skipped, no face crack: 32
+  marks skipped, no room on the face chip: 19
+  marks skipped, no room on the face crack: 16
+  patches: 197
+  patches keep: 48
+  patches wall: 149
+  planted back in the open: 179
+  planted back in the open caught: 179
+  planted patch on a window caught: 28
+  planted patch turned 30 degrees off the face caught: 12
+  planted ray from the quarter outline caught: 5
+  planted ray from the quarter outline: outline at or past the face, same face: 7
+  planted ray that skips the first exit caught: 12
+  planted stand-out -0.02 caught: 12
+  planted stand-out 0 caught: 12
+  rims: 144
+  shards: 56
+  sides keep chip drawn: 16
+  sides keep chip skipped BoardEdge: 0
+  sides keep chip skipped NoFace: 0
+  sides keep chip skipped NoRoom: 0
+  sides keep chip skipped NotFree: 0
+  sides keep crack drawn: 32
+  sides keep crack drawn at size 5: 32
+  sides keep crack skipped BoardEdge: 0
+  sides keep crack skipped NoFace: 0
+  sides keep crack skipped NoRoom: 0
+  sides keep crack skipped NotFree: 0
+  sides wall chip drawn: 37
+  sides wall chip skipped BoardEdge: 0
+  sides wall chip skipped NoFace: 24
+  sides wall chip skipped NoRoom: 19
+  sides wall chip skipped NotFree: 0
+  sides wall crack drawn: 112
+  sides wall crack skipped BoardEdge: 0
+  sides wall crack skipped NoFace: 32
+  sides wall crack skipped NoRoom: 16
+  sides wall crack skipped NotFree: 0
+  stand-out histogram +0.02: 197
+  why: patches chip, ray 45 degrees off the patch axis: 21
+  why: patches chip, ray along the patch axis: 32
+  why: patches crack, ray 45 degrees off the patch axis: 80
+  why: patches crack, ray along the patch axis: 64
+  window pane triangles: 40
+  mean share of the patch that shows: 100.0 %; patches failing Shows: 0 (0.0 %); with no sample showing: 0 (0.0 %)
+  wall: 149 patches, fail Shows 0 (0.0 %), hidden 0, fail stand-out 0, mean shows 100.0 %
+  VERDICT straight-regular: PASS
+  AC-2 Shows on axis attacks: 96 patches, 0 fail (0.0%) PASS
+  oracle ray, face distance along the patch axis in shortest edges, 197 of 197 patches have a face: min 0.50, 10% 0.50, median 0.59, 90% 0.77, max 0.78
+COUNT run 1 straight-regular: block triangles=1830; blocks keep=1; blocks wall=5; castle triangles=1870; draws chip=48; draws crack=48; marks drawn chip=53; marks drawn crack=144; marks expected chip=53; marks expected crack=144; marks skipped at the board edge chip=0; marks skipped at the board edge crack=0; marks skipped, face not free chip=0; marks skipped, face not free crack=0; marks skipped, no face chip=24; marks skipped, no face crack=32; marks skipped, no room on the face chip=19; marks skipped, no room on the face crack=16; patches=197; patches keep=48; patches wall=149; rims=144; shards=56
+FAILED PATCHES on straight-regular: 0
+NO MARK on straight-regular: 0 block tiers
+PLANTED block type dropped from the selection (keep on straight-regular): count changed, caught: block triangles=760; blocks wall=5; castle triangles=1870; draws chip=40; draws crack=40; marks drawn chip=37; marks drawn crack=112; marks expected chip=37; marks expected crack=112; marks skipped at the board edge chip=0; marks skipped at the board edge crack=0; marks skipped, face not free chip=0; marks skipped, face not free crack=0; marks skipped, no face chip=24; marks skipped, no face crack=32; marks skipped, no room on the face chip=19; marks skipped, no room on the face crack=16; patches=149; patches wall=149; rims=112; shards=56
+BOARD L-regular
+  AC-2 axis patches: 140
+  block triangles: 2408
+  blocks keep: 1
+  blocks wall: 9
+  castle triangles: 3603
+  draws chip: 80
+  draws crack: 80
+  finder face = oracle ray face (within 0.01): 291
+  marks drawn chip: 77
+  marks drawn crack: 214
+  marks expected chip: 77
+  marks expected crack: 214
+  marks skipped at the board edge chip: 0
+  marks skipped at the board edge crack: 0
+  marks skipped, face not free chip: 0
+  marks skipped, face not free crack: 0
+  marks skipped, no face chip: 53
+  marks skipped, no face crack: 70
+  marks skipped, no room on the face chip: 30
+  marks skipped, no room on the face crack: 36
+  patches: 291
+  patches keep: 48
+  patches wall: 243
+  planted back in the open: 252
+  planted back in the open caught: 252
+  planted back lands in another solid: 3
+  planted patch on a window caught: 28
+  planted patch turned 30 degrees off the face caught: 20
+  planted ray from the quarter outline caught: 9
+  planted ray from the quarter outline: outline at or past the face, same face: 11
+  planted ray that skips the first exit caught: 20
+  planted stand-out -0.02 caught: 20
+  planted stand-out 0 caught: 20
+  rims: 214
+  shards: 1
+  sides keep chip drawn: 16
+  sides keep chip skipped BoardEdge: 0
+  sides keep chip skipped NoFace: 0
+  sides keep chip skipped NoRoom: 0
+  sides keep chip skipped NotFree: 0
+  sides keep crack drawn: 32
+  sides keep crack drawn at size 5: 32
+  sides keep crack skipped BoardEdge: 0
+  sides keep crack skipped NoFace: 0
+  sides keep crack skipped NoRoom: 0
+  sides keep crack skipped NotFree: 0
+  sides wall chip drawn: 61
+  sides wall chip skipped BoardEdge: 0
+  sides wall chip skipped NoFace: 53
+  sides wall chip skipped NoRoom: 30
+  sides wall chip skipped NotFree: 0
+  sides wall crack drawn: 182
+  sides wall crack skipped BoardEdge: 0
+  sides wall crack skipped NoFace: 70
+  sides wall crack skipped NoRoom: 36
+  sides wall crack skipped NotFree: 0
+  stand-out histogram +0.02: 291
+  why: patches chip, ray 45 degrees off the patch axis: 29
+  why: patches chip, ray along the patch axis: 48
+  why: patches crack, ray 45 degrees off the patch axis: 122
+  why: patches crack, ray along the patch axis: 92
+  window pane triangles: 40
+  mean share of the patch that shows: 100.0 %; patches failing Shows: 0 (0.0 %); with no sample showing: 0 (0.0 %)
+  wall: 243 patches, fail Shows 0 (0.0 %), hidden 0, fail stand-out 0, mean shows 100.0 %
+  VERDICT L-regular: PASS
+  AC-2 Shows on axis attacks: 140 patches, 0 fail (0.0%) PASS
+  oracle ray, face distance along the patch axis in shortest edges, 291 of 291 patches have a face: min 0.50, 10% 0.50, median 0.62, 90% 0.77, max 0.78
+COUNT run 1 L-regular: block triangles=2408; blocks keep=1; blocks wall=9; castle triangles=3603; draws chip=80; draws crack=80; marks drawn chip=77; marks drawn crack=214; marks expected chip=77; marks expected crack=214; marks skipped at the board edge chip=0; marks skipped at the board edge crack=0; marks skipped, face not free chip=0; marks skipped, face not free crack=0; marks skipped, no face chip=53; marks skipped, no face crack=70; marks skipped, no room on the face chip=30; marks skipped, no room on the face crack=36; patches=291; patches keep=48; patches wall=243; rims=214; shards=1
+FAILED PATCHES on L-regular: 0
+NO MARK on L-regular: 0 block tiers
+BOARD T-regular
+  AC-2 axis patches: 138
+  block triangles: 2538
+  blocks keep: 1
+  blocks wall: 9
+  castle triangles: 3716
+  draws chip: 80
+  draws crack: 80
+  finder face = oracle ray face (within 0.01): 270
+  marks drawn chip: 70
+  marks drawn crack: 200
+  marks expected chip: 70
+  marks expected crack: 200
+  marks skipped at the board edge chip: 0
+  marks skipped at the board edge crack: 0
+  marks skipped, face not free chip: 1
+  marks skipped, face not free crack: 2
+  marks skipped, no face chip: 55
+  marks skipped, no face crack: 76
+  marks skipped, no room on the face chip: 34
+  marks skipped, no room on the face crack: 42
+  patches: 270
+  patches keep: 48
+  patches wall: 222
+  planted back in the open: 229
+  planted back in the open caught: 229
+  planted back lands in another solid: 1
+  planted patch on a window caught: 28
+  planted patch turned 30 degrees off the face caught: 20
+  planted ray from the quarter outline caught: 9
+  planted ray from the quarter outline: outline at or past the face, same face: 11
+  planted ray that skips the first exit caught: 20
+  planted stand-out -0.02 caught: 20
+  planted stand-out 0 caught: 20
+  rims: 200
+  sides keep chip drawn: 16
+  sides keep chip skipped BoardEdge: 0
+  sides keep chip skipped NoFace: 0
+  sides keep chip skipped NoRoom: 0
+  sides keep chip skipped NotFree: 0
+  sides keep crack drawn: 32
+  sides keep crack drawn at size 5: 32
+  sides keep crack skipped BoardEdge: 0
+  sides keep crack skipped NoFace: 0
+  sides keep crack skipped NoRoom: 0
+  sides keep crack skipped NotFree: 0
+  sides wall chip drawn: 54
+  sides wall chip skipped BoardEdge: 0
+  sides wall chip skipped NoFace: 55
+  sides wall chip skipped NoRoom: 34
+  sides wall chip skipped NotFree: 1
+  sides wall crack drawn: 168
+  sides wall crack skipped BoardEdge: 0
+  sides wall crack skipped NoFace: 76
+  sides wall crack skipped NoRoom: 42
+  sides wall crack skipped NotFree: 2
+  stand-out histogram +0.02: 270
+  why: patches chip, ray 45 degrees off the patch axis: 24
+  why: patches chip, ray along the patch axis: 46
+  why: patches crack, ray 45 degrees off the patch axis: 108
+  why: patches crack, ray along the patch axis: 92
+  window pane triangles: 40
+  mean share of the patch that shows: 100.0 %; patches failing Shows: 0 (0.0 %); with no sample showing: 0 (0.0 %)
+  wall: 222 patches, fail Shows 0 (0.0 %), hidden 0, fail stand-out 0, mean shows 100.0 %
+  VERDICT T-regular: PASS
+  AC-2 Shows on axis attacks: 138 patches, 0 fail (0.0%) PASS
+  oracle ray, face distance along the patch axis in shortest edges, 270 of 270 patches have a face: min 0.50, 10% 0.50, median 0.59, 90% 0.77, max 0.78
+COUNT run 1 T-regular: block triangles=2538; blocks keep=1; blocks wall=9; castle triangles=3716; draws chip=80; draws crack=80; marks drawn chip=70; marks drawn crack=200; marks expected chip=70; marks expected crack=200; marks skipped at the board edge chip=0; marks skipped at the board edge crack=0; marks skipped, face not free chip=1; marks skipped, face not free crack=2; marks skipped, no face chip=55; marks skipped, no face crack=76; marks skipped, no room on the face chip=34; marks skipped, no room on the face crack=42; patches=270; patches keep=48; patches wall=222; rims=200
+FAILED PATCHES on T-regular: 0
+NO MARK on T-regular: 0 block tiers
+BOARD ring-regular
+  AC-2 axis patches: 212
+  block triangles: 3382
+  blocks keep: 1
+  blocks wall: 16
+  castle triangles: 5314
+  draws chip: 136
+  draws crack: 136
+  finder face = oracle ray face (within 0.01): 466
+  marks drawn chip: 117
+  marks drawn crack: 349
+  marks expected chip: 117
+  marks expected crack: 349
+  marks skipped at the board edge chip: 0
+  marks skipped at the board edge crack: 0
+  marks skipped, face not free chip: 2
+  marks skipped, face not free crack: 1
+  marks skipped, no face chip: 110
+  marks skipped, no face crack: 157
+  marks skipped, no room on the face chip: 43
+  marks skipped, no room on the face crack: 37
+  patches: 466
+  patches keep: 48
+  patches wall: 418
+  planted back in the open: 380
+  planted back in the open caught: 380
+  planted back lands in another solid: 16
+  planted patch on a window caught: 28
+  planted patch turned 30 degrees off the face caught: 34
+  planted ray from the quarter outline caught: 15
+  planted ray from the quarter outline: outline at or past the face, same face: 19
+  planted ray that skips the first exit caught: 34
+  planted stand-out -0.02 caught: 34
+  planted stand-out 0 caught: 34
+  rims: 349
+  shards: 3
+  sides keep chip drawn: 16
+  sides keep chip skipped BoardEdge: 0
+  sides keep chip skipped NoFace: 0
+  sides keep chip skipped NoRoom: 0
+  sides keep chip skipped NotFree: 0
+  sides keep crack drawn: 32
+  sides keep crack drawn at size 5: 32
+  sides keep crack skipped BoardEdge: 0
+  sides keep crack skipped NoFace: 0
+  sides keep crack skipped NoRoom: 0
+  sides keep crack skipped NotFree: 0
+  sides wall chip drawn: 101
+  sides wall chip skipped BoardEdge: 0
+  sides wall chip skipped NoFace: 110
+  sides wall chip skipped NoRoom: 43
+  sides wall chip skipped NotFree: 2
+  sides wall crack drawn: 317
+  sides wall crack skipped BoardEdge: 0
+  sides wall crack skipped NoFace: 157
+  sides wall crack skipped NoRoom: 37
+  sides wall crack skipped NotFree: 1
+  stand-out histogram +0.02: 466
+  why: patches chip, ray 45 degrees off the patch axis: 45
+  why: patches chip, ray along the patch axis: 72
+  why: patches crack, ray 45 degrees off the patch axis: 209
+  why: patches crack, ray along the patch axis: 140
+  window pane triangles: 40
+  mean share of the patch that shows: 100.0 %; patches failing Shows: 0 (0.0 %); with no sample showing: 0 (0.0 %)
+  wall: 418 patches, fail Shows 0 (0.0 %), hidden 0, fail stand-out 0, mean shows 100.0 %
+  VERDICT ring-regular: PASS
+  AC-2 Shows on axis attacks: 212 patches, 0 fail (0.0%) PASS
+  oracle ray, face distance along the patch axis in shortest edges, 466 of 466 patches have a face: min 0.50, 10% 0.50, median 0.64, 90% 0.77, max 0.78
+COUNT run 1 ring-regular: block triangles=3382; blocks keep=1; blocks wall=16; castle triangles=5314; draws chip=136; draws crack=136; marks drawn chip=117; marks drawn crack=349; marks expected chip=117; marks expected crack=349; marks skipped at the board edge chip=0; marks skipped at the board edge crack=0; marks skipped, face not free chip=2; marks skipped, face not free crack=1; marks skipped, no face chip=110; marks skipped, no face crack=157; marks skipped, no room on the face chip=43; marks skipped, no room on the face crack=37; patches=466; patches keep=48; patches wall=418; rims=349; shards=3
+FAILED PATCHES on ring-regular: 0
+NO MARK on ring-regular: 0 block tiers
+BOARD step-regular
+  AC-2 axis patches: 108
+  block triangles: 2046
+  blocks keep: 1
+  blocks wall: 5
+  castle triangles: 2086
+  draws chip: 48
+  draws crack: 48
+  finder face = oracle ray face (within 0.01): 203
+  marks drawn chip: 60
+  marks drawn crack: 143
+  marks expected chip: 60
+  marks expected crack: 143
+  marks skipped at the board edge chip: 0
+  marks skipped at the board edge crack: 0
+  marks skipped, face not free chip: 0
+  marks skipped, face not free crack: 0
+  marks skipped, no face chip: 19
+  marks skipped, no face crack: 24
+  marks skipped, no room on the face chip: 17
+  marks skipped, no room on the face crack: 25
+  patches: 203
+  patches keep: 48
+  patches wall: 155
+  planted back in the open: 197
+  planted back in the open caught: 197
+  planted patch on a window caught: 28
+  planted patch turned 30 degrees off the face caught: 12
+  planted ray from the quarter outline caught: 4
+  planted ray from the quarter outline: outline at or past the face, same face: 8
+  planted ray that skips the first exit caught: 12
+  planted stand-out -0.02 caught: 12
+  planted stand-out 0 caught: 12
+  rims: 143
+  shards: 56
+  sides keep chip drawn: 16
+  sides keep chip skipped BoardEdge: 0
+  sides keep chip skipped NoFace: 0
+  sides keep chip skipped NoRoom: 0
+  sides keep chip skipped NotFree: 0
+  sides keep crack drawn: 32
+  sides keep crack drawn at size 5: 32
+  sides keep crack skipped BoardEdge: 0
+  sides keep crack skipped NoFace: 0
+  sides keep crack skipped NoRoom: 0
+  sides keep crack skipped NotFree: 0
+  sides wall chip drawn: 44
+  sides wall chip skipped BoardEdge: 0
+  sides wall chip skipped NoFace: 19
+  sides wall chip skipped NoRoom: 17
+  sides wall chip skipped NotFree: 0
+  sides wall crack drawn: 111
+  sides wall crack skipped BoardEdge: 0
+  sides wall crack skipped NoFace: 24
+  sides wall crack skipped NoRoom: 25
+  sides wall crack skipped NotFree: 0
+  stand-out histogram +0.02: 203
+  why: patches chip, ray 45 degrees off the patch axis: 24
+  why: patches chip, ray along the patch axis: 36
+  why: patches crack, ray 45 degrees off the patch axis: 71
+  why: patches crack, ray along the patch axis: 72
+  window pane triangles: 40
+  mean share of the patch that shows: 100.0 %; patches failing Shows: 0 (0.0 %); with no sample showing: 0 (0.0 %)
+  wall: 155 patches, fail Shows 0 (0.0 %), hidden 0, fail stand-out 0, mean shows 100.0 %
+  VERDICT step-regular: PASS
+  AC-2 Shows on axis attacks: 108 patches, 0 fail (0.0%) PASS
+  oracle ray, face distance along the patch axis in shortest edges, 203 of 203 patches have a face: min 0.50, 10% 0.50, median 0.50, 90% 0.77, max 0.78
+COUNT run 1 step-regular: block triangles=2046; blocks keep=1; blocks wall=5; castle triangles=2086; draws chip=48; draws crack=48; marks drawn chip=60; marks drawn crack=143; marks expected chip=60; marks expected crack=143; marks skipped at the board edge chip=0; marks skipped at the board edge crack=0; marks skipped, face not free chip=0; marks skipped, face not free crack=0; marks skipped, no face chip=19; marks skipped, no face crack=24; marks skipped, no room on the face chip=17; marks skipped, no room on the face crack=25; patches=203; patches keep=48; patches wall=155; rims=143; shards=56
+FAILED PATCHES on step-regular: 0
+NO MARK on step-regular: 0 block tiers
+BOARD keepbeside-regular
+  AC-2 axis patches: 84
+  block triangles: 1842
+  blocks keep: 1
+  blocks wall: 5
+  castle triangles: 1882
+  draws chip: 48
+  draws crack: 48
+  finder face = oracle ray face (within 0.01): 186
+  marks drawn chip: 51
+  marks drawn crack: 135
+  marks expected chip: 51
+  marks expected crack: 135
+  marks skipped at the board edge chip: 0
+  marks skipped at the board edge crack: 0
+  marks skipped, face not free chip: 2
+  marks skipped, face not free crack: 13
+  marks skipped, no face chip: 24
+  marks skipped, no face crack: 32
+  marks skipped, no room on the face chip: 19
+  marks skipped, no room on the face crack: 12
+  patches: 186
+  patches keep: 38
+  patches wall: 148
+  planted back in the open: 158
+  planted back in the open caught: 158
+  planted back lands in another solid: 1
+  planted patch on a window caught: 28
+  planted patch turned 30 degrees off the face caught: 12
+  planted ray from the quarter outline caught: 5
+  planted ray from the quarter outline: outline at or past the face, same face: 7
+  planted ray that skips the first exit caught: 12
+  planted stand-out -0.02 caught: 12
+  planted stand-out 0 caught: 12
+  rims: 135
+  shards: 55
+  sides keep chip drawn: 13
+  sides keep chip skipped BoardEdge: 0
+  sides keep chip skipped NoFace: 0
+  sides keep chip skipped NoRoom: 2
+  sides keep chip skipped NotFree: 1
+  sides keep crack drawn: 25
+  sides keep crack drawn at size 5: 25
+  sides keep crack skipped BoardEdge: 0
+  sides keep crack skipped NoFace: 0
+  sides keep crack skipped NoRoom: 0
+  sides keep crack skipped NotFree: 7
+  sides wall chip drawn: 38
+  sides wall chip skipped BoardEdge: 0
+  sides wall chip skipped NoFace: 24
+  sides wall chip skipped NoRoom: 17
+  sides wall chip skipped NotFree: 1
+  sides wall crack drawn: 110
+  sides wall crack skipped BoardEdge: 0
+  sides wall crack skipped NoFace: 32
+  sides wall crack skipped NoRoom: 12
+  sides wall crack skipped NotFree: 6
+  stand-out histogram +0.02: 186
+  why: patches chip, ray 45 degrees off the patch axis: 23
+  why: patches chip, ray along the patch axis: 28
+  why: patches crack, ray 45 degrees off the patch axis: 79
+  why: patches crack, ray along the patch axis: 56
+  window pane triangles: 40
+  mean share of the patch that shows: 100.0 %; patches failing Shows: 0 (0.0 %); with no sample showing: 0 (0.0 %)
+  wall: 148 patches, fail Shows 0 (0.0 %), hidden 0, fail stand-out 0, mean shows 100.0 %
+  VERDICT keepbeside-regular: PASS
+  AC-2 Shows on axis attacks: 84 patches, 0 fail (0.0%) PASS
+  oracle ray, face distance along the patch axis in shortest edges, 186 of 186 patches have a face: min 0.50, 10% 0.50, median 0.60, 90% 0.77, max 0.78
+COUNT run 1 keepbeside-regular: block triangles=1842; blocks keep=1; blocks wall=5; castle triangles=1882; draws chip=48; draws crack=48; marks drawn chip=51; marks drawn crack=135; marks expected chip=51; marks expected crack=135; marks skipped at the board edge chip=0; marks skipped at the board edge crack=0; marks skipped, face not free chip=2; marks skipped, face not free crack=13; marks skipped, no face chip=24; marks skipped, no face crack=32; marks skipped, no room on the face chip=19; marks skipped, no room on the face crack=12; patches=186; patches keep=38; patches wall=148; rims=135; shards=55
+FAILED PATCHES on keepbeside-regular: 0
+NO MARK on keepbeside-regular: 0 block tiers
+BOARD ring2-regular
+  AC-2 axis patches: 400
+  block triangles: 5398
+  blocks keep: 1
+  blocks wall: 32
+  castle triangles: 7430
+  draws chip: 264
+  draws crack: 264
+  finder face = oracle ray face (within 0.01): 890
+  marks drawn chip: 223
+  marks drawn crack: 667
+  marks expected chip: 223
+  marks expected crack: 667
+  marks skipped at the board edge chip: 0
+  marks skipped at the board edge crack: 0
+  marks skipped, face not free chip: 4
+  marks skipped, face not free crack: 0
+  marks skipped, no face chip: 235
+  marks skipped, no face crack: 314
+  marks skipped, no room on the face chip: 66
+  marks skipped, no room on the face crack: 75
+  patches: 890
+  patches keep: 48
+  patches wall: 842
+  planted back in the open: 705
+  planted back in the open caught: 705
+  planted back lands in another solid: 57
+  planted patch on a window caught: 28
+  planted patch turned 30 degrees off the face caught: 66
+  planted ray from the quarter outline caught: 32
+  planted ray from the quarter outline: outline at or past the face, same face: 34
+  planted ray that skips the first exit caught: 66
+  planted stand-out -0.02 caught: 66
+  planted stand-out 0 caught: 66
+  rims: 667
+  shards: 2
+  sides keep chip drawn: 16
+  sides keep chip skipped BoardEdge: 0
+  sides keep chip skipped NoFace: 0
+  sides keep chip skipped NoRoom: 0
+  sides keep chip skipped NotFree: 0
+  sides keep crack drawn: 32
+  sides keep crack drawn at size 5: 32
+  sides keep crack skipped BoardEdge: 0
+  sides keep crack skipped NoFace: 0
+  sides keep crack skipped NoRoom: 0
+  sides keep crack skipped NotFree: 0
+  sides wall chip drawn: 207
+  sides wall chip skipped BoardEdge: 0
+  sides wall chip skipped NoFace: 235
+  sides wall chip skipped NoRoom: 66
+  sides wall chip skipped NotFree: 4
+  sides wall crack drawn: 635
+  sides wall crack skipped BoardEdge: 0
+  sides wall crack skipped NoFace: 314
+  sides wall crack skipped NoRoom: 75
+  sides wall crack skipped NotFree: 0
+  stand-out histogram +0.02: 890
+  why: patches chip, ray 45 degrees off the patch axis: 87
+  why: patches chip, ray along the patch axis: 136
+  why: patches crack, ray 45 degrees off the patch axis: 403
+  why: patches crack, ray along the patch axis: 264
+  window pane triangles: 40
+  mean share of the patch that shows: 100.0 %; patches failing Shows: 0 (0.0 %); with no sample showing: 0 (0.0 %)
+  wall: 842 patches, fail Shows 0 (0.0 %), hidden 0, fail stand-out 0, mean shows 100.0 %
+  VERDICT ring2-regular: PASS
+  AC-2 Shows on axis attacks: 400 patches, 0 fail (0.0%) PASS
+  oracle ray, face distance along the patch axis in shortest edges, 890 of 890 patches have a face: min 0.50, 10% 0.50, median 0.69, 90% 0.77, max 0.78
+COUNT run 1 ring2-regular: block triangles=5398; blocks keep=1; blocks wall=32; castle triangles=7430; draws chip=264; draws crack=264; marks drawn chip=223; marks drawn crack=667; marks expected chip=223; marks expected crack=667; marks skipped at the board edge chip=0; marks skipped at the board edge crack=0; marks skipped, face not free chip=4; marks skipped, face not free crack=0; marks skipped, no face chip=235; marks skipped, no face crack=314; marks skipped, no room on the face chip=66; marks skipped, no room on the face crack=75; patches=890; patches keep=48; patches wall=842; rims=667; shards=2
+FAILED PATCHES on ring2-regular: 0
+NO MARK on ring2-regular: 0 block tiers
+BOARD towerhouse-regular
+  AC-2 axis patches: 96
+  block triangles: 1868
+  blocks keep: 1
+  blocks left out: Tower: 4
+  blocks plaster: 1
+  blocks wall: 8
+  castle triangles: 3604
+  draws chip: 80
+  draws crack: 80
+  finder face = oracle ray face (within 0.01): 202
+  marks drawn chip: 54
+  marks drawn crack: 148
+  marks expected chip: 54
+  marks expected crack: 148
+  marks skipped at the board edge chip: 0
+  marks skipped at the board edge crack: 0
+  marks skipped, face not free chip: 1
+  marks skipped, face not free crack: 0
+  marks skipped, no face chip: 90
+  marks skipped, no face crack: 160
+  marks skipped, no room on the face chip: 15
+  marks skipped, no room on the face crack: 12
+  no mark plaster chip: blocks: 1
+  no mark plaster crack: blocks: 1
+  patches: 202
+  patches keep: 48
+  patches wall: 154
+  planted back in the open: 196
+  planted back in the open caught: 196
+  planted patch on a window caught: 28
+  planted patch turned 30 degrees off the face caught: 18
+  planted ray from the quarter outline caught: 8
+  planted ray from the quarter outline: outline at or past the face, same face: 10
+  planted ray that skips the first exit caught: 18
+  planted stand-out -0.02 caught: 18
+  planted stand-out 0 caught: 18
+  rims: 148
+  sides keep chip drawn: 16
+  sides keep chip skipped BoardEdge: 0
+  sides keep chip skipped NoFace: 0
+  sides keep chip skipped NoRoom: 0
+  sides keep chip skipped NotFree: 0
+  sides keep crack drawn: 32
+  sides keep crack drawn at size 5: 32
+  sides keep crack skipped BoardEdge: 0
+  sides keep crack skipped NoFace: 0
+  sides keep crack skipped NoRoom: 0
+  sides keep crack skipped NotFree: 0
+  sides plaster chip drawn: 0
+  sides plaster chip skipped BoardEdge: 0
+  sides plaster chip skipped NoFace: 16
+  sides plaster chip skipped NoRoom: 0
+  sides plaster chip skipped NotFree: 0
+  sides plaster crack drawn: 0
+  sides plaster crack skipped BoardEdge: 0
+  sides plaster crack skipped NoFace: 32
+  sides plaster crack skipped NoRoom: 0
+  sides plaster crack skipped NotFree: 0
+  sides wall chip drawn: 38
+  sides wall chip skipped BoardEdge: 0
+  sides wall chip skipped NoFace: 74
+  sides wall chip skipped NoRoom: 15
+  sides wall chip skipped NotFree: 1
+  sides wall crack drawn: 116
+  sides wall crack skipped BoardEdge: 0
+  sides wall crack skipped NoFace: 128
+  sides wall crack skipped NoRoom: 12
+  sides wall crack skipped NotFree: 0
+  stand-out histogram +0.02: 202
+  why: patches chip, ray 45 degrees off the patch axis: 22
+  why: patches chip, ray along the patch axis: 32
+  why: patches crack, ray 45 degrees off the patch axis: 84
+  why: patches crack, ray along the patch axis: 64
+  window pane triangles: 40
+  mean share of the patch that shows: 100.0 %; patches failing Shows: 0 (0.0 %); with no sample showing: 0 (0.0 %)
+  wall: 154 patches, fail Shows 0 (0.0 %), hidden 0, fail stand-out 0, mean shows 100.0 %
+  VERDICT towerhouse-regular: PASS
+  AC-2 Shows on axis attacks: 96 patches, 0 fail (0.0%) PASS
+  oracle ray, face distance along the patch axis in shortest edges, 202 of 202 patches have a face: min 0.50, 10% 0.50, median 0.60, 90% 0.77, max 0.78
+COUNT run 1 towerhouse-regular: block triangles=1868; blocks keep=1; blocks left out: Tower=4; blocks plaster=1; blocks wall=8; castle triangles=3604; draws chip=80; draws crack=80; marks drawn chip=54; marks drawn crack=148; marks expected chip=54; marks expected crack=148; marks skipped at the board edge chip=0; marks skipped at the board edge crack=0; marks skipped, face not free chip=1; marks skipped, face not free crack=0; marks skipped, no face chip=90; marks skipped, no face crack=160; marks skipped, no room on the face chip=15; marks skipped, no room on the face crack=12; patches=202; patches keep=48; patches wall=154; rims=148
+FAILED PATCHES on towerhouse-regular: 0
+NO MARK on towerhouse-regular: 2 block tiers
+  NO MARK towerhouse-regular point 90@0 plaster chip: 16 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 16
+  NO MARK towerhouse-regular point 90@0 plaster crack: 16 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 32
+BOARD mixed-regular
+  AC-2 axis patches: 132
+  block triangles: 2352
+  blocks keep: 1
+  blocks wall: 7
+  castle triangles: 2392
+  draws chip: 64
+  draws crack: 64
+  finder face = oracle ray face (within 0.01): 252
+  marks drawn chip: 68
+  marks drawn crack: 184
+  marks expected chip: 68
+  marks expected crack: 184
+  marks skipped at the board edge chip: 0
+  marks skipped at the board edge crack: 0
+  marks skipped, face not free chip: 0
+  marks skipped, face not free crack: 8
+  marks skipped, no face chip: 31
+  marks skipped, no face crack: 40
+  marks skipped, no room on the face chip: 29
+  marks skipped, no room on the face crack: 24
+  patches: 252
+  patches keep: 48
+  patches wall: 204
+  planted back in the open: 234
+  planted back in the open caught: 234
+  planted patch on a window caught: 28
+  planted patch turned 30 degrees off the face caught: 16
+  planted ray from the quarter outline caught: 7
+  planted ray from the quarter outline: outline at or past the face, same face: 9
+  planted ray that skips the first exit caught: 16
+  planted stand-out -0.02 caught: 16
+  planted stand-out 0 caught: 16
+  rims: 184
+  shards: 52
+  sides keep chip drawn: 16
+  sides keep chip skipped BoardEdge: 0
+  sides keep chip skipped NoFace: 0
+  sides keep chip skipped NoRoom: 0
+  sides keep chip skipped NotFree: 0
+  sides keep crack drawn: 32
+  sides keep crack drawn at size 5: 32
+  sides keep crack skipped BoardEdge: 0
+  sides keep crack skipped NoFace: 0
+  sides keep crack skipped NoRoom: 0
+  sides keep crack skipped NotFree: 0
+  sides wall chip drawn: 52
+  sides wall chip skipped BoardEdge: 0
+  sides wall chip skipped NoFace: 31
+  sides wall chip skipped NoRoom: 29
+  sides wall chip skipped NotFree: 0
+  sides wall crack drawn: 152
+  sides wall crack skipped BoardEdge: 0
+  sides wall crack skipped NoFace: 40
+  sides wall crack skipped NoRoom: 24
+  sides wall crack skipped NotFree: 8
+  stand-out histogram +0.02: 252
+  why: patches chip, ray 45 degrees off the patch axis: 24
+  why: patches chip, ray along the patch axis: 44
+  why: patches crack, ray 45 degrees off the patch axis: 96
+  why: patches crack, ray along the patch axis: 88
+  window pane triangles: 40
+  mean share of the patch that shows: 100.0 %; patches failing Shows: 0 (0.0 %); with no sample showing: 0 (0.0 %)
+  wall: 204 patches, fail Shows 0 (0.0 %), hidden 0, fail stand-out 0, mean shows 100.0 %
+  VERDICT mixed-regular: PASS
+  AC-2 Shows on axis attacks: 132 patches, 0 fail (0.0%) PASS
+  oracle ray, face distance along the patch axis in shortest edges, 252 of 252 patches have a face: min 0.50, 10% 0.50, median 0.56, 90% 0.77, max 0.78
+COUNT run 1 mixed-regular: block triangles=2352; blocks keep=1; blocks wall=7; castle triangles=2392; draws chip=64; draws crack=64; marks drawn chip=68; marks drawn crack=184; marks expected chip=68; marks expected crack=184; marks skipped at the board edge chip=0; marks skipped at the board edge crack=0; marks skipped, face not free chip=0; marks skipped, face not free crack=8; marks skipped, no face chip=31; marks skipped, no face crack=40; marks skipped, no room on the face chip=29; marks skipped, no room on the face crack=24; patches=252; patches keep=48; patches wall=204; rims=184; shards=52
+FAILED PATCHES on mixed-regular: 0
+NO MARK on mixed-regular: 0 block tiers
+BOARD style-beside-regular
+  AC-2 axis patches: 346
+  block triangles: 6710
+  blocks framed: 9
+  blocks keep: 1
+  blocks stone: 18
+  blocks wall: 25
+  castle triangles: 11060
+  draws chip: 424
+  draws crack: 424
+  finder face = oracle ray face (within 0.01): 694
+  marks drawn chip: 188
+  marks drawn crack: 506
+  marks expected chip: 188
+  marks expected crack: 506
+  marks skipped at the board edge chip: 0
+  marks skipped at the board edge crack: 0
+  marks skipped, face not free chip: 10
+  marks skipped, face not free crack: 71
+  marks skipped, no face chip: 596
+  marks skipped, no face crack: 1082
+  marks skipped, no room on the face chip: 54
+  marks skipped, no room on the face crack: 37
+  no mark framed chip: blocks: 2
+  no mark framed crack: blocks: 2
+  no mark stone chip: blocks: 11
+  no mark stone crack: blocks: 11
+  no mark wall crack: blocks: 3
+  no mark wall crack: blocks with an open upright face of one chip patch or more: 3
+  patches: 694
+  patches framed: 90
+  patches keep: 48
+  patches stone: 129
+  patches wall: 427
+  planted back in the open: 311
+  planted back in the open caught: 311
+  planted back lands in another solid: 2
+  planted patch on a window caught: 68
+  planted patch turned 30 degrees off the face caught: 77
+  planted ray from the quarter outline caught: 29
+  planted ray from the quarter outline: outline at or past the face, same face: 48
+  planted ray that skips the first exit caught: 77
+  planted stand-out -0.02 caught: 77
+  planted stand-out 0 caught: 77
+  rims: 506
+  shards: 155
+  sides framed chip drawn: 24
+  sides framed chip skipped BoardEdge: 0
+  sides framed chip skipped NoFace: 104
+  sides framed chip skipped NoRoom: 11
+  sides framed chip skipped NotFree: 5
+  sides framed crack drawn: 66
+  sides framed crack drawn at size 3: 66
+  sides framed crack skipped BoardEdge: 0
+  sides framed crack skipped NoFace: 211
+  sides framed crack skipped NoRoom: 0
+  sides framed crack skipped NotFree: 11
+  sides keep chip drawn: 16
+  sides keep chip skipped BoardEdge: 0
+  sides keep chip skipped NoFace: 0
+  sides keep chip skipped NoRoom: 0
+  sides keep chip skipped NotFree: 0
+  sides keep crack drawn: 32
+  sides keep crack drawn at size 5: 32
+  sides keep crack skipped BoardEdge: 0
+  sides keep crack skipped NoFace: 0
+  sides keep crack skipped NoRoom: 0
+  sides keep crack skipped NotFree: 0
+  sides stone chip drawn: 37
+  sides stone chip skipped BoardEdge: 0
+  sides stone chip skipped NoFace: 247
+  sides stone chip skipped NoRoom: 0
+  sides stone chip skipped NotFree: 4
+  sides stone crack drawn: 92
+  sides stone crack drawn at size 1: 92
+  sides stone crack skipped BoardEdge: 0
+  sides stone crack skipped NoFace: 476
+  sides stone crack skipped NoRoom: 0
+  sides stone crack skipped NotFree: 8
+  sides wall chip drawn: 111
+  sides wall chip skipped BoardEdge: 0
+  sides wall chip skipped NoFace: 245
+  sides wall chip skipped NoRoom: 43
+  sides wall chip skipped NotFree: 1
+  sides wall crack drawn: 316
+  sides wall crack skipped BoardEdge: 0
+  sides wall crack skipped NoFace: 395
+  sides wall crack skipped NoRoom: 37
+  sides wall crack skipped NotFree: 52
+  stand-out histogram +0.02: 694
+  why: patches chip, ray 45 degrees off the patch axis: 70
+  why: patches chip, ray along the patch axis: 118
+  why: patches crack, ray 45 degrees off the patch axis: 278
+  why: patches crack, ray along the patch axis: 228
+  window pane triangles: 100
+  mean share of the patch that shows: 100.0 %; patches failing Shows: 0 (0.0 %); with no sample showing: 0 (0.0 %)
+  wall: 427 patches, fail Shows 0 (0.0 %), hidden 0, fail stand-out 0, mean shows 100.0 %
+  stone: 129 patches, fail Shows 0 (0.0 %), hidden 0, fail stand-out 0, mean shows 100.0 %
+  framed: 90 patches, fail Shows 0 (0.0 %), hidden 0, fail stand-out 0, mean shows 99.7 %
+  VERDICT style-beside-regular: PASS
+  AC-2 Shows on axis attacks: 346 patches, 0 fail (0.0%) PASS
+  oracle ray, face distance along the patch axis in shortest edges, 694 of 694 patches have a face: min 0.50, 10% 0.50, median 0.62, 90% 0.78, max 0.78
+COUNT run 1 style-beside-regular: block triangles=6710; blocks framed=9; blocks keep=1; blocks stone=18; blocks wall=25; castle triangles=11060; draws chip=424; draws crack=424; marks drawn chip=188; marks drawn crack=506; marks expected chip=188; marks expected crack=506; marks skipped at the board edge chip=0; marks skipped at the board edge crack=0; marks skipped, face not free chip=10; marks skipped, face not free crack=71; marks skipped, no face chip=596; marks skipped, no face crack=1082; marks skipped, no room on the face chip=54; marks skipped, no room on the face crack=37; patches=694; patches framed=90; patches keep=48; patches stone=129; patches wall=427; rims=506; shards=155
+FAILED PATCHES on style-beside-regular: 0
+NO MARK on style-beside-regular: 29 block tiers
+  NO MARK style-beside-regular point 48@0 stone chip: 8 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 16
+  NO MARK style-beside-regular point 48@0 stone crack: 8 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 32
+  NO MARK style-beside-regular point 49@0 stone chip: 8 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 16
+  NO MARK style-beside-regular point 49@0 stone crack: 8 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 32
+  NO MARK style-beside-regular point 50@0 stone chip: 8 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 16
+  NO MARK style-beside-regular point 50@0 stone crack: 8 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 32
+  NO MARK style-beside-regular point 51@0 wall crack: 80 own triangles, 24 upright at the mark height, 20 of them open in front, open area 5.00 chip patches; the finder skipped the 8 sides: NoFace 20, NotFree 12
+  NO MARK style-beside-regular point 59@0 stone chip: 8 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 16
+  NO MARK style-beside-regular point 59@0 stone crack: 8 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 32
+  NO MARK style-beside-regular point 60@0 stone chip: 8 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 16
+  NO MARK style-beside-regular point 60@0 stone crack: 8 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 32
+  NO MARK style-beside-regular point 60@1 stone chip: 0 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 16
+  NO MARK style-beside-regular point 60@1 stone crack: 0 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 32
+  NO MARK style-beside-regular point 60@2 framed chip: 8 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 16
+  NO MARK style-beside-regular point 60@2 framed crack: 8 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 32
+  NO MARK style-beside-regular point 61@0 stone chip: 8 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 16
+  NO MARK style-beside-regular point 61@0 stone crack: 8 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 32
+  NO MARK style-beside-regular point 61@1 stone chip: 0 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 16
+  NO MARK style-beside-regular point 61@1 stone crack: 0 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 32
+  NO MARK style-beside-regular point 61@2 framed chip: 8 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 16
+  NO MARK style-beside-regular point 61@2 framed crack: 8 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 32
+  NO MARK style-beside-regular point 62@0 wall crack: 56 own triangles, 16 upright at the mark height, 12 of them open in front, open area 5.00 chip patches; the finder skipped the 8 sides: NoFace 20, NotFree 12
+  NO MARK style-beside-regular point 70@0 stone chip: 8 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 16
+  NO MARK style-beside-regular point 70@0 stone crack: 8 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 32
+  NO MARK style-beside-regular point 71@0 stone chip: 8 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 16
+  NO MARK style-beside-regular point 71@0 stone crack: 8 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 32
+  NO MARK style-beside-regular point 72@0 stone chip: 8 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 16
+  NO MARK style-beside-regular point 72@0 stone crack: 8 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 32
+  NO MARK style-beside-regular point 73@0 wall crack: 80 own triangles, 24 upright at the mark height, 20 of them open in front, open area 5.00 chip patches; the finder skipped the 8 sides: NoFace 20, NotFree 12
+BOARD style-onwalls-regular
+  AC-2 axis patches: 310
+  block triangles: 6022
+  blocks framed: 6
+  blocks keep: 1
+  blocks stone: 11
+  blocks wall: 25
+  castle triangles: 10196
+  draws chip: 344
+  draws crack: 344
+  finder face = oracle ray face (within 0.01): 619
+  marks drawn chip: 162
+  marks drawn crack: 457
+  marks expected chip: 162
+  marks expected crack: 457
+  marks skipped at the board edge chip: 0
+  marks skipped at the board edge crack: 0
+  marks skipped, face not free chip: 15
+  marks skipped, face not free crack: 29
+  marks skipped, no face chip: 463
+  marks skipped, no face crack: 849
+  marks skipped, no room on the face chip: 48
+  marks skipped, no room on the face crack: 41
+  no mark framed chip: blocks: 1
+  no mark framed crack: blocks: 1
+  no mark stone chip: blocks: 6
+  no mark stone crack: blocks: 6
+  patches: 619
+  patches framed: 65
+  patches keep: 48
+  patches stone: 95
+  patches wall: 411
+  planted back in the open: 401
+  planted back in the open caught: 401
+  planted back lands in another solid: 22
+  planted patch on a window caught: 68
+  planted patch turned 30 degrees off the face caught: 72
+  planted ray from the quarter outline caught: 30
+  planted ray from the quarter outline: outline at or past the face, same face: 42
+  planted ray that skips the first exit caught: 72
+  planted stand-out -0.02 caught: 72
+  planted stand-out 0 caught: 72
+  rims: 457
+  shards: 138
+  sides framed chip drawn: 17
+  sides framed chip skipped BoardEdge: 0
+  sides framed chip skipped NoFace: 66
+  sides framed chip skipped NoRoom: 6
+  sides framed chip skipped NotFree: 7
+  sides framed crack drawn: 48
+  sides framed crack drawn at size 3: 48
+  sides framed crack skipped BoardEdge: 0
+  sides framed crack skipped NoFace: 133
+  sides framed crack skipped NoRoom: 0
+  sides framed crack skipped NotFree: 11
+  sides keep chip drawn: 16
+  sides keep chip skipped BoardEdge: 0
+  sides keep chip skipped NoFace: 0
+  sides keep chip skipped NoRoom: 0
+  sides keep chip skipped NotFree: 0
+  sides keep crack drawn: 32
+  sides keep crack drawn at size 5: 32
+  sides keep crack skipped BoardEdge: 0
+  sides keep crack skipped NoFace: 0
+  sides keep crack skipped NoRoom: 0
+  sides keep crack skipped NotFree: 0
+  sides stone chip drawn: 27
+  sides stone chip skipped BoardEdge: 0
+  sides stone chip skipped NoFace: 145
+  sides stone chip skipped NoRoom: 0
+  sides stone chip skipped NotFree: 4
+  sides stone crack drawn: 68
+  sides stone crack drawn at size 1: 68
+  sides stone crack skipped BoardEdge: 0
+  sides stone crack skipped NoFace: 276
+  sides stone crack skipped NoRoom: 0
+  sides stone crack skipped NotFree: 8
+  sides wall chip drawn: 102
+  sides wall chip skipped BoardEdge: 0
+  sides wall chip skipped NoFace: 252
+  sides wall chip skipped NoRoom: 42
+  sides wall chip skipped NotFree: 4
+  sides wall crack drawn: 309
+  sides wall crack skipped BoardEdge: 0
+  sides wall crack skipped NoFace: 440
+  sides wall crack skipped NoRoom: 41
+  sides wall crack skipped NotFree: 10
+  stand-out histogram +0.02: 619
+  why: patches chip, ray 45 degrees off the patch axis: 60
+  why: patches chip, ray along the patch axis: 102
+  why: patches crack, ray 45 degrees off the patch axis: 249
+  why: patches crack, ray along the patch axis: 208
+  window pane triangles: 100
+  mean share of the patch that shows: 100.0 %; patches failing Shows: 0 (0.0 %); with no sample showing: 0 (0.0 %)
+  wall: 411 patches, fail Shows 0 (0.0 %), hidden 0, fail stand-out 0, mean shows 100.0 %
+  stone: 95 patches, fail Shows 0 (0.0 %), hidden 0, fail stand-out 0, mean shows 100.0 %
+  framed: 65 patches, fail Shows 0 (0.0 %), hidden 0, fail stand-out 0, mean shows 99.6 %
+  VERDICT style-onwalls-regular: PASS
+  AC-2 Shows on axis attacks: 310 patches, 0 fail (0.0%) PASS
+  oracle ray, face distance along the patch axis in shortest edges, 619 of 619 patches have a face: min 0.50, 10% 0.50, median 0.56, 90% 0.77, max 0.78
+COUNT run 1 style-onwalls-regular: block triangles=6022; blocks framed=6; blocks keep=1; blocks stone=11; blocks wall=25; castle triangles=10196; draws chip=344; draws crack=344; marks drawn chip=162; marks drawn crack=457; marks expected chip=162; marks expected crack=457; marks skipped at the board edge chip=0; marks skipped at the board edge crack=0; marks skipped, face not free chip=15; marks skipped, face not free crack=29; marks skipped, no face chip=463; marks skipped, no face crack=849; marks skipped, no room on the face chip=48; marks skipped, no room on the face crack=41; patches=619; patches framed=65; patches keep=48; patches stone=95; patches wall=411; rims=457; shards=138
+FAILED PATCHES on style-onwalls-regular: 0
+NO MARK on style-onwalls-regular: 14 block tiers
+  NO MARK style-onwalls-regular point 48@0 stone chip: 8 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 16
+  NO MARK style-onwalls-regular point 48@0 stone crack: 8 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 32
+  NO MARK style-onwalls-regular point 49@0 stone chip: 8 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 16
+  NO MARK style-onwalls-regular point 49@0 stone crack: 8 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 32
+  NO MARK style-onwalls-regular point 59@0 stone chip: 8 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 16
+  NO MARK style-onwalls-regular point 59@0 stone crack: 8 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 32
+  NO MARK style-onwalls-regular point 60@1 stone chip: 0 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 16
+  NO MARK style-onwalls-regular point 60@1 stone crack: 0 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 32
+  NO MARK style-onwalls-regular point 60@2 framed chip: 8 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 16
+  NO MARK style-onwalls-regular point 60@2 framed crack: 8 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 32
+  NO MARK style-onwalls-regular point 70@0 stone chip: 8 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 16
+  NO MARK style-onwalls-regular point 70@0 stone crack: 8 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 32
+  NO MARK style-onwalls-regular point 71@0 stone chip: 8 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 16
+  NO MARK style-onwalls-regular point 71@0 stone crack: 8 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 32
+BOARD style-tower-regular
+  AC-2 axis patches: 258
+  block triangles: 5686
+  blocks framed: 6
+  blocks keep: 1
+  blocks left out: Tower: 4
+  blocks stone: 15
+  blocks wall: 15
+  castle triangles: 13994
+  draws chip: 296
+  draws crack: 296
+  finder face = oracle ray face (within 0.01): 519
+  marks drawn chip: 140
+  marks drawn crack: 379
+  marks expected chip: 140
+  marks expected crack: 379
+  marks skipped at the board edge chip: 0
+  marks skipped at the board edge crack: 0
+  marks skipped, face not free chip: 17
+  marks skipped, face not free crack: 33
+  marks skipped, no face chip: 401
+  marks skipped, no face crack: 746
+  marks skipped, no room on the face chip: 34
+  marks skipped, no room on the face crack: 26
+  no mark stone chip: blocks: 9
+  no mark stone crack: blocks: 9
+  patches: 519
+  patches framed: 97
+  patches keep: 48
+  patches stone: 125
+  patches wall: 249
+  planted back in the open: 260
+  planted back in the open caught: 260
+  planted back lands in another solid: 2
+  planted patch on a window caught: 84
+  planted patch turned 30 degrees off the face caught: 56
+  planted ray from the quarter outline caught: 21
+  planted ray from the quarter outline: outline at or past the face, same face: 35
+  planted ray that skips the first exit caught: 56
+  planted stand-out -0.02 caught: 56
+  planted stand-out 0 caught: 56
+  rims: 379
+  shards: 39
+  sides framed chip drawn: 28
+  sides framed chip skipped BoardEdge: 0
+  sides framed chip skipped NoFace: 54
+  sides framed chip skipped NoRoom: 5
+  sides framed chip skipped NotFree: 9
+  sides framed crack drawn: 69
+  sides framed crack drawn at size 3: 69
+  sides framed crack skipped BoardEdge: 0
+  sides framed crack skipped NoFace: 107
+  sides framed crack skipped NoRoom: 0
+  sides framed crack skipped NotFree: 16
+  sides keep chip drawn: 16
+  sides keep chip skipped BoardEdge: 0
+  sides keep chip skipped NoFace: 0
+  sides keep chip skipped NoRoom: 0
+  sides keep chip skipped NotFree: 0
+  sides keep crack drawn: 32
+  sides keep crack drawn at size 5: 32
+  sides keep crack skipped BoardEdge: 0
+  sides keep crack skipped NoFace: 0
+  sides keep crack skipped NoRoom: 0
+  sides keep crack skipped NotFree: 0
+  sides stone chip drawn: 37
+  sides stone chip skipped BoardEdge: 0
+  sides stone chip skipped NoFace: 195
+  sides stone chip skipped NoRoom: 0
+  sides stone chip skipped NotFree: 8
+  sides stone crack drawn: 88
+  sides stone crack drawn at size 1: 88
+  sides stone crack skipped BoardEdge: 0
+  sides stone crack skipped NoFace: 375
+  sides stone crack skipped NoRoom: 0
+  sides stone crack skipped NotFree: 17
+  sides wall chip drawn: 59
+  sides wall chip skipped BoardEdge: 0
+  sides wall chip skipped NoFace: 152
+  sides wall chip skipped NoRoom: 29
+  sides wall chip skipped NotFree: 0
+  sides wall crack drawn: 190
+  sides wall crack skipped BoardEdge: 0
+  sides wall crack skipped NoFace: 264
+  sides wall crack skipped NoRoom: 26
+  sides wall crack skipped NotFree: 0
+  stand-out histogram +0.02: 519
+  why: patches chip, ray 45 degrees off the patch axis: 54
+  why: patches chip, ray along the patch axis: 86
+  why: patches crack, ray 45 degrees off the patch axis: 207
+  why: patches crack, ray along the patch axis: 172
+  window pane triangles: 124
+  mean share of the patch that shows: 100.0 %; patches failing Shows: 0 (0.0 %); with no sample showing: 0 (0.0 %)
+  wall: 249 patches, fail Shows 0 (0.0 %), hidden 0, fail stand-out 0, mean shows 100.0 %
+  stone: 125 patches, fail Shows 0 (0.0 %), hidden 0, fail stand-out 0, mean shows 100.0 %
+  framed: 97 patches, fail Shows 0 (0.0 %), hidden 0, fail stand-out 0, mean shows 99.8 %
+  VERDICT style-tower-regular: PASS
+  AC-2 Shows on axis attacks: 258 patches, 0 fail (0.0%) PASS
+  oracle ray, face distance along the patch axis in shortest edges, 519 of 519 patches have a face: min 0.50, 10% 0.50, median 0.58, 90% 0.78, max 0.78
+COUNT run 1 style-tower-regular: block triangles=5686; blocks framed=6; blocks keep=1; blocks left out: Tower=4; blocks stone=15; blocks wall=15; castle triangles=13994; draws chip=296; draws crack=296; marks drawn chip=140; marks drawn crack=379; marks expected chip=140; marks expected crack=379; marks skipped at the board edge chip=0; marks skipped at the board edge crack=0; marks skipped, face not free chip=17; marks skipped, face not free crack=33; marks skipped, no face chip=401; marks skipped, no face crack=746; marks skipped, no room on the face chip=34; marks skipped, no room on the face crack=26; patches=519; patches framed=97; patches keep=48; patches stone=125; patches wall=249; rims=379; shards=39
+FAILED PATCHES on style-tower-regular: 0
+NO MARK on style-tower-regular: 18 block tiers
+  NO MARK style-tower-regular point 48@0 stone chip: 8 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 16
+  NO MARK style-tower-regular point 48@0 stone crack: 8 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 32
+  NO MARK style-tower-regular point 49@0 stone chip: 8 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 16
+  NO MARK style-tower-regular point 49@0 stone crack: 8 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 32
+  NO MARK style-tower-regular point 50@0 stone chip: 8 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 16
+  NO MARK style-tower-regular point 50@0 stone crack: 8 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 32
+  NO MARK style-tower-regular point 59@0 stone chip: 8 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 16
+  NO MARK style-tower-regular point 59@0 stone crack: 8 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 32
+  NO MARK style-tower-regular point 60@0 stone chip: 8 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 16
+  NO MARK style-tower-regular point 60@0 stone crack: 8 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 32
+  NO MARK style-tower-regular point 61@0 stone chip: 8 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 16
+  NO MARK style-tower-regular point 61@0 stone crack: 8 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 32
+  NO MARK style-tower-regular point 70@0 stone chip: 16 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 16
+  NO MARK style-tower-regular point 70@0 stone crack: 16 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 32
+  NO MARK style-tower-regular point 71@0 stone chip: 40 own triangles, 10 upright at the mark height, 2 of them open in front, open area 0.04 chip patches; the finder skipped the 8 sides: NoFace 16
+  NO MARK style-tower-regular point 71@0 stone crack: 40 own triangles, 6 upright at the mark height, 1 of them open in front, open area 0.04 chip patches; the finder skipped the 8 sides: NoFace 31, NotFree 1
+  NO MARK style-tower-regular point 72@0 stone chip: 16 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 16
+  NO MARK style-tower-regular point 72@0 stone crack: 16 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 32
+BOARD plain-house-regular
+  AC-2 axis patches: 216
+  block triangles: 4198
+  blocks keep: 1
+  blocks plaster: 18
+  blocks wall: 16
+  castle triangles: 6038
+  draws chip: 280
+  draws crack: 280
+  finder face = oracle ray face (within 0.01): 446
+  marks drawn chip: 120
+  marks drawn crack: 326
+  marks expected chip: 120
+  marks expected crack: 326
+  marks skipped at the board edge chip: 0
+  marks skipped at the board edge crack: 0
+  marks skipped, face not free chip: 8
+  marks skipped, face not free crack: 16
+  marks skipped, no face chip: 399
+  marks skipped, no face crack: 762
+  marks skipped, no room on the face chip: 33
+  marks skipped, no room on the face crack: 16
+  no mark plaster chip: blocks: 10
+  no mark plaster crack: blocks: 10
+  patches: 446
+  patches keep: 48
+  patches plaster: 129
+  patches wall: 269
+  planted back in the open: 169
+  planted back in the open caught: 169
+  planted back lands in another solid: 2
+  planted patch on a window caught: 52
+  planted patch turned 30 degrees off the face caught: 50
+  planted ray from the quarter outline caught: 16
+  planted ray from the quarter outline: outline at or past the face, same face: 34
+  planted ray that skips the first exit caught: 50
+  planted stand-out -0.02 caught: 50
+  planted stand-out 0 caught: 50
+  rims: 326
+  shards: 152
+  sides keep chip drawn: 16
+  sides keep chip skipped BoardEdge: 0
+  sides keep chip skipped NoFace: 0
+  sides keep chip skipped NoRoom: 0
+  sides keep chip skipped NotFree: 0
+  sides keep crack drawn: 32
+  sides keep crack drawn at size 5: 32
+  sides keep crack skipped BoardEdge: 0
+  sides keep crack skipped NoFace: 0
+  sides keep crack skipped NoRoom: 0
+  sides keep crack skipped NotFree: 0
+  sides plaster chip drawn: 43
+  sides plaster chip skipped BoardEdge: 0
+  sides plaster chip skipped NoFace: 235
+  sides plaster chip skipped NoRoom: 2
+  sides plaster chip skipped NotFree: 8
+  sides plaster crack drawn: 86
+  sides plaster crack drawn at size 3: 86
+  sides plaster crack skipped BoardEdge: 0
+  sides plaster crack skipped NoFace: 474
+  sides plaster crack skipped NoRoom: 0
+  sides plaster crack skipped NotFree: 16
+  sides wall chip drawn: 61
+  sides wall chip skipped BoardEdge: 0
+  sides wall chip skipped NoFace: 164
+  sides wall chip skipped NoRoom: 31
+  sides wall chip skipped NotFree: 0
+  sides wall crack drawn: 208
+  sides wall crack skipped BoardEdge: 0
+  sides wall crack skipped NoFace: 288
+  sides wall crack skipped NoRoom: 16
+  sides wall crack skipped NotFree: 0
+  stand-out histogram +0.02: 446
+  why: patches chip, ray 45 degrees off the patch axis: 48
+  why: patches chip, ray along the patch axis: 72
+  why: patches crack, ray 45 degrees off the patch axis: 182
+  why: patches crack, ray along the patch axis: 144
+  window pane triangles: 76
+  mean share of the patch that shows: 100.0 %; patches failing Shows: 0 (0.0 %); with no sample showing: 0 (0.0 %)
+  wall: 269 patches, fail Shows 0 (0.0 %), hidden 0, fail stand-out 0, mean shows 100.0 %
+  plaster: 129 patches, fail Shows 0 (0.0 %), hidden 0, fail stand-out 0, mean shows 100.0 %
+  VERDICT plain-house-regular: PASS
+  AC-2 Shows on axis attacks: 216 patches, 0 fail (0.0%) PASS
+  oracle ray, face distance along the patch axis in shortest edges, 446 of 446 patches have a face: min 0.50, 10% 0.50, median 0.62, 90% 0.78, max 0.78
+COUNT run 1 plain-house-regular: block triangles=4198; blocks keep=1; blocks plaster=18; blocks wall=16; castle triangles=6038; draws chip=280; draws crack=280; marks drawn chip=120; marks drawn crack=326; marks expected chip=120; marks expected crack=326; marks skipped at the board edge chip=0; marks skipped at the board edge crack=0; marks skipped, face not free chip=8; marks skipped, face not free crack=16; marks skipped, no face chip=399; marks skipped, no face crack=762; marks skipped, no room on the face chip=33; marks skipped, no room on the face crack=16; patches=446; patches keep=48; patches plaster=129; patches wall=269; rims=326; shards=152
+FAILED PATCHES on plain-house-regular: 0
+NO MARK on plain-house-regular: 20 block tiers
+  NO MARK plain-house-regular point 48@0 plaster chip: 8 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 16
+  NO MARK plain-house-regular point 48@0 plaster crack: 8 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 32
+  NO MARK plain-house-regular point 49@0 plaster chip: 8 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 16
+  NO MARK plain-house-regular point 49@0 plaster crack: 8 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 32
+  NO MARK plain-house-regular point 50@0 plaster chip: 8 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 16
+  NO MARK plain-house-regular point 50@0 plaster crack: 8 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 32
+  NO MARK plain-house-regular point 59@0 plaster chip: 8 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 16
+  NO MARK plain-house-regular point 59@0 plaster crack: 8 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 32
+  NO MARK plain-house-regular point 60@0 plaster chip: 8 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 16
+  NO MARK plain-house-regular point 60@0 plaster crack: 8 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 32
+  NO MARK plain-house-regular point 60@1 plaster chip: 8 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 16
+  NO MARK plain-house-regular point 60@1 plaster crack: 8 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 32
+  NO MARK plain-house-regular point 61@0 plaster chip: 8 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 16
+  NO MARK plain-house-regular point 61@0 plaster crack: 8 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 32
+  NO MARK plain-house-regular point 70@0 plaster chip: 8 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 16
+  NO MARK plain-house-regular point 70@0 plaster crack: 8 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 32
+  NO MARK plain-house-regular point 71@0 plaster chip: 8 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 16
+  NO MARK plain-house-regular point 71@0 plaster crack: 8 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 32
+  NO MARK plain-house-regular point 72@0 plaster chip: 8 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 16
+  NO MARK plain-house-regular point 72@0 plaster crack: 8 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 32
+BOARD keep-alone-regular-storeys1
+  AC-2 axis patches: 24
+  block triangles: 1070
+  blocks keep: 1
+  castle triangles: 1110
+  draws chip: 8
+  draws crack: 8
+  finder face = oracle ray face (within 0.01): 48
+  marks drawn chip: 16
+  marks drawn crack: 32
+  marks expected chip: 16
+  marks expected crack: 32
+  marks skipped at the board edge chip: 0
+  marks skipped at the board edge crack: 0
+  marks skipped, face not free chip: 0
+  marks skipped, face not free crack: 0
+  marks skipped, no face chip: 0
+  marks skipped, no face crack: 0
+  marks skipped, no room on the face chip: 0
+  marks skipped, no room on the face crack: 0
+  patches: 48
+  patches keep: 48
+  planted back in the open: 42
+  planted back in the open caught: 42
+  planted patch on a window caught: 28
+  planted patch turned 30 degrees off the face caught: 2
+  planted ray from the quarter outline: outline at or past the face, same face: 2
+  planted ray that skips the first exit caught: 2
+  planted stand-out -0.02 caught: 2
+  planted stand-out 0 caught: 2
+  rims: 32
+  sides keep chip drawn: 16
+  sides keep chip skipped BoardEdge: 0
+  sides keep chip skipped NoFace: 0
+  sides keep chip skipped NoRoom: 0
+  sides keep chip skipped NotFree: 0
+  sides keep crack drawn: 32
+  sides keep crack drawn at size 5: 32
+  sides keep crack skipped BoardEdge: 0
+  sides keep crack skipped NoFace: 0
+  sides keep crack skipped NoRoom: 0
+  sides keep crack skipped NotFree: 0
+  stand-out histogram +0.02: 48
+  why: patches chip, ray 45 degrees off the patch axis: 8
+  why: patches chip, ray along the patch axis: 8
+  why: patches crack, ray 45 degrees off the patch axis: 16
+  why: patches crack, ray along the patch axis: 16
+  window pane triangles: 40
+  mean share of the patch that shows: 100.0 %; patches failing Shows: 0 (0.0 %); with no sample showing: 0 (0.0 %)
+  VERDICT keep-alone-regular-storeys1: PASS
+  AC-2 Shows on axis attacks: 24 patches, 0 fail (0.0%) PASS
+  oracle ray, face distance along the patch axis in shortest edges, 48 of 48 patches have a face: min 0.50, 10% 0.50, median 0.60, 90% 0.63, max 0.66
+COUNT run 1 keep-alone-regular-storeys1: block triangles=1070; blocks keep=1; castle triangles=1110; draws chip=8; draws crack=8; marks drawn chip=16; marks drawn crack=32; marks expected chip=16; marks expected crack=32; marks skipped at the board edge chip=0; marks skipped at the board edge crack=0; marks skipped, face not free chip=0; marks skipped, face not free crack=0; marks skipped, no face chip=0; marks skipped, no face crack=0; marks skipped, no room on the face chip=0; marks skipped, no room on the face crack=0; patches=48; patches keep=48; rims=32
+FAILED PATCHES on keep-alone-regular-storeys1: 0
+NO MARK on keep-alone-regular-storeys1: 0 block tiers
+BOARD keep-alone-regular-storeys3
+  AC-2 axis patches: 24
+  block triangles: 1342
+  blocks keep: 1
+  castle triangles: 1670
+  draws chip: 8
+  draws crack: 8
+  finder face = oracle ray face (within 0.01): 48
+  marks drawn chip: 16
+  marks drawn crack: 32
+  marks expected chip: 16
+  marks expected crack: 32
+  marks skipped at the board edge chip: 0
+  marks skipped at the board edge crack: 0
+  marks skipped, face not free chip: 0
+  marks skipped, face not free crack: 0
+  marks skipped, no face chip: 0
+  marks skipped, no face crack: 0
+  marks skipped, no room on the face chip: 0
+  marks skipped, no room on the face crack: 0
+  patches: 48
+  patches keep: 48
+  planted back in the open: 42
+  planted back in the open caught: 42
+  planted patch on a window caught: 156
+  planted patch turned 30 degrees off the face caught: 2
+  planted ray from the quarter outline: outline at or past the face, same face: 2
+  planted ray that skips the first exit caught: 2
+  planted stand-out -0.02 caught: 2
+  planted stand-out 0 caught: 2
+  rims: 32
+  sides keep chip drawn: 16
+  sides keep chip skipped BoardEdge: 0
+  sides keep chip skipped NoFace: 0
+  sides keep chip skipped NoRoom: 0
+  sides keep chip skipped NotFree: 0
+  sides keep crack drawn: 32
+  sides keep crack drawn at size 5: 32
+  sides keep crack skipped BoardEdge: 0
+  sides keep crack skipped NoFace: 0
+  sides keep crack skipped NoRoom: 0
+  sides keep crack skipped NotFree: 0
+  stand-out histogram +0.02: 48
+  why: patches chip, ray 45 degrees off the patch axis: 8
+  why: patches chip, ray along the patch axis: 8
+  why: patches crack, ray 45 degrees off the patch axis: 16
+  why: patches crack, ray along the patch axis: 16
+  window pane triangles: 328
+  mean share of the patch that shows: 100.0 %; patches failing Shows: 0 (0.0 %); with no sample showing: 0 (0.0 %)
+  VERDICT keep-alone-regular-storeys3: PASS
+  AC-2 Shows on axis attacks: 24 patches, 0 fail (0.0%) PASS
+  oracle ray, face distance along the patch axis in shortest edges, 48 of 48 patches have a face: min 0.50, 10% 0.50, median 0.60, 90% 0.66, max 0.66
+COUNT run 1 keep-alone-regular-storeys3: block triangles=1342; blocks keep=1; castle triangles=1670; draws chip=8; draws crack=8; marks drawn chip=16; marks drawn crack=32; marks expected chip=16; marks expected crack=32; marks skipped at the board edge chip=0; marks skipped at the board edge crack=0; marks skipped, face not free chip=0; marks skipped, face not free crack=0; marks skipped, no face chip=0; marks skipped, no face crack=0; marks skipped, no room on the face chip=0; marks skipped, no room on the face crack=0; patches=48; patches keep=48; rims=32
+FAILED PATCHES on keep-alone-regular-storeys3: 0
+NO MARK on keep-alone-regular-storeys3: 0 block tiers
+BOARD keep-house-regular-storeys1
+  AC-2 axis patches: 84
+  block triangles: 1990
+  blocks keep: 1
+  blocks plaster: 2
+  blocks wall: 7
+  castle triangles: 2622
+  draws chip: 80
+  draws crack: 80
+  finder face = oracle ray face (within 0.01): 157
+  marks drawn chip: 42
+  marks drawn crack: 115
+  marks expected chip: 42
+  marks expected crack: 115
+  marks skipped at the board edge chip: 0
+  marks skipped at the board edge crack: 0
+  marks skipped, face not free chip: 6
+  marks skipped, face not free crack: 17
+  marks skipped, no face chip: 90
+  marks skipped, no face crack: 168
+  marks skipped, no room on the face chip: 22
+  marks skipped, no room on the face crack: 20
+  no mark plaster chip: blocks: 2
+  no mark plaster chip: blocks with an open upright face of one chip patch or more: 1
+  no mark plaster crack: blocks: 2
+  no mark plaster crack: blocks with an open upright face of one chip patch or more: 1
+  patches: 157
+  patches keep: 34
+  patches wall: 123
+  planted back in the open: 107
+  planted back in the open caught: 107
+  planted back lands in another solid: 1
+  planted patch on a window caught: 28
+  planted patch turned 30 degrees off the face caught: 16
+  planted ray from the quarter outline caught: 7
+  planted ray from the quarter outline: outline at or past the face, same face: 9
+  planted ray that skips the first exit caught: 16
+  planted stand-out -0.02 caught: 16
+  planted stand-out 0 caught: 16
+  rims: 115
+  sides keep chip drawn: 11
+  sides keep chip skipped BoardEdge: 0
+  sides keep chip skipped NoFace: 0
+  sides keep chip skipped NoRoom: 2
+  sides keep chip skipped NotFree: 3
+  sides keep crack drawn: 23
+  sides keep crack drawn at size 5: 23
+  sides keep crack skipped BoardEdge: 0
+  sides keep crack skipped NoFace: 0
+  sides keep crack skipped NoRoom: 0
+  sides keep crack skipped NotFree: 9
+  sides plaster chip drawn: 0
+  sides plaster chip skipped BoardEdge: 0
+  sides plaster chip skipped NoFace: 28
+  sides plaster chip skipped NoRoom: 2
+  sides plaster chip skipped NotFree: 2
+  sides plaster crack drawn: 0
+  sides plaster crack skipped BoardEdge: 0
+  sides plaster crack skipped NoFace: 56
+  sides plaster crack skipped NoRoom: 4
+  sides plaster crack skipped NotFree: 4
+  sides wall chip drawn: 31
+  sides wall chip skipped BoardEdge: 0
+  sides wall chip skipped NoFace: 62
+  sides wall chip skipped NoRoom: 18
+  sides wall chip skipped NotFree: 1
+  sides wall crack drawn: 92
+  sides wall crack skipped BoardEdge: 0
+  sides wall crack skipped NoFace: 112
+  sides wall crack skipped NoRoom: 16
+  sides wall crack skipped NotFree: 4
+  stand-out histogram +0.02: 157
+  why: patches chip, ray 45 degrees off the patch axis: 14
+  why: patches chip, ray along the patch axis: 28
+  why: patches crack, ray 45 degrees off the patch axis: 59
+  why: patches crack, ray along the patch axis: 56
+  window pane triangles: 40
+  mean share of the patch that shows: 100.0 %; patches failing Shows: 0 (0.0 %); with no sample showing: 0 (0.0 %)
+  wall: 123 patches, fail Shows 0 (0.0 %), hidden 0, fail stand-out 0, mean shows 100.0 %
+  VERDICT keep-house-regular-storeys1: PASS
+  AC-2 Shows on axis attacks: 84 patches, 0 fail (0.0%) PASS
+  oracle ray, face distance along the patch axis in shortest edges, 157 of 157 patches have a face: min 0.50, 10% 0.50, median 0.56, 90% 0.77, max 0.78
+COUNT run 1 keep-house-regular-storeys1: block triangles=1990; blocks keep=1; blocks plaster=2; blocks wall=7; castle triangles=2622; draws chip=80; draws crack=80; marks drawn chip=42; marks drawn crack=115; marks expected chip=42; marks expected crack=115; marks skipped at the board edge chip=0; marks skipped at the board edge crack=0; marks skipped, face not free chip=6; marks skipped, face not free crack=17; marks skipped, no face chip=90; marks skipped, no face crack=168; marks skipped, no room on the face chip=22; marks skipped, no room on the face crack=20; patches=157; patches keep=34; patches wall=123; rims=115
+FAILED PATCHES on keep-house-regular-storeys1: 0
+NO MARK on keep-house-regular-storeys1: 4 block tiers
+  NO MARK keep-house-regular-storeys1 point 61@0 plaster chip: 56 own triangles, 20 upright at the mark height, 4 of them open in front, open area 11.08 chip patches; the finder skipped the 8 sides: NoFace 12, NotFree 2, NoRoom 2
+  NO MARK keep-house-regular-storeys1 point 61@0 plaster crack: 56 own triangles, 12 upright at the mark height, 4 of them open in front, open area 11.08 chip patches; the finder skipped the 8 sides: NoFace 24, NotFree 4, NoRoom 4
+  NO MARK keep-house-regular-storeys1 point 62@0 plaster chip: 16 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 16
+  NO MARK keep-house-regular-storeys1 point 62@0 plaster crack: 16 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 32
+BOARD keep-house-regular-storeys3
+  AC-2 axis patches: 84
+  block triangles: 2262
+  blocks keep: 1
+  blocks plaster: 2
+  blocks wall: 7
+  castle triangles: 3182
+  draws chip: 80
+  draws crack: 80
+  finder face = oracle ray face (within 0.01): 157
+  marks drawn chip: 42
+  marks drawn crack: 115
+  marks expected chip: 42
+  marks expected crack: 115
+  marks skipped at the board edge chip: 0
+  marks skipped at the board edge crack: 0
+  marks skipped, face not free chip: 6
+  marks skipped, face not free crack: 17
+  marks skipped, no face chip: 90
+  marks skipped, no face crack: 168
+  marks skipped, no room on the face chip: 22
+  marks skipped, no room on the face crack: 20
+  no mark plaster chip: blocks: 2
+  no mark plaster chip: blocks with an open upright face of one chip patch or more: 1
+  no mark plaster crack: blocks: 2
+  no mark plaster crack: blocks with an open upright face of one chip patch or more: 1
+  patches: 157
+  patches keep: 34
+  patches wall: 123
+  planted back in the open: 107
+  planted back in the open caught: 107
+  planted back lands in another solid: 1
+  planted patch on a window caught: 156
+  planted patch turned 30 degrees off the face caught: 16
+  planted ray from the quarter outline caught: 7
+  planted ray from the quarter outline: outline at or past the face, same face: 9
+  planted ray that skips the first exit caught: 16
+  planted stand-out -0.02 caught: 16
+  planted stand-out 0 caught: 16
+  rims: 115
+  sides keep chip drawn: 11
+  sides keep chip skipped BoardEdge: 0
+  sides keep chip skipped NoFace: 0
+  sides keep chip skipped NoRoom: 2
+  sides keep chip skipped NotFree: 3
+  sides keep crack drawn: 23
+  sides keep crack drawn at size 5: 23
+  sides keep crack skipped BoardEdge: 0
+  sides keep crack skipped NoFace: 0
+  sides keep crack skipped NoRoom: 0
+  sides keep crack skipped NotFree: 9
+  sides plaster chip drawn: 0
+  sides plaster chip skipped BoardEdge: 0
+  sides plaster chip skipped NoFace: 28
+  sides plaster chip skipped NoRoom: 2
+  sides plaster chip skipped NotFree: 2
+  sides plaster crack drawn: 0
+  sides plaster crack skipped BoardEdge: 0
+  sides plaster crack skipped NoFace: 56
+  sides plaster crack skipped NoRoom: 4
+  sides plaster crack skipped NotFree: 4
+  sides wall chip drawn: 31
+  sides wall chip skipped BoardEdge: 0
+  sides wall chip skipped NoFace: 62
+  sides wall chip skipped NoRoom: 18
+  sides wall chip skipped NotFree: 1
+  sides wall crack drawn: 92
+  sides wall crack skipped BoardEdge: 0
+  sides wall crack skipped NoFace: 112
+  sides wall crack skipped NoRoom: 16
+  sides wall crack skipped NotFree: 4
+  stand-out histogram +0.02: 157
+  why: patches chip, ray 45 degrees off the patch axis: 14
+  why: patches chip, ray along the patch axis: 28
+  why: patches crack, ray 45 degrees off the patch axis: 59
+  why: patches crack, ray along the patch axis: 56
+  window pane triangles: 328
+  mean share of the patch that shows: 100.0 %; patches failing Shows: 0 (0.0 %); with no sample showing: 0 (0.0 %)
+  wall: 123 patches, fail Shows 0 (0.0 %), hidden 0, fail stand-out 0, mean shows 100.0 %
+  VERDICT keep-house-regular-storeys3: PASS
+  AC-2 Shows on axis attacks: 84 patches, 0 fail (0.0%) PASS
+  oracle ray, face distance along the patch axis in shortest edges, 157 of 157 patches have a face: min 0.50, 10% 0.50, median 0.56, 90% 0.77, max 0.78
+COUNT run 1 keep-house-regular-storeys3: block triangles=2262; blocks keep=1; blocks plaster=2; blocks wall=7; castle triangles=3182; draws chip=80; draws crack=80; marks drawn chip=42; marks drawn crack=115; marks expected chip=42; marks expected crack=115; marks skipped at the board edge chip=0; marks skipped at the board edge crack=0; marks skipped, face not free chip=6; marks skipped, face not free crack=17; marks skipped, no face chip=90; marks skipped, no face crack=168; marks skipped, no room on the face chip=22; marks skipped, no room on the face crack=20; patches=157; patches keep=34; patches wall=123; rims=115
+FAILED PATCHES on keep-house-regular-storeys3: 0
+NO MARK on keep-house-regular-storeys3: 4 block tiers
+  NO MARK keep-house-regular-storeys3 point 61@0 plaster chip: 56 own triangles, 20 upright at the mark height, 4 of them open in front, open area 9.04 chip patches; the finder skipped the 8 sides: NoFace 12, NotFree 2, NoRoom 2
+  NO MARK keep-house-regular-storeys3 point 61@0 plaster crack: 56 own triangles, 12 upright at the mark height, 4 of them open in front, open area 9.04 chip patches; the finder skipped the 8 sides: NoFace 24, NotFree 4, NoRoom 4
+  NO MARK keep-house-regular-storeys3 point 62@0 plaster chip: 16 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 16
+  NO MARK keep-house-regular-storeys3 point 62@0 plaster crack: 16 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 32
+BOARD keep-gate-regular-storeys1
+  AC-2 axis patches: 74
+  block triangles: 1918
+  blocks keep: 1
+  blocks wall: 4
+  castle triangles: 3402
+  draws chip: 40
+  draws crack: 40
+  finder face = oracle ray face (within 0.01): 129
+  marks drawn chip: 41
+  marks drawn crack: 88
+  marks expected chip: 41
+  marks expected crack: 88
+  marks skipped at the board edge chip: 0
+  marks skipped at the board edge crack: 0
+  marks skipped, face not free chip: 8
+  marks skipped, face not free crack: 16
+  marks skipped, no face chip: 12
+  marks skipped, no face crack: 16
+  marks skipped, no room on the face chip: 19
+  marks skipped, no room on the face crack: 40
+  patches: 129
+  patches keep: 48
+  patches wall: 81
+  planted back in the open: 99
+  planted back in the open caught: 99
+  planted patch on a window caught: 28
+  planted patch turned 30 degrees off the face caught: 10
+  planted ray from the quarter outline caught: 4
+  planted ray from the quarter outline: outline at or past the face, same face: 6
+  planted ray that skips the first exit caught: 10
+  planted stand-out -0.02 caught: 10
+  planted stand-out 0 caught: 10
+  rims: 88
+  sides keep chip drawn: 16
+  sides keep chip skipped BoardEdge: 0
+  sides keep chip skipped NoFace: 0
+  sides keep chip skipped NoRoom: 0
+  sides keep chip skipped NotFree: 0
+  sides keep crack drawn: 32
+  sides keep crack drawn at size 5: 32
+  sides keep crack skipped BoardEdge: 0
+  sides keep crack skipped NoFace: 0
+  sides keep crack skipped NoRoom: 0
+  sides keep crack skipped NotFree: 0
+  sides wall chip drawn: 25
+  sides wall chip skipped BoardEdge: 0
+  sides wall chip skipped NoFace: 12
+  sides wall chip skipped NoRoom: 19
+  sides wall chip skipped NotFree: 8
+  sides wall crack drawn: 56
+  sides wall crack skipped BoardEdge: 0
+  sides wall crack skipped NoFace: 16
+  sides wall crack skipped NoRoom: 40
+  sides wall crack skipped NotFree: 16
+  stand-out histogram +0.02: 129
+  why: patches chip, ray 45 degrees off the patch axis: 15
+  why: patches chip, ray along the patch axis: 26
+  why: patches crack, ray 45 degrees off the patch axis: 40
+  why: patches crack, ray along the patch axis: 48
+  window pane triangles: 40
+  mean share of the patch that shows: 100.0 %; patches failing Shows: 0 (0.0 %); with no sample showing: 0 (0.0 %)
+  wall: 81 patches, fail Shows 0 (0.0 %), hidden 0, fail stand-out 0, mean shows 100.0 %
+  VERDICT keep-gate-regular-storeys1: PASS
+  AC-2 Shows on axis attacks: 74 patches, 0 fail (0.0%) PASS
+  oracle ray, face distance along the patch axis in shortest edges, 129 of 129 patches have a face: min 0.50, 10% 0.50, median 0.50, 90% 0.77, max 0.78
+COUNT run 1 keep-gate-regular-storeys1: block triangles=1918; blocks keep=1; blocks wall=4; castle triangles=3402; draws chip=40; draws crack=40; marks drawn chip=41; marks drawn crack=88; marks expected chip=41; marks expected crack=88; marks skipped at the board edge chip=0; marks skipped at the board edge crack=0; marks skipped, face not free chip=8; marks skipped, face not free crack=16; marks skipped, no face chip=12; marks skipped, no face crack=16; marks skipped, no room on the face chip=19; marks skipped, no room on the face crack=40; patches=129; patches keep=48; patches wall=81; rims=88
+FAILED PATCHES on keep-gate-regular-storeys1: 0
+NO MARK on keep-gate-regular-storeys1: 0 block tiers
+BOARD keep-gate-regular-storeys3
+  AC-2 axis patches: 74
+  block triangles: 2190
+  blocks keep: 1
+  blocks wall: 4
+  castle triangles: 3962
+  draws chip: 40
+  draws crack: 40
+  finder face = oracle ray face (within 0.01): 129
+  marks drawn chip: 41
+  marks drawn crack: 88
+  marks expected chip: 41
+  marks expected crack: 88
+  marks skipped at the board edge chip: 0
+  marks skipped at the board edge crack: 0
+  marks skipped, face not free chip: 8
+  marks skipped, face not free crack: 16
+  marks skipped, no face chip: 12
+  marks skipped, no face crack: 16
+  marks skipped, no room on the face chip: 19
+  marks skipped, no room on the face crack: 40
+  patches: 129
+  patches keep: 48
+  patches wall: 81
+  planted back in the open: 99
+  planted back in the open caught: 99
+  planted patch on a window caught: 156
+  planted patch turned 30 degrees off the face caught: 10
+  planted ray from the quarter outline caught: 4
+  planted ray from the quarter outline: outline at or past the face, same face: 6
+  planted ray that skips the first exit caught: 10
+  planted stand-out -0.02 caught: 10
+  planted stand-out 0 caught: 10
+  rims: 88
+  sides keep chip drawn: 16
+  sides keep chip skipped BoardEdge: 0
+  sides keep chip skipped NoFace: 0
+  sides keep chip skipped NoRoom: 0
+  sides keep chip skipped NotFree: 0
+  sides keep crack drawn: 32
+  sides keep crack drawn at size 5: 32
+  sides keep crack skipped BoardEdge: 0
+  sides keep crack skipped NoFace: 0
+  sides keep crack skipped NoRoom: 0
+  sides keep crack skipped NotFree: 0
+  sides wall chip drawn: 25
+  sides wall chip skipped BoardEdge: 0
+  sides wall chip skipped NoFace: 12
+  sides wall chip skipped NoRoom: 19
+  sides wall chip skipped NotFree: 8
+  sides wall crack drawn: 56
+  sides wall crack skipped BoardEdge: 0
+  sides wall crack skipped NoFace: 16
+  sides wall crack skipped NoRoom: 40
+  sides wall crack skipped NotFree: 16
+  stand-out histogram +0.02: 129
+  why: patches chip, ray 45 degrees off the patch axis: 15
+  why: patches chip, ray along the patch axis: 26
+  why: patches crack, ray 45 degrees off the patch axis: 40
+  why: patches crack, ray along the patch axis: 48
+  window pane triangles: 328
+  mean share of the patch that shows: 100.0 %; patches failing Shows: 0 (0.0 %); with no sample showing: 0 (0.0 %)
+  wall: 81 patches, fail Shows 0 (0.0 %), hidden 0, fail stand-out 0, mean shows 100.0 %
+  VERDICT keep-gate-regular-storeys3: PASS
+  AC-2 Shows on axis attacks: 74 patches, 0 fail (0.0%) PASS
+  oracle ray, face distance along the patch axis in shortest edges, 129 of 129 patches have a face: min 0.50, 10% 0.50, median 0.50, 90% 0.77, max 0.78
+COUNT run 1 keep-gate-regular-storeys3: block triangles=2190; blocks keep=1; blocks wall=4; castle triangles=3962; draws chip=40; draws crack=40; marks drawn chip=41; marks drawn crack=88; marks expected chip=41; marks expected crack=88; marks skipped at the board edge chip=0; marks skipped at the board edge crack=0; marks skipped, face not free chip=8; marks skipped, face not free crack=16; marks skipped, no face chip=12; marks skipped, no face crack=16; marks skipped, no room on the face chip=19; marks skipped, no room on the face crack=40; patches=129; patches keep=48; patches wall=81; rims=88
+FAILED PATCHES on keep-gate-regular-storeys3: 0
+NO MARK on keep-gate-regular-storeys3: 0 block tiers
+BOARD straight-warped
+  AC-2 axis patches: 12
+  block triangles: 1950
+  blocks keep: 1
+  blocks wall: 5
+  castle triangles: 1990
+  draws chip: 48
+  draws crack: 48
+  finder face = oracle ray face (within 0.01): 186
+  marks drawn chip: 62
+  marks drawn crack: 124
+  marks expected chip: 62
+  marks expected crack: 124
+  marks skipped at the board edge chip: 0
+  marks skipped at the board edge crack: 0
+  marks skipped, face not free chip: 0
+  marks skipped, face not free crack: 4
+  marks skipped, no face chip: 30
+  marks skipped, no face crack: 60
+  marks skipped, no room on the face chip: 4
+  marks skipped, no room on the face crack: 4
+  patches: 186
+  patches keep: 40
+  patches wall: 146
+  planted back in the open: 180
+  planted back in the open caught: 180
+  planted patch on a window caught: 28
+  planted patch turned 30 degrees off the face caught: 12
+  planted ray from the quarter outline caught: 6
+  planted ray from the quarter outline: outline at or past the face, same face: 6
+  planted ray that skips the first exit caught: 12
+  planted stand-out -0.02 caught: 12
+  planted stand-out 0 caught: 12
+  rims: 124
+  shards: 47
+  sides keep chip drawn: 12
+  sides keep chip skipped BoardEdge: 0
+  sides keep chip skipped NoFace: 0
+  sides keep chip skipped NoRoom: 4
+  sides keep chip skipped NotFree: 0
+  sides keep crack drawn: 28
+  sides keep crack drawn at size 5: 28
+  sides keep crack skipped BoardEdge: 0
+  sides keep crack skipped NoFace: 0
+  sides keep crack skipped NoRoom: 0
+  sides keep crack skipped NotFree: 4
+  sides wall chip drawn: 50
+  sides wall chip skipped BoardEdge: 0
+  sides wall chip skipped NoFace: 30
+  sides wall chip skipped NoRoom: 0
+  sides wall chip skipped NotFree: 0
+  sides wall crack drawn: 96
+  sides wall crack skipped BoardEdge: 0
+  sides wall crack skipped NoFace: 60
+  sides wall crack skipped NoRoom: 4
+  sides wall crack skipped NotFree: 0
+  stand-out histogram +0.02: 186
+  why: patches chip, ray 45 degrees off the patch axis: 58
+  why: patches chip, ray along the patch axis: 4
+  why: patches crack, ray 45 degrees off the patch axis: 116
+  why: patches crack, ray along the patch axis: 8
+  window pane triangles: 40
+  mean share of the patch that shows: 100.0 %; patches failing Shows: 0 (0.0 %); with no sample showing: 0 (0.0 %)
+  wall: 146 patches, fail Shows 0 (0.0 %), hidden 0, fail stand-out 0, mean shows 100.0 %
+  VERDICT straight-warped: PASS
+  AC-2 Shows on axis attacks: 12 patches, 0 fail (0.0%) PASS
+  oracle ray, face distance along the patch axis in shortest edges, 186 of 186 patches have a face: min 0.43, 10% 0.48, median 0.66, 90% 0.79, max 1.20
+COUNT run 1 straight-warped: block triangles=1950; blocks keep=1; blocks wall=5; castle triangles=1990; draws chip=48; draws crack=48; marks drawn chip=62; marks drawn crack=124; marks expected chip=62; marks expected crack=124; marks skipped at the board edge chip=0; marks skipped at the board edge crack=0; marks skipped, face not free chip=0; marks skipped, face not free crack=4; marks skipped, no face chip=30; marks skipped, no face crack=60; marks skipped, no room on the face chip=4; marks skipped, no room on the face crack=4; patches=186; patches keep=40; patches wall=146; rims=124; shards=47
+FAILED PATCHES on straight-warped: 0
+NO MARK on straight-warped: 0 block tiers
+BOARD L-warped
+  AC-2 axis patches: 24
+  block triangles: 2528
+  blocks keep: 1
+  blocks wall: 9
+  castle triangles: 3723
+  draws chip: 80
+  draws crack: 80
+  finder face = oracle ray face (within 0.01): 286
+  marks drawn chip: 94
+  marks drawn crack: 192
+  marks expected chip: 94
+  marks expected crack: 192
+  marks skipped at the board edge chip: 0
+  marks skipped at the board edge crack: 0
+  marks skipped, face not free chip: 0
+  marks skipped, face not free crack: 4
+  marks skipped, no face chip: 62
+  marks skipped, no face crack: 124
+  marks skipped, no room on the face chip: 4
+  marks skipped, no room on the face crack: 0
+  patches: 286
+  patches keep: 40
+  patches wall: 246
+  planted back in the open: 268
+  planted back in the open caught: 268
+  planted patch on a window caught: 28
+  planted patch turned 30 degrees off the face caught: 20
+  planted ray from the quarter outline caught: 10
+  planted ray from the quarter outline: outline at or past the face, same face: 10
+  planted ray that skips the first exit caught: 20
+  planted stand-out -0.02 caught: 20
+  planted stand-out 0 caught: 20
+  rims: 192
+  shards: 31
+  sides keep chip drawn: 12
+  sides keep chip skipped BoardEdge: 0
+  sides keep chip skipped NoFace: 0
+  sides keep chip skipped NoRoom: 4
+  sides keep chip skipped NotFree: 0
+  sides keep crack drawn: 28
+  sides keep crack drawn at size 5: 28
+  sides keep crack skipped BoardEdge: 0
+  sides keep crack skipped NoFace: 0
+  sides keep crack skipped NoRoom: 0
+  sides keep crack skipped NotFree: 4
+  sides wall chip drawn: 82
+  sides wall chip skipped BoardEdge: 0
+  sides wall chip skipped NoFace: 62
+  sides wall chip skipped NoRoom: 0
+  sides wall chip skipped NotFree: 0
+  sides wall crack drawn: 164
+  sides wall crack skipped BoardEdge: 0
+  sides wall crack skipped NoFace: 124
+  sides wall crack skipped NoRoom: 0
+  sides wall crack skipped NotFree: 0
+  stand-out histogram +0.02: 286
+  why: patches chip, ray 45 degrees off the patch axis: 86
+  why: patches chip, ray along the patch axis: 8
+  why: patches crack, ray 45 degrees off the patch axis: 176
+  why: patches crack, ray along the patch axis: 16
+  window pane triangles: 40
+  mean share of the patch that shows: 100.0 %; patches failing Shows: 0 (0.0 %); with no sample showing: 0 (0.0 %)
+  wall: 246 patches, fail Shows 0 (0.0 %), hidden 0, fail stand-out 0, mean shows 100.0 %
+  VERDICT L-warped: PASS
+  AC-2 Shows on axis attacks: 24 patches, 0 fail (0.0%) PASS
+  oracle ray, face distance along the patch axis in shortest edges, 286 of 286 patches have a face: min 0.42, 10% 0.48, median 0.66, 90% 0.81, max 1.30
+COUNT run 1 L-warped: block triangles=2528; blocks keep=1; blocks wall=9; castle triangles=3723; draws chip=80; draws crack=80; marks drawn chip=94; marks drawn crack=192; marks expected chip=94; marks expected crack=192; marks skipped at the board edge chip=0; marks skipped at the board edge crack=0; marks skipped, face not free chip=0; marks skipped, face not free crack=4; marks skipped, no face chip=62; marks skipped, no face crack=124; marks skipped, no room on the face chip=4; marks skipped, no room on the face crack=0; patches=286; patches keep=40; patches wall=246; rims=192; shards=31
+FAILED PATCHES on L-warped: 0
+NO MARK on L-warped: 0 block tiers
+BOARD T-warped
+  AC-2 axis patches: 18
+  block triangles: 2658
+  blocks keep: 1
+  blocks wall: 9
+  castle triangles: 3836
+  draws chip: 80
+  draws crack: 80
+  finder face = oracle ray face (within 0.01): 260
+  marks drawn chip: 84
+  marks drawn crack: 176
+  marks expected chip: 84
+  marks expected crack: 176
+  marks skipped at the board edge chip: 0
+  marks skipped at the board edge crack: 0
+  marks skipped, face not free chip: 4
+  marks skipped, face not free crack: 16
+  marks skipped, no face chip: 64
+  marks skipped, no face crack: 124
+  marks skipped, no room on the face chip: 8
+  marks skipped, no room on the face crack: 4
+  patches: 260
+  patches keep: 40
+  patches wall: 220
+  planted back in the open: 238
+  planted back in the open caught: 238
+  planted back lands in another solid: 6
+  planted patch on a window caught: 28
+  planted patch turned 30 degrees off the face caught: 20
+  planted ray from the quarter outline caught: 10
+  planted ray from the quarter outline: outline at or past the face, same face: 10
+  planted ray that skips the first exit caught: 20
+  planted stand-out -0.02 caught: 20
+  planted stand-out 0 caught: 20
+  rims: 176
+  shards: 26
+  sides keep chip drawn: 12
+  sides keep chip skipped BoardEdge: 0
+  sides keep chip skipped NoFace: 0
+  sides keep chip skipped NoRoom: 4
+  sides keep chip skipped NotFree: 0
+  sides keep crack drawn: 28
+  sides keep crack drawn at size 5: 28
+  sides keep crack skipped BoardEdge: 0
+  sides keep crack skipped NoFace: 0
+  sides keep crack skipped NoRoom: 0
+  sides keep crack skipped NotFree: 4
+  sides wall chip drawn: 72
+  sides wall chip skipped BoardEdge: 0
+  sides wall chip skipped NoFace: 64
+  sides wall chip skipped NoRoom: 4
+  sides wall chip skipped NotFree: 4
+  sides wall crack drawn: 148
+  sides wall crack skipped BoardEdge: 0
+  sides wall crack skipped NoFace: 124
+  sides wall crack skipped NoRoom: 4
+  sides wall crack skipped NotFree: 12
+  stand-out histogram +0.02: 260
+  why: patches chip, ray 45 degrees off the patch axis: 78
+  why: patches chip, ray along the patch axis: 6
+  why: patches crack, ray 45 degrees off the patch axis: 164
+  why: patches crack, ray along the patch axis: 12
+  window pane triangles: 40
+  mean share of the patch that shows: 100.0 %; patches failing Shows: 0 (0.0 %); with no sample showing: 0 (0.0 %)
+  wall: 220 patches, fail Shows 0 (0.0 %), hidden 0, fail stand-out 0, mean shows 100.0 %
+  VERDICT T-warped: PASS
+  AC-2 Shows on axis attacks: 18 patches, 0 fail (0.0%) PASS
+  oracle ray, face distance along the patch axis in shortest edges, 260 of 260 patches have a face: min 0.42, 10% 0.49, median 0.66, 90% 0.82, max 1.30
+COUNT run 1 T-warped: block triangles=2658; blocks keep=1; blocks wall=9; castle triangles=3836; draws chip=80; draws crack=80; marks drawn chip=84; marks drawn crack=176; marks expected chip=84; marks expected crack=176; marks skipped at the board edge chip=0; marks skipped at the board edge crack=0; marks skipped, face not free chip=4; marks skipped, face not free crack=16; marks skipped, no face chip=64; marks skipped, no face crack=124; marks skipped, no room on the face chip=8; marks skipped, no room on the face crack=4; patches=260; patches keep=40; patches wall=220; rims=176; shards=26
+FAILED PATCHES on T-warped: 0
+NO MARK on T-warped: 0 block tiers
+BOARD ring-warped
+  AC-2 axis patches: 54
+  block triangles: 3502
+  blocks keep: 1
+  blocks wall: 16
+  castle triangles: 5434
+  draws chip: 136
+  draws crack: 136
+  finder face = oracle ray face (within 0.01): 432
+  marks drawn chip: 144
+  marks drawn crack: 288
+  marks expected chip: 144
+  marks expected crack: 288
+  marks skipped at the board edge chip: 0
+  marks skipped at the board edge crack: 0
+  marks skipped, face not free chip: 0
+  marks skipped, face not free crack: 4
+  marks skipped, no face chip: 124
+  marks skipped, no face crack: 248
+  marks skipped, no room on the face chip: 4
+  marks skipped, no room on the face crack: 4
+  patches: 432
+  patches keep: 40
+  patches wall: 392
+  planted back in the open: 388
+  planted back in the open caught: 388
+  planted back lands in another solid: 8
+  planted patch on a window caught: 28
+  planted patch turned 30 degrees off the face caught: 34
+  planted ray from the quarter outline caught: 17
+  planted ray from the quarter outline: outline at or past the face, same face: 17
+  planted ray that skips the first exit caught: 34
+  planted stand-out -0.02 caught: 34
+  planted stand-out 0 caught: 34
+  rims: 288
+  shards: 51
+  sides keep chip drawn: 12
+  sides keep chip skipped BoardEdge: 0
+  sides keep chip skipped NoFace: 0
+  sides keep chip skipped NoRoom: 4
+  sides keep chip skipped NotFree: 0
+  sides keep crack drawn: 28
+  sides keep crack drawn at size 5: 28
+  sides keep crack skipped BoardEdge: 0
+  sides keep crack skipped NoFace: 0
+  sides keep crack skipped NoRoom: 0
+  sides keep crack skipped NotFree: 4
+  sides wall chip drawn: 132
+  sides wall chip skipped BoardEdge: 0
+  sides wall chip skipped NoFace: 124
+  sides wall chip skipped NoRoom: 0
+  sides wall chip skipped NotFree: 0
+  sides wall crack drawn: 260
+  sides wall crack skipped BoardEdge: 0
+  sides wall crack skipped NoFace: 248
+  sides wall crack skipped NoRoom: 4
+  sides wall crack skipped NotFree: 0
+  stand-out histogram +0.02: 432
+  why: patches chip, ray 45 degrees off the patch axis: 126
+  why: patches chip, ray along the patch axis: 18
+  why: patches crack, ray 45 degrees off the patch axis: 252
+  why: patches crack, ray along the patch axis: 36
+  window pane triangles: 40
+  mean share of the patch that shows: 100.0 %; patches failing Shows: 0 (0.0 %); with no sample showing: 0 (0.0 %)
+  wall: 392 patches, fail Shows 0 (0.0 %), hidden 0, fail stand-out 0, mean shows 100.0 %
+  VERDICT ring-warped: PASS
+  AC-2 Shows on axis attacks: 54 patches, 0 fail (0.0%) PASS
+  oracle ray, face distance along the patch axis in shortest edges, 432 of 432 patches have a face: min 0.42, 10% 0.49, median 0.71, 90% 0.99, max 1.46
+COUNT run 1 ring-warped: block triangles=3502; blocks keep=1; blocks wall=16; castle triangles=5434; draws chip=136; draws crack=136; marks drawn chip=144; marks drawn crack=288; marks expected chip=144; marks expected crack=288; marks skipped at the board edge chip=0; marks skipped at the board edge crack=0; marks skipped, face not free chip=0; marks skipped, face not free crack=4; marks skipped, no face chip=124; marks skipped, no face crack=248; marks skipped, no room on the face chip=4; marks skipped, no room on the face crack=4; patches=432; patches keep=40; patches wall=392; rims=288; shards=51
+FAILED PATCHES on ring-warped: 0
+NO MARK on ring-warped: 0 block tiers
+BOARD step-warped
+  AC-2 axis patches: 12
+  block triangles: 2166
+  blocks keep: 1
+  blocks wall: 5
+  castle triangles: 2206
+  draws chip: 48
+  draws crack: 48
+  finder face = oracle ray face (within 0.01): 206
+  marks drawn chip: 70
+  marks drawn crack: 136
+  marks expected chip: 70
+  marks expected crack: 136
+  marks skipped at the board edge chip: 0
+  marks skipped at the board edge crack: 0
+  marks skipped, face not free chip: 0
+  marks skipped, face not free crack: 4
+  marks skipped, no face chip: 22
+  marks skipped, no face crack: 44
+  marks skipped, no room on the face chip: 4
+  marks skipped, no room on the face crack: 8
+  patches: 206
+  patches keep: 40
+  patches wall: 166
+  planted back in the open: 200
+  planted back in the open caught: 200
+  planted patch on a window caught: 28
+  planted patch turned 30 degrees off the face caught: 12
+  planted ray from the quarter outline caught: 5
+  planted ray from the quarter outline: outline at or past the face, same face: 7
+  planted ray that skips the first exit caught: 12
+  planted stand-out -0.02 caught: 12
+  planted stand-out 0 caught: 12
+  rims: 136
+  shards: 53
+  sides keep chip drawn: 12
+  sides keep chip skipped BoardEdge: 0
+  sides keep chip skipped NoFace: 0
+  sides keep chip skipped NoRoom: 4
+  sides keep chip skipped NotFree: 0
+  sides keep crack drawn: 28
+  sides keep crack drawn at size 5: 28
+  sides keep crack skipped BoardEdge: 0
+  sides keep crack skipped NoFace: 0
+  sides keep crack skipped NoRoom: 0
+  sides keep crack skipped NotFree: 4
+  sides wall chip drawn: 58
+  sides wall chip skipped BoardEdge: 0
+  sides wall chip skipped NoFace: 22
+  sides wall chip skipped NoRoom: 0
+  sides wall chip skipped NotFree: 0
+  sides wall crack drawn: 108
+  sides wall crack skipped BoardEdge: 0
+  sides wall crack skipped NoFace: 44
+  sides wall crack skipped NoRoom: 8
+  sides wall crack skipped NotFree: 0
+  stand-out histogram +0.02: 206
+  why: patches chip, ray 45 degrees off the patch axis: 66
+  why: patches chip, ray along the patch axis: 4
+  why: patches crack, ray 45 degrees off the patch axis: 128
+  why: patches crack, ray along the patch axis: 8
+  window pane triangles: 40
+  mean share of the patch that shows: 100.0 %; patches failing Shows: 0 (0.0 %); with no sample showing: 0 (0.0 %)
+  wall: 166 patches, fail Shows 0 (0.0 %), hidden 0, fail stand-out 0, mean shows 100.0 %
+  VERDICT step-warped: PASS
+  AC-2 Shows on axis attacks: 12 patches, 0 fail (0.0%) PASS
+  oracle ray, face distance along the patch axis in shortest edges, 206 of 206 patches have a face: min 0.42, 10% 0.47, median 0.66, 90% 0.86, max 1.20
+COUNT run 1 step-warped: block triangles=2166; blocks keep=1; blocks wall=5; castle triangles=2206; draws chip=48; draws crack=48; marks drawn chip=70; marks drawn crack=136; marks expected chip=70; marks expected crack=136; marks skipped at the board edge chip=0; marks skipped at the board edge crack=0; marks skipped, face not free chip=0; marks skipped, face not free crack=4; marks skipped, no face chip=22; marks skipped, no face crack=44; marks skipped, no room on the face chip=4; marks skipped, no room on the face crack=8; patches=206; patches keep=40; patches wall=166; rims=136; shards=53
+FAILED PATCHES on step-warped: 0
+NO MARK on step-warped: 0 block tiers
+BOARD keepbeside-warped
+  AC-2 axis patches: 30
+  block triangles: 1962
+  blocks keep: 1
+  blocks wall: 5
+  castle triangles: 2002
+  draws chip: 48
+  draws crack: 48
+  finder face = oracle ray face (within 0.01): 170
+  marks drawn chip: 58
+  marks drawn crack: 112
+  marks expected chip: 58
+  marks expected crack: 112
+  marks skipped at the board edge chip: 0
+  marks skipped at the board edge crack: 0
+  marks skipped, face not free chip: 2
+  marks skipped, face not free crack: 12
+  marks skipped, no face chip: 30
+  marks skipped, no face crack: 60
+  marks skipped, no room on the face chip: 6
+  marks skipped, no room on the face crack: 8
+  patches: 170
+  patches keep: 36
+  patches wall: 134
+  planted back in the open: 142
+  planted back in the open caught: 142
+  planted patch on a window caught: 28
+  planted patch turned 30 degrees off the face caught: 12
+  planted ray from the quarter outline caught: 7
+  planted ray from the quarter outline: outline at or past the face, same face: 5
+  planted ray that skips the first exit caught: 12
+  planted stand-out -0.02 caught: 12
+  planted stand-out 0 caught: 12
+  rims: 112
+  shards: 44
+  sides keep chip drawn: 12
+  sides keep chip skipped BoardEdge: 0
+  sides keep chip skipped NoFace: 0
+  sides keep chip skipped NoRoom: 2
+  sides keep chip skipped NotFree: 2
+  sides keep crack drawn: 24
+  sides keep crack drawn at size 5: 24
+  sides keep crack skipped BoardEdge: 0
+  sides keep crack skipped NoFace: 0
+  sides keep crack skipped NoRoom: 0
+  sides keep crack skipped NotFree: 8
+  sides wall chip drawn: 46
+  sides wall chip skipped BoardEdge: 0
+  sides wall chip skipped NoFace: 30
+  sides wall chip skipped NoRoom: 4
+  sides wall chip skipped NotFree: 0
+  sides wall crack drawn: 88
+  sides wall crack skipped BoardEdge: 0
+  sides wall crack skipped NoFace: 60
+  sides wall crack skipped NoRoom: 8
+  sides wall crack skipped NotFree: 4
+  stand-out histogram +0.02: 170
+  why: patches chip, ray 45 degrees off the patch axis: 48
+  why: patches chip, ray along the patch axis: 10
+  why: patches crack, ray 45 degrees off the patch axis: 92
+  why: patches crack, ray along the patch axis: 20
+  window pane triangles: 40
+  mean share of the patch that shows: 100.0 %; patches failing Shows: 0 (0.0 %); with no sample showing: 0 (0.0 %)
+  wall: 134 patches, fail Shows 0 (0.0 %), hidden 0, fail stand-out 0, mean shows 100.0 %
+  VERDICT keepbeside-warped: PASS
+  AC-2 Shows on axis attacks: 30 patches, 0 fail (0.0%) PASS
+  oracle ray, face distance along the patch axis in shortest edges, 170 of 170 patches have a face: min 0.43, 10% 0.47, median 0.64, 90% 0.79, max 1.20
+COUNT run 1 keepbeside-warped: block triangles=1962; blocks keep=1; blocks wall=5; castle triangles=2002; draws chip=48; draws crack=48; marks drawn chip=58; marks drawn crack=112; marks expected chip=58; marks expected crack=112; marks skipped at the board edge chip=0; marks skipped at the board edge crack=0; marks skipped, face not free chip=2; marks skipped, face not free crack=12; marks skipped, no face chip=30; marks skipped, no face crack=60; marks skipped, no room on the face chip=6; marks skipped, no room on the face crack=8; patches=170; patches keep=36; patches wall=134; rims=112; shards=44
+FAILED PATCHES on keepbeside-warped: 0
+NO MARK on keepbeside-warped: 0 block tiers
+BOARD ring2-warped
+  AC-2 axis patches: 108
+  block triangles: 5518
+  blocks keep: 1
+  blocks wall: 32
+  castle triangles: 7550
+  draws chip: 264
+  draws crack: 264
+  finder face = oracle ray face (within 0.01): 828
+  marks drawn chip: 276
+  marks drawn crack: 552
+  marks expected chip: 276
+  marks expected crack: 552
+  marks skipped at the board edge chip: 0
+  marks skipped at the board edge crack: 0
+  marks skipped, face not free chip: 0
+  marks skipped, face not free crack: 4
+  marks skipped, no face chip: 248
+  marks skipped, no face crack: 496
+  marks skipped, no room on the face chip: 4
+  marks skipped, no room on the face crack: 4
+  patches: 828
+  patches keep: 40
+  patches wall: 788
+  planted back in the open: 748
+  planted back in the open caught: 748
+  planted back lands in another solid: 12
+  planted patch on a window caught: 28
+  planted patch turned 30 degrees off the face caught: 66
+  planted ray from the quarter outline caught: 33
+  planted ray from the quarter outline: outline at or past the face, same face: 33
+  planted ray that skips the first exit caught: 66
+  planted stand-out -0.02 caught: 66
+  planted stand-out 0 caught: 66
+  rims: 552
+  shards: 51
+  sides keep chip drawn: 12
+  sides keep chip skipped BoardEdge: 0
+  sides keep chip skipped NoFace: 0
+  sides keep chip skipped NoRoom: 4
+  sides keep chip skipped NotFree: 0
+  sides keep crack drawn: 28
+  sides keep crack drawn at size 5: 28
+  sides keep crack skipped BoardEdge: 0
+  sides keep crack skipped NoFace: 0
+  sides keep crack skipped NoRoom: 0
+  sides keep crack skipped NotFree: 4
+  sides wall chip drawn: 264
+  sides wall chip skipped BoardEdge: 0
+  sides wall chip skipped NoFace: 248
+  sides wall chip skipped NoRoom: 0
+  sides wall chip skipped NotFree: 0
+  sides wall crack drawn: 524
+  sides wall crack skipped BoardEdge: 0
+  sides wall crack skipped NoFace: 496
+  sides wall crack skipped NoRoom: 4
+  sides wall crack skipped NotFree: 0
+  stand-out histogram +0.02: 828
+  why: patches chip, ray 45 degrees off the patch axis: 240
+  why: patches chip, ray along the patch axis: 36
+  why: patches crack, ray 45 degrees off the patch axis: 480
+  why: patches crack, ray along the patch axis: 72
+  window pane triangles: 40
+  mean share of the patch that shows: 100.0 %; patches failing Shows: 0 (0.0 %); with no sample showing: 0 (0.0 %)
+  wall: 788 patches, fail Shows 0 (0.0 %), hidden 0, fail stand-out 0, mean shows 100.0 %
+  VERDICT ring2-warped: PASS
+  AC-2 Shows on axis attacks: 108 patches, 0 fail (0.0%) PASS
+  oracle ray, face distance along the patch axis in shortest edges, 828 of 828 patches have a face: min 0.42, 10% 0.48, median 0.72, 90% 1.08, max 1.46
+COUNT run 1 ring2-warped: block triangles=5518; blocks keep=1; blocks wall=32; castle triangles=7550; draws chip=264; draws crack=264; marks drawn chip=276; marks drawn crack=552; marks expected chip=276; marks expected crack=552; marks skipped at the board edge chip=0; marks skipped at the board edge crack=0; marks skipped, face not free chip=0; marks skipped, face not free crack=4; marks skipped, no face chip=248; marks skipped, no face crack=496; marks skipped, no room on the face chip=4; marks skipped, no room on the face crack=4; patches=828; patches keep=40; patches wall=788; rims=552; shards=51
+FAILED PATCHES on ring2-warped: 0
+NO MARK on ring2-warped: 0 block tiers
+BOARD towerhouse-warped
+  AC-2 axis patches: 42
+  block triangles: 1988
+  blocks keep: 1
+  blocks left out: Tower: 4
+  blocks plaster: 1
+  blocks wall: 8
+  castle triangles: 3724
+  draws chip: 80
+  draws crack: 80
+  finder face = oracle ray face (within 0.01): 190
+  marks drawn chip: 62
+  marks drawn crack: 128
+  marks expected chip: 62
+  marks expected crack: 128
+  marks skipped at the board edge chip: 0
+  marks skipped at the board edge crack: 0
+  marks skipped, face not free chip: 0
+  marks skipped, face not free crack: 4
+  marks skipped, no face chip: 92
+  marks skipped, no face crack: 184
+  marks skipped, no room on the face chip: 6
+  marks skipped, no room on the face crack: 4
+  no mark plaster chip: blocks: 1
+  no mark plaster crack: blocks: 1
+  patches: 190
+  patches keep: 40
+  patches wall: 150
+  planted back in the open: 186
+  planted back in the open caught: 186
+  planted patch on a window caught: 28
+  planted patch turned 30 degrees off the face caught: 18
+  planted ray from the quarter outline caught: 9
+  planted ray from the quarter outline: outline at or past the face, same face: 9
+  planted ray that skips the first exit caught: 18
+  planted stand-out -0.02 caught: 18
+  planted stand-out 0 caught: 18
+  rims: 128
+  shards: 18
+  sides keep chip drawn: 12
+  sides keep chip skipped BoardEdge: 0
+  sides keep chip skipped NoFace: 0
+  sides keep chip skipped NoRoom: 4
+  sides keep chip skipped NotFree: 0
+  sides keep crack drawn: 28
+  sides keep crack drawn at size 5: 28
+  sides keep crack skipped BoardEdge: 0
+  sides keep crack skipped NoFace: 0
+  sides keep crack skipped NoRoom: 0
+  sides keep crack skipped NotFree: 4
+  sides plaster chip drawn: 0
+  sides plaster chip skipped BoardEdge: 0
+  sides plaster chip skipped NoFace: 16
+  sides plaster chip skipped NoRoom: 0
+  sides plaster chip skipped NotFree: 0
+  sides plaster crack drawn: 0
+  sides plaster crack skipped BoardEdge: 0
+  sides plaster crack skipped NoFace: 32
+  sides plaster crack skipped NoRoom: 0
+  sides plaster crack skipped NotFree: 0
+  sides wall chip drawn: 50
+  sides wall chip skipped BoardEdge: 0
+  sides wall chip skipped NoFace: 76
+  sides wall chip skipped NoRoom: 2
+  sides wall chip skipped NotFree: 0
+  sides wall crack drawn: 100
+  sides wall crack skipped BoardEdge: 0
+  sides wall crack skipped NoFace: 152
+  sides wall crack skipped NoRoom: 4
+  sides wall crack skipped NotFree: 0
+  stand-out histogram +0.02: 190
+  why: patches chip, ray 45 degrees off the patch axis: 48
+  why: patches chip, ray along the patch axis: 14
+  why: patches crack, ray 45 degrees off the patch axis: 100
+  why: patches crack, ray along the patch axis: 28
+  window pane triangles: 40
+  mean share of the patch that shows: 100.0 %; patches failing Shows: 0 (0.0 %); with no sample showing: 0 (0.0 %)
+  wall: 150 patches, fail Shows 0 (0.0 %), hidden 0, fail stand-out 0, mean shows 100.0 %
+  VERDICT towerhouse-warped: PASS
+  AC-2 Shows on axis attacks: 42 patches, 0 fail (0.0%) PASS
+  oracle ray, face distance along the patch axis in shortest edges, 190 of 190 patches have a face: min 0.45, 10% 0.50, median 0.66, 90% 0.88, max 1.12
+COUNT run 1 towerhouse-warped: block triangles=1988; blocks keep=1; blocks left out: Tower=4; blocks plaster=1; blocks wall=8; castle triangles=3724; draws chip=80; draws crack=80; marks drawn chip=62; marks drawn crack=128; marks expected chip=62; marks expected crack=128; marks skipped at the board edge chip=0; marks skipped at the board edge crack=0; marks skipped, face not free chip=0; marks skipped, face not free crack=4; marks skipped, no face chip=92; marks skipped, no face crack=184; marks skipped, no room on the face chip=6; marks skipped, no room on the face crack=4; patches=190; patches keep=40; patches wall=150; rims=128; shards=18
+FAILED PATCHES on towerhouse-warped: 0
+NO MARK on towerhouse-warped: 2 block tiers
+  NO MARK towerhouse-warped point 90@0 plaster chip: 16 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 16
+  NO MARK towerhouse-warped point 90@0 plaster crack: 16 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 32
+BOARD mixed-warped
+  AC-2 axis patches: 12
+  block triangles: 2472
+  blocks keep: 1
+  blocks wall: 7
+  castle triangles: 2512
+  draws chip: 64
+  draws crack: 64
+  finder face = oracle ray face (within 0.01): 258
+  marks drawn chip: 86
+  marks drawn crack: 172
+  marks expected chip: 86
+  marks expected crack: 172
+  marks skipped at the board edge chip: 0
+  marks skipped at the board edge crack: 0
+  marks skipped, face not free chip: 0
+  marks skipped, face not free crack: 4
+  marks skipped, no face chip: 38
+  marks skipped, no face crack: 76
+  marks skipped, no room on the face chip: 4
+  marks skipped, no room on the face crack: 4
+  patches: 258
+  patches keep: 40
+  patches wall: 218
+  planted back in the open: 252
+  planted back in the open caught: 252
+  planted patch on a window caught: 28
+  planted patch turned 30 degrees off the face caught: 16
+  planted ray from the quarter outline caught: 8
+  planted ray from the quarter outline: outline at or past the face, same face: 8
+  planted ray that skips the first exit caught: 16
+  planted stand-out -0.02 caught: 16
+  planted stand-out 0 caught: 16
+  rims: 172
+  shards: 50
+  sides keep chip drawn: 12
+  sides keep chip skipped BoardEdge: 0
+  sides keep chip skipped NoFace: 0
+  sides keep chip skipped NoRoom: 4
+  sides keep chip skipped NotFree: 0
+  sides keep crack drawn: 28
+  sides keep crack drawn at size 5: 28
+  sides keep crack skipped BoardEdge: 0
+  sides keep crack skipped NoFace: 0
+  sides keep crack skipped NoRoom: 0
+  sides keep crack skipped NotFree: 4
+  sides wall chip drawn: 74
+  sides wall chip skipped BoardEdge: 0
+  sides wall chip skipped NoFace: 38
+  sides wall chip skipped NoRoom: 0
+  sides wall chip skipped NotFree: 0
+  sides wall crack drawn: 144
+  sides wall crack skipped BoardEdge: 0
+  sides wall crack skipped NoFace: 76
+  sides wall crack skipped NoRoom: 4
+  sides wall crack skipped NotFree: 0
+  stand-out histogram +0.02: 258
+  why: patches chip, ray 45 degrees off the patch axis: 82
+  why: patches chip, ray along the patch axis: 4
+  why: patches crack, ray 45 degrees off the patch axis: 164
+  why: patches crack, ray along the patch axis: 8
+  window pane triangles: 40
+  mean share of the patch that shows: 100.0 %; patches failing Shows: 0 (0.0 %); with no sample showing: 0 (0.0 %)
+  wall: 218 patches, fail Shows 0 (0.0 %), hidden 0, fail stand-out 0, mean shows 100.0 %
+  VERDICT mixed-warped: PASS
+  AC-2 Shows on axis attacks: 12 patches, 0 fail (0.0%) PASS
+  oracle ray, face distance along the patch axis in shortest edges, 258 of 258 patches have a face: min 0.43, 10% 0.48, median 0.65, 90% 0.86, max 1.20
+COUNT run 1 mixed-warped: block triangles=2472; blocks keep=1; blocks wall=7; castle triangles=2512; draws chip=64; draws crack=64; marks drawn chip=86; marks drawn crack=172; marks expected chip=86; marks expected crack=172; marks skipped at the board edge chip=0; marks skipped at the board edge crack=0; marks skipped, face not free chip=0; marks skipped, face not free crack=4; marks skipped, no face chip=38; marks skipped, no face crack=76; marks skipped, no room on the face chip=4; marks skipped, no room on the face crack=4; patches=258; patches keep=40; patches wall=218; rims=172; shards=50
+FAILED PATCHES on mixed-warped: 0
+NO MARK on mixed-warped: 0 block tiers
+BOARD style-beside-warped
+  AC-2 axis patches: 80
+  block triangles: 6830
+  blocks framed: 9
+  blocks keep: 1
+  blocks stone: 18
+  blocks wall: 25
+  castle triangles: 15704
+  draws chip: 424
+  draws crack: 424
+  finder face = oracle ray face (within 0.01): 616
+  marks drawn chip: 216
+  marks drawn crack: 400
+  marks expected chip: 216
+  marks expected crack: 400
+  marks skipped at the board edge chip: 0
+  marks skipped at the board edge crack: 0
+  marks skipped, face not free chip: 26
+  marks skipped, face not free crack: 100
+  marks skipped, no face chip: 596
+  marks skipped, no face crack: 1188
+  marks skipped, no room on the face chip: 10
+  marks skipped, no room on the face crack: 8
+  no mark framed chip: blocks: 7
+  no mark framed chip: blocks with an open upright face of one chip patch or more: 5
+  no mark framed crack: blocks: 7
+  no mark framed crack: blocks with an open upright face of one chip patch or more: 5
+  no mark stone chip: blocks: 11
+  no mark stone crack: blocks: 11
+  no mark wall crack: blocks: 3
+  no mark wall crack: blocks with an open upright face of one chip patch or more: 3
+  patches: 616
+  patches framed: 24
+  patches keep: 40
+  patches stone: 106
+  patches wall: 446
+  planted back in the open: 290
+  planted back in the open caught: 290
+  planted back lands in another solid: 16
+  planted patch on a window caught: 212
+  planted patch turned 30 degrees off the face caught: 67
+  planted ray from the quarter outline caught: 30
+  planted ray from the quarter outline: outline at or past the face, same face: 37
+  planted ray that skips the first exit caught: 67
+  planted stand-out -0.02 caught: 67
+  planted stand-out 0 caught: 67
+  rims: 400
+  shards: 101
+  sides framed chip drawn: 8
+  sides framed chip skipped BoardEdge: 0
+  sides framed chip skipped NoFace: 108
+  sides framed chip skipped NoRoom: 4
+  sides framed chip skipped NotFree: 24
+  sides framed crack drawn: 16
+  sides framed crack drawn at size 2: 12
+  sides framed crack drawn at size 5: 4
+  sides framed crack skipped BoardEdge: 0
+  sides framed crack skipped NoFace: 216
+  sides framed crack skipped NoRoom: 0
+  sides framed crack skipped NotFree: 56
+  sides keep chip drawn: 12
+  sides keep chip skipped BoardEdge: 0
+  sides keep chip skipped NoFace: 0
+  sides keep chip skipped NoRoom: 4
+  sides keep chip skipped NotFree: 0
+  sides keep crack drawn: 28
+  sides keep crack drawn at size 5: 28
+  sides keep crack skipped BoardEdge: 0
+  sides keep crack skipped NoFace: 0
+  sides keep crack skipped NoRoom: 0
+  sides keep crack skipped NotFree: 4
+  sides stone chip drawn: 34
+  sides stone chip skipped BoardEdge: 0
+  sides stone chip skipped NoFace: 252
+  sides stone chip skipped NoRoom: 0
+  sides stone chip skipped NotFree: 2
+  sides stone crack drawn: 72
+  sides stone crack drawn at size 0: 36
+  sides stone crack drawn at size 1: 28
+  sides stone crack drawn at size 4: 8
+  sides stone crack skipped BoardEdge: 0
+  sides stone crack skipped NoFace: 500
+  sides stone crack skipped NoRoom: 0
+  sides stone crack skipped NotFree: 4
+  sides wall chip drawn: 162
+  sides wall chip skipped BoardEdge: 0
+  sides wall chip skipped NoFace: 236
+  sides wall chip skipped NoRoom: 2
+  sides wall chip skipped NotFree: 0
+  sides wall crack drawn: 284
+  sides wall crack skipped BoardEdge: 0
+  sides wall crack skipped NoFace: 472
+  sides wall crack skipped NoRoom: 8
+  sides wall crack skipped NotFree: 36
+  stand-out histogram +0.02: 616
+  why: patches chip, ray 45 degrees off the patch axis: 188
+  why: patches chip, ray along the patch axis: 28
+  why: patches crack, ray 45 degrees off the patch axis: 348
+  why: patches crack, ray along the patch axis: 52
+  window pane triangles: 316
+  mean share of the patch that shows: 99.8 %; patches failing Shows: 0 (0.0 %); with no sample showing: 0 (0.0 %)
+  wall: 446 patches, fail Shows 0 (0.0 %), hidden 0, fail stand-out 0, mean shows 100.0 %
+  stone: 106 patches, fail Shows 0 (0.0 %), hidden 0, fail stand-out 0, mean shows 100.0 %
+  framed: 24 patches, fail Shows 0 (0.0 %), hidden 0, fail stand-out 0, mean shows 95.5 %
+  VERDICT style-beside-warped: PASS
+  AC-2 Shows on axis attacks: 80 patches, 0 fail (0.0%) PASS
+  oracle ray, face distance along the patch axis in shortest edges, 616 of 616 patches have a face: min 0.42, 10% 0.50, median 0.73, 90% 1.01, max 1.46
+COUNT run 1 style-beside-warped: block triangles=6830; blocks framed=9; blocks keep=1; blocks stone=18; blocks wall=25; castle triangles=15704; draws chip=424; draws crack=424; marks drawn chip=216; marks drawn crack=400; marks expected chip=216; marks expected crack=400; marks skipped at the board edge chip=0; marks skipped at the board edge crack=0; marks skipped, face not free chip=26; marks skipped, face not free crack=100; marks skipped, no face chip=596; marks skipped, no face crack=1188; marks skipped, no room on the face chip=10; marks skipped, no room on the face crack=8; patches=616; patches framed=24; patches keep=40; patches stone=106; patches wall=446; rims=400; shards=101
+FAILED PATCHES on style-beside-warped: 0
+NO MARK on style-beside-warped: 39 block tiers
+  NO MARK style-beside-warped point 48@0 stone chip: 8 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 16
+  NO MARK style-beside-warped point 48@0 stone crack: 8 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 32
+  NO MARK style-beside-warped point 48@2 framed chip: 280 own triangles, 114 upright at the mark height, 56 of them open in front, open area 9.67 chip patches; the finder skipped the 8 sides: NoFace 8, NotFree 8
+  NO MARK style-beside-warped point 48@2 framed crack: 280 own triangles, 114 upright at the mark height, 63 of them open in front, open area 19.90 chip patches; the finder skipped the 8 sides: NoFace 16, NotFree 16
+  NO MARK style-beside-warped point 49@0 stone chip: 8 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 16
+  NO MARK style-beside-warped point 49@0 stone crack: 8 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 32
+  NO MARK style-beside-warped point 50@0 stone chip: 8 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 16
+  NO MARK style-beside-warped point 50@0 stone crack: 8 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 32
+  NO MARK style-beside-warped point 51@0 wall crack: 80 own triangles, 24 upright at the mark height, 20 of them open in front, open area 6.99 chip patches; the finder skipped the 8 sides: NoFace 20, NotFree 12
+  NO MARK style-beside-warped point 59@0 stone chip: 8 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 16
+  NO MARK style-beside-warped point 59@0 stone crack: 8 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 32
+  NO MARK style-beside-warped point 59@2 framed chip: 152 own triangles, 60 upright at the mark height, 29 of them open in front, open area 5.89 chip patches; the finder skipped the 8 sides: NoFace 12, NotFree 4
+  NO MARK style-beside-warped point 59@2 framed crack: 152 own triangles, 60 upright at the mark height, 34 of them open in front, open area 11.18 chip patches; the finder skipped the 8 sides: NoFace 24, NotFree 8
+  NO MARK style-beside-warped point 60@0 stone chip: 8 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 16
+  NO MARK style-beside-warped point 60@0 stone crack: 8 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 32
+  NO MARK style-beside-warped point 60@1 stone chip: 0 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 16
+  NO MARK style-beside-warped point 60@1 stone crack: 0 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 32
+  NO MARK style-beside-warped point 60@2 framed chip: 8 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 16
+  NO MARK style-beside-warped point 60@2 framed crack: 8 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 32
+  NO MARK style-beside-warped point 61@0 stone chip: 8 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 16
+  NO MARK style-beside-warped point 61@0 stone crack: 8 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 32
+  NO MARK style-beside-warped point 61@1 stone chip: 0 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 16
+  NO MARK style-beside-warped point 61@1 stone crack: 0 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 32
+  NO MARK style-beside-warped point 61@2 framed chip: 8 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 16
+  NO MARK style-beside-warped point 61@2 framed crack: 8 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 32
+  NO MARK style-beside-warped point 62@0 wall crack: 56 own triangles, 16 upright at the mark height, 12 of them open in front, open area 6.23 chip patches; the finder skipped the 8 sides: NoFace 24, NotFree 8
+  NO MARK style-beside-warped point 70@0 stone chip: 8 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 16
+  NO MARK style-beside-warped point 70@0 stone crack: 8 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 32
+  NO MARK style-beside-warped point 70@2 framed chip: 280 own triangles, 114 upright at the mark height, 53 of them open in front, open area 9.62 chip patches; the finder skipped the 8 sides: NoFace 10, NotFree 6
+  NO MARK style-beside-warped point 70@2 framed crack: 280 own triangles, 114 upright at the mark height, 59 of them open in front, open area 18.66 chip patches; the finder skipped the 8 sides: NoFace 20, NotFree 12
+  NO MARK style-beside-warped point 71@0 stone chip: 8 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 16
+  NO MARK style-beside-warped point 71@0 stone crack: 8 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 32
+  NO MARK style-beside-warped point 71@2 framed chip: 152 own triangles, 60 upright at the mark height, 28 of them open in front, open area 4.42 chip patches; the finder skipped the 8 sides: NoFace 10, NotFree 6
+  NO MARK style-beside-warped point 71@2 framed crack: 152 own triangles, 60 upright at the mark height, 33 of them open in front, open area 9.16 chip patches; the finder skipped the 8 sides: NoFace 20, NotFree 12
+  NO MARK style-beside-warped point 72@0 stone chip: 8 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 16
+  NO MARK style-beside-warped point 72@0 stone crack: 8 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 32
+  NO MARK style-beside-warped point 72@2 framed chip: 152 own triangles, 60 upright at the mark height, 30 of them open in front, open area 5.04 chip patches; the finder skipped the 8 sides: NoFace 12, NoRoom 4
+  NO MARK style-beside-warped point 72@2 framed crack: 152 own triangles, 60 upright at the mark height, 34 of them open in front, open area 10.61 chip patches; the finder skipped the 8 sides: NoFace 24, NotFree 8
+  NO MARK style-beside-warped point 73@0 wall crack: 80 own triangles, 24 upright at the mark height, 20 of them open in front, open area 6.38 chip patches; the finder skipped the 8 sides: NoFace 20, NotFree 12
+BOARD style-onwalls-warped
+  AC-2 axis patches: 66
+  block triangles: 6142
+  blocks framed: 6
+  blocks keep: 1
+  blocks stone: 11
+  blocks wall: 25
+  castle triangles: 13600
+  draws chip: 344
+  draws crack: 344
+  finder face = oracle ray face (within 0.01): 530
+  marks drawn chip: 182
+  marks drawn crack: 348
+  marks expected chip: 182
+  marks expected crack: 348
+  marks skipped at the board edge chip: 0
+  marks skipped at the board edge crack: 0
+  marks skipped, face not free chip: 26
+  marks skipped, face not free crack: 64
+  marks skipped, no face chip: 476
+  marks skipped, no face crack: 952
+  marks skipped, no room on the face chip: 4
+  marks skipped, no room on the face crack: 12
+  no mark framed chip: blocks: 5
+  no mark framed chip: blocks with an open upright face of one chip patch or more: 4
+  no mark framed crack: blocks: 5
+  no mark framed crack: blocks with an open upright face of one chip patch or more: 4
+  no mark stone chip: blocks: 6
+  no mark stone crack: blocks: 6
+  patches: 530
+  patches framed: 8
+  patches keep: 40
+  patches stone: 78
+  patches wall: 404
+  planted back in the open: 306
+  planted back in the open caught: 306
+  planted back lands in another solid: 8
+  planted patch on a window caught: 180
+  planted patch turned 30 degrees off the face caught: 64
+  planted ray from the quarter outline caught: 31
+  planted ray from the quarter outline: outline at or past the face, same face: 33
+  planted ray that skips the first exit caught: 64
+  planted stand-out -0.02 caught: 64
+  planted stand-out 0 caught: 64
+  rims: 348
+  shards: 93
+  sides framed chip drawn: 4
+  sides framed chip skipped BoardEdge: 0
+  sides framed chip skipped NoFace: 68
+  sides framed chip skipped NoRoom: 0
+  sides framed chip skipped NotFree: 24
+  sides framed crack drawn: 4
+  sides framed crack drawn at size 2: 4
+  sides framed crack skipped BoardEdge: 0
+  sides framed crack skipped NoFace: 136
+  sides framed crack skipped NoRoom: 0
+  sides framed crack skipped NotFree: 52
+  sides keep chip drawn: 12
+  sides keep chip skipped BoardEdge: 0
+  sides keep chip skipped NoFace: 0
+  sides keep chip skipped NoRoom: 4
+  sides keep chip skipped NotFree: 0
+  sides keep crack drawn: 28
+  sides keep crack drawn at size 5: 28
+  sides keep crack skipped BoardEdge: 0
+  sides keep crack skipped NoFace: 0
+  sides keep crack skipped NoRoom: 0
+  sides keep crack skipped NotFree: 4
+  sides stone chip drawn: 26
+  sides stone chip skipped BoardEdge: 0
+  sides stone chip skipped NoFace: 148
+  sides stone chip skipped NoRoom: 0
+  sides stone chip skipped NotFree: 2
+  sides stone crack drawn: 52
+  sides stone crack drawn at size 0: 36
+  sides stone crack drawn at size 1: 8
+  sides stone crack drawn at size 4: 8
+  sides stone crack skipped BoardEdge: 0
+  sides stone crack skipped NoFace: 296
+  sides stone crack skipped NoRoom: 0
+  sides stone crack skipped NotFree: 4
+  sides wall chip drawn: 140
+  sides wall chip skipped BoardEdge: 0
+  sides wall chip skipped NoFace: 260
+  sides wall chip skipped NoRoom: 0
+  sides wall chip skipped NotFree: 0
+  sides wall crack drawn: 264
+  sides wall crack skipped BoardEdge: 0
+  sides wall crack skipped NoFace: 520
+  sides wall crack skipped NoRoom: 12
+  sides wall crack skipped NotFree: 4
+  stand-out histogram +0.02: 530
+  why: patches chip, ray 45 degrees off the patch axis: 160
+  why: patches chip, ray along the patch axis: 22
+  why: patches crack, ray 45 degrees off the patch axis: 304
+  why: patches crack, ray along the patch axis: 44
+  window pane triangles: 268
+  mean share of the patch that shows: 99.9 %; patches failing Shows: 0 (0.0 %); with no sample showing: 0 (0.0 %)
+  wall: 404 patches, fail Shows 0 (0.0 %), hidden 0, fail stand-out 0, mean shows 100.0 %
+  stone: 78 patches, fail Shows 0 (0.0 %), hidden 0, fail stand-out 0, mean shows 100.0 %
+  framed: 8 patches, fail Shows 0 (0.0 %), hidden 0, fail stand-out 0, mean shows 95.1 %
+  VERDICT style-onwalls-warped: PASS
+  AC-2 Shows on axis attacks: 66 patches, 0 fail (0.0%) PASS
+  oracle ray, face distance along the patch axis in shortest edges, 530 of 530 patches have a face: min 0.42, 10% 0.49, median 0.69, 90% 0.93, max 1.46
+COUNT run 1 style-onwalls-warped: block triangles=6142; blocks framed=6; blocks keep=1; blocks stone=11; blocks wall=25; castle triangles=13600; draws chip=344; draws crack=344; marks drawn chip=182; marks drawn crack=348; marks expected chip=182; marks expected crack=348; marks skipped at the board edge chip=0; marks skipped at the board edge crack=0; marks skipped, face not free chip=26; marks skipped, face not free crack=64; marks skipped, no face chip=476; marks skipped, no face crack=952; marks skipped, no room on the face chip=4; marks skipped, no room on the face crack=12; patches=530; patches framed=8; patches keep=40; patches stone=78; patches wall=404; rims=348; shards=93
+FAILED PATCHES on style-onwalls-warped: 0
+NO MARK on style-onwalls-warped: 22 block tiers
+  NO MARK style-onwalls-warped point 48@0 stone chip: 8 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 16
+  NO MARK style-onwalls-warped point 48@0 stone crack: 8 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 32
+  NO MARK style-onwalls-warped point 48@2 framed chip: 280 own triangles, 114 upright at the mark height, 56 of them open in front, open area 9.67 chip patches; the finder skipped the 8 sides: NoFace 8, NotFree 8
+  NO MARK style-onwalls-warped point 48@2 framed crack: 280 own triangles, 114 upright at the mark height, 63 of them open in front, open area 19.90 chip patches; the finder skipped the 8 sides: NoFace 16, NotFree 16
+  NO MARK style-onwalls-warped point 49@0 stone chip: 8 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 16
+  NO MARK style-onwalls-warped point 49@0 stone crack: 8 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 32
+  NO MARK style-onwalls-warped point 59@0 stone chip: 8 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 16
+  NO MARK style-onwalls-warped point 59@0 stone crack: 8 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 32
+  NO MARK style-onwalls-warped point 59@2 framed chip: 152 own triangles, 60 upright at the mark height, 29 of them open in front, open area 5.89 chip patches; the finder skipped the 8 sides: NoFace 12, NotFree 4
+  NO MARK style-onwalls-warped point 59@2 framed crack: 152 own triangles, 60 upright at the mark height, 34 of them open in front, open area 11.18 chip patches; the finder skipped the 8 sides: NoFace 24, NotFree 8
+  NO MARK style-onwalls-warped point 60@1 stone chip: 0 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 16
+  NO MARK style-onwalls-warped point 60@1 stone crack: 0 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 32
+  NO MARK style-onwalls-warped point 60@2 framed chip: 8 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 16
+  NO MARK style-onwalls-warped point 60@2 framed crack: 8 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 32
+  NO MARK style-onwalls-warped point 70@0 stone chip: 8 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 16
+  NO MARK style-onwalls-warped point 70@0 stone crack: 8 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 32
+  NO MARK style-onwalls-warped point 70@2 framed chip: 280 own triangles, 114 upright at the mark height, 53 of them open in front, open area 9.62 chip patches; the finder skipped the 8 sides: NoFace 10, NotFree 6
+  NO MARK style-onwalls-warped point 70@2 framed crack: 280 own triangles, 114 upright at the mark height, 59 of them open in front, open area 18.66 chip patches; the finder skipped the 8 sides: NoFace 20, NotFree 12
+  NO MARK style-onwalls-warped point 71@0 stone chip: 8 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 16
+  NO MARK style-onwalls-warped point 71@0 stone crack: 8 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 32
+  NO MARK style-onwalls-warped point 71@2 framed chip: 152 own triangles, 60 upright at the mark height, 30 of them open in front, open area 4.71 chip patches; the finder skipped the 8 sides: NoFace 10, NotFree 6
+  NO MARK style-onwalls-warped point 71@2 framed crack: 152 own triangles, 60 upright at the mark height, 33 of them open in front, open area 9.50 chip patches; the finder skipped the 8 sides: NoFace 20, NotFree 12
+BOARD style-tower-warped
+  AC-2 axis patches: 18
+  block triangles: 5806
+  blocks framed: 6
+  blocks keep: 1
+  blocks left out: Tower: 4
+  blocks stone: 15
+  blocks wall: 15
+  castle triangles: 18906
+  draws chip: 296
+  draws crack: 296
+  finder face = oracle ray face (within 0.01): 426
+  marks drawn chip: 142
+  marks drawn crack: 284
+  marks expected chip: 142
+  marks expected crack: 284
+  marks skipped at the board edge chip: 0
+  marks skipped at the board edge crack: 0
+  marks skipped, face not free chip: 26
+  marks skipped, face not free crack: 68
+  marks skipped, no face chip: 412
+  marks skipped, no face crack: 824
+  marks skipped, no room on the face chip: 12
+  marks skipped, no room on the face crack: 8
+  no mark framed chip: blocks: 3
+  no mark framed chip: blocks with an open upright face of one chip patch or more: 3
+  no mark framed crack: blocks: 3
+  no mark framed crack: blocks with an open upright face of one chip patch or more: 3
+  no mark stone chip: blocks: 9
+  no mark stone crack: blocks: 9
+  patches: 426
+  patches framed: 28
+  patches keep: 40
+  patches stone: 114
+  patches wall: 244
+  planted back in the open: 150
+  planted back in the open caught: 150
+  planted back lands in another solid: 14
+  planted patch on a window caught: 244
+  planted patch turned 30 degrees off the face caught: 50
+  planted ray from the quarter outline caught: 22
+  planted ray from the quarter outline: outline at or past the face, same face: 28
+  planted ray that skips the first exit caught: 50
+  planted stand-out -0.02 caught: 50
+  planted stand-out 0 caught: 50
+  rims: 284
+  shards: 38
+  sides framed chip drawn: 8
+  sides framed chip skipped BoardEdge: 0
+  sides framed chip skipped NoFace: 56
+  sides framed chip skipped NoRoom: 8
+  sides framed chip skipped NotFree: 24
+  sides framed crack drawn: 20
+  sides framed crack drawn at size 2: 20
+  sides framed crack skipped BoardEdge: 0
+  sides framed crack skipped NoFace: 112
+  sides framed crack skipped NoRoom: 0
+  sides framed crack skipped NotFree: 60
+  sides keep chip drawn: 12
+  sides keep chip skipped BoardEdge: 0
+  sides keep chip skipped NoFace: 0
+  sides keep chip skipped NoRoom: 4
+  sides keep chip skipped NotFree: 0
+  sides keep crack drawn: 28
+  sides keep crack drawn at size 5: 28
+  sides keep crack skipped BoardEdge: 0
+  sides keep crack skipped NoFace: 0
+  sides keep crack skipped NoRoom: 0
+  sides keep crack skipped NotFree: 4
+  sides stone chip drawn: 38
+  sides stone chip skipped BoardEdge: 0
+  sides stone chip skipped NoFace: 200
+  sides stone chip skipped NoRoom: 0
+  sides stone chip skipped NotFree: 2
+  sides stone crack drawn: 76
+  sides stone crack drawn at size 0: 12
+  sides stone crack drawn at size 1: 36
+  sides stone crack drawn at size 2: 4
+  sides stone crack drawn at size 4: 20
+  sides stone crack drawn at size 5: 4
+  sides stone crack skipped BoardEdge: 0
+  sides stone crack skipped NoFace: 400
+  sides stone crack skipped NoRoom: 0
+  sides stone crack skipped NotFree: 4
+  sides wall chip drawn: 84
+  sides wall chip skipped BoardEdge: 0
+  sides wall chip skipped NoFace: 156
+  sides wall chip skipped NoRoom: 0
+  sides wall chip skipped NotFree: 0
+  sides wall crack drawn: 160
+  sides wall crack skipped BoardEdge: 0
+  sides wall crack skipped NoFace: 312
+  sides wall crack skipped NoRoom: 8
+  sides wall crack skipped NotFree: 0
+  stand-out histogram +0.02: 426
+  why: patches chip, ray 45 degrees off the patch axis: 136
+  why: patches chip, ray along the patch axis: 6
+  why: patches crack, ray 45 degrees off the patch axis: 272
+  why: patches crack, ray along the patch axis: 12
+  window pane triangles: 364
+  mean share of the patch that shows: 99.8 %; patches failing Shows: 0 (0.0 %); with no sample showing: 0 (0.0 %)
+  wall: 244 patches, fail Shows 0 (0.0 %), hidden 0, fail stand-out 0, mean shows 100.0 %
+  stone: 114 patches, fail Shows 0 (0.0 %), hidden 0, fail stand-out 0, mean shows 100.0 %
+  framed: 28 patches, fail Shows 0 (0.0 %), hidden 0, fail stand-out 0, mean shows 96.3 %
+  VERDICT style-tower-warped: PASS
+  AC-2 Shows on axis attacks: 18 patches, 0 fail (0.0%) PASS
+  oracle ray, face distance along the patch axis in shortest edges, 426 of 426 patches have a face: min 0.41, 10% 0.48, median 0.69, 90% 0.87, max 1.30
+COUNT run 1 style-tower-warped: block triangles=5806; blocks framed=6; blocks keep=1; blocks left out: Tower=4; blocks stone=15; blocks wall=15; castle triangles=18906; draws chip=296; draws crack=296; marks drawn chip=142; marks drawn crack=284; marks expected chip=142; marks expected crack=284; marks skipped at the board edge chip=0; marks skipped at the board edge crack=0; marks skipped, face not free chip=26; marks skipped, face not free crack=68; marks skipped, no face chip=412; marks skipped, no face crack=824; marks skipped, no room on the face chip=12; marks skipped, no room on the face crack=8; patches=426; patches framed=28; patches keep=40; patches stone=114; patches wall=244; rims=284; shards=38
+FAILED PATCHES on style-tower-warped: 0
+NO MARK on style-tower-warped: 24 block tiers
+  NO MARK style-tower-warped point 48@0 stone chip: 8 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 16
+  NO MARK style-tower-warped point 48@0 stone crack: 8 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 32
+  NO MARK style-tower-warped point 48@2 framed chip: 280 own triangles, 114 upright at the mark height, 56 of them open in front, open area 9.67 chip patches; the finder skipped the 8 sides: NoFace 8, NotFree 8
+  NO MARK style-tower-warped point 48@2 framed crack: 280 own triangles, 114 upright at the mark height, 63 of them open in front, open area 19.90 chip patches; the finder skipped the 8 sides: NoFace 16, NotFree 16
+  NO MARK style-tower-warped point 49@0 stone chip: 8 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 16
+  NO MARK style-tower-warped point 49@0 stone crack: 8 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 32
+  NO MARK style-tower-warped point 50@0 stone chip: 8 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 16
+  NO MARK style-tower-warped point 50@0 stone crack: 8 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 32
+  NO MARK style-tower-warped point 59@0 stone chip: 8 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 16
+  NO MARK style-tower-warped point 59@0 stone crack: 8 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 32
+  NO MARK style-tower-warped point 59@2 framed chip: 280 own triangles, 114 upright at the mark height, 61 of them open in front, open area 11.80 chip patches; the finder skipped the 8 sides: NoFace 10, NotFree 6
+  NO MARK style-tower-warped point 59@2 framed crack: 280 own triangles, 114 upright at the mark height, 68 of them open in front, open area 22.90 chip patches; the finder skipped the 8 sides: NoFace 20, NotFree 12
+  NO MARK style-tower-warped point 60@0 stone chip: 8 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 16
+  NO MARK style-tower-warped point 60@0 stone crack: 8 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 32
+  NO MARK style-tower-warped point 60@2 framed chip: 152 own triangles, 60 upright at the mark height, 27 of them open in front, open area 4.04 chip patches; the finder skipped the 8 sides: NoFace 10, NoRoom 6
+  NO MARK style-tower-warped point 60@2 framed crack: 152 own triangles, 60 upright at the mark height, 31 of them open in front, open area 7.23 chip patches; the finder skipped the 8 sides: NoFace 20, NotFree 12
+  NO MARK style-tower-warped point 61@0 stone chip: 8 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 16
+  NO MARK style-tower-warped point 61@0 stone crack: 8 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 32
+  NO MARK style-tower-warped point 70@0 stone chip: 16 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 16
+  NO MARK style-tower-warped point 70@0 stone crack: 16 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 32
+  NO MARK style-tower-warped point 71@0 stone chip: 40 own triangles, 10 upright at the mark height, 2 of them open in front, open area 0.07 chip patches; the finder skipped the 8 sides: NoFace 16
+  NO MARK style-tower-warped point 71@0 stone crack: 40 own triangles, 6 upright at the mark height, 1 of them open in front, open area 0.06 chip patches; the finder skipped the 8 sides: NoFace 32
+  NO MARK style-tower-warped point 72@0 stone chip: 16 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 16
+  NO MARK style-tower-warped point 72@0 stone crack: 16 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 32
+BOARD keep-alone-warped-storeys1
+  AC-2 axis patches: 24
+  block triangles: 1070
+  blocks keep: 1
+  castle triangles: 1110
+  draws chip: 8
+  draws crack: 8
+  finder face = oracle ray face (within 0.01): 46
+  marks drawn chip: 14
+  marks drawn crack: 32
+  marks expected chip: 14
+  marks expected crack: 32
+  marks skipped at the board edge chip: 0
+  marks skipped at the board edge crack: 0
+  marks skipped, face not free chip: 0
+  marks skipped, face not free crack: 0
+  marks skipped, no face chip: 0
+  marks skipped, no face crack: 0
+  marks skipped, no room on the face chip: 2
+  marks skipped, no room on the face crack: 0
+  patches: 46
+  patches keep: 46
+  planted back in the open: 40
+  planted back in the open caught: 40
+  planted patch on a window caught: 28
+  planted patch turned 30 degrees off the face caught: 2
+  planted ray from the quarter outline: outline at or past the face, same face: 2
+  planted ray that skips the first exit caught: 2
+  planted stand-out -0.02 caught: 2
+  planted stand-out 0 caught: 2
+  rims: 32
+  sides keep chip drawn: 14
+  sides keep chip skipped BoardEdge: 0
+  sides keep chip skipped NoFace: 0
+  sides keep chip skipped NoRoom: 2
+  sides keep chip skipped NotFree: 0
+  sides keep crack drawn: 32
+  sides keep crack drawn at size 5: 32
+  sides keep crack skipped BoardEdge: 0
+  sides keep crack skipped NoFace: 0
+  sides keep crack skipped NoRoom: 0
+  sides keep crack skipped NotFree: 0
+  stand-out histogram +0.02: 46
+  why: patches chip, ray 45 degrees off the patch axis: 6
+  why: patches chip, ray along the patch axis: 8
+  why: patches crack, ray 45 degrees off the patch axis: 16
+  why: patches crack, ray along the patch axis: 16
+  window pane triangles: 40
+  mean share of the patch that shows: 100.0 %; patches failing Shows: 0 (0.0 %); with no sample showing: 0 (0.0 %)
+  VERDICT keep-alone-warped-storeys1: PASS
+  AC-2 Shows on axis attacks: 24 patches, 0 fail (0.0%) PASS
+  oracle ray, face distance along the patch axis in shortest edges, 46 of 46 patches have a face: min 0.56, 10% 0.56, median 0.62, 90% 0.74, max 0.74
+COUNT run 1 keep-alone-warped-storeys1: block triangles=1070; blocks keep=1; castle triangles=1110; draws chip=8; draws crack=8; marks drawn chip=14; marks drawn crack=32; marks expected chip=14; marks expected crack=32; marks skipped at the board edge chip=0; marks skipped at the board edge crack=0; marks skipped, face not free chip=0; marks skipped, face not free crack=0; marks skipped, no face chip=0; marks skipped, no face crack=0; marks skipped, no room on the face chip=2; marks skipped, no room on the face crack=0; patches=46; patches keep=46; rims=32
+FAILED PATCHES on keep-alone-warped-storeys1: 0
+NO MARK on keep-alone-warped-storeys1: 0 block tiers
+BOARD keep-alone-warped-storeys3
+  AC-2 axis patches: 24
+  block triangles: 1342
+  blocks keep: 1
+  castle triangles: 1670
+  draws chip: 8
+  draws crack: 8
+  finder face = oracle ray face (within 0.01): 48
+  marks drawn chip: 16
+  marks drawn crack: 32
+  marks expected chip: 16
+  marks expected crack: 32
+  marks skipped at the board edge chip: 0
+  marks skipped at the board edge crack: 0
+  marks skipped, face not free chip: 0
+  marks skipped, face not free crack: 0
+  marks skipped, no face chip: 0
+  marks skipped, no face crack: 0
+  marks skipped, no room on the face chip: 0
+  marks skipped, no room on the face crack: 0
+  patches: 48
+  patches keep: 48
+  planted back in the open: 42
+  planted back in the open caught: 42
+  planted patch on a window caught: 156
+  planted patch turned 30 degrees off the face caught: 2
+  planted ray from the quarter outline: outline at or past the face, same face: 2
+  planted ray that skips the first exit caught: 2
+  planted stand-out -0.02 caught: 2
+  planted stand-out 0 caught: 2
+  rims: 32
+  sides keep chip drawn: 16
+  sides keep chip skipped BoardEdge: 0
+  sides keep chip skipped NoFace: 0
+  sides keep chip skipped NoRoom: 0
+  sides keep chip skipped NotFree: 0
+  sides keep crack drawn: 32
+  sides keep crack drawn at size 5: 32
+  sides keep crack skipped BoardEdge: 0
+  sides keep crack skipped NoFace: 0
+  sides keep crack skipped NoRoom: 0
+  sides keep crack skipped NotFree: 0
+  stand-out histogram +0.02: 48
+  why: patches chip, ray 45 degrees off the patch axis: 8
+  why: patches chip, ray along the patch axis: 8
+  why: patches crack, ray 45 degrees off the patch axis: 16
+  why: patches crack, ray along the patch axis: 16
+  window pane triangles: 328
+  mean share of the patch that shows: 100.0 %; patches failing Shows: 0 (0.0 %); with no sample showing: 0 (0.0 %)
+  VERDICT keep-alone-warped-storeys3: PASS
+  AC-2 Shows on axis attacks: 24 patches, 0 fail (0.0%) PASS
+  oracle ray, face distance along the patch axis in shortest edges, 48 of 48 patches have a face: min 0.57, 10% 0.57, median 0.69, 90% 0.74, max 0.74
+COUNT run 1 keep-alone-warped-storeys3: block triangles=1342; blocks keep=1; castle triangles=1670; draws chip=8; draws crack=8; marks drawn chip=16; marks drawn crack=32; marks expected chip=16; marks expected crack=32; marks skipped at the board edge chip=0; marks skipped at the board edge crack=0; marks skipped, face not free chip=0; marks skipped, face not free crack=0; marks skipped, no face chip=0; marks skipped, no face crack=0; marks skipped, no room on the face chip=0; marks skipped, no room on the face crack=0; patches=48; patches keep=48; rims=32
+FAILED PATCHES on keep-alone-warped-storeys3: 0
+NO MARK on keep-alone-warped-storeys3: 0 block tiers
+BOARD keep-house-warped-storeys1
+  AC-2 axis patches: 54
+  block triangles: 1990
+  blocks keep: 1
+  blocks plaster: 2
+  blocks wall: 7
+  castle triangles: 2622
+  draws chip: 80
+  draws crack: 80
+  finder face = oracle ray face (within 0.01): 168
+  finder face differs from the oracle ray face: 6
+  marks drawn chip: 58
+  marks drawn crack: 116
+  marks expected chip: 58
+  marks expected crack: 116
+  marks skipped at the board edge chip: 0
+  marks skipped at the board edge crack: 0
+  marks skipped, face not free chip: 2
+  marks skipped, face not free crack: 12
+  marks skipped, no face chip: 94
+  marks skipped, no face crack: 184
+  marks skipped, no room on the face chip: 6
+  marks skipped, no room on the face crack: 8
+  no mark plaster chip: blocks: 1
+  no mark plaster crack: blocks: 1
+  patches: 174
+  patches keep: 34
+  patches plaster: 6
+  patches wall: 134
+  planted back in the open: 98
+  planted back in the open caught: 98
+  planted back lands in another solid: 2
+  planted patch on a window caught: 28
+  planted patch turned 30 degrees off the face caught: 18
+  planted ray from the quarter outline caught: 8
+  planted ray from the quarter outline: outline at or past the face, same face: 10
+  planted ray that skips the first exit caught: 18
+  planted stand-out -0.02 caught: 18
+  planted stand-out 0 caught: 18
+  rims: 116
+  shards: 17
+  sides keep chip drawn: 10
+  sides keep chip skipped BoardEdge: 0
+  sides keep chip skipped NoFace: 0
+  sides keep chip skipped NoRoom: 4
+  sides keep chip skipped NotFree: 2
+  sides keep crack drawn: 24
+  sides keep crack drawn at size 5: 24
+  sides keep crack skipped BoardEdge: 0
+  sides keep crack skipped NoFace: 0
+  sides keep crack skipped NoRoom: 0
+  sides keep crack skipped NotFree: 8
+  sides plaster chip drawn: 2
+  sides plaster chip skipped BoardEdge: 0
+  sides plaster chip skipped NoFace: 28
+  sides plaster chip skipped NoRoom: 2
+  sides plaster chip skipped NotFree: 0
+  sides plaster crack drawn: 4
+  sides plaster crack drawn at size 3: 4
+  sides plaster crack skipped BoardEdge: 0
+  sides plaster crack skipped NoFace: 56
+  sides plaster crack skipped NoRoom: 4
+  sides plaster crack skipped NotFree: 0
+  sides wall chip drawn: 46
+  sides wall chip skipped BoardEdge: 0
+  sides wall chip skipped NoFace: 66
+  sides wall chip skipped NoRoom: 0
+  sides wall chip skipped NotFree: 0
+  sides wall crack drawn: 88
+  sides wall crack skipped BoardEdge: 0
+  sides wall crack skipped NoFace: 128
+  sides wall crack skipped NoRoom: 4
+  sides wall crack skipped NotFree: 4
+  stand-out histogram +0.02: 174
+  why: patches chip, ray 45 degrees off the patch axis: 40
+  why: patches chip, ray along the patch axis: 18
+  why: patches crack, ray 45 degrees off the patch axis: 80
+  why: patches crack, ray along the patch axis: 36
+  window pane triangles: 40
+  mean share of the patch that shows: 100.0 %; patches failing Shows: 0 (0.0 %); with no sample showing: 0 (0.0 %)
+  wall: 134 patches, fail Shows 0 (0.0 %), hidden 0, fail stand-out 0, mean shows 100.0 %
+  plaster: 6 patches, fail Shows 0 (0.0 %), hidden 0, fail stand-out 0, mean shows 100.0 %
+  VERDICT keep-house-warped-storeys1: PASS
+  AC-2 Shows on axis attacks: 54 patches, 0 fail (0.0%) PASS
+  oracle ray, face distance along the patch axis in shortest edges, 174 of 174 patches have a face: min 0.46, 10% 0.50, median 0.71, 90% 1.02, max 1.37
+COUNT run 1 keep-house-warped-storeys1: block triangles=1990; blocks keep=1; blocks plaster=2; blocks wall=7; castle triangles=2622; draws chip=80; draws crack=80; marks drawn chip=58; marks drawn crack=116; marks expected chip=58; marks expected crack=116; marks skipped at the board edge chip=0; marks skipped at the board edge crack=0; marks skipped, face not free chip=2; marks skipped, face not free crack=12; marks skipped, no face chip=94; marks skipped, no face crack=184; marks skipped, no room on the face chip=6; marks skipped, no room on the face crack=8; patches=174; patches keep=34; patches plaster=6; patches wall=134; rims=116; shards=17
+FAILED PATCHES on keep-house-warped-storeys1: 0
+NO MARK on keep-house-warped-storeys1: 2 block tiers
+  NO MARK keep-house-warped-storeys1 point 62@0 plaster chip: 16 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 16
+  NO MARK keep-house-warped-storeys1 point 62@0 plaster crack: 16 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 32
+BOARD keep-house-warped-storeys3
+  AC-2 axis patches: 54
+  block triangles: 2262
+  blocks keep: 1
+  blocks plaster: 2
+  blocks wall: 7
+  castle triangles: 3182
+  draws chip: 80
+  draws crack: 80
+  finder face = oracle ray face (within 0.01): 170
+  finder face differs from the oracle ray face: 6
+  marks drawn chip: 60
+  marks drawn crack: 116
+  marks expected chip: 60
+  marks expected crack: 116
+  marks skipped at the board edge chip: 0
+  marks skipped at the board edge crack: 0
+  marks skipped, face not free chip: 2
+  marks skipped, face not free crack: 12
+  marks skipped, no face chip: 94
+  marks skipped, no face crack: 184
+  marks skipped, no room on the face chip: 4
+  marks skipped, no room on the face crack: 8
+  no mark plaster chip: blocks: 1
+  no mark plaster crack: blocks: 1
+  patches: 176
+  patches keep: 36
+  patches plaster: 6
+  patches wall: 134
+  planted back in the open: 96
+  planted back in the open caught: 96
+  planted back lands in another solid: 4
+  planted patch on a window caught: 156
+  planted patch turned 30 degrees off the face caught: 18
+  planted ray from the quarter outline caught: 8
+  planted ray from the quarter outline: outline at or past the face, same face: 10
+  planted ray that skips the first exit caught: 18
+  planted stand-out -0.02 caught: 18
+  planted stand-out 0 caught: 18
+  rims: 116
+  shards: 17
+  sides keep chip drawn: 12
+  sides keep chip skipped BoardEdge: 0
+  sides keep chip skipped NoFace: 0
+  sides keep chip skipped NoRoom: 2
+  sides keep chip skipped NotFree: 2
+  sides keep crack drawn: 24
+  sides keep crack drawn at size 5: 24
+  sides keep crack skipped BoardEdge: 0
+  sides keep crack skipped NoFace: 0
+  sides keep crack skipped NoRoom: 0
+  sides keep crack skipped NotFree: 8
+  sides plaster chip drawn: 2
+  sides plaster chip skipped BoardEdge: 0
+  sides plaster chip skipped NoFace: 28
+  sides plaster chip skipped NoRoom: 2
+  sides plaster chip skipped NotFree: 0
+  sides plaster crack drawn: 4
+  sides plaster crack drawn at size 3: 4
+  sides plaster crack skipped BoardEdge: 0
+  sides plaster crack skipped NoFace: 56
+  sides plaster crack skipped NoRoom: 4
+  sides plaster crack skipped NotFree: 0
+  sides wall chip drawn: 46
+  sides wall chip skipped BoardEdge: 0
+  sides wall chip skipped NoFace: 66
+  sides wall chip skipped NoRoom: 0
+  sides wall chip skipped NotFree: 0
+  sides wall crack drawn: 88
+  sides wall crack skipped BoardEdge: 0
+  sides wall crack skipped NoFace: 128
+  sides wall crack skipped NoRoom: 4
+  sides wall crack skipped NotFree: 4
+  stand-out histogram +0.02: 176
+  why: patches chip, ray 45 degrees off the patch axis: 42
+  why: patches chip, ray along the patch axis: 18
+  why: patches crack, ray 45 degrees off the patch axis: 80
+  why: patches crack, ray along the patch axis: 36
+  window pane triangles: 328
+  mean share of the patch that shows: 100.0 %; patches failing Shows: 0 (0.0 %); with no sample showing: 0 (0.0 %)
+  wall: 134 patches, fail Shows 0 (0.0 %), hidden 0, fail stand-out 0, mean shows 100.0 %
+  plaster: 6 patches, fail Shows 0 (0.0 %), hidden 0, fail stand-out 0, mean shows 100.0 %
+  VERDICT keep-house-warped-storeys3: PASS
+  AC-2 Shows on axis attacks: 54 patches, 0 fail (0.0%) PASS
+  oracle ray, face distance along the patch axis in shortest edges, 176 of 176 patches have a face: min 0.46, 10% 0.50, median 0.72, 90% 1.02, max 1.37
+COUNT run 1 keep-house-warped-storeys3: block triangles=2262; blocks keep=1; blocks plaster=2; blocks wall=7; castle triangles=3182; draws chip=80; draws crack=80; marks drawn chip=60; marks drawn crack=116; marks expected chip=60; marks expected crack=116; marks skipped at the board edge chip=0; marks skipped at the board edge crack=0; marks skipped, face not free chip=2; marks skipped, face not free crack=12; marks skipped, no face chip=94; marks skipped, no face crack=184; marks skipped, no room on the face chip=4; marks skipped, no room on the face crack=8; patches=176; patches keep=36; patches plaster=6; patches wall=134; rims=116; shards=17
+FAILED PATCHES on keep-house-warped-storeys3: 0
+NO MARK on keep-house-warped-storeys3: 2 block tiers
+  NO MARK keep-house-warped-storeys3 point 62@0 plaster chip: 16 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 16
+  NO MARK keep-house-warped-storeys3 point 62@0 plaster crack: 16 own triangles, 0 upright at the mark height, 0 of them open in front, open area 0.00 chip patches; the finder skipped the 8 sides: NoFace 32
+BOARD keep-gate-warped-storeys1
+  AC-2 axis patches: 36
+  block triangles: 1918
+  blocks keep: 1
+  blocks wall: 4
+  castle triangles: 3402
+  draws chip: 40
+  draws crack: 40
+  finder face = oracle ray face (within 0.01): 160
+  marks drawn chip: 52
+  marks drawn crack: 108
+  marks expected chip: 52
+  marks expected crack: 108
+  marks skipped at the board edge chip: 0
+  marks skipped at the board edge crack: 0
+  marks skipped, face not free chip: 4
+  marks skipped, face not free crack: 4
+  marks skipped, no face chip: 18
+  marks skipped, no face crack: 36
+  marks skipped, no room on the face chip: 6
+  marks skipped, no room on the face crack: 12
+  patches: 160
+  patches keep: 46
+  patches wall: 114
+  planted back in the open: 106
+  planted back in the open caught: 106
+  planted patch on a window caught: 28
+  planted patch turned 30 degrees off the face caught: 10
+  planted ray from the quarter outline caught: 4
+  planted ray from the quarter outline: outline at or past the face, same face: 6
+  planted ray that skips the first exit caught: 10
+  planted stand-out -0.02 caught: 10
+  planted stand-out 0 caught: 10
+  rims: 108
+  shards: 15
+  sides keep chip drawn: 14
+  sides keep chip skipped BoardEdge: 0
+  sides keep chip skipped NoFace: 0
+  sides keep chip skipped NoRoom: 2
+  sides keep chip skipped NotFree: 0
+  sides keep crack drawn: 32
+  sides keep crack drawn at size 5: 32
+  sides keep crack skipped BoardEdge: 0
+  sides keep crack skipped NoFace: 0
+  sides keep crack skipped NoRoom: 0
+  sides keep crack skipped NotFree: 0
+  sides wall chip drawn: 38
+  sides wall chip skipped BoardEdge: 0
+  sides wall chip skipped NoFace: 18
+  sides wall chip skipped NoRoom: 4
+  sides wall chip skipped NotFree: 4
+  sides wall crack drawn: 76
+  sides wall crack skipped BoardEdge: 0
+  sides wall crack skipped NoFace: 36
+  sides wall crack skipped NoRoom: 12
+  sides wall crack skipped NotFree: 4
+  stand-out histogram +0.02: 160
+  why: patches chip, ray 45 degrees off the patch axis: 40
+  why: patches chip, ray along the patch axis: 12
+  why: patches crack, ray 45 degrees off the patch axis: 84
+  why: patches crack, ray along the patch axis: 24
+  window pane triangles: 40
+  mean share of the patch that shows: 100.0 %; patches failing Shows: 0 (0.0 %); with no sample showing: 0 (0.0 %)
+  wall: 114 patches, fail Shows 0 (0.0 %), hidden 0, fail stand-out 0, mean shows 100.0 %
+  VERDICT keep-gate-warped-storeys1: PASS
+  AC-2 Shows on axis attacks: 36 patches, 0 fail (0.0%) PASS
+  oracle ray, face distance along the patch axis in shortest edges, 160 of 160 patches have a face: min 0.46, 10% 0.52, median 0.71, 90% 0.90, max 1.15
+COUNT run 1 keep-gate-warped-storeys1: block triangles=1918; blocks keep=1; blocks wall=4; castle triangles=3402; draws chip=40; draws crack=40; marks drawn chip=52; marks drawn crack=108; marks expected chip=52; marks expected crack=108; marks skipped at the board edge chip=0; marks skipped at the board edge crack=0; marks skipped, face not free chip=4; marks skipped, face not free crack=4; marks skipped, no face chip=18; marks skipped, no face crack=36; marks skipped, no room on the face chip=6; marks skipped, no room on the face crack=12; patches=160; patches keep=46; patches wall=114; rims=108; shards=15
+FAILED PATCHES on keep-gate-warped-storeys1: 0
+NO MARK on keep-gate-warped-storeys1: 0 block tiers
+BOARD keep-gate-warped-storeys3
+  AC-2 axis patches: 36
+  block triangles: 2190
+  blocks keep: 1
+  blocks wall: 4
+  castle triangles: 3962
+  draws chip: 40
+  draws crack: 40
+  finder face = oracle ray face (within 0.01): 162
+  marks drawn chip: 54
+  marks drawn crack: 108
+  marks expected chip: 54
+  marks expected crack: 108
+  marks skipped at the board edge chip: 0
+  marks skipped at the board edge crack: 0
+  marks skipped, face not free chip: 4
+  marks skipped, face not free crack: 4
+  marks skipped, no face chip: 18
+  marks skipped, no face crack: 36
+  marks skipped, no room on the face chip: 4
+  marks skipped, no room on the face crack: 12
+  patches: 162
+  patches keep: 48
+  patches wall: 114
+  planted back in the open: 108
+  planted back in the open caught: 108
+  planted patch on a window caught: 156
+  planted patch turned 30 degrees off the face caught: 10
+  planted ray from the quarter outline caught: 4
+  planted ray from the quarter outline: outline at or past the face, same face: 6
+  planted ray that skips the first exit caught: 10
+  planted stand-out -0.02 caught: 10
+  planted stand-out 0 caught: 10
+  rims: 108
+  shards: 15
+  sides keep chip drawn: 16
+  sides keep chip skipped BoardEdge: 0
+  sides keep chip skipped NoFace: 0
+  sides keep chip skipped NoRoom: 0
+  sides keep chip skipped NotFree: 0
+  sides keep crack drawn: 32
+  sides keep crack drawn at size 5: 32
+  sides keep crack skipped BoardEdge: 0
+  sides keep crack skipped NoFace: 0
+  sides keep crack skipped NoRoom: 0
+  sides keep crack skipped NotFree: 0
+  sides wall chip drawn: 38
+  sides wall chip skipped BoardEdge: 0
+  sides wall chip skipped NoFace: 18
+  sides wall chip skipped NoRoom: 4
+  sides wall chip skipped NotFree: 4
+  sides wall crack drawn: 76
+  sides wall crack skipped BoardEdge: 0
+  sides wall crack skipped NoFace: 36
+  sides wall crack skipped NoRoom: 12
+  sides wall crack skipped NotFree: 4
+  stand-out histogram +0.02: 162
+  why: patches chip, ray 45 degrees off the patch axis: 42
+  why: patches chip, ray along the patch axis: 12
+  why: patches crack, ray 45 degrees off the patch axis: 84
+  why: patches crack, ray along the patch axis: 24
+  window pane triangles: 328
+  mean share of the patch that shows: 100.0 %; patches failing Shows: 0 (0.0 %); with no sample showing: 0 (0.0 %)
+  wall: 114 patches, fail Shows 0 (0.0 %), hidden 0, fail stand-out 0, mean shows 100.0 %
+  VERDICT keep-gate-warped-storeys3: PASS
+  AC-2 Shows on axis attacks: 36 patches, 0 fail (0.0%) PASS
+  oracle ray, face distance along the patch axis in shortest edges, 162 of 162 patches have a face: min 0.46, 10% 0.52, median 0.71, 90% 0.90, max 1.15
+COUNT run 1 keep-gate-warped-storeys3: block triangles=2190; blocks keep=1; blocks wall=4; castle triangles=3962; draws chip=40; draws crack=40; marks drawn chip=54; marks drawn crack=108; marks expected chip=54; marks expected crack=108; marks skipped at the board edge chip=0; marks skipped at the board edge crack=0; marks skipped, face not free chip=4; marks skipped, face not free crack=4; marks skipped, no face chip=18; marks skipped, no face crack=36; marks skipped, no room on the face chip=4; marks skipped, no room on the face crack=12; patches=162; patches keep=48; patches wall=114; rims=108; shards=15
+FAILED PATCHES on keep-gate-warped-storeys3: 0
+NO MARK on keep-gate-warped-storeys3: 0 block tiers
+BOARD GROUP fixtures-regular (run 1)
+  AC-2 axis patches: 3128
+  block triangles: 67824
+  blocks framed: 21
+  blocks keep: 25
+  blocks left out: Tower: 8
+  blocks plaster: 27
+  blocks stone: 44
+  blocks wall: 221
+  castle triangles: 105081
+  draws chip: 2704
+  draws crack: 2704
+  finder face = oracle ray face (within 0.01): 6657
+  finder face differs from the oracle ray face: 12
+  marks drawn chip: 1835
+  marks drawn crack: 4834
+  marks expected chip: 1835
+  marks expected crack: 4834
+  marks skipped at the board edge chip: 0
+  marks skipped at the board edge crack: 0
+  marks skipped, face not free chip: 100
+  marks skipped, face not free crack: 271
+  marks skipped, no face chip: 2928
+  marks skipped, no face crack: 5152
+  marks skipped, no room on the face chip: 545
+  marks skipped, no room on the face crack: 559
+  no mark framed chip: blocks: 3
+  no mark framed crack: blocks: 3
+  no mark plaster chip: blocks: 17
+  no mark plaster chip: blocks with an open upright face of one chip patch or more: 2
+  no mark plaster crack: blocks: 17
+  no mark plaster crack: blocks with an open upright face of one chip patch or more: 2
+  no mark stone chip: blocks: 26
+  no mark stone crack: blocks: 26
+  no mark wall crack: blocks: 3
+  no mark wall crack: blocks with an open upright face of one chip patch or more: 3
+  patches: 6669
+  patches framed: 252
+  patches keep: 1132
+  patches plaster: 141
+  patches stone: 349
+  patches wall: 4795
+  planted back in the open: 4657
+  planted back in the open caught: 4657
+  planted back lands in another solid: 114
+  planted patch on a window caught: 1628
+  planted patch turned 30 degrees off the face caught: 581
+  planted ray from the quarter outline caught: 236
+  planted ray from the quarter outline: outline at or past the face, same face: 345
+  planted ray that skips the first exit caught: 581
+  planted stand-out -0.02 caught: 581
+  planted stand-out 0 caught: 581
+  rims: 4834
+  shards: 773
+  sides framed chip drawn: 69
+  sides framed chip skipped BoardEdge: 0
+  sides framed chip skipped NoFace: 224
+  sides framed chip skipped NoRoom: 22
+  sides framed chip skipped NotFree: 21
+  sides framed crack drawn: 183
+  sides framed crack drawn at size 3: 183
+  sides framed crack skipped BoardEdge: 0
+  sides framed crack skipped NoFace: 451
+  sides framed crack skipped NoRoom: 0
+  sides framed crack skipped NotFree: 38
+  sides keep chip drawn: 373
+  sides keep chip skipped BoardEdge: 0
+  sides keep chip skipped NoFace: 0
+  sides keep chip skipped NoRoom: 16
+  sides keep chip skipped NotFree: 11
+  sides keep crack drawn: 759
+  sides keep crack drawn at size 5: 759
+  sides keep crack skipped BoardEdge: 0
+  sides keep crack skipped NoFace: 0
+  sides keep crack skipped NoRoom: 0
+  sides keep crack skipped NotFree: 41
+  sides plaster chip drawn: 47
+  sides plaster chip skipped BoardEdge: 0
+  sides plaster chip skipped NoFace: 363
+  sides plaster chip skipped NoRoom: 10
+  sides plaster chip skipped NotFree: 12
+  sides plaster crack drawn: 94
+  sides plaster crack drawn at size 3: 94
+  sides plaster crack skipped BoardEdge: 0
+  sides plaster crack skipped NoFace: 730
+  sides plaster crack skipped NoRoom: 16
+  sides plaster crack skipped NotFree: 24
+  sides stone chip drawn: 101
+  sides stone chip skipped BoardEdge: 0
+  sides stone chip skipped NoFace: 587
+  sides stone chip skipped NoRoom: 0
+  sides stone chip skipped NotFree: 16
+  sides stone crack drawn: 248
+  sides stone crack drawn at size 1: 248
+  sides stone crack skipped BoardEdge: 0
+  sides stone crack skipped NoFace: 1127
+  sides stone crack skipped NoRoom: 0
+  sides stone crack skipped NotFree: 33
+  sides wall chip drawn: 1245
+  sides wall chip skipped BoardEdge: 0
+  sides wall chip skipped NoFace: 1754
+  sides wall chip skipped NoRoom: 497
+  sides wall chip skipped NotFree: 40
+  sides wall crack drawn: 3550
+  sides wall crack skipped BoardEdge: 0
+  sides wall crack skipped NoFace: 2844
+  sides wall crack skipped NoRoom: 543
+  sides wall crack skipped NotFree: 135
+  stand-out histogram +0.02: 6669
+  why: patches chip, ray 45 degrees off the patch axis: 783
+  why: patches chip, ray along the patch axis: 1052
+  why: patches crack, ray 45 degrees off the patch axis: 2758
+  why: patches crack, ray along the patch axis: 2076
+  window pane triangles: 2968
+  mean share of the patch that shows: 100.0 %; patches failing Shows: 0 (0.0 %); with no sample showing: 0 (0.0 %)
+  wall: 4795 patches, fail Shows 0 (0.0 %), hidden 0, fail stand-out 0, mean shows 100.0 %
+  plaster: 141 patches, fail Shows 0 (0.0 %), hidden 0, fail stand-out 0, mean shows 100.0 %
+  stone: 349 patches, fail Shows 0 (0.0 %), hidden 0, fail stand-out 0, mean shows 100.0 %
+  framed: 252 patches, fail Shows 0 (0.0 %), hidden 0, fail stand-out 0, mean shows 99.7 %
+  VERDICT GROUP fixtures-regular (run 1): PASS
+  AC-2 Shows on axis attacks: 3128 patches, 0 fail (0.0%) PASS
+BOARD GROUP fixtures-warped (run 1)
+  AC-2 axis patches: 476
+  block triangles: 43522
+  blocks framed: 21
+  blocks keep: 12
+  blocks left out: Tower: 8
+  blocks plaster: 1
+  blocks stone: 44
+  blocks wall: 161
+  castle triangles: 81187
+  draws chip: 1912
+  draws crack: 1912
+  finder face = oracle ray face (within 0.01): 4388
+  marks drawn chip: 1476
+  marks drawn crack: 2912
+  marks expected chip: 1476
+  marks expected crack: 2912
+  marks skipped at the board edge chip: 0
+  marks skipped at the board edge crack: 0
+  marks skipped, face not free chip: 84
+  marks skipped, face not free crack: 288
+  marks skipped, no face chip: 2194
+  marks skipped, no face crack: 4380
+  marks skipped, no room on the face chip: 70
+  marks skipped, no room on the face crack: 68
+  no mark framed chip: blocks: 15
+  no mark framed chip: blocks with an open upright face of one chip patch or more: 12
+  no mark framed crack: blocks: 15
+  no mark framed crack: blocks with an open upright face of one chip patch or more: 12
+  no mark plaster chip: blocks: 1
+  no mark plaster crack: blocks: 1
+  no mark stone chip: blocks: 26
+  no mark stone crack: blocks: 26
+  no mark wall crack: blocks: 3
+  no mark wall crack: blocks with an open upright face of one chip patch or more: 3
+  patches: 4388
+  patches framed: 60
+  patches keep: 476
+  patches stone: 298
+  patches wall: 3554
+  planted back in the open: 3348
+  planted back in the open caught: 3348
+  planted back lands in another solid: 64
+  planted patch on a window caught: 888
+  planted patch turned 30 degrees off the face caught: 391
+  planted ray from the quarter outline caught: 188
+  planted ray from the quarter outline: outline at or past the face, same face: 203
+  planted ray that skips the first exit caught: 391
+  planted stand-out -0.02 caught: 391
+  planted stand-out 0 caught: 391
+  rims: 2912
+  shards: 603
+  sides framed chip drawn: 20
+  sides framed chip skipped BoardEdge: 0
+  sides framed chip skipped NoFace: 232
+  sides framed chip skipped NoRoom: 12
+  sides framed chip skipped NotFree: 72
+  sides framed crack drawn: 40
+  sides framed crack drawn at size 2: 36
+  sides framed crack drawn at size 5: 4
+  sides framed crack skipped BoardEdge: 0
+  sides framed crack skipped NoFace: 464
+  sides framed crack skipped NoRoom: 0
+  sides framed crack skipped NotFree: 168
+  sides keep chip drawn: 144
+  sides keep chip skipped BoardEdge: 0
+  sides keep chip skipped NoFace: 0
+  sides keep chip skipped NoRoom: 46
+  sides keep chip skipped NotFree: 2
+  sides keep crack drawn: 332
+  sides keep crack drawn at size 5: 332
+  sides keep crack skipped BoardEdge: 0
+  sides keep crack skipped NoFace: 0
+  sides keep crack skipped NoRoom: 0
+  sides keep crack skipped NotFree: 52
+  sides plaster chip drawn: 0
+  sides plaster chip skipped BoardEdge: 0
+  sides plaster chip skipped NoFace: 16
+  sides plaster chip skipped NoRoom: 0
+  sides plaster chip skipped NotFree: 0
+  sides plaster crack drawn: 0
+  sides plaster crack skipped BoardEdge: 0
+  sides plaster crack skipped NoFace: 32
+  sides plaster crack skipped NoRoom: 0
+  sides plaster crack skipped NotFree: 0
+  sides stone chip drawn: 98
+  sides stone chip skipped BoardEdge: 0
+  sides stone chip skipped NoFace: 600
+  sides stone chip skipped NoRoom: 0
+  sides stone chip skipped NotFree: 6
+  sides stone crack drawn: 200
+  sides stone crack drawn at size 0: 84
+  sides stone crack drawn at size 1: 72
+  sides stone crack drawn at size 2: 4
+  sides stone crack drawn at size 4: 36
+  sides stone crack drawn at size 5: 4
+  sides stone crack skipped BoardEdge: 0
+  sides stone crack skipped NoFace: 1196
+  sides stone crack skipped NoRoom: 0
+  sides stone crack skipped NotFree: 12
+  sides wall chip drawn: 1214
+  sides wall chip skipped BoardEdge: 0
+  sides wall chip skipped NoFace: 1346
+  sides wall chip skipped NoRoom: 12
+  sides wall chip skipped NotFree: 4
+  sides wall crack drawn: 2340
+  sides wall crack skipped BoardEdge: 0
+  sides wall crack skipped NoFace: 2688
+  sides wall crack skipped NoRoom: 68
+  sides wall crack skipped NotFree: 56
+  stand-out histogram +0.02: 4388
+  why: patches chip, ray 45 degrees off the patch axis: 1316
+  why: patches chip, ray along the patch axis: 160
+  why: patches crack, ray 45 degrees off the patch axis: 2596
+  why: patches crack, ray along the patch axis: 316
+  window pane triangles: 1308
+  mean share of the patch that shows: 99.9 %; patches failing Shows: 0 (0.0 %); with no sample showing: 0 (0.0 %)
+  wall: 3554 patches, fail Shows 0 (0.0 %), hidden 0, fail stand-out 0, mean shows 100.0 %
+  stone: 298 patches, fail Shows 0 (0.0 %), hidden 0, fail stand-out 0, mean shows 100.0 %
+  framed: 60 patches, fail Shows 0 (0.0 %), hidden 0, fail stand-out 0, mean shows 95.8 %
+  VERDICT GROUP fixtures-warped (run 1): PASS
+  AC-2 Shows on axis attacks: 476 patches, 0 fail (0.0%) PASS
+COUNT RUNS: 1 (not compared)

@@ -390,6 +390,19 @@ namespace CastleArchitect.DualGrid.Editor
             foreach (string table in new[] { "_towers", "_batters", "_gatehouses", "_accessObjects" })
                 foreach ((int point, GameObject _, Mesh mesh) in PointObjects(view, table)) index.Add(mesh, table.TrimStart('_') + " at " + point);
             foreach (Mesh mesh in HouseSideMeshes(view)) index.Add(mesh, "house " + mesh.name);
+            (Mesh Mesh, string[] Materials)? keep = KeepDrawn(view); // story 049: the authored keep
+            if (keep != null) index.Add(keep.Value.Mesh, "keep");
+        }
+
+        // Story 049: the corners of the keep's door and window slots, read from the keep's mesh by material (the panes of the keep).
+        private static IEnumerable<Vector3> KeepOpeningCorners(DualCastleView view)
+        {
+            (Mesh Mesh, string[] Materials)? keep = KeepDrawn(view);
+            if (keep == null) yield break;
+            Vector3[] vertices = keep.Value.Mesh.vertices;
+            for (int sub = 0; sub < keep.Value.Materials.Length; sub++)
+                if (keep.Value.Materials[sub] == "Dual Tower door" || keep.Value.Materials[sub] == "Dual Portcullis")
+                    foreach (int corner in keep.Value.Mesh.GetTriangles(sub)) yield return vertices[corner];
         }
 
         // How far in front of a box's front its rays start: at the free-face clearance, FaceRayStart shortest edges from the face the oracle's own ray
@@ -703,6 +716,15 @@ namespace CastleArchitect.DualGrid.Editor
                 foreach (Sample sample in Samples().Where(each => each.Name.EndsWith(warped ? "-warped" : "-regular"))) yield return sample;
                 foreach (string kind in new[] { "beside", "onwalls", "tower" }) yield return StyleSample(kind, warped);
                 if (!warped) { Sample plain = PlainHouseSample(); plain.Name = "plain-house-regular"; yield return plain; }
+                // Story 049: the authored keep at 1 and 3 storeys, alone, beside a house and facing a gate.
+                foreach (Sample keep in KeepSquareSamples().Where(each => each.Name.EndsWith(warped ? "-warped" : "-regular") &&
+                    (each.Name.StartsWith("keep-alone") || each.Name.StartsWith("keep-house") || each.Name.StartsWith("keep-gate"))))
+                    foreach (int storeys in new[] { 1, 3 })
+                    {
+                        Sample staged = KeepSquareSamples().First(each => each.Name == keep.Name);
+                        staged.Name = keep.Name + "-storeys" + storeys;
+                        yield return staged;
+                    }
             }
         }
 
@@ -759,6 +781,7 @@ namespace CastleArchitect.DualGrid.Editor
             VertexCastleState castle = sample.Castle;
             float height = new BuildSettings().BlockHeight, standOut = look.Damage.patch_stand_out;
             DualCastleView view = BindHouseView(sample, set);
+            if (sample.Name.Contains("-storeys")) view.SetKeepLayout(KeepLayoutOf(int.Parse(sample.Name.Substring(sample.Name.IndexOf("-storeys") + 8, 1)))); // story 049
             // The finder and the oracle read the castle in the view's space and the marks in world space: they agree only while the view sits at identity.
             if (!view.transform.localToWorldMatrix.isIdentity) throw new InvalidOperationException("Story 050 oracle: the castle view's transform is not identity on " + sample.Name);
             var rig = new DamageRig(sample, view, look);
@@ -777,7 +800,10 @@ namespace CastleArchitect.DualGrid.Editor
             // The oracle reads the panes from the mesh itself, not from the collector the view uses.
             FaceWindows.Clear();
             if (view.HouseWindowMesh != null) FaceWindows.AddRange(WindowCorners(view.HouseWindowMesh));
+            FaceWindows.AddRange(KeepOpeningCorners(view));
             counts.Add("window pane triangles", FaceWindows.Count / 3);
+            var keepOpenings = new List<Vector3>();
+            view.CollectKeepTriangles(castle.KeepVertex, keepOpenings, true);
             PlantWindowPatches(counts);
             bool logs = Debug.unityLogger.logEnabled;
             Debug.unityLogger.logEnabled = false;
@@ -789,8 +815,9 @@ namespace CastleArchitect.DualGrid.Editor
                     if (OnlyPoints != null && !OnlyPoints.Contains(block.VertexIndex)) continue;
                     CellShape shape = castle.Classify(block);
                     if (OnlyHouses && shape != CellShape.House) continue;
-                    if (shape != CellShape.Wall && shape != CellShape.House) { counts.Add("blocks left out: " + shape); continue; }
-                    string style = shape == CellShape.Wall ? "wall" : styles.TryGetValue(block, out HouseStyle found) ? found.ToString().ToLowerInvariant() : "house";
+                    bool keepBlock = shape == CellShape.Keep && view.DrawsAuthoredKeep; // story 049
+                    if (shape != CellShape.Wall && shape != CellShape.House && !keepBlock) { counts.Add("blocks left out: " + shape); continue; }
+                    string style = keepBlock ? "keep" : shape == CellShape.Wall ? "wall" : styles.TryGetValue(block, out HouseStyle found) ? found.ToString().ToLowerInvariant() : "house";
                     if (style == DropStyle) continue; // planted fault: one block type dropped from the selection (RunDamageFaceOnly)
                     counts.Add("blocks " + style);
                     Vector2 point = sample.Grid.Vertices[block.VertexIndex];
@@ -804,7 +831,7 @@ namespace CastleArchitect.DualGrid.Editor
                         if (!border) return true;
                         Vector2 inside = origin + direction * (0.05f * shortest);
                         return castle.Topology.GetVertexQuads(vertex).Any(quad => QuadMath.ContainsPoint(sample.Grid, quad, inside));
-                    }, look.Damage.patch_stand_out, look.Damage.patch_depth - look.Damage.patch_stand_out, shape == CellShape.House ? windows : null);
+                    }, look.Damage.patch_stand_out, look.Damage.patch_depth - look.Damage.patch_stand_out, shape == CellShape.House ? windows : keepBlock ? keepOpenings : null);
                     own.Clear(); nearby.Clear();
                     view.CollectBlockTriangles(block, own);
                     view.CollectCastleTriangles(point, 2f * shortest, nearby);
@@ -829,7 +856,7 @@ namespace CastleArchitect.DualGrid.Editor
                             faces.Clear();
                             Array.Clear(skipped, 0, skipped.Length);
                             FaceFinder.Start();
-                            HealthDamageView.PatchSizes(look.Damage, crack, shape == CellShape.House, shortest, height, sizes);
+                            HealthDamageView.PatchSizes(look.Damage, crack, shape == CellShape.House || keepBlock, shortest, height, sizes);
                             float fitWidth = sizes[0].FitWidth, fitHeight = sizes[0].FitHeight;
                             edgeFinder.Which(own, nearby, point, markHeight, from, crack, shortest, sizes, faces, skipped);
                             FaceFinder.Stop();

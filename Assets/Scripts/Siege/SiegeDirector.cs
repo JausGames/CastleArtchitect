@@ -1481,6 +1481,37 @@ namespace CastleArchitect.Siege
             return FileBestScoreStore.Default();
         }
 
+        /// <summary>
+        /// Story 049 evidence aid, called by <see cref="KeepDemoStage"/> once it has staged the keep (<c>--keep-siege</c>): "wave" starts the wave;
+        /// "chip" and "crack" start it and damage the keep to the middle of that tier, struck from <paramref name="from"/> (a grid direction);
+        /// "win" shows the won run; "lose" starts the wave and takes all the keep's health, as <c>--siege-demo lose</c> does.
+        /// </summary>
+        internal void StageKeepSiege(string look, Vector2 from)
+        {
+            VertexAddress keep = _placement.VertexState.KeepVertex;
+            switch (look)
+            {
+                case "wave": StartWave(); break;
+                case "chip":
+                case "crack":
+                    StartWave(); // clears the attack sides, so the strike side is set after it
+                    _attackFrom[keep.VertexIndex] = from.normalized;
+                    float remaining = look == "chip" ? (_waves.Health.ChipBelowFraction + _waves.Health.CrackBelowFraction) * 0.5f
+                        : _waves.Health.CrackBelowFraction * 0.5f;
+                    _health.Damage(keep, (1f - remaining) * _health.MaxHealthOf(keep));
+                    break;
+                case "win":
+                    EndState = SiegeEndState.RunWon;
+                    RefreshEditingLock();
+                    break;
+                case "lose":
+                    StartWave();
+                    _health.Damage(keep, _health.KeepMaxHealth);
+                    break;
+                default: Debug.LogWarning("--keep-siege: no look " + look); break;
+            }
+        }
+
         private void StageDemo(string demo)
         {
             switch (demo)
