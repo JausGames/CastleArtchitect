@@ -1,7 +1,7 @@
 # Story 077: House fire look
 
 > **Epic**: game-modes
-> **Status**: In Progress
+> **Status**: Complete
 > **Layer**: Presentation
 > **Type**: Visual/Feel
 > **Estimate**: S
@@ -30,7 +30,7 @@
 - [x] AC-3 They clear when the house is repaired or the castle is reset, and match a full redraw after load and undo.
 - [x] AC-4 Readable in Test lighting and in Lose; colour-blind check of art bible §4 against the house colours.
 - [x] AC-5 Performance: twenty burning houses during a wave grow the worst frame by no more than 1.25 times.
-- [ ] AC-6 Feel: owner sign-off. **Pending owner review** (screenshots taken, look not signed off).
+- [x] AC-6 Feel: owner sign-off.
 
 ## Dependencies
 
@@ -60,7 +60,7 @@ Launch the game and Unity only through `tools/run-hidden.ps1` (`CLAUDE.md`, "Nev
 `production/qa/evidence/story-077-house-fire-look/`; owner sign-off
 
 **Status**: [x] Created: `production/qa/evidence/story-077-house-fire-look/` (pictures, `README.md`, `checks/`,
-`colour-check/`, `stamp.txt`); owner sign-off pending
+`colour-check/`, `stamp.txt`); owner sign-off in `production/qa/evidence/story-077-house-fire-look-evidence.md`
 
 **Run result:** OBSERVED (2026-12-29) in the siege preview player, hidden: flames at Chip and Crack on Plaster, Stone and
 Framed houses, smoke over the broken house in Test, flames in full colour in Lose, fire out in won Review; lifecycle check
@@ -91,6 +91,24 @@ Framed houses, smoke over the broken house in Test, flames in full colour in Los
 - A house storey that story 050 reclassifies as a Wall (v157@3 in the staging) does not burn; the fire follows 050's
   classification.
 - The staging marks 24 burning house blocks for AC-5's "twenty burning houses", counting blocks rather than whole houses.
-- AC-6 look gate: screenshots taken and opened; the look is pending owner review.
-- Committed on `claude/story-077-house-fire-look-7b0a9d` only; not pushed, not merged, `/story-done` not run. Left out:
-  the four settings files whose only change is line endings, and the raw logs.
+- AC-6 look gate: screenshots taken and opened; the look was left pending owner review (approved later, below).
+- Committed on `claude/story-077-house-fire-look-7b0a9d` only; not pushed, not merged, `/story-done` not run by the build
+  session. Left out: the four settings files whose only change is line endings, and the raw logs.
+
+## Completion Notes
+**Completed**: 2026-12-29
+**Criteria**: 6/6 passing (none deferred)
+**Deviations**: Advisory:
+- Flame tips pass through the roof eaves (`crack-plaster.png`); accepted by the owner under AC-2.
+- A second flicker wave runs at 1.37 times `flicker_hertz`, which the loader allows up to 3, so a value above about 2.19
+  would break art bible §7.2's 3 Hz limit. The shipped 2.1 gives about 2.9 Hz (`HouseFireView`, `SiegeLookSettings`).
+**Test Evidence**: `production/qa/evidence/story-077-house-fire-look/` and
+`production/qa/evidence/story-077-house-fire-look-evidence.md`
+**Reviewed by**: self, no independent review
+
+## Calls beyond the design
+- Damaged houses burn in Test and Lose, and show no flames in Build or after a won wave (`HealthDamageView.Burns`) · kept 2026-12-29
+- Chip is 1 small tongue, Crack 3 taller ones, with a `#FFD98A` core and a 2.1 Hz flicker; smoke is 4 `#8C847D` puffs
+  rising over 4 seconds (`SiegeLookData.json`, `fire`) · kept 2026-12-29
+- A damaged block with no face patch, or one classified as a wall, shows no flame, and smoke goes when the rubble is
+  cleared (`HealthDamageView.Draw`) · kept 2026-12-29

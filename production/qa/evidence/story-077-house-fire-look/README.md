@@ -2,7 +2,8 @@
 
 Captured 2026-12-29 in the siege preview player (`Builds/SiegePreview/SiegePreview.exe`, built by
 `WallSeamValidation.BuildSiegePlayer` from this branch), every run on the hidden desktop through `tools/run-hidden.ps1`.
-Run unattended while the owner was away: **the look (AC-6) is pending owner review.**
+Run unattended while the owner was away; the owner approved the look (AC-6) afterwards, on 2026-12-29
+(`../story-077-house-fire-look-evidence.md`).
 
 Every picture was opened and looked at before this file was written.
 
@@ -48,8 +49,10 @@ patch story 050's face finder returned (3 tongues per patch at Crack, 1 at Chip)
 [house-fire] tongues=7 puffs=3 burning=True phase=Test end=None wall v118@1 tier=Chip burns=False
 ```
 
-Each tongue's foot is on the face point, pushed outward by the face's stand-out plus half the flame's depth, so no part
-of a flame is inside the house. The fire reads only the mark tier, so damage from any enemy type lights it.
+Each tongue's foot is on the face point, pushed outward by the face's stand-out plus half the flame's depth, so the foot
+is clear of the face. The tips of tall tongues under a roof do pass through the eaves and show above them
+(`crack-plaster.png`); the owner accepted this. The fire reads only the mark tier, so damage from any enemy type lights
+it; the staging dealt the damage directly, with no enemy unit striking a house.
 
 `v157@3` is a house storey that 050 reclassifies as a Wall once the stack beside it falls; it does not burn.
 
