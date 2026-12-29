@@ -81,3 +81,30 @@ switches rewards on and off through `RunRewards.Set`).
   rewards as favouring tower spam. The values here are its suggested ones; changing the list is story 087's call.
 - Active rewards and a pending offer are not saved yet; story 086 (autosave) must save `RunRewards.Active` (id, stacks, waves left),
   the open offer (index, rerolls made, cards picked or not) and `SiegeDirector.PickerHidden` stays UI only.
+
+## Story 087 tuning (2026-12-29)
+
+| Reward | Was | Now | Why |
+|---|---|---|---|
+| `tower_damage` | 0.10 | 0.08 | Most picked (75 % of offers by the harness's player model) and worth +1 wave a copy; global, so worth most to tower spam |
+| `fire_rate` | 0.10 | 0.08 | Most picked of all (84 %), same reasons |
+| `fire_arrows` | 4 / s | 3 / s | Picked in 77 % of offers; ignores armour, so it also does `piercing`'s job against brutes |
+| `splash` | 0.20 | 0.15 | The single copy worth most (+1.25 waves) |
+| `flank_bonus` | 0.50 | 1.0 | Worth +0 a copy: flanking shots are few, so a bigger bonus on them |
+| `wall_health` | 0.25 | 0.50 | Worth +0 a copy; walls are the thing story 087 wants to matter |
+| `gate_health` | 1.0 | 2.0 | Worth +0 a copy; a 25-health gate went to 50, now 75 |
+| `gatehouse` | +60 | +120 | `gatehouse_health` went from 60 to 240 (WaveData.md), so +60 had shrunk to a quarter |
+| `batter_bonus` | 0.25 | 0.50 | Picked in 1 % of offers; it needs walls 4 high, so it should repay them |
+| `cheap_houses` | 0.30 | 0.50 | Picked in 2 % of offers |
+
+Measured with the balance harness (`--siege-balance`, report `production/qa/balance-2026-12-29.md`). "Worth" is the waves
+a walled castle gains over 8 maps when it holds one copy from the start and takes no other reward. "Picked" is the share
+of offers in which the harness's player model took the card over 8 runs each of four castles.
+
+Not changed: the one-wave cards (they cannot be measured by holding them from the start), `keep_health`, `wave_income`,
+`interest`, `half_repairs`, `free_rerolls`, `climb_limit`, `piercing`, `double_shot` and `tower_range`. `double_shot` at 2
+levels would double the fire of every tower two high, as strong as the four attack cards together, so it stays at 3.
+
+Still open, and not a matter of numbers: several cards are worth nothing to a castle without the thing they improve (no
+houses, no walls 4 high, no climbers yet), and a single +8 % on every tower is still worth more than any defence card.
+The report proposes rule stories for both.

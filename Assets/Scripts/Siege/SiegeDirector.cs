@@ -123,6 +123,7 @@ namespace CastleArchitect.Siege
         private GeneratedWave _plan;        // the generated next wave, kept until the wave number changes
         private WaveDefinition _generated;  // _plan with sides; null again after any castle change
         private CreditLedger _ledger;
+        private string _strikerType; // story 087: the archer type while its shot strikes
         private SiegeRun _score;
         private BetweenWaves _betweenWaves;
         // Story 082: the run a New run or Retry this board asked for, read by the reloaded scene's director in Awake.
@@ -665,6 +666,15 @@ namespace CastleArchitect.Siege
 
         /// <summary>What each block or gate destroyed by walkers in the current or last wave was, in order (one entry per breach). Drawbridges are counted in <see cref="BridgesFallen"/>.</summary>
         public IReadOnlyList<CellShape> BreachShapes => _breachShapes;
+
+        /// <summary>
+        /// Story 087: a unit's strike destroyed a block (not a drawbridge): the striking unit's type (null when no unit struck, as in
+        /// a staged breach) and the shape the block had. The balance harness counts breaches per unit type with it.
+        /// </summary>
+        public event Action<string, CellShape> BlockBroken;
+
+        /// <summary>Story 087: a unit's strike reached the keep: the striking unit's type (null when none) and the damage dealt.</summary>
+        public event Action<string, float> KeepStruck;
 
         /// <summary>Drawbridges the walkers broke during the current or last wave (story 029; reset when a wave starts).</summary>
         public int BridgesFallen => _bridgesFallen;
@@ -1404,6 +1414,9 @@ namespace CastleArchitect.Siege
             }
             if (_distraction != null && (distractionDemo != null || distractionCheck != null))
                 gameObject.AddComponent<DistractionCheckStage>().Begin(this, _grid, distractionDemo, distractionCheck);
+            // "--siege-balance <log path>" (story 087): a whole Siege run with a fixed build plan and reward picker, for balance logs.
+            for (int i = 0; i < args.Length - 1; i++)
+                if (args[i] == SiegeBalanceStage.Argument) gameObject.AddComponent<SiegeBalanceStage>().Begin(this, _grid, args[i + 1]);
             // "--wave-replay <log path>" (story 071 AC-1): a fixed castle plays the preset waves at a fixed frame time.
             for (int i = 0; i < args.Length - 1; i++)
                 if (args[i] == WaveReplayStage.Argument) gameObject.AddComponent<WaveReplayStage>().Begin(this, args[i + 1]);
@@ -1775,8 +1788,10 @@ namespace CastleArchitect.Siege
         {
             _attackFrom.TryGetValue(vertexIndex, out Vector2 sum);
             _attackFrom[vertexIndex] = sum + fromDirection;
+            string striker = _strikerType ?? _spawner?.StrikingType; // story 087: who struck, for the balance harness
             if (vertexIndex == _placement.VertexState.KeepVertex.VertexIndex)
             {
+                KeepStruck?.Invoke(striker, damage);
                 _health.DamageAt(vertexIndex, damage);
                 return;
             }
@@ -1786,7 +1801,11 @@ namespace CastleArchitect.Siege
             if (!_health.DamageAt(vertexIndex, damage)) return;
             _piecesLost += Mathf.Max(1, before - CountBlocks());
             if (shape == CellShape.Drawbridge) _bridgesFallen++; // story 029: a fallen drawbridge is no breach
-            else _breachShapes.Add(shape);
+            else
+            {
+                _breachShapes.Add(shape);
+                BlockBroken?.Invoke(striker, shape);
+            }
         }
 
         private int CountBlocks()
@@ -1994,16 +2013,25 @@ namespace CastleArchitect.Siege
         private void Shoot(Walker archer, int vertex, float damage, Vector2 fromDirection)
         {
             if (_fire == null) _fire = FindFirstObjectByType<TowerFireController>();
+            string type = archer.Stats.Type;
             if (_fire == null)
             {
-                OnStrike(vertex, damage, fromDirection);
+                StrikeAs(type, vertex, damage, fromDirection);
                 return;
             }
             Vector2 point = _grid.Data.Vertices[vertex];
             float foot = _placement.VertexState.GroundLevel(vertex) * _grid.Data.TerrainLevelHeight + _placement.BlockHeight * 0.5f;
             Vector3 target = _grid.transform.TransformPoint(new Vector3(point.x, foot, point.y));
             Color tint = _look.TryGetShotTint(archer.Stats.Type, out Color shot) ? shot : Color.white;
-            _fire.FireUnitShot(archer.transform.position, target, tint, () => OnStrike(vertex, damage, fromDirection));
+            _fire.FireUnitShot(archer.transform.position, target, tint, () => StrikeAs(type, vertex, damage, fromDirection));
+        }
+
+        // Story 087: a strike credited to a unit type (an archer's shot lands after the archer may be gone).
+        private void StrikeAs(string type, int vertex, float damage, Vector2 fromDirection)
+        {
+            _strikerType = type;
+            try { OnStrike(vertex, damage, fromDirection); }
+            finally { _strikerType = null; }
         }
 
         // Registered after DecorView, so its Build recomputation has completed before Test freezes opening reservations.

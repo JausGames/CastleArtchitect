@@ -1,0 +1,153 @@
+siege balance: castle spam1 (ring 6, band tower every 4), seed 5, picker smart (19 measured worths), max waves 40, frame time 0.02
+economy: start 250, income 60, repair factor 1, keep repair 100, challenge bonus 100 (45 s), ground costs wall 1 tower 18 house 8, gatehouse 25
+held at start: none
+plan spam1: 80 lone tower sites in rings 2/4/6/8, route lane of 57 points kept open
+plan: 480 steps, 480 blocks; route 17 points on the empty board
+wave 1: 4 units [walker 4], health x1, challenge none
+  build: credits 250 -> 16; built 13 steps, 13 blocks for 234; saving for 'spam tower' (18)
+  castle: 13 blocks, towers 13 (tallest 1, 3+ high 0), walls 0 (tallest 0), gates 0, gatehouses 0, keep health 225
+  route: 17 points, cost 16, breaks []
+  end: cleared after 481 frames, kills 4/4, blocks lost 0, keep health 225
+  broken by: nothing; keep hit by: nothing
+wave 2: 7 units [walker 6, runner 1], health x1, challenge none
+  build: credits 76 -> 4; offer [wave_income, cheap_houses, interest] took wave_income; built 4 steps, 4 blocks for 72; saving for 'spam tower' (18)
+  castle: 17 blocks, towers 17 (tallest 1, 3+ high 0), walls 0 (tallest 0), gates 0, gatehouses 0, keep health 225
+  route: 17 points, cost 16, breaks []
+  end: cleared after 544 frames, kills 7/7, blocks lost 0, keep health 222
+  broken by: nothing; keep hit by: runner 3
+wave 3: 12 units [walker 10, runner 2], health x1, challenge none
+  build: credits 84 -> 10; offer [free_rerolls, flank_bonus, interest] took interest; repaired 1/1 for 2; built 4 steps, 4 blocks for 72; saving for 'spam tower' (18)
+  castle: 21 blocks, towers 21 (tallest 1, 3+ high 0), walls 0 (tallest 0), gates 0, gatehouses 0, keep health 225
+  route: 17 points, cost 16, breaks []
+  end: cleared after 620 frames, kills 12/12, blocks lost 0, keep health 225
+  broken by: nothing; keep hit by: nothing
+wave 4: 18 units [walker 12, runner 6], health x1, challenge none
+  build: credits 91 -> 1; offer [piercing, free_rerolls, tower_range] took tower_range; built 5 steps, 5 blocks for 90; saving for 'spam tower' (18)
+  castle: 26 blocks, towers 26 (tallest 1, 3+ high 0), walls 0 (tallest 0), gates 0, gatehouses 0, keep health 300
+  route: 17 points, cost 16, breaks []
+  end: cleared after 672 frames, kills 18/18, blocks lost 0, keep health 300
+  broken by: nothing; keep hit by: nothing
+wave 5 (boss): 26 units [walker 12, runner 10, brute 2, ram 2], health x1, challenge LoseNoTower
+  build: credits 81 -> 6; offer [tower_damage, keep_health, free_rerolls] took tower_damage; repaired 1/1 for 3; built 4 steps, 4 blocks for 72; saving for 'spam tower' (18)
+  castle: 30 blocks, towers 30 (tallest 1, 3+ high 0), walls 0 (tallest 0), gates 0, gatehouses 0, keep health 300
+  route: 17 points, cost 16, breaks []
+  end: cleared after 1174 frames, kills 26/26, blocks lost 0, keep health 300, challenge LoseNoTower met +100
+  broken by: nothing; keep hit by: nothing
+wave 6: 26 units [walker 16, runner 9, brute 1], health x1.08, challenge none
+  build: credits 196 -> 12; offer [wave_income, free_rerolls, fire_rate] took fire_rate; repaired 1/1 for 4; built 10 steps, 10 blocks for 180; saving for 'spam tower' (18)
+  castle: 40 blocks, towers 40 (tallest 1, 3+ high 0), walls 0 (tallest 0), gates 0, gatehouses 0, keep health 375
+  route: 17 points, cost 16, breaks []
+  end: cleared after 1106 frames, kills 26/26, blocks lost 0, keep health 375
+  broken by: nothing; keep hit by: nothing
+wave 7: 29 units [walker 16, runner 10, brute 1, ram 1, archer 1], health x1.16, challenge none
+  build: credits 93 -> 16; offer [slow_units, free_repair, free_rerolls] took slow_units; repaired 1/1 for 5; built 4 steps, 4 blocks for 72; saving for 'spam tower' (18)
+  castle: 44 blocks, towers 44 (tallest 1, 3+ high 0), walls 0 (tallest 0), gates 0, gatehouses 0, keep health 375
+  route: 17 points, cost 16, breaks []
+  end: cleared after 1261 frames, kills 29/29, blocks lost 0, keep health 375
+  broken by: nothing; keep hit by: nothing
+wave 8: 34 units [walker 18, runner 11, brute 1, ram 1, archer 3], health x1.24, challenge none
+  build: credits 97 -> 0; offer [gate_health, double_shot, double_damage] took double_damage; repaired 1/1 for 7; built 5 steps, 5 blocks for 90; saving for 'spam tower' (18)
+  castle: 49 blocks, towers 49 (tallest 1, 3+ high 0), walls 0 (tallest 0), gates 0, gatehouses 0, keep health 375
+  route: 17 points, cost 16, breaks []
+  end: cleared after 1072 frames, kills 34/34, blocks lost 0, keep health 375
+  broken by: nothing; keep hit by: nothing
+wave 9: 38 units [walker 17, runner 13, brute 1, ram 1, archer 4, climber 2], health x1.32, challenge none
+  build: credits 80 -> 4; offer [gatehouse, free_rerolls, keep_health] took keep_health; repaired 2/2 for 4; built 4 steps, 4 blocks for 72; saving for 'spam tower' (18)
+  castle: 53 blocks, towers 53 (tallest 1, 3+ high 0), walls 0 (tallest 0), gates 0, gatehouses 0, keep health 600
+  route: 17 points, cost 16, breaks []
+  end: cleared after 1252 frames, kills 38/38, blocks lost 0, keep health 600
+  broken by: nothing; keep hit by: nothing
+wave 10 (boss): 50 units [walker 11, runner 20, brute 5, ram 3, archer 6, climber 5], health x1.4, challenge LoseNoTower
+  build: credits 84 -> 4; offer [free_rerolls, batter_bonus, wall_health] took free_rerolls; repaired 2/2 for 8; built 4 steps, 4 blocks for 72; saving for 'spam tower' (18)
+  castle: 57 blocks, towers 57 (tallest 1, 3+ high 0), walls 0 (tallest 0), gates 0, gatehouses 0, keep health 600
+  route: 17 points, cost 16, breaks []
+  end: cleared after 1365 frames, kills 50/50, blocks lost 0, keep health 600, challenge LoseNoTower met +100
+  broken by: nothing; keep hit by: nothing
+wave 11: 50 units [walker 18, runner 17, brute 2, ram 2, archer 5, climber 6], health x1.48, challenge none
+  build: credits 194 -> 0; offer [gatehouse, batter_bonus, tower_damage] took tower_damage; repaired 5/5 for 50; built 8 steps, 8 blocks for 144; saving for 'spam tower' (18)
+  castle: 65 blocks, towers 65 (tallest 1, 3+ high 0), walls 0 (tallest 0), gates 0, gatehouses 0, keep health 600
+  route: 17 points, cost 16, breaks []
+  end: cleared after 1311 frames, kills 50/50, blocks lost 0, keep health 600
+  broken by: nothing; keep hit by: nothing
+wave 12: 58 units [walker 20, runner 20, brute 2, ram 2, archer 6, climber 7, sapper 1], health x1.56, challenge none
+  build: credits 80 -> 12; offer [slow_units, fire_arrows, tower_range] took fire_arrows; repaired 4/4 for 32; built 2 steps, 2 blocks for 36; saving for 'spam tower' (18)
+  castle: 67 blocks, towers 67 (tallest 1, 3+ high 0), walls 0 (tallest 0), gates 0, gatehouses 0, keep health 600
+  route: 17 points, cost 16, breaks []
+  end: cleared after 1368 frames, kills 58/58, blocks lost 1, keep health 600
+  broken by: archer 1; keep hit by: nothing
+wave 13: 65 units [walker 21, runner 22, brute 3, ram 2, archer 7, climber 8, sapper 2], health x1.64, challenge none
+  build: credits 93 -> 8; offer [double_shot, fire_rate, batter_bonus] took fire_rate; cleared rubble 1; repaired 4/4 for 13; built 4 steps, 4 blocks for 72; saving for 'spam tower' (18)
+  castle: 70 blocks, towers 70 (tallest 1, 3+ high 0), walls 0 (tallest 0), gates 0, gatehouses 0, keep health 600
+  route: 17 points, cost 16, breaks []
+  end: cleared after 1720 frames, kills 64/65, blocks lost 1, keep health 600
+  broken by: sapper 1; keep hit by: nothing
+wave 14: 76 units [walker 24, runner 26, brute 3, ram 2, archer 8, climber 10, sapper 3], health x1.72, challenge none
+  build: credits 88 -> 14; offer [wave_income, climb_limit, free_rerolls] took free_rerolls; cleared rubble 1; repaired 5/5 for 38; built 2 steps, 2 blocks for 36; saving for 'spam tower' (18)
+  castle: 71 blocks, towers 71 (tallest 1, 3+ high 0), walls 0 (tallest 0), gates 0, gatehouses 0, keep health 600
+  route: 17 points, cost 16, breaks []
+  end: cleared after 1726 frames, kills 75/76, blocks lost 3, keep health 600
+  broken by: archer 1, climber 1, sapper 1; keep hit by: nothing
+wave 15 (boss): 96 units [walker 11, runner 38, brute 10, ram 7, archer 11, climber 14, sapper 5], health x1.8, challenge LoseNoTower
+  build: credits 95 -> 6; offer [wave_income, free_repair, fire_arrows] took fire_arrows; cleared rubble 3; repaired 4/4 for 17; built 4 steps, 4 blocks for 72; saving for 'spam tower' (18)
+  castle: 72 blocks, towers 72 (tallest 1, 3+ high 0), walls 0 (tallest 0), gates 0, gatehouses 0, keep health 600
+  route: 17 points, cost 16, breaks []
+  end: cleared after 2199 frames, kills 95/96, blocks lost 3, keep health 600, challenge LoseNoTower missed
+  broken by: archer 1, climber 1, sapper 1; keep hit by: nothing
+wave 16: 100 units [walker 31, runner 35, brute 4, ram 3, archer 10, climber 13, sapper 4], health x1.88, challenge none
+  build: credits 86 -> 3; offer [double_damage, fire_rate, slow_units] took fire_rate; cleared rubble 3; repaired 3/3 for 47; built 2 steps, 2 blocks for 36; saving for 'spam tower' (18)
+  castle: 71 blocks, towers 71 (tallest 1, 3+ high 0), walls 0 (tallest 0), gates 0, gatehouses 0, keep health 600
+  route: 17 points, cost 16, breaks []
+  end: cleared after 2104 frames, kills 100/100, blocks lost 3, keep health 600
+  broken by: archer 3; keep hit by: nothing
+wave 17: 113 units [walker 35, runner 39, brute 5, ram 4, archer 12, climber 14, sapper 4], health x1.96, challenge none
+  build: credits 83 -> 10; offer [slow_units, keep_health, climb_limit] took keep_health; cleared rubble 3; repaired 2/2 for 19; built 3 steps, 3 blocks for 54; saving for 'spam tower' (18)
+  castle: 71 blocks, towers 71 (tallest 1, 3+ high 0), walls 0 (tallest 0), gates 0, gatehouses 0, keep health 825
+  route: 17 points, cost 16, breaks []
+  end: cleared after 2285 frames, kills 113/113, blocks lost 3, keep health 825
+  broken by: archer 1, walker 2; keep hit by: nothing
+wave 18: 120 units [walker 37, runner 41, brute 5, ram 4, archer 13, climber 15, sapper 5], health x2.24, challenge none
+  build: credits 91 -> 12; offer [free_rerolls, double_damage, gatehouse] took free_rerolls; cleared rubble 3; repaired 6/6 for 43; built 2 steps, 2 blocks for 36; saving for 'spam tower' (18)
+  castle: 70 blocks, towers 70 (tallest 1, 3+ high 0), walls 0 (tallest 0), gates 0, gatehouses 0, keep health 825
+  route: 17 points, cost 16, breaks []
+  end: cleared after 2381 frames, kills 120/120, blocks lost 3, keep health 825
+  broken by: archer 3; keep hit by: nothing
+wave 19: 120 units [walker 37, runner 41, brute 5, ram 4, archer 13, climber 15, sapper 5], health x2.67, challenge none
+  build: credits 93 -> 9; offer [piercing, free_repair, fire_arrows] took piercing; cleared rubble 3; repaired 5/5 for 30; built 3 steps, 3 blocks for 54; saving for 'spam tower' (18)
+  castle: 70 blocks, towers 70 (tallest 1, 3+ high 0), walls 0 (tallest 0), gates 0, gatehouses 0, keep health 825
+  route: 17 points, cost 16, breaks []
+  end: cleared after 2606 frames, kills 120/120, blocks lost 4, keep health 825
+  broken by: archer 4; keep hit by: nothing
+wave 20 (boss): 120 units [walker 14, runner 48, brute 12, ram 9, archer 14, climber 17, sapper 6], health x3.58, challenge LoseNoTower
+  build: credits 89 -> 4; offer [free_repair, half_repairs, batter_bonus] took half_repairs; cleared rubble 4; repaired 5/5 for 13; built 4 steps, 4 blocks for 72; saving for 'spam tower' (18)
+  castle: 70 blocks, towers 70 (tallest 1, 3+ high 0), walls 0 (tallest 0), gates 0, gatehouses 0, keep health 825
+  route: 17 points, cost 16, breaks []
+  end: cleared after 2840 frames, kills 117/120, blocks lost 8, keep health 825, challenge LoseNoTower missed
+  broken by: archer 3, climber 1, runner 1, sapper 3; keep hit by: nothing
+wave 21: 120 units [walker 37, runner 42, brute 5, ram 4, archer 12, climber 15, sapper 5], health x3.78, challenge none
+  build: credits 84 -> 8; offer [fire_arrows, wave_income, wall_health] took fire_arrows; cleared rubble 8; repaired 6/6 for 22; built 3 steps, 3 blocks for 54; saving for 'spam tower' (18)
+  castle: 65 blocks, towers 65 (tallest 1, 3+ high 0), walls 0 (tallest 0), gates 0, gatehouses 0, keep health 825
+  route: 17 points, cost 16, breaks []
+  end: cleared after 2735 frames, kills 117/120, blocks lost 5, keep health 825
+  broken by: archer 1, brute 1, sapper 3; keep hit by: nothing
+wave 22: 120 units [walker 37, runner 41, brute 5, ram 4, archer 13, climber 15, sapper 5], health x4.5, challenge none
+  build: credits 88 -> 7; offer [cheap_houses, splash, piercing] took splash; cleared rubble 5; repaired 6/6 for 27; built 3 steps, 3 blocks for 54; saving for 'spam tower' (18)
+  castle: 63 blocks, towers 63 (tallest 1, 3+ high 0), walls 0 (tallest 0), gates 0, gatehouses 0, keep health 825
+  route: 17 points, cost 16, breaks []
+  end: cleared after 2741 frames, kills 115/120, blocks lost 11, keep health 777
+  broken by: archer 1, brute 1, runner 2, sapper 5, walker 2; keep hit by: climber 4, runner 9, walker 35
+wave 23: 120 units [walker 37, runner 42, brute 5, ram 4, archer 12, climber 15, sapper 5], health x5.33, challenge none
+  build: credits 87 -> 9; offer [cheap_houses, wall_health, slow_units] took slow_units; cleared rubble 11; repaired 6/6 for 24; built 3 steps, 3 blocks for 54; saving for 'spam tower' (18)
+  castle: 55 blocks, towers 55 (tallest 1, 3+ high 0), walls 0 (tallest 0), gates 0, gatehouses 0, keep health 825
+  route: 17 points, cost 16, breaks []
+  end: cleared after 3001 frames, kills 115/120, blocks lost 13, keep health 690
+  broken by: archer 3, brute 2, climber 1, sapper 4, walker 3; keep hit by: climber 4, runner 21, sapper 40, walker 70
+wave 24: 120 units [walker 37, runner 42, brute 5, ram 4, archer 12, climber 15, sapper 5], health x6.36, challenge none
+  build: credits 89 -> 10; offer [gate_health, tower_damage, piercing] took piercing; cleared rubble 13; repaired 4/4 for 25; built 3 steps, 3 blocks for 54; saving for 'spam tower' (18)
+  castle: 45 blocks, towers 45 (tallest 1, 3+ high 0), walls 0 (tallest 0), gates 0, gatehouses 0, keep health 825
+  route: 17 points, cost 16, breaks []
+  end: keep fell after 2001 frames, kills 88/120, blocks lost 6, keep health 0
+  broken by: archer 3, runner 2, walker 1; keep hit by: archer 40, brute 60, climber 36, runner 381, sapper 80, walker 230
+run over: keep fell
+summary castle=spam1 seed=5 picker=smart survived=23 stop=keep_fell spent_building=1854 spent_repairs=433 credits_left=10 stuck_waves=0 broken=archer:25,brute:4,climber:4,runner:5,sapper:18,walker:8 shapes=Tower:64 keep_hits=archer:40,brute:60,climber:44,runner:414,sapper:120,walker:335
+picks wave_income,interest,tower_range,tower_damage,fire_rate,slow_units,double_damage,keep_health,free_rerolls,tower_damage,fire_arrows,fire_rate,free_rerolls,fire_arrows,fire_rate,keep_health,free_rerolls,piercing,half_repairs,fire_arrows,splash,slow_units,piercing
+offers batter_bonus:4:0,cheap_houses:3:0,climb_limit:2:0,double_damage:3:1,double_shot:2:0,fire_arrows:4:3,fire_rate:3:3,flank_bonus:1:0,free_repair:4:0,free_rerolls:9:3,gate_health:2:0,gatehouse:3:0,half_repairs:1:1,interest:2:1,keep_health:3:2,piercing:4:2,slow_units:5:2,splash:1:1,tower_damage:3:2,tower_range:2:1,wall_health:3:0,wave_income:5:1

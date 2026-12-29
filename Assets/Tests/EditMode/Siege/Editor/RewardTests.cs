@@ -202,7 +202,7 @@ namespace CastleArchitect.Tests.Siege
             RunRewards rewards = new RunRewards(Settings());
             rewards.Set("tower_damage", 2);
             rewards.Set("double_damage", 1);
-            Assert.AreEqual(1.2 * 2.0, rewards.Modifiers.DamageFactor, Tolerance, "(1 + 2 × 10 %) × double damage");
+            Assert.AreEqual(1.16 * 2.0, rewards.Modifiers.DamageFactor, Tolerance, "(1 + 2 × 8 %) × double damage");
         }
 
         [Test]
@@ -450,7 +450,7 @@ namespace CastleArchitect.Tests.Siege
 
             rewards.Set("tower_damage", 3);
             Assert.AreEqual(3, rewards.StacksOf("tower_damage"));
-            Assert.AreEqual(1.3, rewards.Modifiers.DamageFactor, Tolerance);
+            Assert.AreEqual(1.24, rewards.Modifiers.DamageFactor, Tolerance, "+8 % three times");
 
             rewards.Set("tower_damage", 99);
             Assert.AreEqual(5, rewards.StacksOf("tower_damage"), "clamped to its maximum");
@@ -539,9 +539,9 @@ namespace CastleArchitect.Tests.Siege
             rewards.Set("wall_health", 2);
             health.Rewards = rewards.Modifiers;
 
-            Assert.AreEqual(90f, health.MaxHealthOf(wall), Tolerance, "+25 % twice");
+            Assert.AreEqual(120f, health.MaxHealthOf(wall), Tolerance, "+50 % twice");
             Assert.AreEqual(0.5f, health.FractionAt(wall), Tolerance, "half the wall is still gone");
-            Assert.AreEqual(45f, health.HealthOf(wall), Tolerance);
+            Assert.AreEqual(60f, health.HealthOf(wall), Tolerance);
         }
 
         [Test]
@@ -555,7 +555,7 @@ namespace CastleArchitect.Tests.Siege
             EconomySettings changed = economy.WithRewards(m.HouseCostFactor, m.RepairFactor);
 
             Assert.AreEqual(8, CostRule.BlockCost(economy, 0, CellShape.House));
-            Assert.AreEqual(6, CostRule.BlockCost(changed, 0, CellShape.House), "8 × 0.7 = 5.6, rounded");
+            Assert.AreEqual(4, CostRule.BlockCost(changed, 0, CellShape.House), "8 × 0.5");
             Assert.AreEqual(CostRule.BlockCost(economy, 0, CellShape.Wall), CostRule.BlockCost(changed, 0, CellShape.Wall), "walls are as before");
             Assert.AreEqual(13, RepairRule.Cost(economy, CellShape.Tower, 0, 0.3f), "ceil(18 × 0.7)");
             Assert.AreEqual(7, RepairRule.Cost(changed, CellShape.Tower, 0, 0.3f), "ceil(18 × 0.5 × 0.7)");
@@ -611,7 +611,7 @@ namespace CastleArchitect.Tests.Siege
 
             Assert.AreEqual(range * 1.2f, tower.RangeFor(2), Tolerance, "+10 % twice");
             Assert.AreEqual(plain, tower.DamageAgainst(false), Tolerance, "no flank, no change");
-            Assert.AreEqual(flanked + plain * 0.5f, tower.DamageAgainst(true), Tolerance, "the flanking bonus grows by 50 points");
+            Assert.AreEqual(flanked + plain * 1.0f, tower.DamageAgainst(true), Tolerance, "the flanking bonus grows by 100 points");
         }
 
         // ---- AC-1 in play: each reward where the game uses it (owner, 2026-12-24) ----
@@ -674,7 +674,7 @@ namespace CastleArchitect.Tests.Siege
                 Walker walker = units[0];
                 float before = HealthOf(walker);
                 walker.TakeDamage(RewardCombat.ShotDamage(plain, With("tower_damage:2", "double_damage"), walker.Stats.Type));
-                Assert.AreEqual(plain * 1.2f * 2f, before - HealthOf(walker), Tolerance, "(1 + 2 × 10 %) × 2");
+                Assert.AreEqual(plain * 1.16f * 2f, before - HealthOf(walker), Tolerance, "(1 + 2 × 8 %) × 2");
 
                 before = HealthOf(walker);
                 walker.TakeDamage(RewardCombat.ShotDamage(plain, null, walker.Stats.Type));
@@ -702,7 +702,7 @@ namespace CastleArchitect.Tests.Siege
         public void FireInterval_QuickHands_ShootsMoreOften()
         {
             Assert.AreEqual(1f / 1.25f, RewardCombat.FireInterval(1.25f, null), Tolerance);
-            Assert.AreEqual(1f / (1.25f * 1.2f), RewardCombat.FireInterval(1.25f, With("fire_rate:2")), Tolerance, "+10 % twice");
+            Assert.AreEqual(1f / (1.25f * 1.16f), RewardCombat.FireInterval(1.25f, With("fire_rate:2")), Tolerance, "+8 % twice");
         }
 
         [Test]
@@ -742,7 +742,7 @@ namespace CastleArchitect.Tests.Siege
 
                 float before = HealthOf(close);
                 foreach (Walker unit in hit) unit.TakeDamage(RewardCombat.SplashDamage(damage, mods));
-                Assert.AreEqual(damage * 0.2f, before - HealthOf(close), Tolerance, "20 % of the hit");
+                Assert.AreEqual(damage * 0.15f, before - HealthOf(close), Tolerance, "15 % of the hit");
                 Assert.AreEqual(0, RewardCombat.SplashTargets(units, w => at[w], target, Vector3.zero, null).Count, "no reward");
             });
         }
@@ -759,7 +759,7 @@ namespace CastleArchitect.Tests.Siege
                 ticker.Ignite(brute, mods);
                 for (int tick = 0; tick < 10; tick++)
                     ticker.Tick(0.5f, 0.5f, w => w.IsAlive, (w, burn) => w.TakeDamage(RewardCombat.ArmourIgnoringHit(w.Stats, burn)));
-                Assert.AreEqual(4f * 3f, before - HealthOf(brute), Tolerance, "the whole burn, armour 2 ignored, nothing after 3 s");
+                Assert.AreEqual(3f * 3f, before - HealthOf(brute), Tolerance, "the whole burn, armour 2 ignored, nothing after 3 s");
                 Assert.IsFalse(ticker.IsBurning(brute), "out");
             });
         }
@@ -767,7 +767,7 @@ namespace CastleArchitect.Tests.Siege
         [Test]
         public void FireArrows_ANewHitStartsTheBurnAgain_ItDoesNotPileUp()
         {
-            RewardModifiers mods = With("fire_arrows:3"); // 12 a second
+            RewardModifiers mods = With("fire_arrows:3"); // 9 a second
             var ticker = new BurnTicker<object>();
             var unit = new object();
             float burned = 0f;
@@ -776,7 +776,7 @@ namespace CastleArchitect.Tests.Siege
             ticker.Ignite(unit, mods);
             ticker.Ignite(unit, mods);
             ticker.Tick(1f, 0.5f, u => true, (u, burn) => burned += burn);
-            Assert.AreEqual(24f, burned, Tolerance, "one burn at a time: 12 a second for the 2 seconds");
+            Assert.AreEqual(18f, burned, Tolerance, "one burn at a time: 9 a second for the 2 seconds");
             Assert.IsTrue(ticker.IsBurning(unit), "restarted: 2 of its 3 seconds left");
             ticker.Clear();
             Assert.AreEqual(0, ticker.Count, "the wave ended");
@@ -817,7 +817,7 @@ namespace CastleArchitect.Tests.Siege
             Assert.AreEqual(25f, health.MaxHealthOf(gate));
 
             health.Rewards = With("gate_health");
-            Assert.AreEqual(50f, health.MaxHealthOf(gate), Tolerance, "+100 %");
+            Assert.AreEqual(75f, health.MaxHealthOf(gate), Tolerance, "+200 %");
         }
 
         [Test]
@@ -836,7 +836,7 @@ namespace CastleArchitect.Tests.Siege
             Assert.AreEqual(60f, health.MaxHealthOf(gap));
 
             health.Rewards = With("gatehouse:2");
-            Assert.AreEqual(60f + 2f * 60f, health.MaxHealthOf(gap), Tolerance);
+            Assert.AreEqual(60f + 2f * 120f, health.MaxHealthOf(gap), Tolerance);
         }
 
         [Test]
@@ -857,7 +857,7 @@ namespace CastleArchitect.Tests.Siege
             Assert.AreEqual(60f * 1.5f, health.MaxHealthOf(foot), Tolerance);
 
             health.Rewards = With("batter_bonus");
-            Assert.AreEqual(60f * (1.5f + 0.25f), health.MaxHealthOf(foot), Tolerance, "the bonus grows by 25 points");
+            Assert.AreEqual(60f * (1.5f + 0.5f), health.MaxHealthOf(foot), Tolerance, "the bonus grows by 50 points");
             Assert.AreEqual(60f, health.MaxHealthOf(new VertexAddress(V(1, 8), 1)), Tolerance, "only the foot is battered");
         }
 

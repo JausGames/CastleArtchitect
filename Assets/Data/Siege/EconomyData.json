@@ -3,7 +3,7 @@
   "height_factor": 1.25,
   "role_modifier": {
     "tower": 8,
-    "wall": -6,
+    "wall": -9,
     "house": -2
   },
   "column_cost": 5,

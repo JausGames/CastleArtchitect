@@ -11,8 +11,8 @@
   "armour_min_damage": 1,
   "distraction": {
     "near_radius": 0.8,
-    "near_weight": { "tower": 1.0, "house": 1.5, "wall": 0.3, "gate": 0.3 },
-    "hit_weight": 1.0,
+    "near_weight": { "tower": 2.0, "house": 1.5, "wall": 0.3, "gate": 0.3 },
+    "hit_weight": 2.0,
     "fade_per_second": 0.15,
     "cooldown_seconds": 6,
     "give_up_path_cost": 40,
@@ -30,7 +30,7 @@
     "chip_below_fraction": 0.8,
     "crack_below_fraction": 0.4
   },
-  "gatehouse_health": 60,
+  "gatehouse_health": 240,
   "gatehouse_fire_bonus": 1.5,
   "keep_storey_blocks": 12,
   "keep_max_storeys": 4,
