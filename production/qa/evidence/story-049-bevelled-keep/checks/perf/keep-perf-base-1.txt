@@ -1,6 +1,0 @@
-Story 049 keep performance (AC-13), 2026-12-28 23:01
-KEEP-PERF runtime: no authored keep (baseline); storeys 2 to 4 are KeepStoreyView's prism, outside this view
-KEEP-PERF one-block-edit-ring-ms median=10.3466 min=7.8933 max=13.0983 view-median=9.2794 n=15
-KEEP-PERF one-block-edit-beside-keep-ms median=4.3242 min=3.5769 max=6.0553 view-median=3.3720 n=15
-KEEP-PERF full-rebuild-ms median=117.0780 min=90.9874 max=263.8982 n=15
-KEEP-PERF geometry triangles=24614 draw-calls=269: all-view-meshes 24614t/269d

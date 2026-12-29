@@ -1,9 +1,0 @@
-reference-c4f2b1b-walls-off.txt: baseline 8115 lines sha256 E4FC8921F1A46F47750EB94C0B0D4CCF74AF9986B59EADA8BADEEBA2A3403F85; new 8115 lines sha256 E4FC8921F1A46F47750EB94C0B0D4CCF74AF9986B59EADA8BADEEBA2A3403F85
-  lines only in baseline 0, only in new 0
-  differing lines away from the keep (not in a quad round its point): 0
-reference-c4f2b1b-walls-on.txt: baseline 7275 lines sha256 E9DE790033477AA933C8949A069F115A89B42020710017D574E83F37E24D510A; new 7121 lines sha256 9CF11C203831422E4257B6993F40218AFA2809A701054A4E478D6645C9785ACA
-  lines only in baseline 168, only in new 14
-  differing lines away from the keep (not in a quad round its point): 0
-house.txt: baseline 270 lines sha256 25623EE6339434D260E39435CD74EAEC334B6AF9952F78B97976C5E96D0D74EA; new 269 lines sha256 387FEC4F7E986213504C2A8CEF04781ECFB9099D28792083F87AFD2AEA6D6A29
-  lines only in baseline 0, only in new 0
-  differing lines away from the keep (not in a quad round its point): 0

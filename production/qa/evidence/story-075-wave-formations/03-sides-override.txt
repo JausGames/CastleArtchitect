@@ -1,9 +1,0 @@
-wave's own sides [0,2,4]; set from outside [1,3,5]: accepted; next wave comes from [1,3,5]
-cleared: next wave comes from [0,2,4]
-set [1,6]: refused: Side 6 is not a side of the board: the sides are 0 to 5.; next wave still comes from [1,3,5]
-wave formation demo "sides-override": 9 walkers at 1.5/s, 3 group(s), window 1.5s, frame time 0.02
-preview: 3 route(s), sides [1,3,5], stamps [682,682,682]
-group from side 1: spawn point 293 (-1.69, 7.99, on side 1), first spawn at 0.00s
-group from side 3: spawn point 59 (-7.05, -4.12, on side 3), first spawn at 0.50s
-group from side 5: spawn point 28 (5.25, -7.00, on side 5), first spawn at 1.00s
-after 4.0s: 6 on the field, 3 to spawn

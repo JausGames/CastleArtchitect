@@ -1,6 +1,0 @@
-Story 049 keep performance (AC-13), 2026-12-28 23:02
-KEEP-PERF runtime: authored keep, 4 storeys
-KEEP-PERF one-block-edit-ring-ms median=7.0092 min=6.4868 max=8.6317 view-median=6.1140 n=15
-KEEP-PERF one-block-edit-beside-keep-ms median=4.4497 min=4.3693 max=7.2694 view-median=3.7122 n=15
-KEEP-PERF full-rebuild-ms median=86.4243 min=70.8501 max=209.5605 n=15
-KEEP-PERF geometry triangles=26492 draw-calls=272: all-view-meshes 26492t/272d

@@ -1,5 +1,0 @@
-distraction perf, frame time 0.02, houses castle with its towers, 60 units at once
-distraction ON: 525 frames, worst frame 72.05 ms, mean frame 7.19 ms, field update mean 0.1944 ms, max 3.6254 ms, raids 11
-  blocks broken 3; worst frame with no break in it or the frame before 14.81 ms, worst frame at a break 72.05 ms (6 such frames)
-distraction OFF: 474 frames, worst frame 75.26 ms, mean frame 7.15 ms, field update mean 0.0002 ms, max 0.0008 ms, raids 0
-  blocks broken 1; worst frame with no break in it or the frame before 18.55 ms, worst frame at a break 75.26 ms (2 such frames)

@@ -1,4 +1,0 @@
-wave formation demo "one-column": 9 walkers at 1.5/s, 1 group(s), window 0s, frame time 0.02
-preview: 1 route(s), sides [-1], stamps [682]
-group from side any: spawn point 59 (-7.05, -4.12, on side 3), first spawn at 0.00s
-after 4.0s: 6 on the field, 3 to spawn

@@ -1,7 +1,0 @@
-scene,state,quality,resolution,avg_ms,max_ms,frames
-SiegePreview,build,full,1280x720,6.421,29.473,1246
-SiegePreview,test,full,1280x720,6.105,12.959,1311
-SiegePreview,review,full,1280x720,6.033,13.230,1326
-SiegePreview,menu,full,1280x720,6.192,22.881,1292
-SiegePreview,win,full,1280x720,6.387,22.432,1254
-SiegePreview,lose,full,1280x720,6.558,17.952,1221
