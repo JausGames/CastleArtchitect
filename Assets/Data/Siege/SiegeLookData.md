@@ -107,7 +107,7 @@ bible 4.4: emissives off in Review). Drawn GPU-instanced in three draws (flame, 
 | `core_scale` | share of tongue | Size of the bright core inside each tongue (0.2 to 0.9). |
 | `core_colour` | `#RRGGBB` | Colour of the core's glow. The outer flame uses the torch flame material (story 030). |
 | `core_emission_intensity` | HDR multiplier | Core glow. |
-| `flicker_hertz` | cycles a second | Height flicker of a tongue, at most 3 (art bible 7.2). |
+| `flicker_hertz` | cycles a second | Height flicker of a tongue, at most 2.19: a second wave runs 1.37 times faster, and it must stay within 3 Hz (art bible 7.2). |
 | `flicker_amount` | share of height | How much a tongue's height swings (0 to 0.3). |
 | `smoke_puffs` | puffs | Puffs rising over one broken house (0 to 6). |
 | `smoke_size` | shortest edge | Size of a puff as it leaves the rubble (0.05 to 0.6). |

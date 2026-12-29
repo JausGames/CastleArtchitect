@@ -185,7 +185,11 @@ namespace CastleArchitect.Siege
             public string core_colour = "#FFD98A";
             /// <summary>HDR multiplier of the core's glow.</summary>
             public float core_emission_intensity = 1.2f;
-            /// <summary>Flicker of a tongue's height, cycles a second; at most 3 (art bible 7.2: nothing flashes faster than 3 Hz).</summary>
+            /// <summary>Speed of the flicker's second, faster wave, as a multiple of <see cref="flicker_hertz"/>; it keeps the tongues from beating together.</summary>
+            public const float SecondWaveRatio = 1.37f;
+            /// <summary>Highest <see cref="flicker_hertz"/> the loader allows: the second wave then runs at 3 Hz (art bible 7.2: nothing flashes faster than 3 Hz).</summary>
+            public const float MaxFlickerHertz = 3f / SecondWaveRatio;
+            /// <summary>Flicker of a tongue's height, cycles a second; at most <see cref="MaxFlickerHertz"/> (about 2.19), so its faster wave stays within 3 Hz.</summary>
             public float flicker_hertz = 2.1f;
             /// <summary>How much a tongue's height swings in a flicker, as a share of its height (0 to 0.3).</summary>
             public float flicker_amount = 0.14f;
@@ -594,7 +598,7 @@ namespace CastleArchitect.Siege
             fire.flame_depth_ratio = Mathf.Clamp(fire.flame_depth_ratio, 0.3f, 1f);
             fire.core_scale = Mathf.Clamp(fire.core_scale, 0.2f, 0.9f);
             fire.core_emission_intensity = Mathf.Max(0f, fire.core_emission_intensity);
-            fire.flicker_hertz = Mathf.Clamp(fire.flicker_hertz, 0f, 3f);
+            fire.flicker_hertz = Mathf.Clamp(fire.flicker_hertz, 0f, FireLook.MaxFlickerHertz);
             fire.flicker_amount = Mathf.Clamp(fire.flicker_amount, 0f, 0.3f);
             fire.smoke_puffs = Mathf.Clamp(fire.smoke_puffs, 0, 6);
             fire.smoke_size = Mathf.Clamp(fire.smoke_size, MinimumFeature, 0.6f);
