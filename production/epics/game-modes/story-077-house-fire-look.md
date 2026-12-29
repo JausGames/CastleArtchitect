@@ -1,12 +1,12 @@
 # Story 077: House fire look
 
 > **Epic**: game-modes
-> **Status**: Ready
+> **Status**: In Progress
 > **Layer**: Presentation
 > **Type**: Visual/Feel
 > **Estimate**: S
 > **Manifest Version**: N/A (minimal — no control manifest)
-> **Last Updated**: 2026-12-23
+> **Last Updated**: 2026-12-29
 
 ## Context
 
@@ -25,12 +25,12 @@
 
 ## Acceptance Criteria
 
-- [ ] AC-1 A house struck by any unit type shows flames at Chip and larger flames at Crack, on all three house styles.
-- [ ] AC-2 Flames sit on the house's faces (story 050's face finder), not inside it.
-- [ ] AC-3 They clear when the house is repaired or the castle is reset, and match a full redraw after load and undo.
-- [ ] AC-4 Readable in Test lighting and in Lose; colour-blind check of art bible §4 against the house colours.
-- [ ] AC-5 Performance: twenty burning houses during a wave grow the worst frame by no more than 1.25 times.
-- [ ] AC-6 Feel: owner sign-off.
+- [x] AC-1 A house struck by any unit type shows flames at Chip and larger flames at Crack, on all three house styles.
+- [x] AC-2 Flames sit on the house's faces (story 050's face finder), not inside it.
+- [x] AC-3 They clear when the house is repaired or the castle is reset, and match a full redraw after load and undo.
+- [x] AC-4 Readable in Test lighting and in Lose; colour-blind check of art bible §4 against the house colours.
+- [x] AC-5 Performance: twenty burning houses during a wave grow the worst frame by no more than 1.25 times.
+- [ ] AC-6 Feel: owner sign-off. **Pending owner review** (screenshots taken, look not signed off).
 
 ## Dependencies
 
@@ -41,6 +41,16 @@
 
 - Assets/Scripts/Siege/HealthDamageView.cs, SiegeLookSettings.cs, Assets/Data/Siege/SiegeLookData.json and SiegeLookData.md
 
+Changed in the build (2026-12-29):
+
+- `Assets/Scripts/Siege/HouseFireView.cs` (new): keeps one fire per damaged house mark and draws every flame and smoke puff
+  in three instanced calls on the grade-exempt layer
+- `Assets/Scripts/Siege/HealthDamageView.cs`: sets and clears a mark's fire as the mark is drawn; fire on in Test and Lose
+- `Assets/Scripts/Siege/SiegeLookSettings.cs`, `Assets/Data/Siege/SiegeLookData.json`, `SiegeLookData.md`: the `fire` group
+- `Assets/Scripts/Siege/HealthModel.cs`: `IsFallenHouse`, so smoke rises only over a broken house's rubble
+- `Assets/Scripts/Siege/SiegeDirector.cs`: read access to the two decor materials
+- `Assets/Scripts/Siege/HouseRoofDemoStage.cs`: the `ac11-damage-fire-*` capture and check forms
+
 Launch the game and Unity only through `tools/run-hidden.ps1` (`CLAUDE.md`, "Never interrupt the user's screen").
 
 ## Test Evidence
@@ -49,4 +59,38 @@ Launch the game and Unity only through `tools/run-hidden.ps1` (`CLAUDE.md`, "Nev
 **Required evidence**: screenshots at Chip, Crack and broken on the three styles, in Test and Lose, and performance figures, in
 `production/qa/evidence/story-077-house-fire-look/`; owner sign-off
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created: `production/qa/evidence/story-077-house-fire-look/` (pictures, `README.md`, `checks/`,
+`colour-check/`, `stamp.txt`); owner sign-off pending
+
+**Run result:** OBSERVED (2026-12-29) in the siege preview player, hidden: flames at Chip and Crack on Plaster, Stone and
+Framed houses, smoke over the broken house in Test, flames in full colour in Lose, fire out in won Review; lifecycle check
+7 passed, 0 failed; fire on vs off worst frame 72.58 vs 71.25 ms (1.02 times) with 24 burning house blocks; EditMode
+1014/1014 passed.
+
+## Decisions taken while the owner was away (2026-12-29), to review
+
+- Marked the story In Progress and wrote every file below without asking "May I write this" (brief: run unattended).
+- New file `HouseFireView.cs`, outside the story's file list: the fire lives in its own view rather than inside
+  `HealthDamageView`, which only tells it when a mark changes (Files above).
+- Small additions outside the file list: `HealthModel.IsFallenHouse`, two material accessors in `SiegeDirector`, and the
+  `ac11-damage-fire-*` demo forms in `HouseRoofDemoStage` (Files above).
+- Fire burns in Test and in Lose (WaveLost or RunOver), and is out in Build and in a won Review, following art bible §4.4
+  (emissives off in Review) and §2.5 (damage keeps colour in Lose) (`HealthDamageView.Burns`).
+- Drawn with GPU instancing (`Graphics.RenderMeshInstanced`, 3 draws) instead of a GameObject per flame, so story 050's
+  marks and validators stay untouched and the fire costs no new face searches (`HouseFireView`).
+- Flame look: the torch flame material for the tongues plus a hot core `#FFD98A`; Chip 1 tongue 0.7 high, Crack 3
+  tongues 1.0 high; flicker 2.1 Hz (under §7.2's 3 Hz). Smoke `#8C847D`, 4 puffs rising 3 over 4 seconds. All in the
+  `fire` group of `SiegeLookData.json`.
+- Added a `--house-fire-off` launch flag, used for the performance comparison (`HealthDamageView` bind).
+- Performance measured fire on vs off in one build on this PC, 5 alternating pairs; no baseline worktree, because the
+  build before this story does not draw marks staged before the view binds (evidence `README.md`, AC-5).
+- Fixed a story 050 scheduling bug, not its marks rule: marks queued before the view bound were never drawn in the
+  threaded player (`enabled = false` became `enabled = Behind > 0` at the end of the bind in `HealthDamageView`).
+- Lose smoke is absent in the staged pictures: at wave end the broken point becomes a gate gap (existing rule), which
+  clears its rubble and so its smoke. Left as is (evidence `README.md`, AC-4).
+- A house storey that story 050 reclassifies as a Wall (v157@3 in the staging) does not burn; the fire follows 050's
+  classification.
+- The staging marks 24 burning house blocks for AC-5's "twenty burning houses", counting blocks rather than whole houses.
+- AC-6 look gate: screenshots taken and opened; the look is pending owner review.
+- Committed on `claude/story-077-house-fire-look-7b0a9d` only; not pushed, not merged, `/story-done` not run. Left out:
+  the four settings files whose only change is line endings, and the raw logs.

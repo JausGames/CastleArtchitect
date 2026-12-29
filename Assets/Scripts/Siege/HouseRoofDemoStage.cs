@@ -46,7 +46,10 @@ namespace CastleArchitect.Siege
             // Story 048 look-gate stagings: house height and whether a taller wall stands beside it.
             { "style-low", "hip" }, { "style-half", "hip" }, { "style-small", "hip" }, { "style-tall", "hip" }, { "style-long", "gable" },
             // Story 048 AC-11 captures: three houses in a row, and one hip house grown, walled, coloured or fitted with a synthetic brace panel.
-            { "ac11-styles", "row3" }, { "ac11-damage", "row3" }, { "ac11-damage-chip", "row3" }, { "ac11-damage-test", "row3" }, { "ac11-damage-lose", "row3" }, { "ac11-off", "row3" }, { "ac11-nowall", "hip" }, { "ac11-colours-framed", "hip" },
+            { "ac11-styles", "row3" }, { "ac11-damage", "row3" }, { "ac11-damage-chip", "row3" }, { "ac11-damage-test", "row3" }, { "ac11-damage-lose", "row3" }, { "ac11-off", "row3" },
+            // Story 077 captures and checks: the same row of houses, burning.
+            { "ac11-damage-fire-chip", "row3" }, { "ac11-damage-fire-crack", "row3" }, { "ac11-damage-fire-lose", "row3" }, { "ac11-damage-fire-chip-lose", "row3" },
+            { "ac11-damage-fire-review", "row3" }, { "ac11-damage-fire-check", "row3" }, { "ac11-damage-fire-perf", "row3" }, { "ac11-nowall", "hip" }, { "ac11-colours-framed", "hip" },
             { "ac11-colours-stone", "hip" }, { "ac11-corner", "hip" }, { "ac11-braces", "hip" }
         };
 
@@ -162,6 +165,13 @@ namespace CastleArchitect.Siege
                 case "ac11-damage-chip":
                 case "ac11-damage-test":
                 case "ac11-damage-lose":
+                case "ac11-damage-fire-chip":
+                case "ac11-damage-fire-crack":
+                case "ac11-damage-fire-lose":
+                case "ac11-damage-fire-chip-lose":
+                case "ac11-damage-fire-review":
+                case "ac11-damage-fire-check":
+                case "ac11-damage-fire-perf":
                 case "ac11-off": return houses.IndexOf(point) % 6 / 2 == 0 ? 2 : 4;
             }
             return -1;
@@ -279,6 +289,13 @@ namespace CastleArchitect.Siege
                 case "ac11-damage-chip":
                 case "ac11-damage-test":
                 case "ac11-damage-lose":
+                case "ac11-damage-fire-chip":
+                case "ac11-damage-fire-crack":
+                case "ac11-damage-fire-lose":
+                case "ac11-damage-fire-chip-lose":
+                case "ac11-damage-fire-review":
+                case "ac11-damage-fire-check":
+                case "ac11-damage-fire-perf":
                 case "ac11-off":
                     // A wall five blocks high beside the last house of the row, so that house has a stone base and the middle one does not.
                     FarRingPair(state, painted, houses, out int wallA, out int wallB);
@@ -291,6 +308,7 @@ namespace CastleArchitect.Siege
                     state.ApplyEdits(wallEdits);
                     Debug.Log("[house-roof-demo] " + form + " wall beside the last house at " + wallA + "," + wallB);
                     if (!form.StartsWith("ac11-damage")) break;
+                    if (form.StartsWith("ac11-damage-fire-")) { StageFire(director, state, houses, wallA, wallB, form); break; }
                     // Crack one block on each style and a wall block, break one framed block, then end the wave: Review keeps the marks.
                     if (!director.StartWave()) { Debug.LogError("[house-roof-demo] could not start the damage wave"); break; }
                     void Crack(int point, int level) =>
@@ -379,6 +397,161 @@ namespace CastleArchitect.Siege
                     director.StartCoroutine(LogBreachMark(struck));
                     break;
             }
+        }
+
+        /// <summary>
+        /// Story 077 evidence: the story 050 row of houses (plaster A, framed B, stone and framed C, twice) struck during a wave, so the houses burn.
+        /// "-chip" strikes to Chip, the others to Crack; the B house at index 3 is broken at its foot, so smoke rises over its rubble; a wall block is
+        /// struck too and must not burn. "-lose" then lets the keep fall (Lose), "-chip-lose" the same at Chip; "-review" ends the wave won (the fire
+        /// goes out); "-check" runs the lifecycle checks (AC-3); "-perf" strikes twenty house blocks and times the frames (AC-5).
+        /// </summary>
+        private static void StageFire(SiegeDirector director, VertexCastleState state, List<int> houses, int wallA, int wallB, string form)
+        {
+            if (!director.StartWave()) { Debug.LogError("[house-fire] could not start the wave"); return; }
+            bool chip = form == "ac11-damage-fire-chip" || form == "ac11-damage-fire-chip-lose";
+            void Hit(int point, int level, float share) =>
+                director.Health.Damage(new VertexAddress(point, level), director.Health.MaxHealthOf(new VertexAddress(point, level)) * share);
+            float strike = chip ? 0.5f : 0.8f;
+            if (form == "ac11-damage-fire-perf")
+            {
+                // Every house block of the row, in turn at Chip and at Crack: the blocks with a free face burn (AC-5 asks for twenty).
+                int struck = 0;
+                for (int level = 0; level < 4; level++)
+                    foreach (int point in houses)
+                        if (state.Classify(new VertexAddress(point, level)) == CellShape.House) Hit(point, level, struck++ % 2 == 0 ? 0.5f : 0.8f);
+                Debug.Log("[house-fire] perf: struck " + struck + " house blocks");
+                director.StartCoroutine(FireFrames(director));
+                return;
+            }
+            foreach (int row in new[] { 0, 6 }) { Hit(houses[row], 1, strike); Hit(houses[row + 2], 3, strike); Hit(houses[row + 4], 1, strike); Hit(houses[row + 5], 3, strike); Hit(houses[row + 1], 1, strike); }
+            Hit(wallA, 1, strike);
+            if (wallB >= 0) Hit(wallB, 1, strike);
+            var broken = new VertexAddress(houses[3], 0);
+            CellShape brokenShape = state.Classify(broken);
+            Hit(houses[3], 0, 1f);
+            Debug.Log("[house-fire] staged " + form + "; broken " + broken + " was " + brokenShape + ", fallen house=" + director.Health.IsFallenHouse(broken));
+            if (form == "ac11-damage-fire-lose" || form == "ac11-damage-fire-chip-lose") director.Health.Damage(state.KeepVertex, director.Health.KeepMaxHealth);
+            if (form == "ac11-damage-fire-review") director.EndWaveForDemo();
+            director.StartCoroutine(FireReport(director, state, new VertexAddress(wallA, 1), broken, form == "ac11-damage-fire-check"));
+        }
+
+        // Story 077: waits until the damage view has drawn every mark (its face searches run on workers), at most ten seconds.
+        private static System.Collections.IEnumerator SettleMarks(HealthDamageView damage)
+        {
+            for (int i = 0; i < 10; i++) yield return null;
+            float until = Time.realtimeSinceStartup + 10f;
+            while (damage.Behind > 0 && Time.realtimeSinceStartup < until) yield return null;
+            for (int i = 0; i < 3; i++) yield return null;
+        }
+
+        // Story 077 evidence (AC-1, AC-2, AC-4): which blocks burn, their style and tier, and whether the fire shows; with "check", the AC-3
+        // lifecycle checks: the fire matches a full redraw, a load and an undo, and clears on repair and on reset.
+        private static System.Collections.IEnumerator FireReport(SiegeDirector director, VertexCastleState state, VertexAddress wall, VertexAddress broken, bool check)
+        {
+            for (int i = 0; i < 30; i++) yield return null; // the damage view binds to the siege in its first frames
+            var damage = FindFirstObjectByType<HealthDamageView>(FindObjectsInactive.Include);
+            GameObject marks = GameObject.Find("Damage Marks");
+            Debug.Log("[house-fire] damage view " + (damage != null ? "found, enabled=" + damage.enabled + " active=" + damage.gameObject.activeInHierarchy + " fire=" + (damage.Fire != null) : "missing") +
+                "; marks root " + (marks != null ? marks.transform.childCount + " children" : "missing"));
+            if (damage == null || damage.Fire == null) { Debug.LogError("[house-fire] no damage view or no fire view"); yield break; }
+            yield return SettleMarks(damage);
+            Debug.Log("[house-fire] broken " + broken + " tier=" + director.Health.TierAt(broken) + " fallen house=" + director.Health.IsFallenHouse(broken) +
+                " standing=" + state.Contains(broken) + " mark=" + (marks != null && marks.transform.Find("Damage Breach " + broken.VertexIndex + ":0") != null));
+            Debug.Log("[house-fire] settled; behind=" + damage.Behind + " marks root " + (marks != null ? marks.transform.childCount + " children" : "missing"));
+            HouseFireView fire = damage.Fire;
+            Dictionary<VertexAddress, HouseStyle> styles = HouseStyleRule.Compute(state);
+            foreach (VertexAddress block in fire.Blocks)
+                Debug.Log("[house-fire] burning " + block + " tier=" + director.Health.TierAt(block) + " style=" +
+                    (styles.TryGetValue(block, out HouseStyle style) ? style.ToString() : director.Health.IsFallenHouse(block) ? "rubble" : "none"));
+            Debug.Log("[house-fire] tongues=" + fire.TongueCount + " puffs=" + fire.PuffCount + " burning=" + fire.Burning + " phase=" + director.Phases.Current +
+                " end=" + director.EndState + " wall " + wall + " tier=" + director.Health.TierAt(wall) + " burns=" + new List<VertexAddress>(fire.Blocks).Contains(wall));
+            // AC-1, AC-2: every Chip or Crack mark, its shape, its patches and its flame tongues (each patch of a house carries one flame).
+            int perFlameCrack = director.Look.Fire.crack_tongues, perFlameChip = director.Look.Fire.chip_tongues;
+            if (marks != null)
+                foreach (Transform mark in marks.transform)
+                {
+                    string[] words = mark.name.Split(' ');
+                    if (words.Length != 3 || (words[1] != "Chip" && words[1] != "Crack")) continue;
+                    string[] at = words[2].Split(':');
+                    var block = new VertexAddress(int.Parse(at[0]), int.Parse(at[1]));
+                    int patches = 0;
+                    foreach (Transform part in mark.GetComponentsInChildren<Transform>(true)) if (part.name == "Kiln Core patch") patches++;
+                    int tongues = 0;
+                    foreach (string line in fire.Describe().Split('\n'))
+                        if (line.StartsWith(block.VertexIndex + ":" + block.Level + " ")) tongues = line.Split(new[] { " flame(" }, System.StringSplitOptions.None).Length - 1;
+                    int expected = state.Classify(block) == CellShape.House ? patches * (words[1] == "Crack" ? perFlameCrack : perFlameChip) : 0;
+                    Debug.Log("[house-fire-mark] " + block + " " + words[1] + " shape=" + state.Classify(block) + " patches=" + patches + " tongues=" + tongues +
+                        (tongues == expected ? " ok" : " MISMATCH expected " + expected));
+                }
+            Debug.Log("[house-fire] fire\n" + fire.Describe());
+            if (!check) yield break;
+
+            int passed = 0, failed = 0;
+            void Verdict(string name, bool ok, string detail)
+            {
+                if (ok) passed++; else failed++;
+                Debug.Log("[house-fire-check] " + (ok ? "PASS " : "FAIL ") + name + (ok ? "" : ": " + detail));
+            }
+            string drawn = fire.Describe();
+            Verdict("wall does not burn", !new List<VertexAddress>(fire.Blocks).Contains(wall), wall.ToString());
+            Verdict("smoke over the broken house", fire.PuffCount > 0, "no puffs");
+            // A full redraw: every mark drawn again from nothing.
+            damage.RedrawAll();
+            yield return SettleMarks(damage);
+            Verdict("full redraw gives the same fire", fire.Describe() == drawn, fire.Describe());
+            // A load (story 086): the saved damage put back on the castle as it stands.
+            var entries = new List<(VertexAddress, float, CellShape)>(director.Health.DamageEntries);
+            var rubble = new List<KeyValuePair<VertexAddress, CellShape>>(director.Health.RubbleEntries);
+            director.Health.RestoreState(entries, rubble, director.Health.KeepFraction);
+            yield return SettleMarks(damage);
+            Verdict("load gives the same fire", fire.Describe() == drawn, fire.Describe());
+            // An undo: the top storey of a burning stack taken off, then put back by the castle's undo.
+            VertexAddress top = default;
+            foreach (VertexAddress block in fire.Blocks)
+                if (director.Health.TierAt(block) != DamageTier.Breach && state.Contains(new VertexAddress(block.VertexIndex, block.Level + 1)))
+                { top = new VertexAddress(block.VertexIndex, block.Level + 1); break; }
+            while (state.Contains(new VertexAddress(top.VertexIndex, top.Level + 1))) top = new VertexAddress(top.VertexIndex, top.Level + 1);
+            bool removed = state.ApplyEdits(new List<VertexEdit> { VertexEdit.Remove(top) }) > 0;
+            yield return SettleMarks(damage);
+            string edited = fire.Describe();
+            bool undone = state.Undo();
+            yield return SettleMarks(damage);
+            Verdict("undo gives the same fire", removed && undone && fire.Describe() == drawn, "removed " + top + "=" + removed + " undone=" + undone + " edited same=" + (edited == drawn) + "\n" + fire.Describe());
+            // A repair clears that block's fire; a reset clears all of it.
+            VertexAddress mended = default;
+            foreach (VertexAddress block in fire.Blocks)
+                if (director.Health.IsDamaged(block)) { mended = block; break; }
+            director.Health.Repair(mended);
+            yield return SettleMarks(damage);
+            Verdict("repair clears the fire", !new List<VertexAddress>(fire.Blocks).Contains(mended), mended.ToString());
+            director.Health.ResetAll();
+            yield return SettleMarks(damage);
+            Verdict("reset clears the fire", fire.TongueCount == 0 && fire.PuffCount == 0, fire.Describe());
+            Debug.Log("[house-fire-check] " + passed + " passed, " + failed + " failed");
+        }
+
+        // Story 077 (AC-5): frame times during the wave once the marks have drawn: 900 frames, the worst, the 99th percentile and the mean.
+        private static System.Collections.IEnumerator FireFrames(SiegeDirector director)
+        {
+            var damage = FindFirstObjectByType<HealthDamageView>();
+            yield return SettleMarks(damage);
+            for (int i = 0; i < 120; i++) yield return null;
+            var times = new List<float>(900);
+            int worstAt = 0;
+            for (int i = 0; i < 900; i++)
+            {
+                yield return null;
+                times.Add(Time.unscaledDeltaTime * 1000f);
+                if (times[times.Count - 1] >= times[worstAt]) worstAt = times.Count - 1;
+            }
+            float mean = 0f;
+            foreach (float time in times) mean += time / times.Count;
+            times.Sort();
+            HouseFireView fire = damage.Fire;
+            Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture,
+                "[house-fire-perf] fire={0} tongues={1} burning blocks={2} enemies={3} phase={4} worst={5:F2}ms at frame {8} p99={6:F2}ms mean={7:F2}ms",
+                fire != null ? "on" : "off", fire != null ? fire.TongueCount : 0, fire != null ? new List<VertexAddress>(fire.Blocks).Count : 0,
+                director.Spawner.Alive.Count, director.Phases.Current, times[times.Count - 1], times[(int)(times.Count * 0.99f)], mean, worstAt));
         }
 
         // Story 050 AC-10 evidence: after the marks have drawn, one line per Kiln Core patch with its mark, centre, the yaw of its front

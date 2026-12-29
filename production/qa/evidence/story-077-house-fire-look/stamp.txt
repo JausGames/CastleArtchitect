@@ -1,0 +1,8 @@
+Reviewed-Content-Hash: Assets/Scripts/Siege/HouseFireView.cs d1850e543f506d5135d89b2adb10a01af4f1953a
+Reviewed-Content-Hash: Assets/Scripts/Siege/HealthDamageView.cs b49d117378234063cee7f693c3fee5e8f2d2ea5a
+Reviewed-Content-Hash: Assets/Scripts/Siege/SiegeLookSettings.cs fd6dab2c012ea4fac5effe407c749835910a8138
+Reviewed-Content-Hash: Assets/Data/Siege/SiegeLookData.json ca142d44b8f39d66f1788ed25e608b71201c751a
+Reviewed-Content-Hash: Assets/Data/Siege/SiegeLookData.md 4744883daa270341866a9a8c0c9b2dca6e6f4cb6
+Reviewed-Content-Hash: Assets/Scripts/Siege/HealthModel.cs 11056f239f760687a57d14b8df5653a608a1d5ec
+Reviewed-Content-Hash: Assets/Scripts/Siege/SiegeDirector.cs de6f50f1e360bccf7440070d255feb24c7330f80
+Reviewed-Content-Hash: Assets/Scripts/Siege/HouseRoofDemoStage.cs 73e72164c53677965999ba55005c4a8543cc03e0

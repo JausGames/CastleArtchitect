@@ -45,6 +45,9 @@ namespace CastleArchitect.Siege
         /// <summary>Whether a vertex is the breach of a fallen tower (story 045).</summary>
         public bool IsFallenTower(VertexAddress vertex) => _breaches.TryGetValue(vertex, out CellShape shape) && shape == CellShape.Tower;
 
+        /// <summary>Story 077: whether a vertex is the rubble of a broken house, over which smoke rises during the wave.</summary>
+        public bool IsFallenHouse(VertexAddress vertex) => _breaches.TryGetValue(vertex, out CellShape shape) && shape == CellShape.House;
+
         /// <summary>Every vertex whose look differs from undamaged: damaged blocks, breaches, and the keep.</summary>
         public IEnumerable<VertexAddress> AffectedVertices
         {

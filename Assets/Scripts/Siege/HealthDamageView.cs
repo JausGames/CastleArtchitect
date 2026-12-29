@@ -42,6 +42,9 @@ namespace CastleArchitect.Siege
         private bool _rimsOn;
         private int _drawnWater; // the water the marks' rubble was laid for (story 029)
         private GameObject _pennant;
+        // Story 077: the flames on house marks and the smoke over broken houses, drawn instanced; set each time a mark is drawn.
+        private HouseFireView _fire;
+        private readonly List<HouseFireView.Fire> _fireScratch = new List<HouseFireView.Fire>();
         private readonly Dictionary<VertexAddress, GameObject> _marks = new Dictionary<VertexAddress, GameObject>();
         // Whether each mark was drawn on a battered base (story 019).
         private readonly Dictionary<VertexAddress, bool> _drawnBattered = new Dictionary<VertexAddress, bool>();
@@ -151,6 +154,14 @@ namespace CastleArchitect.Siege
             _rimsOn = _director.Phases.Current == GamePhase.Test;
             _root = new GameObject("Damage Marks").transform;
             _root.SetParent(_grid.transform, false);
+            // Story 077: "--house-fire-off" draws no fire at all, as before the story (the AC-5 frame-time comparison).
+            if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "--house-fire-off") < 0)
+            {
+                _fire = _root.gameObject.AddComponent<HouseFireView>();
+                _fire.Bind(_director.Look.Fire, _grid.transform, _director.DecorGlowMaterial, _director.DecorMaterial);
+                _fire.Burning = Burns();
+            }
+            _director.EndStateChanged += OnEndStateChanged;
             _health.HealthChanged += OnHealthChanged;
             _director.Placement.VertexState.StateChanged += OnCastleChanged;
             _drawnWater = _director.Placement.VertexState.WaterVersion;
@@ -159,7 +170,9 @@ namespace CastleArchitect.Siege
             _cutaway.Changed += OnCutawayChanged;
             // Damage dealt before this view bound (a staged demo, for one) still has to be drawn.
             foreach (VertexAddress vertex in new List<VertexAddress>(_health.AffectedVertices)) OnHealthChanged(vertex);
-            enabled = false; // bound: events drive the view from here on; OnCastleChanged asks for one LateUpdate
+            // Bound: events drive the view from here on; OnCastleChanged asks for one LateUpdate. Story 077: marks queued just above for their face
+            // search (staged damage, a run loaded at launch) still need LateUpdate, or they would wait for the next castle change.
+            enabled = Behind > 0;
         }
 
         private void OnDestroy()
@@ -170,6 +183,7 @@ namespace CastleArchitect.Siege
             _health.HealthChanged -= OnHealthChanged;
             _cutaway.Changed -= OnCutawayChanged;
             if (_director == null) return;
+            _director.EndStateChanged -= OnEndStateChanged;
             _director.Phases.PhaseChanged -= OnPhaseChanged;
             if (_director.Placement.VertexState != null) _director.Placement.VertexState.StateChanged -= OnCastleChanged;
         }
@@ -753,7 +767,12 @@ namespace CastleArchitect.Siege
 
         private void OnCutawayChanged()
         {
-            foreach (KeyValuePair<VertexAddress, GameObject> mark in _marks) mark.Value.SetActive(IsMarkShown(mark.Key));
+            foreach (KeyValuePair<VertexAddress, GameObject> mark in _marks)
+            {
+                bool shown = IsMarkShown(mark.Key);
+                mark.Value.SetActive(shown);
+                _fire?.SetShown(mark.Key, shown); // story 077: the fire goes with its mark
+            }
             UpdatePennant(_director.Placement.VertexState.KeepVertex);
             _scanAll = true;
             enabled = true; // story 050: the castle view rebuilds the cut level and the one under it, so the faces of the marks there can move
@@ -763,11 +782,27 @@ namespace CastleArchitect.Siege
         private void OnPhaseChanged(GamePhase previous, GamePhase next)
         {
             _rimsOn = next == GamePhase.Test;
+            if (_fire != null) _fire.Burning = Burns();
             foreach (GameObject mark in _marks.Values)
             {
                 Transform rims = mark.transform.Find(RimsName);
                 if (rims != null) rims.gameObject.SetActive(_rimsOn);
             }
+        }
+
+        /// <summary>Story 077: the fire shows while the wave runs (Test) and in Lose, and is out in Build and in a won Review (art bible 4.4: emissives off).</summary>
+        internal bool Burns() => _director.Phases.Current == GamePhase.Test ||
+            _director.EndState == SiegeEndState.WaveLost || _director.EndState == SiegeEndState.RunOver;
+
+        private void OnEndStateChanged(SiegeEndState state) { if (_fire != null) _fire.Burning = Burns(); }
+
+        /// <summary>Story 077: the fire drawn now (null before the view bound to a siege, or with "--house-fire-off").</summary>
+        internal HouseFireView Fire => _fire;
+
+        /// <summary>Story 077 (AC-3): for the checks, every mark drawn again as its damage event would draw it (a full redraw).</summary>
+        internal void RedrawAll()
+        {
+            foreach (VertexAddress vertex in new List<VertexAddress>(_marks.Keys)) Refresh(vertex);
         }
 
         // Position and size of a grid point's region: the point and the shortest grid edge at it (the region reaches half an
@@ -835,6 +870,7 @@ namespace CastleArchitect.Siege
         {
             _waiting.Remove(vertex);
             _drawnGeneration[vertex] = ++_generation;
+            _fire?.Clear(vertex); // story 077: whatever burned here is redrawn below with the mark, or goes with it
             if (_surfaceMeshes.TryGetValue(vertex, out List<Mesh> surfaces))
             {
                 foreach (Mesh mesh in surfaces) Destroy(mesh);
@@ -896,7 +932,18 @@ namespace CastleArchitect.Siege
             _drawnFaces[vertex] = faces;
 
             if (plan != null) DrawPlan(mark.transform, plan, vertex);
-            else if (tier == DamageTier.Breach) DrawBreach(mark.transform, vertex, shortest, height, angle);
+            else if (tier == DamageTier.Breach)
+            {
+                DrawBreach(mark.transform, vertex, shortest, height, angle);
+                // Story 077: smoke rises over a broken house's rubble for the rest of the attack.
+                if (_fire != null && _health.IsFallenHouse(vertex))
+                {
+                    _fireScratch.Clear();
+                    HouseFireView.Smoke(_director.Look.Fire, mark.transform.localPosition + Vector3.up * (height * _look.scar_thickness), shortest, height,
+                        vertex.VertexIndex * 31 + vertex.Level * 7, _fireScratch);
+                    _fire.Set(vertex, _fireScratch);
+                }
+            }
             else if (faces != null)
             {
                 // Story 050: walls and houses take their patches on the faces found, turned to each face; a side with no free face has none.
@@ -910,6 +957,14 @@ namespace CastleArchitect.Siege
                     foreach (BlockFaceFinder.Face onFace in faces)
                         if (Vector2.Dot(onFace.Direction, from.normalized) > 0.99f) DrawShards(mark.transform, onFace, shortest, height);
                 DrawChunks(mark.transform, vertex, angle, crack ? _look.crack_chunk_count : _look.chip_chunk_count, shortest, 0);
+                // Story 077: a damaged house burns, a flame on each of its patches (on the faces just found: no search of its own).
+                if (_fire != null && _director.Placement.VertexState.Classify(vertex) == CellShape.House)
+                {
+                    _fireScratch.Clear();
+                    for (int i = 0; i < faces.Count; i++)
+                        HouseFireView.Tongues(_director.Look.Fire, faces[i], crack, shortest, height, shortest * _look.patch_stand_out, vertex.VertexIndex * 31 + vertex.Level * 7 + i, _fireScratch);
+                    _fire.Set(vertex, _fireScratch);
+                }
             }
             else if (tier == DamageTier.Chip)
             {
@@ -930,6 +985,7 @@ namespace CastleArchitect.Siege
                 DrawRoofHoles(mark.transform, vertex, tier == DamageTier.Chip ? ChipRoofHoles : CrackRoofHoles, shortest, height + roofRise);
             CastleArchitect.View.GradeExempt.Assign(mark); // damage keeps its colour in Lose (art bible 2.5)
             mark.SetActive(IsMarkShown(vertex));
+            _fire?.SetShown(vertex, IsMarkShown(vertex));
         }
 
         // What holds the crack rims, so they show during Test only.

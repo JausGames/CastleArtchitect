@@ -90,6 +90,12 @@ namespace CastleArchitect.Siege
         private EconomySettings _baseEconomy; // the economy file's prices, before a reward changes them
         [SerializeField] private Material _decorMaterial;
         [SerializeField] private Material _decorGlowMaterial;
+
+        /// <summary>Story 077: the decor's matte material (GPU instancing on), from which the house smoke takes its own; null in a preview without decor.</summary>
+        internal Material DecorMaterial => _decorMaterial;
+
+        /// <summary>Story 077: the torch flame material (GPU instancing on), which the house flames share; null in a preview without decor.</summary>
+        internal Material DecorGlowMaterial => _decorGlowMaterial;
         [SerializeField] private UnitModelSet _unitModels; // story 076: Assets/Data/Siege/UnitModels.asset; null keeps the placeholder looks
         [SerializeField] private PathfindingSettings _pathSettings = new PathfindingSettings();
 

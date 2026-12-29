@@ -60,6 +60,28 @@
     "tower_patch_width": 0.50,
     "tower_shard_distance": 0.70
   },
+  "fire": {
+    "chip_flame_height": 0.7,
+    "crack_flame_height": 1.0,
+    "chip_flame_width": 0.13,
+    "crack_flame_width": 0.17,
+    "chip_tongues": 1,
+    "crack_tongues": 3,
+    "side_tongue_scale": 0.65,
+    "flame_foot_drop": 0.25,
+    "flame_depth_ratio": 0.6,
+    "core_scale": 0.55,
+    "core_colour": "#FFD98A",
+    "core_emission_intensity": 1.2,
+    "flicker_hertz": 2.1,
+    "flicker_amount": 0.14,
+    "smoke_puffs": 4,
+    "smoke_size": 0.3,
+    "smoke_grow": 2.0,
+    "smoke_rise": 3.0,
+    "smoke_seconds": 4.0,
+    "smoke_colour": "#8C847D"
+  },
   "marks": {
     "notch_cap": 5,
     "notch_height": 0.14,

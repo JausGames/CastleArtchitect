@@ -153,6 +153,60 @@ namespace CastleArchitect.Siege
             public float tower_shard_distance;
         }
 
+        /// <summary>
+        /// Story 077: a damaged house burns (brief item 35, EPIC "Fire": no mechanic). Flames stand on the house's Kiln Core patches, small at Chip and
+        /// larger at Crack, and smoke rises over a broken house's rubble. They show while the wave runs and in Lose. Heights are in blocks, widths in
+        /// shortest edges. A file without this group gets the defaults below, which are the shipped values.
+        /// </summary>
+        [Serializable]
+        public sealed class FireLook
+        {
+            /// <summary>Height of a Chip flame's main tongue, in blocks.</summary>
+            public float chip_flame_height = 0.7f;
+            /// <summary>Height of a Crack flame's main tongue, in blocks.</summary>
+            public float crack_flame_height = 1f;
+            /// <summary>Width of a Chip flame's main tongue, in shortest edges.</summary>
+            public float chip_flame_width = 0.13f;
+            /// <summary>Width of a Crack flame's main tongue, in shortest edges.</summary>
+            public float crack_flame_width = 0.17f;
+            /// <summary>Tongues of one Chip flame (1 to 3): the main one in the middle, the others beside it.</summary>
+            public int chip_tongues = 1;
+            /// <summary>Tongues of one Crack flame (1 to 3).</summary>
+            public int crack_tongues = 3;
+            /// <summary>Size of a side tongue as a share of the main one (0.3 to 1).</summary>
+            public float side_tongue_scale = 0.65f;
+            /// <summary>How far below the patch centre a flame's foot sits, as a share of the patch height (0 to 0.5), so the dark patch frames the flame's base.</summary>
+            public float flame_foot_drop = 0.25f;
+            /// <summary>Depth of a tongue through the face as a share of its width (0.3 to 1); its back stands at the patch front, so the flame is never inside the house.</summary>
+            public float flame_depth_ratio = 0.6f;
+            /// <summary>Size of the bright core of a tongue as a share of the tongue (0.2 to 0.9).</summary>
+            public float core_scale = 0.55f;
+            /// <summary>Colour of the bright core, <c>#RRGGBB</c>. The outer flame is the torch flame's material (story 030).</summary>
+            public string core_colour = "#FFD98A";
+            /// <summary>HDR multiplier of the core's glow.</summary>
+            public float core_emission_intensity = 1.2f;
+            /// <summary>Flicker of a tongue's height, cycles a second; at most 3 (art bible 7.2: nothing flashes faster than 3 Hz).</summary>
+            public float flicker_hertz = 2.1f;
+            /// <summary>How much a tongue's height swings in a flicker, as a share of its height (0 to 0.3).</summary>
+            public float flicker_amount = 0.14f;
+            /// <summary>Smoke puffs over one broken house (0 to 6).</summary>
+            public int smoke_puffs = 4;
+            /// <summary>Size of a puff as it leaves the rubble, in shortest edges.</summary>
+            public float smoke_size = 0.3f;
+            /// <summary>How much a puff has grown at the top of its rise (1 to 3).</summary>
+            public float smoke_grow = 2f;
+            /// <summary>How high a puff rises above the rubble before it starts again, in blocks.</summary>
+            public float smoke_rise = 3f;
+            /// <summary>Seconds a puff takes to rise (at least 0.5).</summary>
+            public float smoke_seconds = 4f;
+            /// <summary>Colour of the smoke, <c>#RRGGBB</c>: a light warm grey, so the puffs read against the walls and the dusk sky.</summary>
+            public string smoke_colour = "#8C847D";
+            /// <summary>Parsed <see cref="core_colour"/>.</summary>
+            [NonSerialized] public Color CoreColour;
+            /// <summary>Parsed <see cref="smoke_colour"/>.</summary>
+            [NonSerialized] public Color SmokeColour;
+        }
+
         /// <summary>Tower kill notches, crown band and crenel soot (story 012, art bible 4.3 and 6). Heights are in blocks; "shaft" is the tower column's diameter.</summary>
         [Serializable]
         public sealed class MarkLook
@@ -385,7 +439,7 @@ namespace CastleArchitect.Siege
             public string shot_tint;
         }
 
-        [Serializable] private sealed class FileDto { public MoatLook moat; public DecorLook decor; public WalkerLook walker; public ShotLook shot; public DamageLook damage; public MarkLook marks; public RangeLook range; public PathPreviewLook path_preview; public KeepLook keep; public UnitLook[] unit_looks; }
+        [Serializable] private sealed class FileDto { public MoatLook moat; public DecorLook decor; public WalkerLook walker; public ShotLook shot; public DamageLook damage; public FireLook fire; public MarkLook marks; public RangeLook range; public PathPreviewLook path_preview; public KeepLook keep; public UnitLook[] unit_looks; }
 
         /// <summary>The moat's water (story 029).</summary>
         public MoatLook Moat { get; }
@@ -404,6 +458,9 @@ namespace CastleArchitect.Siege
 
         /// <summary>Damage and rubble look settings.</summary>
         public DamageLook Damage { get; }
+
+        /// <summary>Story 077: flames on damaged houses and smoke over broken ones.</summary>
+        public FireLook Fire { get; }
 
         /// <summary>Tower kill-mark look settings.</summary>
         public MarkLook Marks { get; }
@@ -456,6 +513,7 @@ namespace CastleArchitect.Siege
             Walker = file.walker;
             Shot = file.shot;
             Damage = file.damage;
+            Fire = file.fire;
             Marks = file.marks;
             Range = file.range;
             foreach (UnitLook unit in file.unit_looks ?? new UnitLook[0])
@@ -523,6 +581,32 @@ namespace CastleArchitect.Siege
             file.damage.patch_stand_out = Mathf.Clamp(file.damage.patch_stand_out, 0.02f, 0.03f);
             // Story 050 (AC-9): below 1 ms a crack's search waits a frame for itself; above 16 the searches alone fill a 60 fps frame.
             file.damage.face_search_budget_ms = Mathf.Clamp(file.damage.face_search_budget_ms, 1f, 16f);
+            // Story 077: the fire group is optional (older fixtures have none); its ranges are in SiegeLookData.md.
+            FireLook fire = file.fire ?? (file.fire = new FireLook());
+            fire.chip_flame_height = Mathf.Clamp(fire.chip_flame_height, 0.1f, 1.5f);
+            fire.crack_flame_height = Mathf.Clamp(fire.crack_flame_height, fire.chip_flame_height, 2f); // a crack's flame is never smaller than a chip's
+            fire.chip_flame_width = Mathf.Clamp(fire.chip_flame_width, MinimumFeature, 0.4f);
+            fire.crack_flame_width = Mathf.Clamp(fire.crack_flame_width, fire.chip_flame_width, 0.5f);
+            fire.chip_tongues = Mathf.Clamp(fire.chip_tongues, 1, 3);
+            fire.crack_tongues = Mathf.Clamp(fire.crack_tongues, 1, 3);
+            fire.side_tongue_scale = Mathf.Clamp(fire.side_tongue_scale, 0.3f, 1f);
+            fire.flame_foot_drop = Mathf.Clamp(fire.flame_foot_drop, 0f, 0.5f);
+            fire.flame_depth_ratio = Mathf.Clamp(fire.flame_depth_ratio, 0.3f, 1f);
+            fire.core_scale = Mathf.Clamp(fire.core_scale, 0.2f, 0.9f);
+            fire.core_emission_intensity = Mathf.Max(0f, fire.core_emission_intensity);
+            fire.flicker_hertz = Mathf.Clamp(fire.flicker_hertz, 0f, 3f);
+            fire.flicker_amount = Mathf.Clamp(fire.flicker_amount, 0f, 0.3f);
+            fire.smoke_puffs = Mathf.Clamp(fire.smoke_puffs, 0, 6);
+            fire.smoke_size = Mathf.Clamp(fire.smoke_size, MinimumFeature, 0.6f);
+            fire.smoke_grow = Mathf.Clamp(fire.smoke_grow, 1f, 3f);
+            fire.smoke_rise = Mathf.Clamp(fire.smoke_rise, 0.2f, 4f);
+            fire.smoke_seconds = Mathf.Max(0.5f, fire.smoke_seconds);
+            if (string.IsNullOrEmpty(fire.core_colour)) fire.core_colour = new FireLook().core_colour;
+            if (string.IsNullOrEmpty(fire.smoke_colour)) fire.smoke_colour = new FireLook().smoke_colour;
+            if (!ColorUtility.TryParseHtmlString(fire.core_colour, out fire.CoreColour))
+                throw new System.FormatException("SiegeLookData.json: fire.core_colour is not a colour: " + fire.core_colour);
+            if (!ColorUtility.TryParseHtmlString(fire.smoke_colour, out fire.SmokeColour))
+                throw new System.FormatException("SiegeLookData.json: fire.smoke_colour is not a colour: " + fire.smoke_colour);
             // Story 029: the water lies below the grooves and above the plinth's base.
             file.moat.water_depth = Mathf.Clamp(file.moat.water_depth, 0.1f, 0.28f);
             if (!ColorUtility.TryParseHtmlString(file.moat.water_colour, out Color water))

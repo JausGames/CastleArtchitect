@@ -88,6 +88,34 @@ keys above stay the placeholders' and draw a type whose model is missing, or eve
 | `tower_patch_width` | shaft side | Octagon towers: width of a patch. |
 | `tower_shard_distance` | cap apothem | Octagon towers: distance of the shards from the axis on a cone or a bare top. On a crown they stand in the ring of crenels. |
 
+## fire
+
+Story 077: a damaged house burns (brief item 35; EPIC decision "Fire": no mechanic, no spreading). Flames stand on the Kiln Core patches of a house
+mark at Chip and Crack, on the faces story 050's face finder found for them (no search of their own), and smoke rises over the rubble of a broken
+house. Walls, towers, gates and the keep get neither. Both show while the wave runs (Test) and in Lose, and are out in Build and in a won Review (art
+bible 4.4: emissives off in Review). Drawn GPU-instanced in three draws (flame, core, smoke), on the grade-exempt layer so they keep their colour in Lose
+(art bible 2.5). The group is optional: without it the defaults in `SiegeLookSettings.FireLook` (the values below) apply.
+
+| Key | Unit | Meaning |
+|---|---|---|
+| `chip_flame_height`, `crack_flame_height` | blocks | Height of the main tongue at Chip (0.1 to 1.5) and at Crack (from the Chip height to 2). |
+| `chip_flame_width`, `crack_flame_width` | shortest edge | Width of the main tongue at Chip (0.05 to 0.4) and at Crack (from the Chip width to 0.5). |
+| `chip_tongues`, `crack_tongues` | tongues | Tongues of one flame (1 to 3): the main one in the middle of the patch, the others beside it. |
+| `side_tongue_scale` | share of main tongue | Size of a side tongue (0.3 to 1). |
+| `flame_foot_drop` | share of patch height | How far below the patch centre the flame's foot sits (0 to 0.5), so the dark patch frames the flame's base. |
+| `flame_depth_ratio` | share of tongue width | Depth of a tongue through the face (0.3 to 1). Its back stands at the patch front, so no flame is inside the house. |
+| `core_scale` | share of tongue | Size of the bright core inside each tongue (0.2 to 0.9). |
+| `core_colour` | `#RRGGBB` | Colour of the core's glow. The outer flame uses the torch flame material (story 030). |
+| `core_emission_intensity` | HDR multiplier | Core glow. |
+| `flicker_hertz` | cycles a second | Height flicker of a tongue, at most 3 (art bible 7.2). |
+| `flicker_amount` | share of height | How much a tongue's height swings (0 to 0.3). |
+| `smoke_puffs` | puffs | Puffs rising over one broken house (0 to 6). |
+| `smoke_size` | shortest edge | Size of a puff as it leaves the rubble (0.05 to 0.6). |
+| `smoke_grow` | multiple | Size of a puff at the top of its rise (1 to 3). |
+| `smoke_rise` | blocks | How high a puff rises before it starts again (0.2 to 4). |
+| `smoke_seconds` | seconds | Time a puff takes to rise (at least 0.5). |
+| `smoke_colour` | `#RRGGBB` | Smoke colour: a light warm grey, so the puffs read against the walls and the dusk sky; static-free chroma, inside the built-world cap. |
+
 ## marks
 
 Tower kill marks (story 012, art bible 4.3 and 6). "Shaft" is the tower column's diameter, measured from the drawn
