@@ -1,0 +1,112 @@
+siege balance: castle walled (ring 6, band tower every 4), seed 7, picker smart (19 measured worths), max waves 40, frame time 0.02
+economy: start 250, income 60, repair factor 1, keep repair 100, challenge bonus 100 (45 s), ground costs wall 1 tower 18 house 8, gatehouse 25
+held at start: none
+plan walled: band of 68 walls 6-7 steps out (inner edge 1.97 from the keep), gate passage 989/201 (2 gatehouse towers), 24 inner towers, 9 band towers
+plan: 192 steps, 326 blocks; route 19 points on the empty board
+wave 1: 4 units [walker 4], health x1, challenge none
+  build: credits 250 -> 1; built 7 steps, 27 blocks for 249; saving for 'band of walls' (8)
+  castle: 27 blocks, towers 6 (tallest 2, 3+ high 0), walls 15 (tallest 1), gates 0, gatehouses 0, keep health 300
+  route: 19 points, cost 18, breaks []
+  end: cleared after 394 frames, kills 4/4, blocks lost 0, keep health 300
+  broken by: nothing; keep hit by: nothing
+wave 2: 7 units [walker 6, runner 1], health x1, challenge none
+  build: credits 61 -> 14; offer [fire_arrows, half_repairs, cheap_houses] took half_repairs; built 2 steps, 10 blocks for 47; saving for 'band of walls' (25)
+  castle: 37 blocks, towers 7 (tallest 2, 3+ high 0), walls 23 (tallest 1), gates 0, gatehouses 0, keep health 375
+  route: 19 points, cost 18, breaks []
+  end: cleared after 486 frames, kills 7/7, blocks lost 0, keep health 375
+  broken by: nothing; keep hit by: nothing
+wave 3: 12 units [walker 10, runner 2], health x1, challenge none
+  build: credits 74 -> 19; offer [fire_rate, wave_income, flank_bonus] took fire_rate; built 3 steps, 18 blocks for 55; saving for 'inner tower' (39)
+  castle: 55 blocks, towers 8 (tallest 2, 3+ high 0), walls 39 (tallest 1), gates 0, gatehouses 0, keep health 375
+  route: 19 points, cost 18, breaks []
+  end: cleared after 594 frames, kills 12/12, blocks lost 0, keep health 375
+  broken by: nothing; keep hit by: nothing
+wave 4: 18 units [walker 12, runner 6], health x1, challenge none
+  build: credits 79 -> 31; offer [flank_bonus, double_shot, wall_health] took wall_health; repaired 1/1 for 1; built 2 steps, 10 blocks for 47; saving for 'inner tower' (39)
+  castle: 65 blocks, towers 9 (tallest 2, 3+ high 0), walls 47 (tallest 1), gates 0, gatehouses 0, keep health 375
+  route: 19 points, cost 18, breaks []
+  end: cleared after 661 frames, kills 18/18, blocks lost 0, keep health 375
+  broken by: nothing; keep hit by: nothing
+wave 5 (boss): 26 units [walker 12, runner 10, brute 2, ram 2], health x1, challenge KillInTime
+  build: credits 91 -> 2; offer [free_rerolls, cheap_houses, flank_bonus] took free_rerolls; repaired 1/1 for 3; built 3 steps, 12 blocks for 86; saving for 'band of walls' (8)
+  castle: 77 blocks, towers 11 (tallest 2, 3+ high 0), walls 55 (tallest 1), gates 0, gatehouses 0, keep health 375
+  route: 19 points, cost 18, breaks []
+  end: cleared after 1278 frames, kills 26/26, blocks lost 0, keep health 375, challenge KillInTime met +100
+  broken by: nothing; keep hit by: nothing
+  plan step 'band of walls' would close the keep in; undone and dropped
+wave 6: 26 units [walker 16, runner 9, brute 1], health x1.08, challenge none
+  build: credits 162 -> 32; offer [double_damage, tower_range, piercing] took double_damage; repaired 2/2 for 5; built 4 steps, 14 blocks for 125; saving for 'inner tower' (39)
+  castle: 91 blocks, towers 14 (tallest 2, 3+ high 0), walls 63 (tallest 1), gates 0, gatehouses 0, keep health 375
+  route: 19 points, cost 18, breaks []
+  end: cleared after 1693 frames, kills 26/26, blocks lost 0, keep health 375
+  broken by: nothing; keep hit by: nothing
+wave 7: 29 units [walker 16, runner 10, brute 1, ram 1, archer 1], health x1.16, challenge none
+  build: credits 92 -> 13; offer [keep_health, fire_arrows, slow_units] took fire_arrows; repaired 1/1 for 1; built 2 steps, 4 blocks for 78; saving for 'inner tower' (39)
+  castle: 95 blocks, towers 16 (tallest 2, 3+ high 0), walls 63 (tallest 1), gates 0, gatehouses 0, keep health 375
+  route: 19 points, cost 18, breaks []
+  end: cleared after 1745 frames, kills 29/29, blocks lost 0, keep health 375
+  broken by: nothing; keep hit by: nothing
+wave 8: 34 units [walker 18, runner 11, brute 1, ram 1, archer 3], health x1.24, challenge none
+  build: credits 73 -> 32; offer [fire_arrows, double_shot, gatehouse] took fire_arrows; repaired 1/1 for 2; built 1 steps, 2 blocks for 39; saving for 'inner tower' (39)
+  castle: 97 blocks, towers 17 (tallest 2, 3+ high 0), walls 63 (tallest 1), gates 0, gatehouses 0, keep health 375
+  route: 19 points, cost 18, breaks []
+  end: cleared after 1175 frames, kills 34/34, blocks lost 2, keep health 375
+  broken by: runner 1; keep hit by: nothing
+wave 9: 38 units [walker 17, runner 13, brute 1, ram 1, archer 4, climber 2], health x1.32, challenge none
+  build: credits 92 -> 7; offer [climb_limit, keep_health, batter_bonus] took keep_health; cleared rubble 1; repaired 2/2 for 7; built 2 steps, 4 blocks for 78; saving for 'inner tower' (39)
+  castle: 99 blocks, towers 18 (tallest 2, 3+ high 0), walls 63 (tallest 1), gates 0, gatehouses 0, keep health 600
+  route: 19 points, cost 18, breaks []
+  end: cleared after 1255 frames, kills 38/38, blocks lost 2, keep health 600
+  broken by: runner 1; keep hit by: nothing
+wave 10 (boss): 50 units [walker 11, runner 20, brute 5, ram 3, archer 6, climber 5], health x1.4, challenge KillInTime
+  build: credits 67 -> 22; offer [free_rerolls, wall_health, double_shot] took wall_health; cleared rubble 1; repaired 3/3 for 6; built 1 steps, 2 blocks for 39; saving for 'inner tower' (39)
+  castle: 99 blocks, towers 18 (tallest 2, 3+ high 0), walls 63 (tallest 1), gates 0, gatehouses 0, keep health 600
+  route: 19 points, cost 18, breaks []
+  end: cleared after 1945 frames, kills 50/50, blocks lost 4, keep health 600, challenge KillInTime met +100
+  broken by: brute 1, walker 1; keep hit by: nothing
+wave 11: 50 units [walker 18, runner 17, brute 2, ram 2, archer 5, climber 6], health x1.48, challenge none
+  build: credits 182 -> 17; offer [fire_rate, gatehouse, batter_bonus] took fire_rate; cleared rubble 2; repaired 2/2 for 9; built 4 steps, 8 blocks for 156; saving for 'inner tower' (39)
+  castle: 103 blocks, towers 20 (tallest 2, 3+ high 0), walls 63 (tallest 1), gates 0, gatehouses 0, keep health 600
+  route: 19 points, cost 18, breaks []
+  end: cleared after 1679 frames, kills 50/50, blocks lost 4, keep health 600
+  broken by: archer 1, walker 1; keep hit by: nothing
+wave 12: 58 units [walker 20, runner 20, brute 2, ram 2, archer 6, climber 7, sapper 1], health x1.56, challenge none
+  build: credits 77 -> 67; offer [fire_rate, slow_units, batter_bonus] took fire_rate; cleared rubble 2; repaired 3/3 for 9; built 1 steps, 1 blocks for 1; saving for 'gatehouse towers' (77)
+  castle: 100 blocks, towers 18 (tallest 2, 3+ high 0), walls 64 (tallest 1), gates 0, gatehouses 0, keep health 600
+  route: 19 points, cost 18, breaks []
+  end: cleared after 1952 frames, kills 57/58, blocks lost 6, keep health 595
+  broken by: archer 1, sapper 1, walker 1; keep hit by: walker 5
+wave 13: 65 units [walker 21, runner 22, brute 3, ram 2, archer 7, climber 8, sapper 2], health x1.64, challenge none
+  build: credits 127 -> 44; offer [fire_rate, batter_bonus, piercing] took fire_rate; cleared rubble 3; repaired 2/2 for 5; built 2 steps, 4 blocks for 78; saving for 'gatehouse towers' (60)
+  castle: 98 blocks, towers 17 (tallest 2, 3+ high 0), walls 64 (tallest 1), gates 0, gatehouses 0, keep health 600
+  route: 19 points, cost 18, breaks []
+  end: cleared after 6728 frames, kills 64/65, blocks lost 7, keep health 581
+  broken by: archer 2, runner 1, sapper 1; keep hit by: runner 9, walker 10
+wave 14: 76 units [walker 24, runner 26, brute 3, ram 2, archer 8, climber 10, sapper 3], health x1.72, challenge none
+  build: credits 104 -> 23; offer [climb_limit, gatehouse, slow_units] took slow_units; cleared rubble 4; repaired 1/1 for 2; built 3 steps, 5 blocks for 79; saving for 'gatehouse towers' (60)
+  castle: 96 blocks, towers 16 (tallest 2, 3+ high 0), walls 64 (tallest 1), gates 0, gatehouses 0, keep health 600
+  route: 19 points, cost 18, breaks []
+  end: cleared after 2187 frames, kills 76/76, blocks lost 4, keep health 594
+  broken by: walker 2; keep hit by: runner 6
+wave 15 (boss): 96 units [walker 11, runner 38, brute 10, ram 7, archer 11, climber 14, sapper 5], health x1.8, challenge LoseNoTower
+  build: credits 83 -> 29; offer [keep_health, fire_rate, gate_health] took fire_rate; cleared rubble 2; repaired 5/5 for 15; built 1 steps, 2 blocks for 39; saving for 'inner tower' (39)
+  castle: 94 blocks, towers 15 (tallest 2, 3+ high 0), walls 64 (tallest 1), gates 0, gatehouses 0, keep health 600
+  route: 19 points, cost 18, breaks []
+  end: cleared after 4219 frames, kills 91/96, blocks lost 9, keep health 334, challenge LoseNoTower missed
+  broken by: archer 2, runner 1, sapper 2; keep hit by: archer 34, brute 96, climber 4, runner 12, sapper 120
+wave 16: 100 units [walker 31, runner 35, brute 4, ram 3, archer 10, climber 13, sapper 4], health x1.88, challenge none
+  build: credits 89 -> 18; offer [free_rerolls, gate_health, wall_health] took wall_health; cleared rubble 5; repaired 5/5 for 31; built 2 steps, 3 blocks for 40; saving for 'inner tower' (39)
+  castle: 88 blocks, towers 12 (tallest 2, 3+ high 0), walls 64 (tallest 1), gates 0, gatehouses 0, keep health 600
+  route: 19 points, cost 18, breaks []
+  end: cleared after 2720 frames, kills 97/100, blocks lost 7, keep health 197
+  broken by: archer 2, runner 1, sapper 2; keep hit by: archer 26, brute 36, climber 16, runner 180, sapper 40, walker 105
+wave 17: 113 units [walker 35, runner 39, brute 5, ram 4, archer 12, climber 14, sapper 4], health x1.96, challenge none
+  build: credits 78 -> 19; offer [free_repair, flank_bonus, gate_health] took free_repair; cleared rubble 4; repaired 5/5 for 57; built 1 steps, 2 blocks for 2; saving for 'inner tower' (39)
+  castle: 84 blocks, towers 10 (tallest 2, 3+ high 0), walls 64 (tallest 1), gates 0, gatehouses 0, keep health 600
+  route: 19 points, cost 18, breaks []
+  end: keep fell after 2133 frames, kills 91/113, blocks lost 4, keep health 0
+  broken by: runner 2; keep hit by: archer 58, climber 16, runner 333, sapper 80, walker 150
+run over: keep fell
+summary castle=walled seed=7 picker=smart survived=16 stop=keep_fell spent_building=1238 spent_repairs=153 credits_left=19 stuck_waves=0 broken=archer:8,brute:1,runner:7,sapper:6,walker:5 shapes=Stair:1,Tower:23,Wall:3 keep_hits=archer:118,brute:132,climber:36,runner:540,sapper:240,walker:270
+picks half_repairs,fire_rate,wall_health,free_rerolls,double_damage,fire_arrows,fire_arrows,keep_health,wall_health,fire_rate,fire_rate,fire_rate,slow_units,fire_rate,wall_health,free_repair
+offers batter_bonus:4:0,cheap_houses:2:0,climb_limit:2:0,double_damage:1:1,double_shot:3:0,fire_arrows:3:2,fire_rate:5:5,flank_bonus:4:0,free_repair:1:1,free_rerolls:3:1,gate_health:3:0,gatehouse:3:0,half_repairs:1:1,keep_health:3:1,piercing:2:0,slow_units:3:1,tower_range:1:0,wall_health:3:3,wave_income:1:0

@@ -1,0 +1,87 @@
+siege balance: castle modest (ring 6, band tower every 4), seed 1, picker smart (19 measured worths), max waves 40, frame time 0.02
+economy: start 250, income 60, repair factor 1, keep repair 100, challenge bonus 100 (45 s), ground costs wall 1 tower 18 house 8, gatehouse 25
+held at start: none
+plan modest: band of 72 walls 6-7 steps out (inner edge 1.82 from the keep), gate passage 1017/135 (2 gatehouse towers), 2 inner towers, 9 band towers
+plan: 83 steps, 202 blocks; route 19 points on the empty board
+wave 1: 4 units [walker 4], health x1, challenge none
+  build: credits 250 -> 14; built 11 steps, 71 blocks for 236; saving for 'band of walls' (32)
+  castle: 71 blocks, towers 5 (tallest 2, 3+ high 0), walls 62 (tallest 1), gates 0, gatehouses 0, keep health 375
+  route: 19 points, cost 18, breaks []
+  end: cleared after 397 frames, kills 4/4, blocks lost 0, keep health 375
+  broken by: nothing; keep hit by: nothing
+wave 2: 7 units [walker 6, runner 1], health x1, challenge none
+  build: credits 74 -> 0; offer [wall_health, half_repairs, slow_units] took slow_units; built 3 steps, 9 blocks for 74; saving for 'band tower' (21)
+  castle: 80 blocks, towers 7 (tallest 2, 3+ high 0), walls 67 (tallest 1), gates 0, gatehouses 1, keep health 375
+  route: 19 points, cost 32, breaks [Gatehouse@135]
+  end: cleared after 527 frames, kills 7/7, blocks lost 0, keep health 375
+  broken by: nothing; keep hit by: nothing
+wave 3: 12 units [walker 10, runner 2], health x1, challenge none
+  build: credits 60 -> 18; offer [fire_rate, cheap_houses, keep_health] took fire_rate; built 2 steps, 2 blocks for 42; saving for 'band tower' (21)
+  castle: 82 blocks, towers 9 (tallest 2, 3+ high 0), walls 65 (tallest 1), gates 0, gatehouses 1, keep health 375
+  route: 19 points, cost 32, breaks [Gatehouse@135]
+  end: cleared after 606 frames, kills 12/12, blocks lost 0, keep health 375
+  broken by: nothing; keep hit by: nothing
+wave 4: 18 units [walker 12, runner 6], health x1, challenge none
+  build: credits 78 -> 9; offer [free_rerolls, keep_health, double_damage] took keep_health; repaired 3/3 for 6; built 3 steps, 3 blocks for 63; saving for 'band tower' (21)
+  castle: 85 blocks, towers 12 (tallest 2, 3+ high 0), walls 62 (tallest 1), gates 0, gatehouses 1, keep health 600
+  route: 19 points, cost 32, breaks [Gatehouse@135]
+  end: cleared after 699 frames, kills 18/18, blocks lost 0, keep health 600
+  broken by: nothing; keep hit by: nothing
+wave 5 (boss): 26 units [walker 12, runner 10, brute 2, ram 2], health x1, challenge LoseNoTower
+  build: credits 69 -> 16; offer [cheap_houses, free_rerolls, batter_bonus] took free_rerolls; repaired 3/3 for 11; built 2 steps, 2 blocks for 42; saving for 'gatehouse towers 3 high' (48)
+  castle: 87 blocks, towers 14 (tallest 2, 3+ high 0), walls 60 (tallest 1), gates 0, gatehouses 1, keep health 600
+  route: 19 points, cost 32, breaks [Gatehouse@135]
+  end: cleared after 1149 frames, kills 26/26, blocks lost 0, keep health 600, challenge LoseNoTower met +100
+  broken by: nothing; keep hit by: nothing
+wave 6: 26 units [walker 16, runner 9, brute 1], health x1.08, challenge none
+  build: credits 176 -> 1; offer [wall_health, piercing, flank_bonus] took piercing; repaired 2/2 for 7; built 6 steps, 7 blocks for 168; saving for 'band tower 3 high' (24)
+  castle: 94 blocks, towers 14 (tallest 3, 3+ high 7), walls 60 (tallest 1), gates 0, gatehouses 1, keep health 600
+  route: 19 points, cost 32, breaks [Gatehouse@135]
+  end: cleared after 1186 frames, kills 26/26, blocks lost 0, keep health 600
+  broken by: nothing; keep hit by: nothing
+wave 7: 29 units [walker 16, runner 10, brute 1, ram 1, archer 1], health x1.16, challenge none
+  build: credits 61 -> 18; offer [flank_bonus, gatehouse, wave_income] took wave_income; repaired 5/5 for 19; built 1 steps, 1 blocks for 24; saving for 'band tower 3 high' (24)
+  castle: 95 blocks, towers 14 (tallest 3, 3+ high 8), walls 60 (tallest 1), gates 0, gatehouses 1, keep health 600
+  route: 19 points, cost 32, breaks [Gatehouse@135]
+  end: cleared after 1219 frames, kills 29/29, blocks lost 0, keep health 600
+  broken by: nothing; keep hit by: nothing
+wave 8: 34 units [walker 18, runner 11, brute 1, ram 1, archer 3], health x1.24, challenge none
+  build: credits 98 -> 12; offer [piercing, free_rerolls, gate_health] took gate_health; repaired 3/3 for 14; built 3 steps, 3 blocks for 72; saving for 'walls 2 high' (41)
+  castle: 98 blocks, towers 14 (tallest 3, 3+ high 11), walls 60 (tallest 1), gates 0, gatehouses 1, keep health 600
+  route: 19 points, cost 32, breaks [Gatehouse@135]
+  end: cleared after 1249 frames, kills 34/34, blocks lost 6, keep health 573
+  broken by: archer 1, runner 1; keep hit by: runner 27
+wave 9: 38 units [walker 17, runner 13, brute 1, ram 1, archer 4, climber 2], health x1.32, challenge none
+  build: credits 92 -> 77; offer [fire_rate, wall_health, tower_range] took fire_rate; cleared rubble 2; repaired 3/3 for 13; built 2 steps, 2 blocks for 2; saving for 'gatehouse towers' (101)
+  castle: 94 blocks, towers 12 (tallest 3, 3+ high 9), walls 62 (tallest 1), gates 1, gatehouses 0, keep health 600
+  route: 19 points, cost 32, breaks [Gate@135]
+  end: cleared after 1402 frames, kills 38/38, blocks lost 3, keep health 356
+  broken by: runner 1, walker 1; keep hit by: runner 144, walker 100
+wave 10 (boss): 50 units [walker 11, runner 20, brute 5, ram 3, archer 6, climber 5], health x1.4, challenge KillInTime
+  build: credits 157 -> 77; offer [wall_health, cheap_houses, free_repair] took free_repair; cleared rubble 2; repaired 4/4 for 60; built 2 steps, 3 blocks for 20; saving for 'gatehouse towers' (101)
+  castle: 94 blocks, towers 12 (tallest 3, 3+ high 9), walls 62 (tallest 1), gates 1, gatehouses 0, keep health 600
+  route: 19 points, cost 32, breaks [Gate@135]
+  end: cleared after 1472 frames, kills 50/50, blocks lost 2, keep health 600, challenge KillInTime met +100
+  broken by: ram 1; keep hit by: nothing
+wave 11: 50 units [walker 18, runner 17, brute 2, ram 2, archer 5, climber 6], health x1.48, challenge none
+  build: credits 257 -> 17; offer [fire_rate, half_repairs, double_damage] took half_repairs; cleared rubble 1; built 7 steps, 24 blocks for 240; saving for 'walls 2 high' (41)
+  castle: 116 blocks, towers 14 (tallest 3, 3+ high 11), walls 60 (tallest 2), gates 0, gatehouses 1, keep health 600
+  route: 19 points, cost 32, breaks [Gatehouse@135]
+  end: cleared after 1338 frames, kills 50/50, blocks lost 3, keep health 600
+  broken by: archer 1; keep hit by: nothing
+wave 12: 58 units [walker 20, runner 20, brute 2, ram 2, archer 6, climber 7, sapper 1], health x1.56, challenge none
+  build: credits 97 -> 22; offer [gatehouse, tower_damage, slow_units] took tower_damage; cleared rubble 1; repaired 5/5 for 12; built 3 steps, 3 blocks for 63; saving for 'walls 2 high' (41)
+  castle: 116 blocks, towers 14 (tallest 3, 3+ high 11), walls 60 (tallest 2), gates 0, gatehouses 1, keep health 600
+  route: 19 points, cost 32, breaks [Gatehouse@135]
+  end: cleared after 1928 frames, kills 57/58, blocks lost 8, keep health 337
+  broken by: runner 1, sapper 1, walker 1; keep hit by: climber 108, runner 135, walker 20
+wave 13: 65 units [walker 21, runner 22, brute 3, ram 2, archer 7, climber 8, sapper 2], health x1.64, challenge none
+  build: credits 102 -> 6; offer [fire_arrows, gatehouse, piercing] took fire_arrows; cleared rubble 3; repaired 4/4 for 34; built 3 steps, 5 blocks for 62; saving for 'gatehouse towers 3 high' (107)
+  castle: 113 blocks, towers 13 (tallest 3, 3+ high 9), walls 61 (tallest 2), gates 1, gatehouses 0, keep health 600
+  route: 19 points, cost 32, breaks [Gate@135]
+  end: keep fell after 1438 frames, kills 45/65, blocks lost 6, keep health 0
+  broken by: climber 1, walker 2; keep hit by: brute 12, climber 12, runner 447, sapper 80, walker 50
+run over: keep fell
+summary castle=modest seed=1 picker=smart survived=12 stop=keep_fell spent_building=1108 spent_repairs=176 credits_left=6 stuck_waves=0 broken=archer:2,climber:1,ram:1,runner:3,sapper:1,walker:4 shapes=Gate:2,Tower:10 keep_hits=brute:12,climber:120,runner:753,sapper:80,walker:170
+picks slow_units,fire_rate,keep_health,free_rerolls,piercing,wave_income,gate_health,fire_rate,free_repair,half_repairs,tower_damage,fire_arrows
+offers batter_bonus:1:0,cheap_houses:3:0,double_damage:2:0,fire_arrows:1:1,fire_rate:3:2,flank_bonus:2:0,free_repair:1:1,free_rerolls:3:1,gate_health:1:1,gatehouse:3:0,half_repairs:2:1,keep_health:2:1,piercing:3:1,slow_units:2:1,tower_damage:1:1,tower_range:1:0,wall_health:4:0,wave_income:1:1

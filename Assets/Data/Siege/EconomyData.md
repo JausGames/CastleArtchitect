@@ -53,14 +53,30 @@ repair_cost = ceil(cost × repair_factor × missing_health / max_health)
 - Lost means destroyed: a tower or house block standing when Test starts is gone when the wave ends. A damaged one, or a
   house that became a wall because a neighbour fell, is not lost.
 
-## Keys
+### Story 087 tuning (2026-12-29)
+
+`role_modifier.wall` went from -6 to -9: a ground wall block now costs 1 credit instead of 4 (one level up, 3 instead of 6).
+Towers keep their price (18 on the ground).
+
+Why: the balance harness (`--siege-balance`, report `production/qa/balance-2026-12-29.md`) played a walled castle (a band of
+walls two points thick, six steps out, a gatehouse and the same towers inside) against a tower-spam castle with the same
+credits, 8 maps each. With walls at 4 the band cost about 290 credits, five waves of income, and the walled castle fell at
+wave 19.8 on average while the spam fell at 25.2. Of every lever tried (tower price, wall price, tower and gate health,
+archer damage and range, unit shares, distraction), cheaper walls were the only one that lifted the walled castle without
+lifting the spam: raising the tower price dropped the walled castle more than the spam, because its towers are also the
+ones it needs. A token price of 1 keeps a wall from being free, so filling the board with walls still costs something;
+-10 (free) measured the same within a wave.
+
+What it did not do: the walled castle still falls about 3 waves before a sensible spam (towers two high, so archers cannot
+outrange them). The gap is in the rules (towers give all the defence; walls only delay, and units raid round them), not in
+these numbers. The report proposes the rule stories.
 
 | Key | Unit | Meaning |
 |---|---|---|
 | `base_cost` | credits | `base` in the formula: the price of a ground block before its role modifier. |
 | `height_factor` | multiplier per level | Each level up multiplies the base by this. Above 0. |
 | `role_modifier.tower` | credits | Added to a tower block's price (a ground tower costs 18). |
-| `role_modifier.wall` | credits | Added to a wall block's price (a ground wall costs 4). |
+| `role_modifier.wall` | credits | Added to a wall block's price (a ground wall costs 1, a wall block one level up 3; story 087). |
 | `role_modifier.house` | credits | Added to a house block's price (a ground house costs 8). |
 | `column_cost` | credits per column | Each derived support column. It shows in the price of the block that needs it. |
 | `gatehouse_cost` | credits per gatehouse | Charged once, by the edit that completes the gatehouse. |

@@ -42,7 +42,7 @@ changes almost nothing; damage sets how hard the walled castle is.
 | `distraction.near_weight.house` | score / second | Score a second near a house: the lures. |
 | `distraction.near_weight.wall` | score / second | Score a second near a wall or column. |
 | `distraction.near_weight.gate` | score / second | Score a second near a gate, gatehouse or drawbridge. |
-| `distraction.hit_weight` | score / hit | Score toward a tower each time that tower's shot hits the unit (when its type may strike towers). With 1, a type's `distraction_threshold` reads as the hits it takes before it turns. |
+| `distraction.hit_weight` | score / hit | Score toward a tower each time that tower's shot hits the unit (when its type may strike towers). With 1, a type's `distraction_threshold` reads as the hits it takes before it turns; with 2 (story 087), half that. |
 | `distraction.fade_per_second` | 1 / second | Every score fades exponentially: score x exp(-fade x seconds). 0.15 halves a score in ln 2 / 0.15 = 4.6 s. Scores below 0.001 are dropped. |
 | `distraction.cooldown_seconds` | seconds | After a raid ends (its target broke) or the unit gives up, every score of the unit is cleared and for this long it gains no score and diverts to nothing (no bouncing between targets). |
 | `distraction.give_up_path_cost` | path cost | A unit drops a target whose approach costs more than this: the cost of its path from where it stands to the target, the target itself free and the one block it breaks into the target's building (the block right before the target on the path) not counted, because a house is always ringed by blocks. 40 is below a wall's break cost (50), so a raid never breaks through a wall to reach a house inside it. |
@@ -119,3 +119,25 @@ at wave 5.
 | `units.<type>.first_wave` | wave number, 1 or more | First wave the type has a share of; rewards that need the type are offered from this wave. Required for the six types other than `walker`. |
 | `units.<type>.share_cap` | fraction 0 to 1 | Most of a wave's budget the type takes. The caps (or a type's boss share where higher) add up to 1 at most. |
 | `units.<type>.threat` | walker-equivalents, above 0 | Cost of one unit of the type in the budget. |
+
+## Story 087 tuning (2026-12-29)
+
+| Key | Was | Now |
+|---|---|---|
+| `distraction.near_weight.tower` | 1.0 | 2.0 |
+| `distraction.hit_weight` | 1.0 | 2.0 |
+| `gatehouse_health` | 60 | 240 |
+
+Measured with the balance harness (`--siege-balance`, report `production/qa/balance-2026-12-29.md`), 8 maps per castle, the
+walled castle against a tower-spam castle of the same credits.
+
+- **Distraction toward towers doubled.** Units now turn on a tower after half the time near it, or half the hits from it.
+  A castle of lone towers along the route draws far more raids than a few towers behind a wall, so this costs the spam
+  more than the walled castle: the spam fell 1.4 waves sooner, the walled castle 1.0. It also brings the walled castle's
+  fall closer to the target wave, 20 (AC-2).
+- **Gatehouse health 60 to 240.** At 60 a gatehouse broke as fast as a wall block (60) and the gate was the cheapest way
+  in. At 240, four wall blocks' worth, it costs a gatehouse's 25 credits and two towers to build and repays them. `health.gate`
+  stays 25: a plain gate is still the weak point (100 for the gate as well moved the walled castle by under half a wave).
+- **Not changed, tried:** tower health (50 and 120), archer damage (4) and range (1.9, and 2.1, past a two-high tower's 2.0, where both castles
+  fell by waves 9 to 11), unit share caps (more sappers, fewer climbers or rams), gatehouse fire bonus
+  (2.5). Each moved both castles together or made the walled castle worse.

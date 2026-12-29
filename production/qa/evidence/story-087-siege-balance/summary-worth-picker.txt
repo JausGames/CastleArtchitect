@@ -1,0 +1,31 @@
+modest  n=8 mean=12.8 median=12.5 min=9 max=17 waves=[15, 12, 11, 13, 9, 11, 17, 14] stops=Counter({'keep_fell': 8})
+        broken: {'archer': 15, 'runner': 34, 'sapper': 16, 'walker': 28, 'brute': 7, 'climber': 2, 'ram': 2}
+spam    n=8 mean=22.1 median=22.5 min=17 max=24 waves=[21, 23, 17, 24, 22, 24, 22, 24] stops=Counter({'keep_fell': 8})
+        broken: {'archer': 95, 'brute': 38, 'climber': 12, 'runner': 27, 'sapper': 116, 'walker': 27}
+spam1   n=8 mean=14.0 median=7.0 min=7 max=27 waves=[7, 27, 7, 7, 24, 7, 26, 7] stops=Counter({'keep_fell': 8})
+        broken: {'archer': 174, 'brute': 32, 'climber': 9, 'runner': 19, 'sapper': 87, 'walker': 30}
+walled  n=8 mean=19.9 median=20.0 min=17 max=22 waves=[20, 18, 17, 21, 20, 22, 19, 22] stops=Counter({'keep_fell': 8})
+        broken: {'archer': 97, 'brute': 28, 'climber': 4, 'runner': 68, 'sapper': 69, 'walker': 119, 'ram': 3}
+reward  offered picked rate
+  fire_arrows      65   58 0.89
+  splash           51   45 0.88
+  wave_income      82   69 0.84
+  tower_damage     59   41 0.69
+  slow_units       85   50 0.59
+  double_damage    87   50 0.57
+  tower_range      82   44 0.54
+  free_repair      50   23 0.46
+  keep_health      86   37 0.43
+  fire_rate       107   45 0.42
+  piercing         58   23 0.40
+  half_repairs     49   14 0.29
+  interest         51   14 0.27
+  free_rerolls    126   19 0.15
+  gatehouse        71    7 0.10
+  wall_health     109    5 0.05
+  double_shot      57    2 0.04
+  gate_health      61    2 0.03
+  cheap_houses     82    2 0.02
+  batter_bonus     71    0 0.00
+  flank_bonus     100    0 0.00
+  climb_limit      61    0 0.00

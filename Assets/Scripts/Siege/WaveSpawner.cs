@@ -43,6 +43,12 @@ namespace CastleArchitect.Siege
         /// <summary>Walkers currently on the field.</summary>
         public IReadOnlyList<Walker> Alive => _alive;
 
+        /// <summary>
+        /// Story 087: the type of the unit whose melee strike or blast is being dealt right now, null outside one. The strike
+        /// handler reads it to credit a broken block to a unit type (the balance harness counts breaches per type).
+        /// </summary>
+        public string StrikingType { get; private set; }
+
         /// <summary>Walkers still to spawn in the running wave, over all its groups.</summary>
         public int Unspawned
         {
@@ -196,7 +202,14 @@ namespace CastleArchitect.Siege
             EnemyPath path = _currentPath(stats, side);
             _groupSpawned[group]++;
             if (path == null || path.Steps.Count == 0) return; // nowhere to walk: the enemy is skipped so the wave cannot wait on it forever
-            Walker walker = Walker.Create(stats, _looks != null ? _looks.WalkerLookOf(stats.Type) : _look, MaterialOf(stats.Type), _parent, _grid, path, _strike,
+            string type = stats.Type;
+            Action<int, float, Vector2> strike = (vertex, damage, from) =>
+            {
+                StrikingType = type;
+                try { _strike(vertex, damage, from); }
+                finally { StrikingType = null; }
+            };
+            Walker walker = Walker.Create(stats, _looks != null ? _looks.WalkerLookOf(stats.Type) : _look, MaterialOf(stats.Type), _parent, _grid, path, strike,
                 _surroundings);
             walker.Removed += OnRemoved;
             _alive.Add(walker);

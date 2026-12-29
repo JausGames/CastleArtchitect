@@ -39,7 +39,7 @@ and an endless roguelike **Siege** with credits, repairs, rewards and seven enem
 | 084 | Wave generator, bosses and next-wave preview | Logic | Complete | 071, 075, UX 065 |
 | 085 | Challenges every 5 waves | Integration | Complete | 082, 084, UX 065 |
 | 086 | Run autosave | Integration | Complete | 080, 082, 083 |
-| 087 | Siege balance pass | Config/Data | Ready | 072–086 |
+| 087 | Siege balance pass | Config/Data | Complete | 072–086 |
 
 Story 076 replaces the "modelled walkers" story (051) proposed for castle-architect on 2026-12-23; 051 was never written.
 Screens are specified in `design/ux/front-end-screens.md` and built by UX stories 058–066: 058 widgets (first), 059 settings store, 060 front-end state and pause, 061 title screen, 062 settings screen, 063 controls overlay, 064 first-run hints, 065 HUD split per screen and mode, 066 unit legend.
